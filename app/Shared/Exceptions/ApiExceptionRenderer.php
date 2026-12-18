@@ -45,6 +45,16 @@ final class ApiExceptionRenderer
                 $exception->status,
                 $exception->errors(),
             ),
+            $exception instanceof ReglaDeNegocioException => ApiResponse::error(
+                $exception->detalle(),
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+                ['regla' => $exception->regla, 'detalle' => $exception->detalle()],
+            ),
+            $exception instanceof ConflictoDeVersionException => ApiResponse::error(
+                $exception->getMessage(),
+                Response::HTTP_CONFLICT,
+                ['conflicto' => 'version', 'version' => $exception->versionVigente],
+            ),
             $exception instanceof AuthenticationException => ApiResponse::error(
                 'No autenticado.',
                 Response::HTTP_UNAUTHORIZED,

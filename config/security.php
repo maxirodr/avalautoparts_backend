@@ -19,4 +19,17 @@ return [
         'domicilio', 'email', 'telefono', 'dominio', 'patente',
         'numero_motor', 'numero_chasis', 'firma',
     ],
+
+    // Límites del acceso (seguridad §6): por usuario + IP y por IP, en la ventana indicada.
+    'login' => [
+        'max_por_usuario' => (int) env('LOGIN_MAX_POR_USUARIO', 5),
+        'max_por_ip' => (int) env('LOGIN_MAX_POR_IP', 20),
+        'ventana_segundos' => (int) env('LOGIN_VENTANA_SEGUNDOS', 60),
+    ],
+
+    'recuperacion' => [
+        'max_por_correo' => (int) env('RECUPERACION_MAX_POR_CORREO', 3),
+        'max_por_ip' => (int) env('RECUPERACION_MAX_POR_IP', 10),
+        'ventana_segundos' => (int) env('RECUPERACION_VENTANA_SEGUNDOS', 3600),
+    ],
 ];

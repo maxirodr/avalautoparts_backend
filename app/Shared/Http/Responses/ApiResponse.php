@@ -60,7 +60,7 @@ final class ApiResponse
     }
 
     /**
-     * @param  array<string, list<string>>|null  $errors
+     * @param  array<string, mixed>|null  $errors  por campo (422 de forma) o un código estable (regla, acceso, conflicto)
      * @param  array<string, mixed>  $extra
      * @param  array<string, string>  $headers
      */

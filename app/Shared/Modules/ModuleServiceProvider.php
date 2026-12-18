@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace App\Shared\Modules;
 
+use App\Shared\Etiquetas\CatalogoEtiquetas;
+use App\Shared\Etiquetas\EstadoConEtiqueta;
+use App\Shared\Parametros\CatalogoParametros;
+use App\Shared\Parametros\ParametroDelModulo;
+use App\Shared\Permisos\CatalogoPermisos;
+use App\Shared\Permisos\PermisoDelModulo;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use ReflectionClass;
@@ -11,8 +17,11 @@ use ReflectionClass;
 /**
  * Base de los providers de módulo (app/Modules/{Modulo}/Providers/{Modulo}ServiceProvider.php).
  * Carga, si existen:
- *  - Http/routes.php          → bajo /api/v1 con el grupo "api" (throttle + Sanctum stateful)
- *  - Database/Migrations/     → migraciones propias del módulo
+ *  - Http/routes.php                   → bajo /api/v1 con el grupo "api" (throttle + Sanctum stateful)
+ *  - Database/Migrations/              → migraciones propias del módulo
+ *  - Contracts/{Modulo}Permiso.php     → enum PermisoDelModulo: sus casilleros de la matriz (ADR-004)
+ *  - Contracts/{Modulo}Parametro.php   → enum ParametroDelModulo: sus valores configurables (§12)
+ *  - estados()                         → enums EstadoConEtiqueta: palabras editables de sus estados
  * Bindings de Contracts, listeners y tareas del scheduler los agrega cada módulo en register()/boot().
  */
 abstract class ModuleServiceProvider extends ServiceProvider
@@ -21,16 +30,63 @@ abstract class ModuleServiceProvider extends ServiceProvider
 
     public const string MIGRATIONS_DIRECTORY = 'Database/Migrations';
 
+    public function register(): void
+    {
+        $this->app->singletonIf(CatalogoPermisos::class);
+        $this->app->singletonIf(CatalogoParametros::class);
+        $this->app->singletonIf(CatalogoEtiquetas::class);
+
+        $this->registerDeclarations();
+    }
+
     public function boot(): void
     {
         $this->loadModuleRoutes();
         $this->loadModuleMigrations();
     }
 
+    /**
+     * Enums de estado del módulo cuya palabra ve el cliente.
+     *
+     * @return list<class-string<EstadoConEtiqueta>>
+     */
+    protected function estados(): array
+    {
+        return [];
+    }
+
     /** Raíz del módulo: el provider vive en {Modulo}/Providers/. */
     protected function moduleDirectory(): string
     {
         return dirname((string) (new ReflectionClass($this))->getFileName(), 2);
+    }
+
+    /** Namespace del módulo (App\Modules\{Modulo}). */
+    protected function moduleNamespace(): string
+    {
+        $providersNamespace = (new ReflectionClass($this))->getNamespaceName();
+
+        return substr($providersNamespace, 0, (int) strrpos($providersNamespace, '\\'));
+    }
+
+    private function registerDeclarations(): void
+    {
+        $module = basename($this->moduleDirectory());
+        $contracts = $this->moduleNamespace().'\\Contracts\\'.$module;
+
+        $permisos = $contracts.'Permiso';
+        if (enum_exists($permisos) && is_subclass_of($permisos, PermisoDelModulo::class)) {
+            $this->app->make(CatalogoPermisos::class)->registrarEnum($permisos);
+        }
+
+        $parametros = $contracts.'Parametro';
+        if (enum_exists($parametros) && is_subclass_of($parametros, ParametroDelModulo::class)) {
+            $this->app->make(CatalogoParametros::class)->registrarEnum($parametros);
+        }
+
+        foreach ($this->estados() as $estado) {
+            $this->app->make(CatalogoEtiquetas::class)->registrar($estado);
+        }
     }
 
     private function loadModuleRoutes(): void
