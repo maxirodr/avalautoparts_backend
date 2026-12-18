@@ -15,14 +15,14 @@ Objetivo: dejar todo listo para que Juani apruebe arquitectura y modelo de datos
 - [x] `docs/historias/<rol>.md` + `docs/qa/matriz-roles-modulos.md`
 - [x] `docs/backlog.md` (Entrega 1 detallada)
 - [x] `docs/qa/plan-de-pruebas.md` (protocolo de roles en paralelo) + `docs/qa/matriz-trazabilidad.md`
-- [ ] `docs/deploy.md` — staging: **bloqueado por servidor** (decide Juani)
+- [x] `docs/deploy.md` — staging: **bloqueado por servidor** (decide Juani)
 - [x] `docs/dudas.md` consolidado
 - [x] Revisión cruzada (consistencia entre docs)
-- [ ] Presentación a Juani y aprobación de arquitectura + modelo de datos (gate antes de código de negocio)
+- [x] Presentación a Juani y aprobación de arquitectura + modelo de datos (gate antes de código de negocio)
 
 ## Revisión
 - **Código:** backend Laravel 13 (lint, Larastan 8, 175 tests / 2782 assertions verdes; /api/health y /api/errors probados con curl) y frontend React 19 + Vite 8 (typecheck, lint, 17 Vitest, 4 e2e, build) en main.
-- **Facturación:** por la API pública de Cuonti (ADR-005). Dos brechas derivadas por Juani a la sesión de Cuonti: punto de venta por sucursal (bloquea E3) y NC por renglón.
+- **Facturación:** por la API pública de Cuonti (ADR-005). Las dos brechas (punto de venta por comprobante y NC por renglones) quedaron en producción de Cuonti el 18-dic.
 - **Dudas:** 58 levantadas, **0 abiertas**, todas resueltas contra el material de Aval con cita (`docs/dudas.md`). Las resoluciones ya están aplicadas a historias (179), backlog, modelo, arquitectura, ADR-004/006/007/008/009 y QA.
 - **Cambios de fondo por las resoluciones:** invariante 7 avisa y pide confirmación registrada (no bloquea, §6.7); oblea única por su número **sin ceros a la izquierda**; venta del vehículo entero = Administración; importación por planilla y por entrega; franja horaria = unión.
 - **Riesgo de plazo:** la E1 estimada (~90 días-línea) no entra en 3 semanas; recortes R0–R6 en el backlog, R2 y R6 solo con acuerdo escrito de Aval.
@@ -33,12 +33,17 @@ Objetivo: dejar todo listo para que Juani apruebe arquitectura y modelo de datos
 # Línea A — Identidad (tramo previo de E1: IDE-01, IDE-03, IDE-09 + infraestructura común)
 
 ## Plan
-- [ ] Kernel común: `Actor`, `ReglaDeNegocioException`, catálogo de permisos por módulo (`ModuleServiceProvider::permisos()`), parámetros por módulo (`parametros()`), etiquetas de estado, feriados, borradores
-- [ ] Predio mínimo para la sucursal de la sesión: `ubicaciones` + contrato `Ubicaciones` (las 5 ubicaciones)
-- [ ] Identidad: áreas, permisos, roles, rol_permiso, rol_user, ajustes, user_area_admin, user_ubicacion, registro_actividad
-- [ ] `PermisoResolver` cacheado (versión global), middleware `permiso:`, `Gate::before`
-- [ ] IDE-01: login (usuario/correo + contraseña + sucursal), throttle, cambiar sucursal, /me, logout, recuperación por correo (cola), Mi cuenta (contraseña, cerrar otras sesiones), turno
-- [ ] IDE-03: matriz (ver/guardar), roles (crear/dividir/combinar, fijo, borrar), protegidos, ver precios en Resources, cobertura de rutas
-- [ ] IDE-09: parámetros (lectura cacheada + edición con historial), etiquetas editables, borradores con versión
-- [ ] Seeders: catálogo (idempotente), parámetros, matriz inicial (una vez), e2e (no productivo)
-- [ ] Front: entrar, sucursal, recuperar, Mi cuenta, guard + menú por permiso, panel de matriz, hook de borradores
+- [x] Kernel común: `Actor`, `ReglaDeNegocioException`, catálogo de permisos por módulo (`ModuleServiceProvider::permisos()`), parámetros por módulo (`parametros()`), etiquetas de estado, feriados, borradores
+- [x] Predio mínimo para la sucursal de la sesión: `ubicaciones` + contrato `Ubicaciones` (las 5 ubicaciones)
+- [x] Identidad: áreas, permisos, roles, rol_permiso, rol_user, ajustes, user_area_admin, user_ubicacion, registro_actividad
+- [x] `PermisoResolver` cacheado (versión global), middleware `permiso:`, `Gate::before`
+- [x] IDE-01: login (usuario/correo + contraseña + sucursal), throttle, cambiar sucursal, /me, logout, recuperación por correo (cola), Mi cuenta (contraseña, cerrar otras sesiones), turno
+- [x] IDE-03: matriz (ver/guardar), roles (crear/dividir/combinar, fijo, borrar), protegidos, ver precios en Resources, cobertura de rutas
+- [x] IDE-09: parámetros (lectura cacheada + edición con historial), etiquetas editables, borradores con versión
+- [x] Seeders: catálogo (idempotente), parámetros, matriz inicial (una vez), e2e (no productivo)
+- [x] Front: entrar, sucursal, recuperar, Mi cuenta, guard + menú por permiso, panel de matriz, hook de borradores
+
+### Revisión Línea A (2026-12-18)
+- Backend: lint OK, Larastan 0 errores, 245 tests / 3002 assertions en `avalautoparts_testing`.
+- Frontend: typecheck/lint OK, vitest 45, build OK, Playwright 20 (API simulada con `page.route`).
+- Pendiente: E2E contra el backend real; dudas DH-20 y las del boceto del celular (sin sucursal).

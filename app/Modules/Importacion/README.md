@@ -46,7 +46,7 @@ Fuente: §10 del documento, backlog E1-IMP-06 (herramienta), E1-IMP-01/02 (maest
 | `cero4d_transportes` | E1-IMP-02 | **Razón Social**, Cuit, Mail, Teléfono, Dirección, Propio (Sí/No), Id | `Casos\Contracts\RegistroTransportes` |
 | `cero4d_mensajes_tracking` | E1-IMP-02 crit. 3 | **Movimiento**, **Mensaje** | `Avisos\Contracts\RegistroMensajesPreseteados` |
 
-Los Contracts de destino están definidos en Casos y Avisos con un `TODO` para su línea: mientras no estén implementados, el ensayo funciona y la corrida real responde `destino_no_disponible` sin tocar nada. Los nombres de columna son los de los listados del sistema actual (`estructura-sistema.md` §2.6); se ajustan los alias cuando lleguen las exportaciones reales. El submodelo no es un maestro (es texto de cada vehículo) y entra con los casos (E1-IMP-03).
+Los Contracts de destino de Casos tienen un `TODO` para su línea: mientras no estén implementados, el ensayo funciona y la corrida real responde `destino_no_disponible` sin tocar nada. `RegistroMensajesPreseteados` ya lo implementa Avisos: cada mensaje queda como `PlantillaAviso` (correo al tramitador) y no pisa lo editado por el administrador. Los nombres de columna son los de los listados del sistema actual (`estructura-sistema.md` §2.6); se ajustan los alias cuando lleguen las exportaciones reales. El submodelo no es un maestro (es texto de cada vehículo) y entra con los casos (E1-IMP-03).
 
 ### Comandos (hasta que la Línea A habilite permisos y el panel)
 

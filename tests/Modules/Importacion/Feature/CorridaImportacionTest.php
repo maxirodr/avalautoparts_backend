@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Modules\Avisos\Domain\Enums\Canal;
+use App\Modules\Avisos\Domain\Models\PlantillaAviso;
 use App\Modules\Casos\Contracts\RegistroCompanias;
 use App\Modules\Importacion\Application\Actions\ApplyImportacionAction;
 use App\Modules\Importacion\Application\Actions\PrepareImportacionAction;
@@ -162,4 +164,18 @@ it('una corrida ya aplicada no se vuelve a validar aunque se suba el mismo archi
     $otra = preparar(TipoImportacion::Companias, $ruta);
 
     expect($otra->id)->toBe($aplicada->id)->and($otra->estado)->toBe(EstadoImportacion::Aplicada);
+});
+
+it('la grilla de mensajes del tracking se carga como plantillas de Avisos, sin fakes', function (): void {
+    $importacion = aplicar(preparar(TipoImportacion::MensajesTracking, Planillas::csv([
+        ['Movimiento', 'Mensaje'],
+        ['Vehículo retirado', 'Texto ficticio del retiro.'],
+        ['Planilla enviada', 'Texto ficticio de la planilla.'],
+    ])));
+
+    expect($importacion->estado)->toBe(EstadoImportacion::Aplicada)
+        ->and($importacion->filas_ok)->toBe(2)
+        ->and(PlantillaAviso::query()->where('canal', Canal::Email->value)->pluck('cuerpo', 'nombre')->all())
+        ->toBe(['Vehículo retirado' => 'Texto ficticio del retiro.', 'Planilla enviada' => 'Texto ficticio de la planilla.'])
+        ->and(ImportacionFila::query()->where('estado', EstadoFila::Aplicada->value)->pluck('entidad')->unique()->all())->toBe(['plantillas_aviso']);
 });

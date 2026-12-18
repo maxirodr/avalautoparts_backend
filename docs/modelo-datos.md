@@ -676,19 +676,20 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 | `aviso_id` | BIGINT UNSIGNED | NO | FK `avisos` |
 | `user_id` | BIGINT UNSIGNED | SÍ | FK `users` (bandeja interna) |
 | `tramitador_id` | BIGINT UNSIGNED | SÍ | FK `tramitadores` (correo externo) |
+| `compania_id` | BIGINT UNSIGNED | SÍ | Compañía del tramitador al momento del envío: el registro de envíos se consulta por compañía (y por caso, con `avisos.sujeto_uuid`) |
 | `email` | VARCHAR(190) | SÍ | Copia del destino al momento del envío |
 | `canal` | VARCHAR(8) | NO | `sistema` / `email` |
 | `estado` | VARCHAR(10) | NO | `pendiente`, `enviado`, `fallido`, `leido` |
 | `enviado_at`, `leido_at` | DATETIME | SÍ | |
 | `error` | VARCHAR(255) | SÍ | |
 
-**CHECK** `(user_id IS NOT NULL) + (tramitador_id IS NOT NULL) = 1`. UK `(aviso_id, user_id, canal)` y UK `(aviso_id, tramitador_id, canal)`. Índice `(user_id, estado, aviso_id)` — el polling de la bandeja (ADR-006).
+**CHECK** `(user_id IS NOT NULL) + (tramitador_id IS NOT NULL) = 1`. UK `(aviso_id, user_id, canal)` y UK `(aviso_id, tramitador_id, canal)`. Índice `(user_id, estado, aviso_id)` — el polling de la bandeja (ADR-006). Índice `(compania_id, created_at)`. Una persona con correo activado tiene dos filas por aviso: `sistema` (su bandeja: `pendiente` = sin leer → `leido`) y `email` (`pendiente` → `enviado` / `fallido`).
 
 #### `avisos_suscripciones` — a quién le llega cada tipo de aviso interno
 `[E]`, `tipo_aviso` VARCHAR(48), `rol_id` / `user_id` / `permiso_id` (uno solo; **CHECK** que sumen 1), UK por combinación. Cubre "a quién se avisa un intento fuera de horario" (§5.2) y "al mando medio" (D-283).
 
 #### `avisos_preferencias` — correo opcional por persona (§4: arranca activado para quienes indique el cliente)
-`user_id` PK/FK, `recibir_email` TINYINT(1), `tipos_excluidos` JSON NULL, `updated_at`.
+`user_id` PK/FK, `recibir_email` TINYINT(1) (sin fila = no), `updated_at`, `updated_by`. Lo cambia la persona en Mi cuenta o quien tenga `avisos.configurar` (DH-18). No se siembra a nadie: las dos personas que nombra §4 se activan en la configuración inicial.
 
 #### `avisos_tramitadores` — "a quién le llega cada aviso, por compañía, con el detalle de un permiso" (§6.1)
 | Columna | Tipo | Null | Nota |
@@ -699,7 +700,7 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 | `created_by`, `created_at` | | | |
 
 #### `plantillas_aviso` — los textos "ya armados" (§6.1)
-`[E]`, `tipo_aviso` VARCHAR(48), `canal` VARCHAR(8), `asunto` VARCHAR(160), `cuerpo` TEXT (con variables `{rp}`, `{dominio}`…), `activo`. UK `(tipo_aviso, canal)`. Los textos al tramitador **no se piden a mano**: arrancan con la grilla de mensajes predeterminados del "tracking" del Cero4D (un texto por tipo de movimiento, p. ej. "vehículo retirado"), migrada con el resto (§10). Los edita el administrador desde el sistema, con permiso, igual que las palabras de los estados (DN-05).
+`[E]`, `tipo_aviso` VARCHAR(48), `canal` VARCHAR(8), `nombre` VARCHAR(160) (el movimiento como lo ve el cliente), `asunto` VARCHAR(160), `cuerpo` TEXT (con variables `{rp}`, `{dominio}`…), `activo`. UK `(tipo_aviso, canal)`. Los textos al tramitador **no se piden a mano**: arrancan con la grilla de mensajes predeterminados del "tracking" del Cero4D (un texto por tipo de movimiento, p. ej. "vehículo retirado"), migrada con el resto (§10). Los edita el administrador desde el sistema, con permiso, igual que las palabras de los estados (DN-05).
 
 ### 4.4 Casos (dueño: Casos) — §6.1
 
