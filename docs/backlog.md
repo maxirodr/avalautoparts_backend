@@ -1075,6 +1075,8 @@ Razones del orden: Identidad y parámetros primero (todo endpoint necesita la ma
 
 ### 4.2 Estimación contra las 3 semanas
 
+> ✅ **Decisión de Juani (18-dic-2026):** la Entrega 1 se mantiene en **3 semanas**. Lo que no llegue a pulirse se trabaja en el período de **adaptación y mejora** que sigue a la semana 3, sin recortar alcance. Los recortes de 4.4 quedan como referencia, no se aplican.
+
 - **Esfuerzo de la E1:** 74 ítems ≈ **90 días-línea** (18 S, 37 M, 16 L, 3 XL).
 - **Capacidad en 15 días hábiles**, reservando el 20 % para la puerta de staging por módulo, el QC, la capacitación y las correcciones de la prueba:
 
