@@ -32,4 +32,7 @@ return [
         'max_por_ip' => (int) env('RECUPERACION_MAX_POR_IP', 10),
         'ventana_segundos' => (int) env('RECUPERACION_VENTANA_SEGUNDOS', 3600),
     ],
+
+    // Solo entornos no productivos: contraseña de los usuarios <rol>@e2e.test (E2eUsuariosSeeder).
+    'e2e_password' => env('E2E_PASSWORD'),
 ];
