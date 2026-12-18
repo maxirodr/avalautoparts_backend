@@ -33,7 +33,7 @@ Lo que dice el material real sobre las planillas del ente:
 ### 1. Extracción: `pdftotext` de poppler, con coordenadas
 
 - Se usa **poppler-utils** (`pdftotext`), invocado con `Symfony\Component\Process` (argumentos como array, sin shell), timeout de 30 s, en la cola `importacion`.
-- Modo **`-bbox-layout`**: devuelve cada palabra con su página y sus coordenadas. Con eso se arman **filas** (por la coordenada vertical) y **columnas** (por la horizontal), de manera determinística: la tabla a dos columnas deja de depender del orden de lectura, y una descripción que ocupa dos renglones se une con su número por posición. Las varias hojas se procesan en orden de página.
+- Modo **`-bbox`** (implementado así; `-bbox-layout` agrega bloques que no hacen falta): devuelve cada palabra con su página y sus coordenadas. Con eso se arman **filas** (por la coordenada vertical) y **columnas** (por la horizontal), de manera determinística: la tabla a dos columnas deja de depender del orden de lectura, y una descripción que ocupa dos renglones se une con su número por posición. Las varias hojas se procesan en orden de página.
 - Validaciones de entrada (borde, ADR-003): MIME `application/pdf` por contenido, máximo 10 MB, máximo 20 páginas, PDF con texto (si `pdftotext` no devuelve palabras, es un escaneo: se rechaza con "esta planilla es una imagen; subí el PDF que entrega el ente").
 - Puerto `LectorPdf` en el dominio de Tramites; `PopplerLectorPdf` en Infrastructure. El parser trabaja sobre la estructura de palabras con coordenadas, no sobre el binario.
 
