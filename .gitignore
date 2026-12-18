@@ -1,0 +1,38 @@
+# Secretos y configuración local — nunca se commitean
+.env
+.env.backup
+.env.production
+.env.*.local
+/.claude/bug-report.json
+/auth.json
+
+# Copias locales de archivos del cliente (datos reales): NUNCA se commitean
+/referencias-locales/
+
+# Dependencias y artefactos
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/storage/supervisor
+/storage/framework/testing
+.phpunit.result.cache
+/.phpunit.cache
+_ide_helper.php
+.phpactor.json
+
+# Editores y SO
+/.idea
+/.vscode
+/.zed
+/.cursor/
+/.codex
+/.nova
+*.log
+.DS_Store
+Thumbs.db
+Homestead.json
+Homestead.yaml
