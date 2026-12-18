@@ -41,6 +41,7 @@ La plantilla completa es `.env.example` (valores de producción, sin secretos). 
 | `SUPERVISOR_USER` | Usuario que corre los workers | El dueño del código en el servidor. |
 | `SUPERVISOR_PHP_BINARY` | PHP 8.3 del servidor | p. ej. `/usr/bin/php8.3`. |
 | `ERRORS_TOKEN` | Token de `/errors` | Lo instala `/bug-report setup` (tarea del líder). |
+| `POPPLER_BIN_DIR` | Carpeta de `pdftotext` y `pdfinfo` (ADR-009) | **Vacía** en Linux: `apt-get install poppler-utils` los deja en el PATH. Solo se define en Windows (carpeta `Library\bin` de un poppler portable, fuera del repo). |
 
 🔴 Los secretos (`APP_KEY`, `DB_PASSWORD`, `REDIS_PASSWORD`, `RESEND_API_KEY`, `ERRORS_TOKEN`) viven solo en el `.env` del servidor y en el gestor de secretos de NexoSmart. Nunca en el repo, en issues, en logs ni en mensajes.
 
@@ -80,6 +81,10 @@ composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
 # 4. Migraciones (backup previo: §8)
 php artisan migrate --force
 
+# 4b. DatabaseSeeder idempotente: ubicaciones, catálogo de permisos, parámetros, matriz inicial y
+#     catálogo de piezas (no toca lo que administra Aval; sin factories ni Faker, corre con --no-dev)
+php artisan db:seed --force
+
 # 5. Cachés de configuración, rutas y eventos
 php artisan optimize          # config:cache + route:cache + event:cache + view:cache
 
@@ -109,6 +114,8 @@ Notas:
 - [ ] Backup de la base hecho y verificado (tamaño > 0, se puede listar) **antes** de migrar.
 - [ ] Variables nuevas del `.env.example` agregadas al `.env` del servidor.
 - [ ] `php artisan migrate --force` sin errores.
+- [ ] `php artisan db:seed --force` del paso 4b corrido (permisos, parámetros y catálogo de piezas no llegan a producción de otra forma).
+- [ ] `pdftotext -v` responde con el usuario de PHP-FPM y de los workers (lectura de la planilla del ente).
 - [ ] `php artisan optimize` y `php artisan supervisor:sync` sin errores; `supervisorctl status` con todos los programas `RUNNING`.
 - [ ] `php artisan queue:restart` ejecutado.
 - [ ] Verificación con curl:

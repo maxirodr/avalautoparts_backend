@@ -48,6 +48,9 @@ jobs:
           path: ~/.composer/cache/files
           key: composer-${{ hashFiles('composer.lock') }}
 
+      - name: Install poppler-utils (lectura de la planilla del ente, ADR-009)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils
+
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
 

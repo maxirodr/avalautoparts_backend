@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use App\Modules\Identidad\Database\Seeders\CatalogoPermisosSeeder;
 use App\Modules\Identidad\Database\Seeders\MatrizInicialSeeder;
 use App\Modules\Predio\Database\Seeders\UbicacionesInicialesSeeder;
+use App\Modules\Tramites\Database\Seeders\PiezasCatalogoSeeder;
 use Illuminate\Database\Seeder;
 
 /**
@@ -23,6 +24,7 @@ final class DatabaseSeeder extends Seeder
             CatalogoPermisosSeeder::class,
             ConfiguracionDeNegocioSeeder::class,
             MatrizInicialSeeder::class,
+            PiezasCatalogoSeeder::class,
         ]);
     }
 }
