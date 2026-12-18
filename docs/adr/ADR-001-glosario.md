@@ -95,6 +95,9 @@ El cliente habla con palabras propias (RP, oblea, seña, batea, semáforo, corte
 | Aviso | `Aviso` | Dentro del sistema para todos; correo opcional por usuario. | 4, transversal |
 | Registro de actividad | `RegistroActividad` | Quién hizo qué, cuándo y desde dónde. | 5.2 |
 | Horario de acceso | `FranjaAcceso` | Por perfil; fuera de franja no entra y avisa. | 5.2 |
+| Importación (corrida) | `Importacion`, `ImportacionFila` | Un archivo cargado con la herramienta de importación: cada fila validada, cargada o rechazada con su motivo. | 10 |
+| Id del sistema actual | `MapeoLegado` | Qué id nuevo le corresponde a cada id del sistema actual, para que volver a migrar no duplique. | 10 |
+| Mensaje preseteado | `MensajePreseteado` | El texto fijo por movimiento del tracking del sistema actual; arranca como texto de los avisos al tramitador. | 4, 10 |
 
 Lo del circuito del 08 (§6.11) usa las mismas reglas: `Caso` con `TipoCaso::Formulario08`, `TramiteImpositivo`, `ExencionPatentes`, `CuotaPatente`, `Multa`, `Estadia`, `Flota`, `DenunciaVenta`.
 

@@ -1184,6 +1184,12 @@ Columnas **según ADR-008 §1** (este documento no las renombra): una fila por p
 #### `mapeo_legado` — id del Cero4D → id nuevo (re-ejecución segura de la migración)
 `id`, `sistema` VARCHAR(16) (`cero4d`), `entidad_origen` VARCHAR(40), `id_origen` VARCHAR(40), `entidad_destino` VARCHAR(40), `id_destino` BIGINT UNSIGNED, `importacion_id` FK, `created_at`. **UK** `(sistema, entidad_origen, id_origen)`; índice `(entidad_destino, id_destino)`.
 
+**Implementado (E1-IMP-06, Línea E)** — ajustes técnicos respecto de lo de arriba, sin cambio para el cliente:
+- `tipo`: `cero4d_maestros` se separa por planilla (`cero4d_marcas_modelos`, `cero4d_companias`, `cero4d_tramitadores`, `cero4d_transportes`, `cero4d_mensajes_tracking`), porque cada una tiene su forma y su destino.
+- `importaciones`: lleva `uuid` (la usará el panel), `archivo_nombre` y `hoja`. `archivo_id` queda **NULL y sin FK** hasta que exista `archivos` (ADR-007); `ubicacion_id` con FK a `ubicaciones` (Predio).
+- `importaciones_filas`: suma `normalizados` JSON NULL (lo validado que se aplica; `datos` sigue siendo la fila cruda).
+- `estado` de `importaciones`: la corrida por comando pasa `leida` → `validada` / `con_errores` (validada con filas rechazadas, igual aplicable) → `aplicando` → `aplicada` (con `filas_ok` = cargadas y `filas_error` = rechazadas).
+
 ### 4.9 Casos08 — seguimiento (E1), facturación (E3) (dueño: Casos08) — §6.11
 
 Nivel: tablas + columnas clave (el §11 lo arranca en la E1; su detalle fino de pantalla se define en la entrega).
