@@ -17,4 +17,14 @@ interface Ubicaciones
     public function porId(int $id): ?UbicacionResumen;
 
     public function porUuid(string $uuid): ?UbicacionResumen;
+
+    /**
+     * Las ubicaciones activas que hoy cumplen esa función ("¿dónde se desarma?"). Las funciones las edita el cliente.
+     *
+     * @return list<UbicacionResumen>
+     */
+    public function conFuncion(FuncionUbicacion $funcion): array;
+
+    /** @return list<FuncionUbicacion> */
+    public function funciones(int $ubicacionId): array;
 }
