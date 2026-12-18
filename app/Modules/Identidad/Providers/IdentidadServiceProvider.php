@@ -7,6 +7,7 @@ namespace App\Modules\Identidad\Providers;
 use App\Modules\Identidad\Contracts\PermisoResolver;
 use App\Modules\Identidad\Contracts\SucursalDeSesion;
 use App\Modules\Identidad\Events\PermisosCambiados;
+use App\Modules\Identidad\Http\Middleware\AdministraPersonas;
 use App\Modules\Identidad\Http\Middleware\CerrarSesionAlTerminarElTurno;
 use App\Modules\Identidad\Http\Middleware\RequierePermiso;
 use App\Modules\Identidad\Infrastructure\Listeners\InvalidarCacheDePermisos;
@@ -35,6 +36,7 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
     {
         $router = $this->app->make(Router::class);
         $router->aliasMiddleware(Permiso::MIDDLEWARE, RequierePermiso::class);
+        $router->aliasMiddleware(AdministraPersonas::ALIAS, AdministraPersonas::class);
         $router->pushMiddlewareToGroup('api', CerrarSesionAlTerminarElTurno::class);
         // Tiene que correr antes de autenticar (y del throttle, que también resuelve al usuario).
         $this->antesDeAutenticar($router, CerrarSesionAlTerminarElTurno::class);

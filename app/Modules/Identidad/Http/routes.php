@@ -3,10 +3,13 @@
 declare(strict_types=1);
 
 use App\Modules\Identidad\Contracts\IdentidadPermiso;
+use App\Modules\Identidad\Http\Controllers\AreasController;
 use App\Modules\Identidad\Http\Controllers\ContrasenaController;
 use App\Modules\Identidad\Http\Controllers\MatrizController;
 use App\Modules\Identidad\Http\Controllers\MiCuentaController;
+use App\Modules\Identidad\Http\Controllers\PersonasController;
 use App\Modules\Identidad\Http\Controllers\SesionController;
+use App\Modules\Identidad\Http\Middleware\AdministraPersonas;
 use App\Shared\Permisos\Permiso;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +38,24 @@ Route::prefix('identidad')->name('identidad.')->group(function (): void {
             Route::post('roles', [MatrizController::class, 'crearRol'])->name('roles.store');
             Route::patch('roles/{rol:uuid}', [MatrizController::class, 'editarRol'])->name('roles.update');
             Route::delete('roles/{rol:uuid}', [MatrizController::class, 'borrarRol'])->name('roles.destroy');
+        });
+
+        // Usuarios (C.11): el casillero de usuarios, el de administrador general o ser administrador de un área.
+        Route::middleware(AdministraPersonas::ALIAS)->prefix('usuarios')->name('usuarios.')->group(function (): void {
+            Route::get('', [PersonasController::class, 'index'])->name('index');
+            Route::get('resumen', [PersonasController::class, 'resumen'])->name('resumen');
+            Route::get('opciones', [PersonasController::class, 'opciones'])->name('opciones');
+            Route::post('', [PersonasController::class, 'store'])->name('store');
+            Route::get('{persona:uuid}', [PersonasController::class, 'show'])->name('show');
+            Route::patch('{persona:uuid}', [PersonasController::class, 'update'])->name('update');
+            Route::put('{persona:uuid}/roles', [PersonasController::class, 'roles'])->name('roles');
+            Route::put('{persona:uuid}/ajustes/{clave}', [PersonasController::class, 'ajustar'])->where('clave', '[a-z0-9_.]+')->name('ajustes.update');
+            Route::delete('{persona:uuid}/ajustes/{clave}', [PersonasController::class, 'quitarAjuste'])->where('clave', '[a-z0-9_.]+')->name('ajustes.destroy');
+        });
+
+        Route::middleware(Permiso::requiere(IdentidadPermiso::Delegar))->group(function (): void {
+            Route::get('areas', [AreasController::class, 'index'])->name('areas.index');
+            Route::put('areas/{area:uuid}/administradores', [AreasController::class, 'administradores'])->name('areas.administradores');
         });
     });
 });
