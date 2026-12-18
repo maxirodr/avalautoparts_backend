@@ -97,6 +97,9 @@ return [
     |
     */
 
+    // Infra /bug-report: token del endpoint GET /api/errors.
+    'errors_token' => env('ERRORS_TOKEN'),
+
     'cipher' => 'AES-256-CBC',
 
     'key' => env('APP_KEY'),

@@ -54,6 +54,15 @@ return [
 
     'channels' => [
 
+        // Infra /bug-report: errores de servidor con contexto, servidos por GET /api/errors.
+        'errors' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/errors.log'),
+            'level' => 'warning',
+            'days' => 30,
+            'replace_placeholders' => true,
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),

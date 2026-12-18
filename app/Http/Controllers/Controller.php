@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Api\Traits\SafeErrorResponse;
+
 abstract class Controller
 {
-    //
+    use SafeErrorResponse;
 }

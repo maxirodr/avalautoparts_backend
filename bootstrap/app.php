@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\ErrorLogController;
+use App\Http\Controllers\Api\HealthController;
 use App\Shared\Exceptions\ApiExceptionRenderer;
+use App\Shared\Exceptions\ErrorLogReporter;
 use App\Shared\Http\Controllers\RootStatusController;
 use App\Shared\Http\Middleware\RedirectToHttps;
 use App\Shared\Http\Middleware\SecurityHeaders;
@@ -19,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api/v1',
         then: function (): void {
             Route::get('/', RootStatusController::class)->name('root');
+            // Infra /bug-report (contrato fijo: /api/health y /api/errors, fuera de /api/v1 y sin sesión).
+            Route::get('/api/health', [HealthController::class, 'index'])->name('health');
+            Route::get('/api/errors', [ErrorLogController::class, 'index'])->name('errors');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
@@ -31,5 +37,6 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => true);
+        $exceptions->report(new ErrorLogReporter);
         $exceptions->render(new ApiExceptionRenderer);
     })->create();

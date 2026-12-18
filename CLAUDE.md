@@ -106,3 +106,10 @@ Sustantivos del dominio en español del cliente, sin tildes y `ñ → ni` (`Caso
 ## Deploy
 
 Ver `docs/deploy.md` (entornos, variables, pasos, checklist y rollback).
+
+## Infra /bug-report (obligatoria en NexoSmart)
+
+- `GET /api/health` (sin auth; 200 / 503 `degraded`) y `GET /api/errors` (token `ERRORS_TOKEN`, Bearer o `?token=`; 10 intentos fallidos → baneo 24 h). Rutas fuera de `/api/v1` porque el contrato es fijo (`~/.claude/bug-reporting-autofixing/spec/error-endpoint-spec.md`).
+- `App\Shared\Exceptions\ErrorLogReporter` escribe cada error de servidor en el canal diario `errors` (`storage/logs/errors-AAAA-MM-DD.log`); los 4xx del cliente no se registran.
+- 🔴 El input se loguea **redactado** (`config/security.php` → `log_redacted_keys`: CUIT, DNI, dominio, teléfono, motor, chasis, claves…). Un dato personal nuevo en un request → sumar su clave ahí.
+- `.claude/bug-report.json` (gitignored) tiene `production_url` vacío hasta que haya servidor. Antes de cerrar una sesión que tocó backend: `/bug-report` (sync → fix).
