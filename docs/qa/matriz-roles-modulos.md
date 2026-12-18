@@ -1,0 +1,295 @@
+# Matriz módulo × rol — qué roles se corren antes de subir cada módulo a staging
+
+Sale de las historias de `../historias/`: una celda se marca por lo que **las historias de ese rol** hacen en ese módulo. Es la tabla que lee la puerta de staging (prompt de desarrollo §7): **si un rol de la lista de un módulo falla, el módulo no sube**.
+
+- **T** — el rol **trabaja** en el módulo: alguna de sus historias escribe ahí (carga, mueve, confirma, aprueba).
+- **V** — el rol **solo lo ve o lo consume** (lee datos del módulo en sus pantallas).
+- **N** — el rol no usa el módulo, pero tiene una **historia negativa** sobre él (lo que no debe poder hacer). Se corre igual: un cambio en ese módulo puede abrirle algo que no debe ver.
+- vacío — no se corre por ese módulo (salvo las reglas de abajo).
+
+| Módulo | ADM | PRE | BUS | VEN | LOG | FAC | SUP | SIS |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **Casos** | T | T |  | V | T |  | T | V |
+| **Tramites** | T | V |  | T | T | N | T |  |
+| **Predio** | T | T |  |  | T |  | T |  |
+| **Stock** | T | T | T | T | T | T | T |  |
+| **Ordenes** |  | T | T | T | T |  | T |  |
+| **Ventas** | V |  | N | T | N | T | T |  |
+| **Facturacion** | T |  |  | V |  | T | V |  |
+| **Posventa** |  |  |  | T |  | T | T |  |
+| **Libros** | T |  |  |  | V | V |  |  |
+| **Panel** |  |  |  |  |  |  | T |  |
+| **Casos08** | T | V |  | V |  | T | T |  |
+| **Identidad** | V | V | V | V | V | V | V | T |
+| **Avisos** | T | T | T | T | T | T | T | T |
+| **Importacion** | T |  |  |  |  |  | T |  |
+
+Roles: **ADM** Administración · **PRE** Predio (receptor y desarmador) · **BUS** Buscador · **VEN** Vendedor · **LOG** Depósito y logística · **FAC** Facturación · **SUP** Supervisión y dirección · **SIS** Administrador del sistema.
+
+## Reglas que pisan la tabla
+
+1. 🔴 **Un cambio en `Identidad` (usuarios, roles, matriz de permisos, franjas, registro de actividad) obliga a correr los 8 roles completos**, con todas sus historias —incluidas las negativas—. Un permiso mal tildado rompe a cualquiera, y lo que el cliente más pidió es que cada rol vea solo lo suyo.
+2. 🔴 **Un cambio en `Avisos` toca a los 8 roles**: todos reciben avisos dentro del sistema (§4). Se corren de cada rol las historias que listan Avisos y la de entrada ("Entra y ve…").
+3. **Un permiso nuevo en cualquier módulo** (un casillero que se agrega a la matriz) cuenta como cambio en `Identidad`: regla 1.
+4. **Una regla transversal de autorización** (un pedido nuevo que espera aprobación de un superior) obliga a correr el rol que la dispara **y** Supervisión y dirección.
+5. **Al cierre de cada entrega**: corrida completa de las historias de esa entrega de los 8 roles, además del barrido por módulo.
+
+## Por módulo: roles a correr y sus historias
+
+### Casos
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Administración | T | H-ADM-01, H-ADM-02, H-ADM-03, H-ADM-04, H-ADM-05, H-ADM-06, H-ADM-07, H-ADM-08, H-ADM-09, H-ADM-10, H-ADM-12, H-ADM-21, H-ADM-22, H-ADM-25, H-ADM-26, H-ADM-27, H-ADM-32, H-ADM-36 |
+| Predio (receptor y desarmador) | T | H-PRE-02, H-PRE-08, H-PRE-17, H-PRE-18 |
+| Vendedor | V | H-VEN-07, H-VEN-22 |
+| Depósito y logística | T | H-LOG-11, H-LOG-13, H-LOG-14, H-LOG-15, H-LOG-19 |
+| Supervisión y dirección | T | H-SUP-12, H-SUP-22, H-SUP-23 |
+| Administrador del sistema | V | H-SIS-08 |
+
+Entregas en las que aparece: 1, 2, 3.
+
+### Tramites
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Administración | T | H-ADM-02, H-ADM-04, H-ADM-11, H-ADM-12, H-ADM-13, H-ADM-14, H-ADM-15, H-ADM-16, H-ADM-17, H-ADM-18, H-ADM-19, H-ADM-20, H-ADM-23 |
+| Predio (receptor y desarmador) | V | H-PRE-02 |
+| Vendedor | T | H-VEN-02, H-VEN-11, H-VEN-25 |
+| Depósito y logística | T | H-LOG-03, H-LOG-20 |
+| Facturación | N | H-FAC-16 |
+| Supervisión y dirección | T | H-SUP-08, H-SUP-09, H-SUP-23 |
+
+Entregas en las que aparece: 1, 2, 3.
+
+### Predio
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Administración | T | H-ADM-21, H-ADM-24 |
+| Predio (receptor y desarmador) | T | H-PRE-01, H-PRE-02, H-PRE-03, H-PRE-04, H-PRE-05, H-PRE-06, H-PRE-07, H-PRE-08, H-PRE-09, H-PRE-10, H-PRE-11 |
+| Depósito y logística | T | H-LOG-07, H-LOG-11, H-LOG-12, H-LOG-13, H-LOG-14, H-LOG-16, H-LOG-17 |
+| Supervisión y dirección | T | H-SUP-04, H-SUP-05, H-SUP-06 |
+
+Entregas en las que aparece: 1, 2.
+
+### Stock
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Administración | T | H-ADM-04, H-ADM-14, H-ADM-18, H-ADM-23, H-ADM-24, H-ADM-26, H-ADM-32 |
+| Predio (receptor y desarmador) | T | H-PRE-05, H-PRE-06, H-PRE-11, H-PRE-13, H-PRE-14, H-PRE-16, H-PRE-18 |
+| Buscador | T | H-BUS-04, H-BUS-05, H-BUS-06, H-BUS-07, H-BUS-09 |
+| Vendedor | T | H-VEN-02, H-VEN-03, H-VEN-04, H-VEN-05, H-VEN-08, H-VEN-10, H-VEN-12, H-VEN-13, H-VEN-14, H-VEN-15, H-VEN-18, H-VEN-21 |
+| Depósito y logística | T | H-LOG-01, H-LOG-02, H-LOG-03, H-LOG-04, H-LOG-05, H-LOG-06, H-LOG-07, H-LOG-08, H-LOG-09, H-LOG-10, H-LOG-14, H-LOG-15, H-LOG-16, H-LOG-17, H-LOG-18, H-LOG-20 |
+| Facturación | T | H-FAC-08, H-FAC-10, H-FAC-14, H-FAC-17 |
+| Supervisión y dirección | T | H-SUP-01, H-SUP-10, H-SUP-11, H-SUP-17, H-SUP-19 |
+
+Entregas en las que aparece: 1, 2, 3.
+
+### Ordenes
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Predio (receptor y desarmador) | T | H-PRE-11, H-PRE-12, H-PRE-13, H-PRE-14, H-PRE-15, H-PRE-16, H-PRE-17 |
+| Buscador | T | H-BUS-01, H-BUS-02, H-BUS-03, H-BUS-04, H-BUS-05, H-BUS-08, H-BUS-09 |
+| Vendedor | T | H-VEN-01, H-VEN-05, H-VEN-06, H-VEN-07, H-VEN-08, H-VEN-09, H-VEN-10, H-VEN-14, H-VEN-15, H-VEN-16, H-VEN-20, H-VEN-24, H-VEN-25 |
+| Depósito y logística | T | H-LOG-02, H-LOG-12, H-LOG-13, H-LOG-14, H-LOG-20 |
+| Supervisión y dirección | T | H-SUP-01, H-SUP-02, H-SUP-07, H-SUP-08, H-SUP-10, H-SUP-14, H-SUP-15, H-SUP-17, H-SUP-22 |
+
+Entregas en las que aparece: 1, 2, 3.
+
+### Ventas
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Administración | V | H-ADM-33 |
+| Buscador | N | H-BUS-08 |
+| Vendedor | T | H-VEN-01, H-VEN-03, H-VEN-12, H-VEN-13, H-VEN-14, H-VEN-15, H-VEN-16, H-VEN-17, H-VEN-18, H-VEN-19, H-VEN-22, H-VEN-23, H-VEN-24, H-VEN-25 |
+| Depósito y logística | N | H-LOG-18, H-LOG-20 |
+| Facturación | T | H-FAC-01, H-FAC-02, H-FAC-06, H-FAC-12 |
+| Supervisión y dirección | T | H-SUP-01, H-SUP-02, H-SUP-03, H-SUP-09, H-SUP-15, H-SUP-16, H-SUP-20 |
+
+Entregas en las que aparece: 1, 2, 3.
+
+### Facturacion
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Administración | T | H-ADM-31, H-ADM-32, H-ADM-33, H-ADM-34, H-ADM-35 |
+| Vendedor | V | H-VEN-19, H-VEN-20, H-VEN-21, H-VEN-26 |
+| Facturación | T | H-FAC-01, H-FAC-02, H-FAC-03, H-FAC-04, H-FAC-05, H-FAC-06, H-FAC-07, H-FAC-08, H-FAC-09, H-FAC-10, H-FAC-11, H-FAC-12, H-FAC-13, H-FAC-14, H-FAC-15, H-FAC-16, H-FAC-17, H-FAC-18, H-FAC-19 |
+| Supervisión y dirección | V | H-SUP-21 |
+
+Entregas en las que aparece: 1, 3.
+
+### Posventa
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Vendedor | T | H-VEN-20, H-VEN-21 |
+| Facturación | T | H-FAC-08, H-FAC-09, H-FAC-10 |
+| Supervisión y dirección | T | H-SUP-13, H-SUP-18 |
+
+Entregas en las que aparece: 3.
+
+### Libros
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Administración | T | H-ADM-32, H-ADM-35 |
+| Depósito y logística | V | H-LOG-08 |
+| Facturación | V | H-FAC-03 |
+
+Entregas en las que aparece: 2, 3.
+
+### Panel
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Supervisión y dirección | T | H-SUP-01, H-SUP-02, H-SUP-03, H-SUP-16, H-SUP-17, H-SUP-26 |
+
+Entregas en las que aparece: 2, 3.
+
+### Casos08
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Administración | T | H-ADM-27, H-ADM-28, H-ADM-29, H-ADM-30, H-ADM-31 |
+| Predio (receptor y desarmador) | V | H-PRE-09 |
+| Vendedor | V | H-VEN-22 |
+| Facturación | T | H-FAC-15 |
+| Supervisión y dirección | T | H-SUP-23 |
+
+Entregas en las que aparece: 1, 3.
+
+### Identidad
+
+**Regla 1: se corren los 8 roles.** Historias que lo tocan directamente:
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Administración | V | H-ADM-01, H-ADM-36, H-ADM-37 |
+| Predio (receptor y desarmador) | V | H-PRE-01, H-PRE-15, H-PRE-18 |
+| Buscador | V | H-BUS-01, H-BUS-08 |
+| Vendedor | V | H-VEN-01, H-VEN-23, H-VEN-26 |
+| Depósito y logística | V | H-LOG-01, H-LOG-18, H-LOG-19 |
+| Facturación | V | H-FAC-01, H-FAC-18, H-FAC-19 |
+| Supervisión y dirección | V | H-SUP-01, H-SUP-24, H-SUP-25, H-SUP-26 |
+| Administrador del sistema | T | H-SIS-01, H-SIS-02, H-SIS-03, H-SIS-04, H-SIS-05, H-SIS-06, H-SIS-07, H-SIS-08, H-SIS-09, H-SIS-10, H-SIS-11, H-SIS-12, H-SIS-13 |
+
+Entregas en las que aparece: 1, 2, 3.
+
+### Avisos
+
+**Regla 2: se corren los 8 roles.** Historias que lo tocan directamente:
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Administración | T | H-ADM-01, H-ADM-05, H-ADM-10, H-ADM-15, H-ADM-16, H-ADM-18, H-ADM-19, H-ADM-20, H-ADM-21, H-ADM-22, H-ADM-25, H-ADM-28, H-ADM-30, H-ADM-31 |
+| Predio (receptor y desarmador) | T | H-PRE-01, H-PRE-08, H-PRE-14 |
+| Buscador | T | H-BUS-01, H-BUS-02, H-BUS-03, H-BUS-06 |
+| Vendedor | T | H-VEN-01, H-VEN-06, H-VEN-07, H-VEN-10, H-VEN-11 |
+| Depósito y logística | T | H-LOG-01, H-LOG-09, H-LOG-12, H-LOG-16 |
+| Facturación | T | H-FAC-01, H-FAC-07 |
+| Supervisión y dirección | T | H-SUP-01, H-SUP-06, H-SUP-07, H-SUP-08, H-SUP-09, H-SUP-10, H-SUP-11, H-SUP-12, H-SUP-13, H-SUP-14, H-SUP-15, H-SUP-20 |
+| Administrador del sistema | T | H-SIS-01, H-SIS-06, H-SIS-09, H-SIS-10, H-SIS-13 |
+
+Entregas en las que aparece: 1, 2, 3.
+
+### Importacion
+
+| Rol | Marca | Historias |
+|---|:-:|---|
+| Administración | T | H-ADM-24 |
+| Supervisión y dirección | T | H-SUP-20 |
+
+Entregas en las que aparece: 1, 3.
+
+## Catálogo de permisos propuesto (arranque de la matriz editable)
+
+Sale de las historias **positivas**: qué rol de arranque tiene cada casillero el primer día. Es una **propuesta** (§5.2: "nosotros proponemos la primera matriz… y ustedes la corrigen"); los casilleros sin historia que lo use (por ejemplo, `stock.ver_precios` para supervisión) se completan en la configuración inicial con el cliente.
+
+| Permiso | Roles de arranque | Historias |
+|---|---|---|
+| `avisos.configurar` | SIS | H-SIS-09 |
+| `casos.anular` | ADM | H-ADM-22 |
+| `casos.autorizar_anulacion` | SUP | H-SUP-12 |
+| `casos.companias` | ADM | H-ADM-10 |
+| `casos.crear` | ADM | H-ADM-02, H-ADM-03, H-ADM-04, H-ADM-21 |
+| `casos.documentos` | ADM | H-ADM-07, H-ADM-26 |
+| `casos.editar` | ADM | H-ADM-09 |
+| `casos.logistica` | LOG | H-LOG-13 |
+| `casos.mandar_desarmar` | LOG | H-LOG-14 |
+| `casos.marcar_complicado` | SUP | H-SUP-22 |
+| `casos.pagos` | ADM | H-ADM-08, H-ADM-25 |
+| `casos.trasladar` | ADM | H-ADM-05, H-ADM-06 |
+| `casos.ver` | ADM | H-ADM-01 |
+| `casos08.decidir_desarme` | SUP | H-SUP-23 |
+| `casos08.gestionar` | ADM | H-ADM-27, H-ADM-28, H-ADM-29, H-ADM-30, H-ADM-31 |
+| `facturacion.cierre_caja` | FAC | H-FAC-13 |
+| `facturacion.cobrar` | FAC | H-FAC-01, H-FAC-02 |
+| `facturacion.conciliar` | ADM | H-ADM-33 |
+| `facturacion.cuenta_corriente` | FAC | H-FAC-11 |
+| `facturacion.emitir` | FAC | H-FAC-03, H-FAC-04, H-FAC-05, H-FAC-07, H-FAC-14, H-FAC-15 |
+| `facturacion.gastos` | ADM | H-ADM-34 |
+| `facturacion.nota_credito` | FAC | H-FAC-10 |
+| `facturacion.pendientes` | FAC | H-FAC-06 |
+| `facturacion.razones_sociales` | ADM | H-ADM-35 |
+| `facturacion.remito` | FAC | H-FAC-08 |
+| `facturacion.ver_cierres` | SUP | H-SUP-21 |
+| `facturacion.ver_otras_sucursales` | FAC | H-FAC-12 |
+| `identidad.delegar` | SIS | H-SIS-05 |
+| `identidad.franjas` | SIS | H-SIS-06 |
+| `identidad.permisos_protegidos` | SIS | H-SIS-08 |
+| `identidad.roles` | SIS | H-SIS-03 |
+| `identidad.usuarios` | SIS | H-SIS-01, H-SIS-02, H-SIS-04 |
+| `identidad.ver_actividad` | SUP, SIS | H-SUP-24, H-SIS-07 |
+| `importacion.ejecutar` | ADM | H-ADM-24 |
+| `libros.imprimir` | ADM | H-ADM-32 |
+| `ordenes.autorizar_prioridad` | SUP | H-SUP-07 |
+| `ordenes.consultar` | VEN | H-VEN-06 |
+| `ordenes.crear` | VEN | H-VEN-07, H-VEN-08, H-VEN-09 |
+| `ordenes.mover_vehiculo` | LOG | H-LOG-12 |
+| `ordenes.reasignar` | SUP | H-SUP-14 |
+| `ordenes.rechazar` | PRE | H-PRE-14 |
+| `ordenes.responder_consulta` | BUS | H-BUS-02, H-BUS-03 |
+| `ordenes.trabajar` | PRE, BUS | H-PRE-11, H-PRE-12, H-PRE-13, H-BUS-01, H-BUS-04 |
+| `ordenes.ver_propias` | VEN | H-VEN-10 |
+| `panel.ver` | SUP | H-SUP-01, H-SUP-02, H-SUP-03 |
+| `posventa.autorizar_devolucion` | SUP | H-SUP-13 |
+| `posventa.conformidad` | FAC | H-FAC-09 |
+| `posventa.reclamar` | VEN | H-VEN-20, H-VEN-21 |
+| `posventa.revisar` | SUP | H-SUP-18 |
+| `predio.cambiar_ubicacion` | PRE, LOG | H-PRE-04, H-LOG-11, H-LOG-17 |
+| `predio.configurar` | SUP | H-SUP-05 |
+| `predio.planificar` | SUP | H-SUP-04, H-SUP-06 |
+| `predio.recibir` | PRE | H-PRE-01, H-PRE-02, H-PRE-05, H-PRE-06, H-PRE-07, H-PRE-08, H-PRE-09, H-PRE-10 |
+| `predio.ubicar` | PRE | H-PRE-03 |
+| `stock.aprobar_ajuste` | SUP | H-SUP-10 |
+| `stock.autorizar_compactacion` | SUP | H-SUP-11 |
+| `stock.compactar` | LOG, SUP | H-LOG-15, H-LOG-16, H-SUP-17 |
+| `stock.confirmar_pieza` | BUS | H-BUS-05, H-BUS-07 |
+| `stock.consultar` | VEN | H-VEN-01, H-VEN-02, H-VEN-04, H-VEN-05 |
+| `stock.deposito` | LOG | H-LOG-01, H-LOG-02, H-LOG-04, H-LOG-05, H-LOG-06, H-LOG-07 |
+| `stock.mover` | LOG | H-LOG-08 |
+| `stock.pegar_oblea` | LOG | H-LOG-03 |
+| `stock.recibir_movimiento` | LOG | H-LOG-09 |
+| `stock.registrar_faltante` | BUS, LOG | H-BUS-06, H-LOG-10 |
+| `stock.resolver_faltante` | SUP | H-SUP-19 |
+| `stock.ver_precios` | VEN | H-VEN-03 |
+| `tramites.autorizar_excepcion` | SUP | H-SUP-08 |
+| `tramites.catalogo` | ADM | H-ADM-23 |
+| `tramites.finalizar` | ADM | H-ADM-18, H-ADM-19, H-ADM-20 |
+| `tramites.gestionar` | ADM | H-ADM-11, H-ADM-12, H-ADM-13, H-ADM-15 |
+| `tramites.importar` | ADM | H-ADM-14 |
+| `tramites.obleas` | ADM | H-ADM-16, H-ADM-17 |
+| `tramites.pedir_urgente` | VEN | H-VEN-11 |
+| `ventas.autorizar_senia` | SUP | H-SUP-09 |
+| `ventas.crear` | VEN | H-VEN-13, H-VEN-16, H-VEN-17, H-VEN-18, H-VEN-19, H-VEN-22 |
+| `ventas.modificar_precios` | SUP | H-SUP-20 |
+| `ventas.pedir_senia` | VEN | H-VEN-14, H-VEN-15 |
+| `ventas.registrar_consulta` | VEN | H-VEN-12 |
+| `ventas.supervisar_senias` | SUP | H-SUP-15, H-SUP-16 |
+
+Permisos que **ningún** rol de arranque tiene por defecto y se prueban en negativo: ver las historias marcadas *(negativa de permiso)* en cada archivo de rol.
