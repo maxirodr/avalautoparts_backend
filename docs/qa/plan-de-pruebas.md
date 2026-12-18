@@ -108,6 +108,23 @@ Grupo `material-real`, excluido de CI. Lee de `AVAL_MATERIAL_REAL_DIR` (copias l
 
 ## 4. 🔴 La puerta de staging: los roles en paralelo, resuelta
 
+### 4.0 Base implementada: `npm run e2e:real`
+
+> **Implementado en el front** (`npm run e2e:real`; detalle en `avalautoparts_frontend/docs/e2e-real.md`). Un runner es un sufijo (`E2E_SUFFIX=ven`).
+>
+> **La base.** El runner crea `avalautoparts_e2e_<sufijo>` con `CREATE DATABASE IF NOT EXISTS` y nunca hace DROP. Antes de migrar verifica cuatro cosas: que Laravel resuelva esa base, que `APP_ENV` no sea production, que la config no esté cacheada y que `storage_path()` sea el del runner. Recién ahí corre `migrate:fresh --seed --seeder=E2eBaseSeeder`.
+>
+> **El aislamiento.** Va por variables del proceso PHP, sin tocar `.env`, porque Laravel carga `.env` inmutable: `DB_DATABASE`, `SESSION_COOKIE`, `SANCTUM_STATEFUL_DOMAINS`, `CACHE_STORE/LIMITER=database`, `QUEUE_CONNECTION=sync`, `MAIL_MAILER=log`, `LARAVEL_STORAGE_PATH` y `E2E_PASSWORD` (al azar en cada corrida si no viene).
+>
+> **Cómo se sirve.** El backend se levanta con `php -d variables_order=EGPCS -S`, no con `artisan serve`. El front se sirve con `vite preview` en `<sufijo>.e2e.localhost`, con un build propio con `--base` (por defecto `/aval/`), y hace proxy de `/api` y `/sanctum` al backend del runner.
+>
+> **En paralelo.** Varios roles a la vez son varios `npm run e2e:real` con sufijos distintos. Los puertos de §4.2 se pueden fijar con `E2E_BACKEND_PORT` y `E2E_FRONT_PORT`.
+>
+> **Verificado en Laravel 13 y PHP 8.3 en Windows**, con tres correcciones a lo que dice este plan:
+> - `LARAVEL_STORAGE_PATH` solo se lee de `$_ENV` o `$_SERVER`, y tiene que ser una ruta absoluta. Por eso no sirve `artisan serve`: sin `--no-reload`, saca las variables que no están en su lista de paso.
+> - `PHP_CLI_SERVER_WORKERS` no funciona en Windows. Dentro de cada runner los tests van en serie; el paralelo es entre runners.
+> - El plan B de worktrees no hizo falta. El `e2e:reset` de §4.3 (migrar y vaciar las tablas) sigue pendiente; hoy el runner usa `migrate:fresh`.
+
 ### 4.1 Decisión: una instancia del backend por runner (no la base elegida por cabecera)
 
 **Se levanta una instancia completa del backend por rol**: su proceso web, su worker de colas, su `.env.e2e.<rol>` generado, su base, su Redis, su carpeta `storage/` y su host. **Se descarta** la opción de una sola instancia que elige la base por una cabecera HTTP, por dos motivos:
