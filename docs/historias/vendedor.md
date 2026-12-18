@@ -23,7 +23,7 @@
 | H-VEN-11 | Pide a administración un trámite urgente | 1 | `tramites.pedir_urgente` | pack |
 | H-VEN-12 | Deja anotada la consulta del cliente | 3 | `ventas.registrar_consulta` | pack |
 | H-VEN-13 | Arma la venta y da de alta al cliente sin salir | 3 | `ventas.crear` | pack |
-| H-VEN-14 | Pide la seña y la pieza queda reservada | 3 | `ventas.pedir_senia` | pack |
+| H-VEN-14 | Pide la seña y la pieza queda reservada cuando la caja la cobra | 3 | `ventas.pedir_senia` | pack |
 | H-VEN-15 | Seña una pieza a confirmar sin trabarse | 3 | `ventas.pedir_senia` | del documento v2.1, sin paso en el pack |
 | H-VEN-16 | Deja un renglón sujeto a consulta | 3 | `ventas.crear` | del documento v2.1, sin paso en el pack |
 | H-VEN-17 | Ve el aviso de otra gestión abierta con el mismo cliente | 3 | `ventas.crear` | del documento v2.1, sin paso en el pack |
@@ -31,11 +31,13 @@
 | H-VEN-19 | La manda a cobrar y ve el estado del cobro | 3 | `ventas.crear` | pack |
 | H-VEN-20 | Carga un reclamo y decide si entra | 3 | `posventa.reclamar` | pack |
 | H-VEN-21 | Registra una devolución o un cambio sin reclamo previo | 3 | `posventa.reclamar` | del documento v2.1, sin paso en el pack |
-| H-VEN-22 | Vende un vehículo entero | 3 | `ventas.crear` | del documento v2.1, sin paso en el pack |
+| H-VEN-22 | ~~Vende un vehículo entero~~ — **movida a H-ADM-38** | — | — | — |
 | H-VEN-23 | NO modifica la lista de precios | 3 | `¬ ventas.modificar_precios` | negativa de permiso |
 | H-VEN-24 | NO pasa el límite de "cliente esperando" ni se sale de la política de seña sin autorización | 2 | `¬ ordenes.autorizar_prioridad · ¬ ventas.autorizar_senia` | negativa de permiso |
 | H-VEN-25 | NO seña ni manda a desarmar con el trámite sin finalizar sin autorización | 2 | `¬ tramites.autorizar_excepcion` | negativa de permiso |
 | H-VEN-26 | NO cobra ni emite comprobantes | 3 | `¬ facturacion.cobrar` | negativa de permiso |
+| H-VEN-27 | Pide el precio de una pieza sin precio | 3 | `ventas.crear` | del documento v2.1, sin paso en el pack |
+| H-VEN-28 | NO vende un vehículo entero | 3 | `¬ ventas.vehiculo_entero` | negativa de permiso |
 
 ## H-VEN-01 · Entra y ve "Mi día"
 
@@ -193,17 +195,17 @@
 - **Permiso que exige:** `ventas.crear`
 - **Fuente:** pack Vendedor paso 3
 
-## H-VEN-14 · Pide la seña y la pieza queda reservada
+## H-VEN-14 · Pide la seña y la pieza queda reservada cuando la caja la cobra
 
 - **Rol:** Vendedor
-- **Historia:** Como Vendedor quiero pedir la seña según la política para que la pieza quede reservada a nombre del cliente y la orden salga marcada.
+- **Historia:** Como Vendedor quiero pedir la seña según la política para que, cobrada por la caja, la pieza quede reservada a nombre del cliente y la orden salga marcada.
 - **Pantalla:** C.6 · Seña y reserva
 - **Botón / acción:** Pedir seña
-- **Criterio de aceptación (§6.6):** La regla va por producto (por debajo del umbral se paga completo; por encima, seña fija o porcentaje); reserva de 15 días corridos; los demás vendedores la ven reservada con quién y desde cuándo; la orden de desarme queda marcada como señada.
+- **Criterio de aceptación (§6.6):** La regla va por producto (por debajo del umbral se paga completo; por encima, seña fija o porcentaje). Mientras está solo pedida, el vendedor la ve "pedida" y la pieza no se reserva. La seña queda tomada cuando la caja la cobra: desde ahí corre la reserva de 15 días corridos, los demás vendedores la ven reservada con quién y desde cuándo, y la orden de desarme queda marcada como señada; con transferencia queda pendiente de acreditar hasta que administración la confirma.
 - **Módulos que toca:** Ventas, Ordenes, Stock
 - **Entrega:** 3
 - **Permiso que exige:** `ventas.pedir_senia`
-- **Fuente:** pack Vendedor paso 3
+- **Fuente:** pack Vendedor paso 3 · §6.6 · D-104 · D-293 · dudas.md DN-16
 
 ## H-VEN-15 · Seña una pieza a confirmar sin trabarse — *(del documento v2.1, sin paso en el pack)*
 
@@ -289,17 +291,10 @@
 - **Permiso que exige:** `posventa.reclamar`
 - **Fuente:** §6.8
 
-## H-VEN-22 · Vende un vehículo entero — *(del documento v2.1, sin paso en el pack)*
+## H-VEN-22 · ~~Vende un vehículo entero~~ — movida a H-ADM-38
 
-- **Rol:** Vendedor
-- **Historia:** Como Vendedor quiero armar la venta con el vehículo como renglón para que salga con su comprobante, su remito y, si se fía, su cuenta corriente.
-- **Pantalla:** C.6 · Nueva venta
-- **Botón / acción:** Agregar vehículo como renglón
-- **Criterio de aceptación (§6.1 · 6.7):** Se registra como cualquier otra venta: marca, modelo, año, dominio y certificado de baja cuando corresponde; comprobante ARCA, remito de entrega y cuenta corriente con el plazo pactado.
-- **Módulos que toca:** Ventas, Casos08 (lee), Casos (lee)
-- **Entrega:** 3
-- **Permiso que exige:** `ventas.crear`
-- **Fuente:** §6.1 · D-303 (quién vende el 08: duda)
+- **Movida:** La venta del vehículo entero la arma Administración (lleva el circuito del 08 y su facturación aparte del desarmadero), con el permiso propio `ventas.vehiculo_entero`; el vendedor de mostrador no lo tiene de arranque (negativa en H-VEN-28). El id H-VEN-22 queda reservado y no se reutiliza; la historia vigente es H-ADM-38.
+- **Fuente:** §6.1 · D-303 · dudas.md DH-04
 
 ## H-VEN-23 · NO modifica la lista de precios — *(negativa de permiso)*
 
@@ -348,3 +343,27 @@
 - **Entrega:** 3
 - **Permiso que exige:** `¬ facturacion.cobrar`
 - **Fuente:** §5.1 · pack matriz
+
+## H-VEN-27 · Pide el precio de una pieza sin precio — *(del documento v2.1, sin paso en el pack)*
+
+- **Rol:** Vendedor
+- **Historia:** Como Vendedor quiero pedir desde la venta el precio de una pieza que no tiene precio en la lista, con modelo, versión y año para cotizarla sin llamar por teléfono y que quede cargada para la próxima.
+- **Pantalla:** C.6 · Nueva venta (renglón sin precio)
+- **Botón / acción:** Pedir precio
+- **Criterio de aceptación (§6.6):** "El sistema ofrece el camino que hoy usan —consultar a quienes manejan la lista— y deja el precio cargado para la próxima." El pedido le llega a quien tiene el permiso de modificar precios; el vendedor no carga el precio y, cuando lo cargan, el renglón lo toma.
+- **Módulos que toca:** Ventas, Avisos
+- **Entrega:** 3
+- **Permiso que exige:** `ventas.crear`
+- **Fuente:** §6.6 · dudas.md DH-14
+
+## H-VEN-28 · NO vende un vehículo entero — *(negativa de permiso)*
+
+- **Rol:** Vendedor
+- **Historia:** Como Vendedor quiero que no me aparezca la venta de un vehículo entero para que la arme Administración, que lleva ese circuito aparte.
+- **Pantalla:** C.6 · Nueva venta · Circuito del 08 (URL directa)
+- **Botón / acción:** Vender vehículo entero (no visible / prohibido)
+- **Criterio de aceptación (§6.1 · 6.11 · 5.2):** La venta del vehículo entero exige su propio permiso, que de arranque tiene Administración y no el vendedor de mostrador: el botón no aparece y la API responde prohibido, aunque el vendedor sí pueda armar ventas de piezas.
+- **Módulos que toca:** Ventas, Identidad
+- **Entrega:** 3
+- **Permiso que exige:** `¬ ventas.vehiculo_entero`
+- **Fuente:** §5.2 · §6.11 · dudas.md DH-04

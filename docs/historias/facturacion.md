@@ -48,11 +48,11 @@
 - **Historia:** Como Facturación quiero cobrar la seña, el saldo o el total con uno o varios medios, cada uno con su importe para que quede la condición de pago de la operación.
 - **Pantalla:** C.7 · Cobro y facturación
 - **Botón / acción:** Cobrar
-- **Criterio de aceptación (§6.7 · 6.6):** Contado, transferencia, tarjetas, cheques, cuenta corriente, Mercado Pago y pagaré; con plazo, vencimiento y recargo de tarjeta calculado; la seña se cobra con su comprobante y queda a cuenta del cliente.
+- **Criterio de aceptación (§6.7 · 6.6):** Contado, transferencia, tarjetas, cheques, cuenta corriente, Mercado Pago y pagaré; con plazo, vencimiento y recargo de tarjeta calculado; la seña se cobra con su comprobante y queda a cuenta del cliente. Al cobrarla la seña queda tomada: la pieza se reserva 15 días y la orden de desarme se marca señada; si es por transferencia queda pendiente de acreditar hasta que administración la confirma.
 - **Módulos que toca:** Facturacion, Ventas
 - **Entrega:** 3
 - **Permiso que exige:** `facturacion.cobrar`
-- **Fuente:** pack Facturación paso 2 · §6.7 v2.0
+- **Fuente:** pack Facturación paso 2 · §6.7 v2.0 · D-104 · D-293 · dudas.md DN-16
 
 ## H-FAC-03 · Emite el comprobante con el RP en el código
 
@@ -72,11 +72,11 @@
 - **Historia:** Como Facturación quiero que el sistema me avise antes de emitir si el comprobante no cubre lo que la forma de pago deja documentado para no depender de que alguien lo tenga presente.
 - **Pantalla:** C.7 · Cobro y facturación
 - **Botón / acción:** Emitir comprobante
-- **Criterio de aceptación (§6.7):** "El comprobante cubre al menos lo que la forma de pago deja documentado": el sistema lo controla y avisa antes de emitir; qué se factura sigue siendo decisión de la empresa.
+- **Criterio de aceptación (§6.7):** "El comprobante cubre al menos lo que la forma de pago deja documentado": el sistema lo controla y avisa antes de emitir, sin bloquear. Si el total del comprobante es menor que lo cobrado con medios documentados (menos lo ya facturado de esa venta), muestra la diferencia y pide confirmarla; queda registrado quién confirmó, cuándo y por cuánto. Sin confirmación no se emite. Qué se factura sigue siendo decisión de la empresa.
 - **Módulos que toca:** Facturacion
 - **Entrega:** 3
 - **Permiso que exige:** `facturacion.emitir`
-- **Fuente:** §6.7
+- **Fuente:** §6.7 · D-274 · D-282 · dudas.md DN-14
 
 ## H-FAC-05 · Registra el concepto de lo que no va al comprobante — *(del documento v2.1, sin paso en el pack)*
 

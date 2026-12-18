@@ -33,7 +33,7 @@
 | H-ADM-21 | Completa un vehículo "por identificar" | 1 | `casos.crear` | pack |
 | H-ADM-22 | Anula un caso | 1 | `casos.anular` | pack |
 | H-ADM-23 | Administra el catálogo de piezas que se piden | 1 | `tramites.catalogo` | del documento v2.1, sin paso en el pack |
-| H-ADM-24 | Carga las planillas de hoy con la herramienta de importación | 1 | `importacion.ejecutar` | del documento v2.1, sin paso en el pack |
+| H-ADM-24 | ~~Carga las planillas de hoy con la herramienta de importación~~ — **movida a H-SIS-15, H-SIS-16, H-SIS-17** | — | — | — |
 | H-ADM-25 | Recibe el reclamo automático de facturas de compra | 1 | `casos.pagos` | del documento v2.1, sin paso en el pack |
 | H-ADM-26 | Carga la constancia de compactación | 2 | `casos.documentos` | del documento v2.1, sin paso en el pack |
 | H-ADM-27 | Da de alta un 08 con sus datos de entrada | 1 | `casos08.gestionar` | del documento v2.1, sin paso en el pack |
@@ -42,11 +42,12 @@
 | H-ADM-30 | Sigue la exención de patentes del 08 | 1 | `casos08.gestionar` | del documento v2.1, sin paso en el pack |
 | H-ADM-31 | Lleva estadía, flota, cuotas y multas del 08 | 1 | `casos08.gestionar` | del documento v2.1, sin paso en el pack |
 | H-ADM-32 | Imprime los libros del ente | 3 | `libros.imprimir` | pack |
-| H-ADM-33 | Confirma las acreditaciones del banco | 3 | `facturacion.conciliar` | del documento v2.1, sin paso en el pack |
+| H-ADM-33 | Sube el extracto y confirma las acreditaciones | 3 | `facturacion.conciliar` | del documento v2.1, sin paso en el pack |
 | H-ADM-34 | Registra los gastos generales | 3 | `facturacion.gastos` | del documento v2.1, sin paso en el pack |
 | H-ADM-35 | Da de alta otra razón social con sus puntos de venta | 3 | `facturacion.razones_sociales` | del documento v2.1, sin paso en el pack |
-| H-ADM-36 | NO puede marcar ni levantar un Caso Complicado | 1 | `¬ casos.marcar_complicado` | negativa de permiso |
+| H-ADM-36 | NO puede marcar ni levantar un Caso Complicado | 1 | `¬ casos.marcar_complicado · ¬ casos.levantar_complicado` | negativa de permiso |
 | H-ADM-37 | NO puede tocar el panel de permisos | 1 | `¬ identidad.roles` | negativa de permiso |
+| H-ADM-38 | Vende un vehículo entero | 3 | `ventas.vehiculo_entero` | del documento v2.1, sin paso en el pack |
 
 ## H-ADM-01 · Entra y ve la bandeja de casos
 
@@ -270,7 +271,7 @@
 - **Historia:** Como Administración quiero subir el listado del día del ente en una sola operación para que las fechas de fin de trámite y la alarma de los 365 días queden cargadas solas.
 - **Pantalla:** C.2 · Bandeja del trámite
 - **Botón / acción:** Subir listado del día
-- **Criterio de aceptación (§6.3):** Una sola operación por día; si no se pudiera obtener como listado, la fecha se carga caso por caso con la misma alarma. El sistema avisa antes de que venzan los 365 días.
+- **Criterio de aceptación (§6.3):** Una sola operación por día; si no se pudiera obtener como listado, la fecha se carga caso por caso con la misma alarma. El sistema avisa antes de que venzan los 365 días; la anticipación es configurable y arranca con un primer aviso a los 90 días y un segundo a los 30 (§8).
 - **Módulos que toca:** Tramites, Avisos
 - **Entrega:** 1
 - **Permiso que exige:** `tramites.finalizar`
@@ -324,17 +325,10 @@
 - **Permiso que exige:** `tramites.catalogo`
 - **Fuente:** §6.3
 
-## H-ADM-24 · Carga las planillas de hoy con la herramienta de importación — *(del documento v2.1, sin paso en el pack)*
+## H-ADM-24 · ~~Carga las planillas de hoy con la herramienta de importación~~ — movida a H-SIS-15, H-SIS-16, H-SIS-17
 
-- **Rol:** Administración
-- **Historia:** Como Administración quiero subir el Excel de posiciones de vehículos por sector (y, con la Entrega 2, la planilla del buscador) para no cargar a mano lo que ya tienen en planillas.
-- **Pantalla:** Herramienta de importación (§10, sin boceto en el Anexo C)
-- **Botón / acción:** Subir Excel · procesar predio por predio
-- **Criterio de aceptación (§10 · 11):** Se sube el Excel y el sistema lo procesa, predio por predio.
-- **Módulos que toca:** Importacion, Predio, Stock
-- **Entrega:** 1
-- **Permiso que exige:** `importacion.ejecutar`
-- **Fuente:** §10 (quién la corre: duda)
+- **Movida:** La importación no va al rol Administración completo: la tiene el Administrador del sistema y se suma como ajuste puntual a la persona designada por Aval para migrar; además se partió en tres, una por planilla y entrega (posiciones E1, planilla del buscador E2, lista de precios E3). El id H-ADM-24 queda reservado y no se reutiliza; la historia vigente es H-SIS-15, H-SIS-16, H-SIS-17.
+- **Fuente:** §10 · D-080 · dudas.md DH-01
 
 ## H-ADM-25 · Recibe el reclamo automático de facturas de compra — *(del documento v2.1, sin paso en el pack)*
 
@@ -354,11 +348,11 @@
 - **Historia:** Como Administración quiero cargar la constancia de compactación del vehículo para que el caso pase al histórico si no queda nada abierto.
 - **Pantalla:** C.1 · Documentos
 - **Botón / acción:** Subir constancia de compactación
-- **Criterio de aceptación (§6.4):** Al cargarse la constancia el caso pasa al histórico, salvo que quede algo abierto (impago, factura sin cargar, trámite sin finalizar): sigue a la vista hasta cerrarse.
+- **Criterio de aceptación (§6.4):** La constancia es un documento más del caso. Al cargarse el caso pasa al histórico, salvo que quede algo abierto (impago, factura sin cargar, trámite sin finalizar): sigue a la vista hasta cerrarse. El orden entre la marca de compactar, la constancia y la venta de chatarra se define en la entrega (§8).
 - **Módulos que toca:** Casos, Stock (lee)
 - **Entrega:** 2
 - **Permiso que exige:** `casos.documentos`
-- **Fuente:** §6.4 (quién la carga: duda)
+- **Fuente:** §5.1 · §6.1 · §6.4 · §8 · P-145
 
 ## H-ADM-27 · Da de alta un 08 con sus datos de entrada — *(del documento v2.1, sin paso en el pack)*
 
@@ -432,7 +426,7 @@
 - **Permiso que exige:** `libros.imprimir`
 - **Fuente:** pack Administración paso 6
 
-## H-ADM-33 · Confirma las acreditaciones del banco — *(del documento v2.1, sin paso en el pack)*
+## H-ADM-33 · Sube el extracto y confirma las acreditaciones — *(del documento v2.1, sin paso en el pack)*
 
 - **Rol:** Administración
 - **Historia:** Como Administración quiero subir el extracto, revisar lo que el sistema cruzó y asignar a mano lo que no reconoció para saber qué transferencia corresponde a cada venta.
@@ -442,7 +436,7 @@
 - **Módulos que toca:** Facturacion, Ventas (lee)
 - **Entrega:** 3
 - **Permiso que exige:** `facturacion.conciliar`
-- **Fuente:** §6.7 · D-303 (quién sube el extracto: duda)
+- **Fuente:** §6.7 · D-297 · D-303 · minuta 15/16-sep
 
 ## H-ADM-34 · Registra los gastos generales — *(del documento v2.1, sin paso en el pack)*
 
@@ -454,7 +448,7 @@
 - **Módulos que toca:** Facturacion
 - **Entrega:** 3
 - **Permiso que exige:** `facturacion.gastos`
-- **Fuente:** §6.7 · D-303 (rol: duda)
+- **Fuente:** §5.1 (Administración cubre Compras) · §6.7 · D-298 ("modulo para compras") · D-303
 
 ## H-ADM-35 · Da de alta otra razón social con sus puntos de venta — *(del documento v2.1, sin paso en el pack)*
 
@@ -466,7 +460,7 @@
 - **Módulos que toca:** Facturacion, Libros (lee)
 - **Entrega:** 3
 - **Permiso que exige:** `facturacion.razones_sociales`
-- **Fuente:** §6.7 · D-303 (rol: duda)
+- **Fuente:** §5.1 · §6.7 · D-299 · D-303
 
 ## H-ADM-36 · NO puede marcar ni levantar un Caso Complicado — *(negativa de permiso)*
 
@@ -474,11 +468,11 @@
 - **Historia:** Como Administración quiero que el botón de Caso Complicado no me aparezca si no tengo ese permiso para que ese bloqueo lo maneje solo quien tiene el permiso protegido.
 - **Pantalla:** C.1 · Ficha del caso
 - **Botón / acción:** Marcar Caso Complicado (no visible / rechazado por la API)
-- **Criterio de aceptación (§5.2 · 6.1):** Marcar un vehículo como Caso Complicado es un permiso que hoy tiene una sola persona y queda como permiso protegido. Sin él: el botón no aparece y la API responde prohibido.
+- **Criterio de aceptación (§5.2 · 6.1):** Poner y levantar la marca de Caso Complicado son dos permisos protegidos; hoy los tiene una sola persona. Sin ellos: ni "Marcar" ni "Levantar la marca" aparecen y la API responde prohibido a las dos acciones.
 - **Módulos que toca:** Casos, Identidad
 - **Entrega:** 1
-- **Permiso que exige:** `¬ casos.marcar_complicado`
-- **Fuente:** §5.2
+- **Permiso que exige:** `¬ casos.marcar_complicado · ¬ casos.levantar_complicado`
+- **Fuente:** §5.2 · §8 · dudas.md DH-16
 
 ## H-ADM-37 · NO puede tocar el panel de permisos — *(negativa de permiso)*
 
@@ -491,3 +485,15 @@
 - **Entrega:** 1
 - **Permiso que exige:** `¬ identidad.roles`
 - **Fuente:** §5.1 · pack matriz
+
+## H-ADM-38 · Vende un vehículo entero — *(del documento v2.1, sin paso en el pack)*
+
+- **Rol:** Administración
+- **Historia:** Como Administración quiero armar la venta de un vehículo entero con el vehículo como renglón para que salga con su comprobante, su remito y, si se fía, su cuenta corriente, aparte del mostrador de piezas.
+- **Pantalla:** Circuito del 08 (§6.11, sin boceto) → C.6 · Nueva venta (renglón vehículo)
+- **Botón / acción:** Vender vehículo entero
+- **Criterio de aceptación (§6.1 · 6.7 · 6.11):** Se registra como cualquier otra venta: marca, modelo, año, dominio y certificado de baja cuando corresponde; el comprobante sale por el circuito normal de facturación, con remito de entrega y cuenta corriente con el plazo pactado. La facturación, la cuenta corriente y los cobros de vehículos se llevan aparte de los del desarmadero. Exige su propio permiso: no abre el resto de la venta del mostrador.
+- **Módulos que toca:** Ventas, Facturacion (lee), Casos08 (lee), Casos (lee)
+- **Entrega:** 3
+- **Permiso que exige:** `ventas.vehiculo_entero`
+- **Fuente:** §6.1 · §6.11 · D-291 · D-303 · minuta 15/16-sep (vehículos aparte del desarmadero) · minuta 15-oct · pack adm.ojo · dudas.md DH-04 (antes H-VEN-22)

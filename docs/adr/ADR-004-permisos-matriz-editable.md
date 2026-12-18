@@ -2,7 +2,7 @@
 
 - **Estado:** propuesto (Sprint 0, 18-dic-2026) — pendiente de aprobación de Juani.
 - **Rol que lo firma:** CTO / Arquitecto (revisa Seguridad).
-- **Fuentes:** documento del sistema v2.1 §5.1, §5.2, §6.4 ("ver los precios es un permiso"), §6.7 (cajero por sucursal), §9 (acceso externo de solo consulta, contemplado en el modelo); prompt §3 ("nada de roles escritos en el código", "Policy / Gate alimentado por la matriz"); `docs/arquitectura.md` §6.
+- **Fuentes:** documento del sistema v2.1 §5.1, §5.2, §6.4 ("ver los precios es un permiso"), §6.7 (cajero por sucursal), §9 (acceso externo de solo consulta, contemplado en el modelo); §8 (quién levanta Caso Complicado); D-136 (varios roles: se suman); dudas resueltas en `docs/dudas.md`; prompt §3 ("nada de roles escritos en el código", "Policy / Gate alimentado por la matriz"); `docs/arquitectura.md` §6.
 
 ## Contexto
 
@@ -46,6 +46,14 @@ Terminaríamos con spatie + cinco extensiones + overrides de su cache. El modelo
 | `user_area_admin` | quién administra qué área (el admin general es un permiso: `identidad.administrar_todo`) |
 | `user_ubicacion` | sucursal(es) / predio(s) de la persona, para el alcance |
 
+**Permisos del catálogo que ya están decididos** (además de los `modulo.accion` de cada historia):
+
+| Clave | Protegido | Titular de arranque | Por qué un casillero propio |
+|---|---|---|---|
+| `ventas.vehiculo_entero` | no | Administración (Entrega 3) | La venta del vehículo entero de un 08 la arma Administración, que lleva esa facturación, cuenta corriente y cobros aparte del desarmadero. Con un casillero propio no hace falta abrirle todo `ventas.crear` del mostrador; el vendedor de mostrador no lo tiene de arranque |
+| `casos.marcar_complicado` | **sí** | la dirección (como en su sistema actual) | Poner la marca de Caso Complicado (§5.2) |
+| `casos.levantar_complicado` | **sí** | el mismo titular que la pone | Quién la levanta es §8 ("hoy solo está definido quién la pone"); con dos casilleros, ajustarlo es tildar, no programar |
+
 Los **8 roles de arranque** y su matriz inicial salen del pack por rol y se cargan con un **seeder de datos iniciales** que corre una sola vez (no en cada deploy): a partir de ahí son del cliente. 🔴 **Ningún `if ($user->hasRole('Vendedor'))` en el código**: el código pregunta **permisos**, nunca roles.
 
 ### 3. Permiso efectivo
@@ -54,7 +62,7 @@ Los **8 roles de arranque** y su matriz inicial salen del pack por rol y se carg
 efectivos(user) = ( ⋃ permisos de sus roles  ∪  ajustes "concede" )  −  ajustes "quita"
 ```
 
-- Los roles **se suman** (requisito 3). El ajuste **"quita" gana** sobre cualquier rol: es la única forma de restar sin crear un rol para una persona (requisito 4).
+- Los roles **se suman** (requisito 3). El ajuste personal **"quita" gana** sobre cualquier rol y se aplica último: el documento pide "sumar **o quitar** un acceso concreto a una persona sin tener que crear un rol nuevo solo para ella" (§5.2); si el rol ganara, "quitar" no tendría efecto (requisito 4).
 - Si la persona tiene un rol `externo`, se le quitan además todos los permisos `protegido` y los de administración, aunque otro rol se los dé.
 - Un rol `solo_lectura` no puede tener permisos `escritura` (lo valida la Action que edita el rol). El perfil de solo lectura de arranque es ese rol con todos los permisos `lectura` (requisito 8).
 
@@ -83,14 +91,14 @@ Los IDs públicos son UUIDv7 (no adivinables), pero **la seguridad no depende de
 
 ### 6. Permiso protegido "Caso Complicado"
 
-- `casos.marcar_complicado` (y su par `casos.levantar_complicado`, que el documento deja a definir en §8) tienen `protegido = true`.
+- Son **dos casilleros protegidos** (`protegido = true`): `casos.marcar_complicado` y `casos.levantar_complicado`. De arranque los tiene el mismo titular (hoy, la dirección), como en su sistema actual; quién pone y quién levanta lo termina de definir Aval (§8), tildando.
 - Solo el **admin general** los concede o quita (a un rol o a una persona). No aparecen en el panel de los admins de área.
 - **Transferir** = conceder a otra persona y quitar a la anterior, en una sola operación con registro de actividad. El cliente lo hace solo, sin llamarnos.
 
 ### 7. Horario de acceso
 
 - `roles.franja_acceso`: `null` = cualquier horario, o una lista de franjas por día de semana (`lun-vie 08:00–18:00`), en `America/Argentina/Buenos_Aires`, contemplando `feriados`.
-- **Con varios roles se toma la unión** (si alguno de sus roles lo deja entrar ahora, entra), igual que los permisos — 🟡 requiere OK de Juani (ver Consecuencias).
+- **Con varios roles se toma la unión** (si alguno de sus roles lo deja entrar ahora, entra). Está cerrado por el documento: con varios roles "los permisos se suman: lo que un rol no le permite y el otro sí, queda permitido" y "los roles no se pisan entre sí" (§5.2, D-136); el horario es un atributo más del perfil. Las franjas concretas de cada rol son §8.
 - Se chequea **al iniciar sesión** y **en cada request** (middleware `franja.acceso`, contra la cache). Fuera de franja: login rechazado (403 `fuera_de_horario`) o, si la sesión ya estaba abierta, se cierra en la próxima request.
 - **Se avisa solo cuando se rompe la restricción** (§5.2): evento `IntentoFueraDeHorario` → Avisos, a los destinatarios configurados, **uno por persona por franja** (dedupe), para no llenar de avisos. Todo lo demás queda en el registro de actividad.
 
@@ -127,4 +135,4 @@ Los IDs públicos son UUIDv7 (no adivinables), pero **la seguridad no depende de
 - El cliente reorganiza puestos sin programador: crea roles, tilda, ajusta personas, delega por área.
 - Todo endpoint nuevo exige: una clave de permiso en el catálogo de su módulo, su Policy de objeto y sus tres tests (permitido, denegado, IDOR). Es parte de la Definition of Done.
 - Un cambio de permisos se refleja en segundos para todos.
-- 🟡 **Requiere OK de Juani:** la unión de franjas con varios roles (punto 7). El documento dice "horario de acceso **por perfil**" y no dice qué pasa con dos perfiles; la propuesta es la unión, coherente con "los permisos se suman". Si Juani prefiere la más restrictiva, cambia una línea del resolver y su test.
+- La franja horaria con varios roles es la unión (punto 7), igual que los permisos; lo cierra §5.2 (D-136). Tests: `test_franja_con_varios_roles_es_la_union`, `test_ajuste_personal_quitar_gana_sobre_el_rol`.

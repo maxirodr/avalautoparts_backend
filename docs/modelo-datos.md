@@ -4,7 +4,7 @@
 - **Rol que lo firma:** DBA / modelado de datos.
 - **Contrato:** documento del sistema v2.1 (`C:\NexoSmart\Projects\avalautoparts\docs\sdr\sdr-final.md`). Las secciones se citan como §X.Y.
 - **Se alinea con:** ADR-001 (glosario), ADR-002 (monolito modular: cada tabla tiene **un** módulo dueño, FKs entre módulos **sí**, con `RESTRICT`), ADR-003 (transacciones, `lockForUpdate`, idempotencia), ADR-004 (permisos: tablas propias, sin spatie), ADR-005 (facturación por la API de Cuonti, `external_ref`), ADR-006 (outbox del celular, `borradores`), ADR-007 (`archivos`), ADR-008 (`mostrador_piezas`), ADR-009 (`NumeroOblea`, planilla del ente), `docs/arquitectura.md` (§5 invariantes, §7 parámetros, §8 dinero en centavos y UTC).
-- **Fuentes de datos reales consultadas:** `estructura-sistema.md` (Cero4D), `analisis-entregables-2026-08-25.md`, `analisis-anexo-04d.md`, `analisis-planillas-dnrpa.md`, `analisis-fotos-obleas.md`, `como-funciona-aval.md`, decisiones D-016, D-033, D-107, D-112, D-276→D-281→D-288→D-307, D-282, D-283, D-286, D-304, D-309.
+- **Fuentes de datos reales consultadas:** `estructura-sistema.md` (Cero4D), `analisis-entregables-2026-08-25.md`, `analisis-anexo-04d.md`, `analisis-planillas-dnrpa.md`, `analisis-fotos-obleas.md`, `como-funciona-aval.md`, decisiones D-016, D-033, D-107, D-112, D-276→D-281→D-288→D-307, D-282, D-283, D-286, D-304, D-309; para las dudas resueltas (`docs/dudas.md`): D-033, D-098, D-136, D-186, D-189, D-195, D-246, D-277.
 - 🔴 **Todos los ejemplos de este documento son inventados** (dominio `ZZ999ZZ`, oblea `AB00000001`, RP `99001`). Ningún dato real del cliente.
 
 ---
@@ -27,7 +27,7 @@
 14. Auditoría
 15. Consultas pesadas
 16. Migración Cero4D → modelo nuevo
-17. Dudas del modelo
+17. Dudas del modelo (resueltas: `docs/dudas.md`)
 18. Conteo de tablas
 
 ---
@@ -160,7 +160,8 @@ erDiagram
     tramites ||--o{ obleas : "emitidas / asignadas"
     obleas ||--o{ obleas_historial : historia
     tramite_piezas |o--o| piezas : "se vuelve stock"
-    obleas |o--o| piezas : "UNIQUE pieza_id, inmutable"
+    obleas |o--o| piezas : "una vigente por pieza, inmutable"
+    obleas |o--o| obleas : "provisoria reemplazada por definitiva"
 
     tramites {
         bigint id PK
@@ -173,12 +174,16 @@ erDiagram
     }
     obleas {
         bigint id PK
-        varchar numero UK "canónico ADR-009"
-        varchar numero_leido "grafía leída"
+        varchar numero "forma con ceros, para mostrar"
+        varchar numero_sin_ceros UK "identidad de la oblea (D-186)"
+        varchar numero_leido "número extraído, como vino"
+        varchar codigo_escaneado "contenido crudo del QR"
         varchar formato
         varchar tipo "historica provisoria definitiva"
         varchar estado
-        bigint pieza_id UK "inmutable"
+        bigint pieza_id FK "inmutable"
+        bigint reemplazada_por_id FK "self, misma pieza"
+        bigint pieza_vigente_id UK "generada"
     }
 ```
 
@@ -186,6 +191,7 @@ erDiagram
 
 ```mermaid
 erDiagram
+    ubicaciones ||--o{ ubicaciones_funciones : "vende, desarma, guarda..."
     ubicaciones ||--o{ zonas : "predio"
     zonas ||--o{ sectores : "con tope"
     casos ||--o{ recepciones : "llegada"
@@ -219,8 +225,7 @@ erDiagram
 
 ```mermaid
 erDiagram
-    ubicaciones ||--o{ ubicaciones_funciones : "vende, desarma, guarda..."
-    ubicaciones ||--o{ estanterias : "depósito de autopartes"
+    ubicaciones ||--o{ estanterias : "depósito de autopartes (ubicaciones es de Predio)"
     casos ||--o{ estructuras_vehiculo : "partido: chasis y cabina"
     vehiculos ||--o{ estructuras_vehiculo : "FK compuesta (caso_id, tipo_vehiculo)"
     casos ||--o{ piezas : origen
@@ -238,7 +243,7 @@ erDiagram
 
     piezas {
         bigint id PK
-        bigint caso_id FK
+        bigint caso_id FK "NULL solo migrada legada"
         int rp "copia inmutable"
         bigint pieza_catalogo_id FK
         tinyint con_documentacion
@@ -499,7 +504,7 @@ UK `(maquina, valor)`.
 | `propietario_modulo`, `propietario_tipo`, `propietario_uuid` | VARCHAR(20), VARCHAR(40), CHAR(36) | NO | El módulo dueño autoriza el acceso; índice `(propietario_tipo, propietario_uuid)`. UK `(propietario_tipo, propietario_uuid, sha256)`: la misma foto dos veces devuelve la existente |
 | `subido_por` | BIGINT UNSIGNED | SÍ | FK `users` |
 | `thumbnail_ruta` | VARCHAR(255) | SÍ | 400 px, generado en cola |
-| `derivado_de_id` | BIGINT UNSIGNED | SÍ | FK `archivos`: la versión 3×2 apunta a la original (solo si se aprueba la Duda 19; ADR-007 no guarda la original) |
+| `derivado_de_id` | BIGINT UNSIGNED | SÍ | FK `archivos`: la versión 3×2 apunta a la original. La original se guarda para volver a encuadrar y se purga a los `fotos.original_dias` días (DM-19) |
 
 #### `idempotency_keys` — middleware `Idempotency-Key` (ADR-003 §5)
 | Columna | Tipo | Null | Nota |
@@ -532,7 +537,7 @@ UK `(user_id, key)`. Índice `(expires_at)`.
 | `payload` | JSON | NO | Lo cargado hasta ahora (nombres de ADR-006 §5) |
 | `version` | INT UNSIGNED | NO | Concurrencia optimista entre pestañas |
 
-Índice `(user_id, tipo, updated_at)`. Solo para lo que todavía no es entidad (alta del caso, recepción en curso); la venta y la consulta del cliente se guardan como lo que son, en estado borrador (ADR-006 §5). Un borrador **no consume RP** (§7.1). Se borran físicamente al confirmarse (no son historia).
+Índice `(user_id, tipo, updated_at)`. Solo para lo que todavía no es entidad (alta del caso, recepción en curso); la venta y la consulta del cliente se guardan como lo que son, en estado borrador (ADR-006 §5). Un borrador **no consume RP** (§7.1, DM-04): el `payload` del alta guarda `rp_propuesto` **solo para mostrar**, y `secuencias` se consume recién en la transacción que confirma el alta (D-033: correlativo, no se repite nunca). Se borran físicamente al confirmarse (no son historia).
 
 ### 4.2 Identidad (dueño: Identidad) — §5, ADR-004
 
@@ -613,7 +618,7 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 `user_id`, `area_id` (PK compuesta, FKs RESTRICT), `created_by`, `created_at`. El admin general es el permiso `identidad.administrar_todo`.
 
 #### `user_ubicacion` — sucursal(es) / predio(s) de la persona (alcance de caja y de órdenes)
-`user_id`, `ubicacion_id` (PK compuesta; FK a `ubicaciones`, dueño Stock), `principal` TINYINT(1), `created_at`.
+`user_id`, `ubicacion_id` (PK compuesta; FK a `ubicaciones`, dueño Predio), `principal` TINYINT(1), `created_at`.
 
 #### `registro_actividad` `[append-only]` — quién, qué, cuándo, desde dónde (§5.2)
 | Columna | Tipo | Null | Nota |
@@ -691,7 +696,7 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 | `created_by`, `created_at` | | | |
 
 #### `plantillas_aviso` — los textos "ya armados" (§6.1)
-`[E]`, `tipo_aviso` VARCHAR(48), `canal` VARCHAR(8), `asunto` VARCHAR(160), `cuerpo` TEXT (con variables `{rp}`, `{dominio}`…), `activo`. UK `(tipo_aviso, canal)`.
+`[E]`, `tipo_aviso` VARCHAR(48), `canal` VARCHAR(8), `asunto` VARCHAR(160), `cuerpo` TEXT (con variables `{rp}`, `{dominio}`…), `activo`. UK `(tipo_aviso, canal)`. Los textos al tramitador **no se piden a mano**: arrancan con la grilla de mensajes predeterminados del "tracking" del Cero4D (un texto por tipo de movimiento, p. ej. "vehículo retirado"), migrada con el resto (§10). Los edita el administrador desde el sistema, con permiso, igual que las palabras de los estados (DN-05).
 
 ### 4.4 Casos (dueño: Casos) — §6.1
 
@@ -707,15 +712,15 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 | `combustibles` | `id`, `nombre` VARCHAR(20) | UK `nombre` | Nafta, Diesel (GNC es un flag aparte) |
 | `colores` | `id`, `nombre` VARCHAR(30) | UK | 21 |
 | `provincias` | `id`, `nombre` VARCHAR(60), `codigo` CHAR(1) | UK | 24 |
-| `cotizaciones_dolar` | `id`, `fecha` DATE, `fuente` VARCHAR(40), `compra` / `venta` DECIMAL(12,4), `promedio` DECIMAL(12,4) **generada** `(compra+venta)/2` STORED, `obtenida_at` | UK `(fecha, fuente)` | §6.1: la del día del pago, promedio compra/venta, la toma sola |
+| `cotizaciones_dolar` | `id`, `fecha` DATE, `fuente` VARCHAR(40), `compra` / `venta` DECIMAL(12,4), `promedio` DECIMAL(12,4) **generada** `(compra+venta)/2` STORED, `obtenida_at` | UK `(fecha, fuente)` | §6.1: la del día del pago, promedio compra/venta, la toma sola. `fuente` = `banco_nacion` (directa o por un servicio que devuelva el mismo valor), `manual` o `migracion`. Nunca se inventa un valor (DN-02) |
 
 #### `casos` — el expediente del vehículo; lleva el RP (§6.1)
 | Columna | Tipo | Null | Nota |
 |---|---|---|---|
 | `[E]` | | | |
-| `rp` | INT UNSIGNED | SÍ | **UK** `uk_casos_rp`. NULL **solo** en `por_identificar` (CHECK). **Inmutable** una vez asignado (trigger, §7.1) |
+| `rp` | INT UNSIGNED | SÍ | **UK** `uk_casos_rp`. NULL **solo** en `por_identificar` (CHECK): el RP se asigna cuando administración completa el alta, nunca al llegar el vehículo (D-033, §6.2; DM-03/DM-20). **Inmutable** una vez asignado (trigger, §7.1) |
 | `tipo_caso` | VARCHAR(16) | SÍ | `baja_04d`, `ipv`, `baja_04c`, `baja_04cam`, `formulario_08`. NULL solo en `por_identificar` |
-| `variante_08` | VARCHAR(32) | SÍ | `recupero_robo`, `pago_diferencia`, `pago_diferencia_facturado` |
+| `variante_08` | VARCHAR(32) | SÍ | `recupero_robo`, `pago_diferencia`. "Pago por diferencia **facturado**" no es variante: se deriva de `casos_08.lleva_factura = 1` (§6.11, DM-10) |
 | `estado` | VARCHAR(20) | NO | `por_identificar`, `activo`, `historico`, `anulado` (máquina en `CasoEstado`) |
 | `estado_desde_at` | DATETIME | NO | Para "cuánto lleva así" sin leer el historial |
 | `fecha_alta` | DATE | SÍ | Fecha de la asignación |
@@ -725,7 +730,8 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 | `clasificacion_normativa` | VARCHAR(16) | NO | `art_20_bis` (la única que usan, D-138) |
 | `costo` | BIGINT | SÍ | Centavos ARS |
 | `costo_usd` | BIGINT | SÍ | Centavos USD (08 y costos en dólares) |
-| `cotizacion_id` | BIGINT UNSIGNED | SÍ | FK `cotizaciones_dolar` |
+| `cotizacion_id` | BIGINT UNSIGNED | SÍ | FK `cotizaciones_dolar`. NULL con `costo_usd` cargado = "cotización pendiente" (la fuente no respondió) |
+| `cotizacion_origen` | VARCHAR(20) | SÍ | `automatica` (la del día del pago), `dia_habil_anterior` (ese día no hubo cotización publicada: se toma la del último hábil anterior, marcada), `manual` (cargada a mano, marcada). **CHECK** `cotizacion_id IS NULL OR cotizacion_origen IS NOT NULL` (DN-02) |
 | `fecha_pago_unidad` | DATE | SÍ | |
 | `estado_pago` | VARCHAR(12) | NO | `se_adeuda`, `para_pagar`, `pagado` (§6.1) |
 | `complicado` | TINYINT(1) | NO | Caso Complicado: bloquea el desarme (§6.1) |
@@ -820,7 +826,7 @@ UK `(caso_id, parte)`; UK `(tipo, numero_formulario)` (NULLs no chocan).
 | `[E]` | | | |
 | `caso_id` | BIGINT UNSIGNED | NO | FK |
 | `archivo_id` | BIGINT UNSIGNED | NO | Versión 3×2 liviana |
-| `archivo_original_id` | BIGINT UNSIGNED | SÍ | Para volver a encuadrar |
+| `archivo_original_id` | BIGINT UNSIGNED | SÍ | Para volver a encuadrar. Se purga a los `fotos.original_dias` días (parámetro, inicial 30, DM-19); después queda NULL |
 | `origen` | VARCHAR(12) | NO | `alta`, `recepcion`, `posterior` |
 | `recepcion_id` | BIGINT UNSIGNED | SÍ | FK `recepciones` (Predio) |
 | `orden` | SMALLINT UNSIGNED | NO | Sin tope (§6.1) |
@@ -892,6 +898,7 @@ UK `(compania_id, tipo_comprobante, numero)`.
 | `stockeable_no_recuperable` | TINYINT(1) | NO | La "lista corta" de §6.2 |
 | `estructura_sugerida` | VARCHAR(8) | SÍ | `cabina` / `chasis`: propuesta al partir el vehículo (frente, techo, parantes, zócalos — D-288) |
 | `activo` | TINYINT(1) | NO | Si se pide hoy (las 111) — espejo de la vigencia abierta |
+| `rubro` | VARCHAR(40) | SÍ | La pestaña de la lista de precios (motores, cajas, carrocería…). **Solo agrupa e importa**: no es clave del precio (DM-15) |
 
 Índice `(origen, activo)`. **Nunca se borra** una pieza del catálogo con stock: la FK de `piezas` lo impide.
 
@@ -964,37 +971,56 @@ UK `(tramite_id, pieza_catalogo_id)`. **CHECK** `exige_numero_grabado = 0 OR rec
 | Columna | Tipo | Null | Nota |
 |---|---|---|---|
 | `[E]` | | | |
-| `numero` | VARCHAR(16) | NO | **UK** `uk_obleas_numero`. Canónico según ADR-009 (sin separadores, **con** sus ceros) (§9) |
-| `numero_sin_ceros` | VARCHAR(16) | NO | **Generada STORED** (`TRIM(LEADING '0' FROM numero)`), índice **no único** `idx_obleas_sin_ceros`: encuentra el "RUDAC" que la factura escribe sin ceros (§9.2) |
-| `numero_leido` | VARCHAR(40) | NO | La grafía tal como se leyó (escáner, planilla, migración) — nombre de ADR-009 |
+| `numero` | VARCHAR(16) | NO | Forma normalizada **con** sus ceros (ADR-009: sin separadores ni prefijos), para mostrar e imprimir. **No única**; índice `idx_obleas_numero` (§9) |
+| `numero_sin_ceros` | VARCHAR(16) | NO | **Generada STORED** (`TRIM(LEADING '0' FROM numero)`). **UK** `uk_obleas_identidad`: es la **identidad** de la oblea. La histórica de 8 dígitos, la etiqueta de 10 y el "RUDAC" de ~7 de la factura son el mismo número con distinta cantidad de ceros, y el ente consulta la oblea sin ceros (D-186, DM-01). En `nueva` (`AB00000001`) es igual al número; tiene letras, así que no choca con las numéricas (§9.2) |
+| `numero_leido` | VARCHAR(40) | NO | El número tal como se leyó (escáner, planilla, migración). En el QR, el número `AA`+8 **extraído** del contenido escaneado — nombre de ADR-009 |
+| `codigo_escaneado` | VARCHAR(512) | SÍ | Contenido **crudo** del QR o del código de barras, para auditoría: el QR de las nuevas trae datos del vehículo (de qué vehículo salió, color, patente), no solo el número (D-195, DM-21) |
 | `formato` | VARCHAR(20) | NO | `historica` (8 díg.), `etiqueta_04d` (10 díg.), `nueva` (2 letras + 8). Extensible por Strategy `FormatoOblea` (ADR-009), sin `ALTER` |
 | `tipo` | VARCHAR(12) | NO | `historica`, `provisoria`, `definitiva` |
 | `origen` | VARCHAR(20) | NO | `emitida_por_baja` (04D), `stock_propio` (IPV), `migracion` |
-| `estado` | VARCHAR(12) | NO | `comprada`, `llegada`, `disponible`, `emitida`, `asignada`, `dada_de_baja`, `denunciada` |
+| `estado` | VARCHAR(12) | NO | `comprada`, `llegada`, `disponible`, `emitida`, `asignada`, `reemplazada`, `dada_de_baja`, `denunciada` |
 | `compra_obleas_id` | BIGINT UNSIGNED | SÍ | FK |
 | `tramite_id` | BIGINT UNSIGNED | SÍ | FK: la baja en la que se usó |
-| `pieza_id` | BIGINT UNSIGNED | SÍ | **UK** `uk_obleas_pieza`; FK `piezas`. **Inmutable** una vez asignada (trigger) |
+| `pieza_id` | BIGINT UNSIGNED | SÍ | FK `piezas`, índice. **Inmutable** una vez asignada (trigger): la oblea nunca pasa a otra pieza (D-304) |
+| `reemplazada_por_id` | BIGINT UNSIGNED | SÍ | FK self: la provisoria apunta a la definitiva que se sumó **a la misma pieza** (DM-02). **FK compuesta** `(reemplazada_por_id, pieza_id) → obleas(id, pieza_id)`: la que reemplaza es de la misma pieza. Solo pasa de NULL a un valor (trigger) |
+| `pieza_vigente_id` | BIGINT UNSIGNED | SÍ | **Generada STORED** `IF(reemplazada_por_id IS NULL, pieza_id, NULL)`, **UK** `uk_obleas_pieza_vigente`: una sola oblea vigente por pieza |
 | `asignada_at`, `asignada_por` | DATETIME, BIGINT | SÍ | |
 | `pegada_at`, `pegada_por` | DATETIME, BIGINT | SÍ | El depósito la pega (§6.4) |
-| `perdida_at` | DATETIME | SÍ | Perdida después de asignada (§6.3) |
+| `perdida_at` | DATETIME | SÍ | Perdida después de asignada (§6.3): la pieza queda en el vehículo, solo para venta directa; valor inicial §8: no va a estantería y, si no se vende, se destruye al compactar (D-108, parámetro `stock.oblea_perdida.permite_estanteria`, DM-17) |
 | `baja_motivo` | VARCHAR(255) | SÍ | |
 | `denuncia_archivo_id` | BIGINT UNSIGNED | SÍ | FK `archivos` |
 
-**UK** `(id, pieza_id)` (destino de FKs compuestas, §7.2). **CHECK** `chk_obleas_asignada`: `(estado = 'asignada') = (pieza_id IS NOT NULL)`; `chk_obleas_pegada`: `pegada_at IS NULL OR pieza_id IS NOT NULL`. Índices `(estado, tipo)` (stock disponible por tipo), `(tramite_id)`. Trigger `trg_obleas_bu` (inmutabilidad) y `trg_obleas_bd` (sin borrado).
+**UK** `(id, pieza_id)` (destino de FKs compuestas, §7.2). **CHECK** `chk_obleas_asignada`: `(estado IN ('asignada','reemplazada')) = (pieza_id IS NOT NULL)`; `chk_obleas_reemplazada`: `(estado = 'reemplazada') = (reemplazada_por_id IS NOT NULL)`; `chk_obleas_pegada`: `pegada_at IS NULL OR pieza_id IS NOT NULL`. Índices `(estado, tipo)` (stock disponible por tipo), `(tramite_id)`. Trigger `trg_obleas_bu` (inmutabilidad de `pieza_id` y de `reemplazada_por_id`) y `trg_obleas_bd` (sin borrado). El manejo de provisorias y definitivas dentro del stock lo termina de definir Aval (§8); el valor inicial es una oblea vigente por pieza, como hoy en el Cero4D, y la definitiva se suma a la misma pieza dejando la provisoria ligada a ella, marcada `reemplazada` (DM-02).
 
 #### `obleas_historial` `[H]`
-`oblea_id` FK, `estado_desde`, `estado_hacia`, `pieza_id` NULL, `motivo`, `archivo_id` NULL, `uuid` CHAR(36) **UK** (idempotencia del pegado desde el celular). Índice `(oblea_id, created_at)`.
+`oblea_id` FK, `estado_desde`, `estado_hacia`, `pieza_id` NULL, `motivo`, `archivo_id` NULL, `codigo_escaneado` VARCHAR(512) NULL (el contenido crudo de cada escaneo, p. ej. al pegarla), `uuid` CHAR(36) **UK** (idempotencia del pegado desde el celular). Índice `(oblea_id, created_at)`.
 
-### 4.6 Predio (dueño: Predio) — §6.2
+### 4.6 Predio (dueño: Predio) — §6.2, §6.4
+
+> `ubicaciones` y `ubicaciones_funciones` son de **Predio** (DM-16): el dueño es el módulo más bajo que las usa, y Stock ya depende de Predio, así que no se arma ciclo. `estanterias` sigue en Stock.
+
+#### `ubicaciones` — Centro, Ruta, Parque Industrial, Garrafas, La Loma y los depósitos de terceros (§6.4)
+| Columna | Tipo | Null | Nota |
+|---|---|---|---|
+| `[E]` | | | |
+| `nombre` | VARCHAR(60) | NO | **UK** |
+| `tipo` | VARCHAR(16) | NO | `propia` / `deposito_tercero` |
+| `provincia_id` | BIGINT UNSIGNED | SÍ | FK (Casos) |
+| `direccion` | VARCHAR(255) | SÍ | |
+| `activo` | TINYINT(1) | NO | |
+| `orden` | SMALLINT | NO | |
+
+#### `ubicaciones_funciones` — funciones editables (§6.4, glosario `FuncionUbicacion`)
+`ubicacion_id` FK + `funcion` VARCHAR(20) (`vende`, `desarma_exterior`, `desarma_interior`, `guarda_autos`, `guarda_autopartes`) — PK compuesta —, `created_by`, `created_at`. Cambiar las funciones es insertar/borrar filas de **configuración**; el cambio queda en `registro_actividad`. "Predio", "depósito" y "sucursal" no son tablas: son ubicaciones con esa función.
 
 #### `zonas` — letra dentro de un predio, con tope (§6.2)
 | Columna | Tipo | Null | Nota |
 |---|---|---|---|
 | `[E]` | | | |
-| `ubicacion_id` | BIGINT UNSIGNED | NO | FK `ubicaciones` (Stock) |
+| `ubicacion_id` | BIGINT UNSIGNED | NO | FK `ubicaciones` (Predio) |
 | `letra` | VARCHAR(4) | NO | UK `(ubicacion_id, letra)` |
 | `nombre` | VARCHAR(40) | SÍ | |
-| `tope` | SMALLINT UNSIGNED | SÍ | NULL = sin tope propio (manda la suma de sectores) — ver Duda 9 |
+| `tope` | SMALLINT UNSIGNED | NO | Tope **propio** de la zona: "por cada zona y por cada sector cuánto tope" (D-246). Se verifica **además** del de cada sector. Valor inicial al crearla: `predio.zona.tope_inicial` o la suma de los topes de sus sectores; lo edita Aval (D-277, DM-09) |
 | `activo` | TINYINT(1) | NO | Sectorización editable: se desactiva, no se borra |
 | `orden` | SMALLINT | NO | |
 
@@ -1054,25 +1080,11 @@ UK `(tramite_id, pieza_catalogo_id)`. **CHECK** `exige_numero_grabado = 0 OR rec
 
 ### 4.7 Stock — lo que entra en la Entrega 1 (dueño: Stock) — §6.4
 
-#### `ubicaciones` — Centro, Ruta, Parque Industrial, Garrafas, La Loma y los depósitos de terceros (§6.4)
-| Columna | Tipo | Null | Nota |
-|---|---|---|---|
-| `[E]` | | | |
-| `nombre` | VARCHAR(60) | NO | **UK** |
-| `tipo` | VARCHAR(16) | NO | `propia` / `deposito_tercero` |
-| `provincia_id` | BIGINT UNSIGNED | SÍ | FK (Casos) |
-| `direccion` | VARCHAR(255) | SÍ | |
-| `activo` | TINYINT(1) | NO | |
-| `orden` | SMALLINT | NO | |
-
-#### `ubicaciones_funciones` — funciones editables (§6.4, glosario `FuncionUbicacion`)
-`ubicacion_id` FK + `funcion` VARCHAR(20) (`vende`, `desarma_exterior`, `desarma_interior`, `guarda_autos`, `guarda_autopartes`) — PK compuesta —, `created_by`, `created_at`. Cambiar las funciones es insertar/borrar filas de **configuración**; el cambio queda en `registro_actividad`. "Predio", "depósito" y "sucursal" no son tablas: son ubicaciones con esa función.
-
 #### `estanterias` — estanterías o "sectores con nombre" del depósito, capacidad opcional (§6.4)
 | Columna | Tipo | Null | Nota |
 |---|---|---|---|
 | `[E]` | | | |
-| `ubicacion_id` | BIGINT UNSIGNED | NO | FK |
+| `ubicacion_id` | BIGINT UNSIGNED | NO | FK `ubicaciones` (Predio) |
 | `nombre` | VARCHAR(40) | NO | UK `(ubicacion_id, nombre)`. Llegan los nombres de hoy con la migración (§10) |
 | `tipo` | VARCHAR(16) | NO | `estanteria` / `sector_deposito` (lugar para un chasis) |
 | `capacidad` | SMALLINT UNSIGNED | SÍ | NULL = no limita nada |
@@ -1094,10 +1106,10 @@ UK `(tramite_id, pieza_catalogo_id)`. **CHECK** `exige_numero_grabado = 0 OR rec
 | Columna | Tipo | Null | Nota |
 |---|---|---|---|
 | `[E]` | | | `uuid` del celular |
-| `caso_id` | BIGINT UNSIGNED | NO | FK `casos`. **Inmutable** (trigger). Ver Duda 6 sobre las piezas legadas de otros desarmaderos |
-| `rp` | INT UNSIGNED | NO | Copia del RP del caso (arquitectura §5 fila 3). Inmutable |
+| `caso_id` | BIGINT UNSIGNED | SÍ | FK `casos`. **Inmutable** (trigger). NULL **solo** en piezas migradas que se compraron a otros desarmaderos y se identifican por su código interno (`chk_piezas_caso_legado`, DM-06): no se inventa un caso ni un RP |
+| `rp` | INT UNSIGNED | SÍ | Copia del RP del caso (arquitectura §5 fila 3). Inmutable. NULL exactamente cuando `caso_id` es NULL |
 | `pieza_catalogo_id` | BIGINT UNSIGNED | NO | FK (Tramites) |
-| `con_documentacion` | TINYINT(1) | NO | Con oblea del ente o documento propio / sin documentación |
+| `con_documentacion` | TINYINT(1) | NO | Con oblea del ente o documento propio / sin documentación. En la migración se **deriva** de tener oblea (DM-11) |
 | `documento_caso_id` | BIGINT UNSIGNED | SÍ | FK: el 04 del motor del 04CAM, que es su documentación (§6.1) |
 | `confirmacion` | VARCHAR(12) | NO | `sugerida`, `confirmada`, `descartada` |
 | `habilitacion` | VARCHAR(12) | NO | `no_aplica` (sin doc.), `pendiente`, `autorizada` (figura en el certificado), `habilitada` |
@@ -1111,8 +1123,8 @@ UK `(tramite_id, pieza_catalogo_id)`. **CHECK** `exige_numero_grabado = 0 OR rec
 | `numero_grabado` | VARCHAR(40) | SÍ | |
 | `solo_venta_directa` | TINYINT(1) | NO | Oblea perdida después de asignada (§6.3) |
 | `origen` | VARCHAR(20) | NO | `recepcion`, `planilla_ente`, `alta_manual`, `motor_04cam`, `migracion` |
-| `codigo_interno_legado` | VARCHAR(20) | SÍ | Índice. Se puede buscar por él (§10) |
-| `codigo_interno_auto_legado` | VARCHAR(20) | SÍ | |
+| `codigo_interno_legado` | VARCHAR(20) | SÍ | Índice. Se puede buscar por él (§10). En la pieza legada sin caso es su identificación operativa y va en el renglón de la factura en lugar del RP |
+| `codigo_interno_auto_legado` | VARCHAR(20) | SÍ | `Codigo Interno Auto` del Cero4D: legado, se guarda y se puede buscar (DM-05) |
 | `confirmada_at` / `confirmada_por` | DATETIME / BIGINT | SÍ | Quién siguió adelante (§6.6) |
 | `stockeada_at` / `stockeada_por` | DATETIME / BIGINT | SÍ | |
 
@@ -1121,6 +1133,8 @@ UK `(tramite_id, pieza_catalogo_id)`. **CHECK** `exige_numero_grabado = 0 OR rec
 - `chk_piezas_estructura`: `estructura_id IS NULL OR situacion = 'puesta'`
 - `chk_piezas_doc_propio`: `documento_caso_id IS NULL OR con_documentacion = 1`
 - `chk_piezas_habilitacion`: `(con_documentacion = 0) = (habilitacion = 'no_aplica')`
+- `chk_piezas_caso_legado`: `caso_id IS NOT NULL OR (origen = 'migracion' AND codigo_interno_legado IS NOT NULL)` (DM-06; si la carga cuenta 0 piezas así, el CHECK queda sin uso)
+- `chk_piezas_rp`: `(caso_id IS NULL) = (rp IS NULL)`
 
 **Índices:** `(caso_id, situacion)` (piezas del vehículo, los tres grupos), `(caso_id, estructura_id)`, `(pieza_catalogo_id, situacion)`, `(estanteria_id)`, `(rp)`, `(estado_comercial, situacion)`, `(codigo_interno_legado)`.
 No hay UK por `(caso_id, pieza_catalogo_id)`: un vehículo trae varias cubiertas o parlantes.
@@ -1136,7 +1150,7 @@ Columnas **según ADR-008 §1** (este documento no las renombra): una fila por p
 
 | Grupo | Columnas y tipos |
 |---|---|
-| identidad | `pieza_id` BIGINT **PK** (única FK, a `piezas`), `pieza_uuid` CHAR(36), `caso_id` BIGINT, `rp` INT UNSIGNED, `oblea_numero` VARCHAR(16) NULL **UK**, `oblea_sin_ceros` VARCHAR(16) NULL (agregado del DBA, ver §9.2), `codigo_historico` VARCHAR(20) NULL |
+| identidad | `pieza_id` BIGINT **PK** (única FK, a `piezas`), `pieza_uuid` CHAR(36), `caso_id` BIGINT, `rp` INT UNSIGNED NULL (NULL solo en la pieza legada sin caso), `oblea_numero` VARCHAR(16) NULL (forma con ceros, para mostrar), `oblea_sin_ceros` VARCHAR(16) NULL **UK** (la identidad de la oblea, §9.2), `codigo_historico` VARCHAR(20) NULL |
 | qué es | `pieza_catalogo_id` BIGINT, `nombre_pieza` VARCHAR(160), `codigo_equivalencia_id` BIGINT NULL, `grupo` VARCHAR(8) (`suelta`/`chasis`/`cabina`), `es_corte` TINYINT |
 | vehículo | `marca_id`, `modelo_id` BIGINT, `version` VARCHAR(80) (= `vehiculos.submodelo`), `anio` SMALLINT NULL, `combustible` VARCHAR(20), `tipo_vehiculo` VARCHAR(10) |
 | estado | `confirmacion` VARCHAR(12), `con_documentacion` TINYINT, `estado_pieza` VARCHAR(16) (= `piezas.situacion`), `conservacion` VARCHAR(12), `habilitada` TINYINT, `paso_tramite` VARCHAR(16) |
@@ -1218,15 +1232,15 @@ Regla transversal del 08 (§6.11): "cada fecha que se registra lleva su comproba
 | `clientes` | Ventas | `[E]`, `nombre`, `apellido`, `razon_social` NULL, `cuit_dni` VARCHAR(11) NULL, `condicion_fiscal` (`responsable_inscripto`, `monotributista`, `consumidor_final`, `otros`), `telefono` NULL, `email` NULL, `domicilio`, `localidad`, `activo` | índices `(cuit_dni)`, `(telefono)`, FULLTEXT `(nombre, apellido, razon_social)` — "avisa si ya existe" | 6.6 |
 | `ventas` | Ventas | `[E]`, `numero` UK, `cliente_id` NULL (borrador), `vendedor_id`, `ubicacion_id` (sucursal), `retira_en_ubicacion_id`, `estado` (`borrador`, `enviada_a_facturar`, `seniada`, `cerrada`, `entregada`, `anulada`), `consulta_cliente_id` NULL, `concepto_fuera_comprobante_id` NULL, `importe_fuera_comprobante` BIGINT NULL | índice `(vendedor_id, estado)`, `(cliente_id, estado)` | 6.6 |
 | `renglones_venta` | Ventas | `[E]`, `venta_id` FK, `tipo` (`pieza_con_documentacion`, `pieza_sin_documentacion`, `vehiculo`, `chatarra`), `pieza_id` NULL, `caso_id` NULL (vehículo entero / chatarra), `descripcion`, `cantidad`, `precio_unitario` BIGINT, `bonificacion_pb` INT, `sujeto_a_consulta` TINYINT, `consulta_buscador_id` NULL, `estado` (`confirmado`, `a_consulta`, `dado_de_baja`) | **UK** generada `pieza_activa = IF(estado <> 'dado_de_baja', pieza_id, NULL)` → una pieza no se vende dos veces; **CHECK** `tipo` ↔ `pieza_id`/`caso_id` | 6.6, 6.1 |
-| `senias` | Ventas | `[E]`, `venta_id`, `modo` (`monto`/`porcentaje`), `importe` BIGINT, `estado` (`pedida`, `cobrada`, `aplicada`, `devuelta`, `perdida`), `autorizacion_id` NULL (fuera de política), `comprobante_id` NULL | | 6.6 |
+| `senias` | Ventas | `[E]`, `venta_id`, `modo` (`monto`/`porcentaje`), `importe` BIGINT, `estado` (`pedida` → `tomada` → `aplicada` / `vencida`; `devuelta`), `tomada_at` / `tomada_por` NULL (la caja que la cobra), `acreditacion_pendiente` TINYINT (transferencia: tomada pero sin acreditar hasta que administración la confirma; nunca se acredita sola), `autorizacion_id` NULL (fuera de política), `comprobante_id` NULL | La seña queda **tomada cuando la caja la cobra**, no cuando el vendedor la pide: recién ahí se reserva la pieza, corren los 15 días y la orden se marca "señada" (DN-16). **CHECK** `estado = 'pedida' OR tomada_por IS NOT NULL` | 6.6 |
 | `reservas` | Ventas | `[E]`, `pieza_id`, `senia_id`, `cliente_id`, `reserva_hasta` (instantánea de `ventas.reserva.dias`), `pausada_por_tramite` TINYINT, `estado` (`vigente`, `vencida`, `liberada`, `consumida`) | **UK** generada `vigente_clave = IF(estado='vigente', pieza_id, NULL)` → nunca dos reservas vigentes sobre una pieza | 6.6 |
 | `consultas_cliente` | Ventas | `[E]`, `vendedor_id`, `pieza_catalogo_id`, `pieza_id` NULL, `cliente_id` NULL, `nombre`, `telefono` NULL, `estado`, `venta_id` NULL | alimenta `panel_conversion_diaria` | 6.6, 6.10 |
-| `precios` | Ventas | `[E]`, `pieza_catalogo_id` (o familia, Duda 15), `marca_id`, `modelo_id`, `submodelo` NULL, `combustible_id` NULL, `anio_desde`, `anio_hasta`, `variante_id` NULL, `importe` BIGINT, `cargado_at`, `vigente_hasta` NULL | **UK** generada sobre la clave + vigente; **CHECK** `anio_desde <= anio_hasta`; índice `(pieza_catalogo_id, marca_id, modelo_id, anio_desde)` | 6.6 |
+| `precios` | Ventas | `[E]`, `pieza_catalogo_id` (tipo de pieza × marca × modelo con versión y combustible × año o rango; sin familia: la pestaña del Excel es `piezas_catalogo.rubro`, DM-15), `marca_id`, `modelo_id`, `submodelo` NULL, `combustible_id` NULL, `anio_desde`, `anio_hasta`, `variante_id` NULL, `importe` BIGINT, `cargado_at`, `vigente_hasta` NULL | **UK** generada sobre la clave + vigente; **CHECK** `anio_desde <= anio_hasta`; índice `(pieza_catalogo_id, marca_id, modelo_id, anio_desde)` | 6.6 |
 | `variantes_pieza` | Ventas | `[E]`, `pieza_catalogo_id`, `nombre` (con lupa, LED…) | UK `(pieza_catalogo_id, nombre)` | 6.6 |
 | `razones_sociales` | Facturacion | `[E]`, `nombre`, `cuit`, `condicion_iva`, `cuonti_cuenta_id` VARCHAR(40) (`cta_…`, ADR-005 §2), `activo` | UK `cuit`; UK `cuonti_cuenta_id`. El certificado vive en Cuonti, no en Aval | 6.7 |
 | `puntos_venta` | Facturacion | `[E]`, `razon_social_id`, `numero` SMALLINT, `ubicacion_id`, `activo` | UK `(razon_social_id, numero)` | 6.7 |
-| `comprobantes` | Facturacion | `[E]`, `external_ref` VARCHAR(60) **UK** (`comprobante-<uuid>` / `nc-<uuid>`, ADR-005 §6), `cuonti_comprobante_id` VARCHAR(40) NULL, `error_code` VARCHAR(60) NULL, `request_id` VARCHAR(60) NULL, `pdf_archivo_id` NULL, `venta_id` NULL, `tipo` (`factura_a`, `factura_b`, `nota_credito_a`, `nota_credito_b`, `interno_respaldo`), `punto_venta_id` NULL, `numero` NULL, `estado` (`pendiente`, `procesando`, `autorizado`, `rechazado`, `emitido_interno`), `cae`, `cae_vence_el`, `total` BIGINT, `importe_documentado_minimo` BIGINT, `comprobante_asociado_id` NULL (NC), `razon_social_id` | **UK** `(punto_venta_id, tipo, numero)`; **CHECK** invariante 7 (§7.7); **CHECK** `tipo = 'interno_respaldo' OR punto_venta_id IS NOT NULL` | 6.7 |
-| `comprobantes_renglones` | Facturacion | `id`, `comprobante_id`, `renglon_venta_id` NULL, `pieza_id` NULL, `oblea_id` NULL, `codigo` (= RP, D-306), `descripcion` (nombre + oblea + RP, + certificado), `cantidad`, `precio_unitario`, `bonificacion_pb`, `subtotal`, `garantia_dias` (instantánea) | **FK compuesta** `(oblea_id, pieza_id) → obleas(id, pieza_id)` (§7.2); UK `(id, pieza_id)` | 6.7 |
+| `comprobantes` | Facturacion | `[E]`, `external_ref` VARCHAR(60) **UK** (`comprobante-<uuid>` / `nc-<uuid>`, ADR-005 §6), `cuonti_comprobante_id` VARCHAR(40) NULL, `error_code` VARCHAR(60) NULL, `request_id` VARCHAR(60) NULL, `pdf_archivo_id` NULL, `venta_id` NULL, `tipo` (`factura_a`, `factura_b`, `nota_credito_a`, `nota_credito_b`, `interno_respaldo`), `punto_venta_id` NULL, `numero` NULL, `estado` (`pendiente`, `procesando`, `autorizado`, `rechazado`, `emitido_interno`), `cae`, `cae_vence_el`, `total` BIGINT, `importe_documentado_minimo` BIGINT (instantánea, §7.7), `cobertura_confirmada_por` FK users NULL, `cobertura_confirmada_at` NULL (quién confirmó emitir por menos de lo documentado y cuándo), `comprobante_asociado_id` NULL (NC), `razon_social_id` | **UK** `(punto_venta_id, tipo, numero)`; invariante 7 **sin CHECK ni trigger**: avisa, no bloquea (§7.7); **CHECK** `(cobertura_confirmada_por IS NULL) = (cobertura_confirmada_at IS NULL)`; **CHECK** `tipo = 'interno_respaldo' OR punto_venta_id IS NOT NULL` | 6.7 |
+| `comprobantes_renglones` | Facturacion | `id`, `comprobante_id`, `renglon_venta_id` NULL, `pieza_id` NULL, `oblea_id` NULL, `codigo` (= RP, D-306; en la pieza legada sin caso, su código interno, DM-06), `descripcion` (nombre + oblea + RP, + certificado), `cantidad`, `precio_unitario`, `bonificacion_pb`, `subtotal`, `garantia_dias` (instantánea) | **FK compuesta** `(oblea_id, pieza_id) → obleas(id, pieza_id)` (§7.2); UK `(id, pieza_id)` | 6.7 |
 | `medios_pago` | Facturacion | `id`, `codigo` (`contado`, `transferencia`, `tarjeta_credito`, `tarjeta_debito`, `cheque`, `echeq`, `cuenta_corriente`, `mercado_pago`, `pagare`), `activo` | qué medios "documentan" = parámetro `facturacion.medios_documentados` | 6.7 |
 | `cobros` | Facturacion | `[E]`, `venta_id`, `medio_pago_id`, `importe` BIGINT, `recargo` BIGINT, `plazo_dias`, `vence_el`, `estado` (`registrado`, `pendiente_acreditar`, `acreditado`), `acreditado_por` NULL | "nunca se da por acreditado solo": **CHECK** `estado <> 'acreditado' OR acreditado_por IS NOT NULL` | 6.6, 6.7 |
 | `piezas_pendientes_facturar` | Facturacion | `id`, `pieza_id` **UK**, `oblea_id`, `venta_id`, `comprobante_interno_id`, `comprobante_renglon_id` NULL, `facturada_at` NULL | **FK compuesta** `(comprobante_renglon_id, pieza_id) → comprobantes_renglones(id, pieza_id)` → "cada oblea en el renglón de su propia pieza" (D-309) | 6.7 |
@@ -1268,8 +1282,8 @@ UPDATE casos SET rp = :siguiente, estado = 'activo' WHERE id = :caso AND rp IS N
 2. **Único**: `UNIQUE (casos.rp)`.
 3. **Nunca reutilizado**: (a) anular es un **estado**, el RP queda; (b) no hay `deleted_at`; (c) trigger `trg_casos_bd` `BEFORE DELETE ON casos` → `SIGNAL SQLSTATE '45000'`; (d) trigger `trg_casos_bu` `BEFORE UPDATE`: si `OLD.rp IS NOT NULL AND NEW.rp <=> OLD.rp` es falso → error (el RP no se cambia nunca; solo pasa de NULL a un valor); (e) FKs hacia `casos` con `RESTRICT`.
 4. **Arranque (§10)**: la migración inserta los casos históricos **con su RP original** (sin tocar la secuencia) y después fija `secuencias.rp.ultimo_valor = <número acordado> - 1` y `valor_inicial`. Un chequeo de la migración falla si `MAX(casos.rp) >= número acordado` (evita colisión con un RP viejo).
-5. **Borradores**: el autoguardado del alta (§4) vive en `borradores` y **no consume RP**; el RP se asigna al confirmar. Así un alta abandonada no deja un "caso fantasma" con RP. La pantalla muestra "RP propuesto: 99001" leyendo `ultimo_valor + 1` sin bloquear (Duda 4).
-6. **Por identificar (§6.2)**: el receptor crea el caso **sin RP** (`estado = por_identificar`); `chk_casos_rp` lo permite solo en ese estado. Administración lo completa y ahí `AsignarRp` le da el número.
+5. **Borradores**: el autoguardado del alta (§4) vive en `borradores` y **no consume RP**; el RP se asigna al confirmar (§6.1: "en ese momento se asigna el RP"). Así un alta abandonada no deja un "caso fantasma" ni un hueco. La pantalla muestra "RP propuesto: 99001" leyendo `ultimo_valor + 1` sin bloquear, lo guarda como `rp_propuesto` en el borrador solo para mostrar, y lo fija al confirmar (Anexo C.1; DM-04).
+6. **Por identificar (§6.2)**: el receptor crea el caso **sin RP** (`estado = por_identificar`), con aviso a administración; `chk_casos_rp` lo permite solo en ese estado. El RP se asigna cuando **administración completa el alta** (`AsignarRp`), nunca al registrarlo en el predio (D-033; DM-03/DM-20).
 
 **Por qué triggers y no solo dominio**: el RP es la identidad legal-operativa del vehículo y se imprime en la factura. Un `DB::table('casos')->delete()` en un comando de mantenimiento, un `tinker` o un importador mal escrito pasan por encima de Eloquent; el trigger no. Costo: dos triggers triviales y que los tests corran sobre MySQL (no SQLite).
 
@@ -1278,17 +1292,19 @@ UPDATE casos SET rp = :siguiente, estado = 'activo' WHERE id = :caso AND rp IS N
 | Capa | Mecanismo |
 |---|---|
 | Una oblea → una pieza | `obleas.pieza_id` es **una** columna: no hay forma de que una oblea apunte a dos piezas |
-| Una pieza → una oblea | `UNIQUE (obleas.pieza_id)` (Duda 2 si provisoria → definitiva resulta ser una transición) |
-| Sin reasignación | Trigger `trg_obleas_bu` `BEFORE UPDATE ON obleas`: `IF OLD.pieza_id IS NOT NULL AND NOT (NEW.pieza_id <=> OLD.pieza_id) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'oblea_inmutable'`. Más `trg_obleas_bd` que impide `DELETE` de una oblea asignada |
+| Una oblea física → una fila | `UNIQUE (obleas.numero_sin_ceros)`: el mismo número escrito con 8, con 10 o sin ceros es la misma oblea (D-186) y no puede entrar dos veces |
+| Una pieza → una oblea vigente | `UNIQUE (obleas.pieza_vigente_id)` (generada). Si se suma una definitiva, la provisoria queda ligada a la **misma** pieza, marcada `reemplazada` (FK compuesta `(reemplazada_por_id, pieza_id) → obleas(id, pieza_id)`); nunca pasa a otra (DM-02) |
+| Sin reasignación | Trigger `trg_obleas_bu` `BEFORE UPDATE ON obleas`: `IF OLD.pieza_id IS NOT NULL AND NOT (NEW.pieza_id <=> OLD.pieza_id) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'oblea_inmutable'` (lo mismo para `reemplazada_por_id`: solo de NULL a un valor). Más `trg_obleas_bd` que impide `DELETE` de una oblea asignada |
 | Sin doble asignación concurrente | La asignación es `UPDATE obleas SET pieza_id = ?, estado = 'asignada' … WHERE id = ? AND pieza_id IS NULL` y se verifica `affected_rows = 1` (arquitectura §5); si dos operarios escanean a la vez, uno gana y el otro recibe "ya asignada" |
 | La factura no puede llevar la oblea de otra pieza | `comprobantes_renglones` tiene **FK compuesta** `(oblea_id, pieza_id) → obleas(id, pieza_id)`. Si el renglón es de la pieza A, solo puede referir la oblea cuyo `pieza_id` es A. Lo mismo en `piezas_pendientes_facturar → comprobantes_renglones(id, pieza_id)`: la oblea pendiente se factura **en el renglón de su propia pieza** (D-309). Esto es D-304 hecho cumplir por la base |
-| Estado coherente | `chk_obleas_asignada`: asignada ⇔ tiene pieza |
+| Estado coherente | `chk_obleas_asignada`: asignada o reemplazada ⇔ tiene pieza; `chk_obleas_reemplazada` |
 
 **Decisión: trigger + dominio** (no solo dominio). Justificación: (1) es la regla con más peso normativo del sistema (la oblea es un documento del ente, el comprobante fiscal la cita); (2) el error que evita —reusar la oblea de una pieza vendida sin factura para otra pieza— es exactamente la práctica que D-160/D-309 decidieron **no** permitir, y no puede depender de que ningún desarrollador futuro escriba un caso de uso "corregir oblea"; (3) cuesta 10 líneas y no afecta rendimiento (solo `UPDATE` de `obleas`, ~6.000 por mes). La "oblea pegada en la pieza equivocada" (§6.3) se corrige **físicamente en la pieza**: en el sistema la oblea sigue en la pieza que el ente le asignó, que es la correcta.
 
 ### 7.3 Pieza sin documentación identificada por el RP de su vehículo (§6.4, D-107)
 
-- `piezas.caso_id NOT NULL` + `piezas.rp NOT NULL` (copia inmutable: trigger `trg_piezas_bu` impide cambiar `caso_id` y `rp`). Una pieza **siempre** sabe de qué auto salió.
+- `piezas.caso_id` + `piezas.rp` obligatorios salvo una excepción acotada por la base (copia inmutable: trigger `trg_piezas_bu` impide cambiar `caso_id` y `rp`; NULL → NULL no es un cambio). Una pieza **siempre** sabe de qué auto salió.
+- Excepción de migración (DM-06): las piezas compradas en su momento a otros desarmaderos se migran **conservando su código interno** y se buscan por él (§10); no tienen caso y no se les inventa uno ni un RP (falsearía el correlativo). `chk_piezas_caso_legado` solo admite `caso_id` NULL con `origen = 'migracion'` y `codigo_interno_legado` cargado; `chk_piezas_rp` ata `rp` a `caso_id`. En su renglón de factura el código interno va en lugar del RP.
 - `mostrador_piezas.rp` indexado: la búsqueda por RP devuelve las piezas con y sin documentación del vehículo.
 - En el comprobante: `comprobantes_renglones.codigo = rp` y la descripción "nombre + RP" en las sin oblea (D-306).
 - Excepción explícita: el motor del 04CAM (`documento_caso_id` = su 04), con `chk_piezas_doc_propio`.
@@ -1321,15 +1337,18 @@ CHECK ( (tramite_finalizado = 1 AND piezas_puestas_comprometidas = 0 AND ordenes
 CHECK (CHAR_LENGTH(TRIM(motivo)) > 0)          -- D-308: motivo obligatorio
 ```
 
-- **"Dado de baja"** = el caso no es un 08 (o es un 08 con `decidido_desarmar_at`) y tiene su baja registrada (`formularios_baja` con certificado o, en 04C/04CAM, su formulario). Ver Duda 13.
+- **"Dado de baja"** = el vehículo ya no está a nombre del titular registral porque la baja registral está hecha (D-150). En datos: existe `formularios_baja` con la baja registrada para el caso (certificado de baja del 04D, baja del IPV, o el formulario de baja del 04C/04CAM; en el 04CAM, la `parte = chasis`) **y** `tipo_caso <> 'formulario_08'`, salvo un 08 vuelto al circuito de baja (`casos_08.decidido_desarmar_at`). El trámite de **piezas** sin finalizar no lo impide: pide autorización de un superior (§6.4; DM-13).
 - **Concurrencia**: la transacción hace `SELECT … FROM casos WHERE id = ? FOR UPDATE` y luego `SELECT … FROM piezas WHERE caso_id = ? AND situacion = 'puesta' FOR UPDATE`; `TomarSenia` bloquea la fila de la pieza. Así no puede entrar una seña entre el conteo y la marca.
 - "Una pieza señada que ya se sacó no impide": el conteo es solo sobre `situacion = 'puesta'` (incluidas las del chasis, que se van con él, D-307).
 
-### 7.7 El comprobante cubre al menos lo documentado por la forma de pago (D-282, §6.7)
+### 7.7 Facturar por menos de lo documentado por la forma de pago: se avisa y la diferencia queda confirmada (D-282, §6.7)
 
-- `comprobantes.importe_documentado_minimo` = instantánea, tomada en la transacción de emisión con la venta bloqueada, de `SUM(cobros.importe)` de los medios listados en `facturacion.medios_documentados`, menos lo ya cubierto por comprobantes fiscales anteriores de la misma venta.
-- **CHECK** `tipo IN ('interno_respaldo','nota_credito_a','nota_credito_b') OR total >= importe_documentado_minimo`.
-- La regla de cálculo es dominio (`CoberturaComprobante`); la base garantiza que **ningún comprobante fiscal quede grabado por menos de lo que su propia instantánea dice**. Con facturación parcial, ver Duda 14.
+El documento dice que el sistema "puede controlar esa regla… y **avisar antes de emitir**. Qué se factura y cómo sigue siendo decisión de Aval". Por eso el invariante **avisa, no bloquea**, y la base **no** tiene `CHECK` ni trigger sobre la cobertura (DM-14, DN-14).
+
+- **Se mide por venta, acumulado**: lo facturado en todos los comprobantes fiscales de la venta contra lo cobrado con los medios de `facturacion.medios_documentados`. Medirlo por comprobante daría avisos falsos en cada facturación parcial (por porcentaje, monto o renglones, que es legítima, §6.7).
+- `comprobantes.importe_documentado_minimo` = instantánea, tomada en la transacción de emisión con la venta bloqueada: `SUM(cobros.importe)` de los medios documentados menos lo ya facturado en comprobantes fiscales anteriores de la misma venta.
+- Si `total < importe_documentado_minimo`, `CoberturaComprobante` (dominio) devuelve una **advertencia** con la diferencia; `EmitirComprobante` exige una confirmación explícita y graba `cobertura_confirmada_por` y `cobertura_confirmada_at` en la misma transacción (+ `registro_actividad`). Sin confirmación no se emite; con ella, sí. No pide autorización de un superior: no está en las excepciones de §6.5.
+- Los cobros por medio quedan registrados tal cual: la diferencia queda a la vista, no se falsea nada.
 
 ### 7.8 Toda venta registrada con factura o comprobante interno (§6.7, D-304)
 
@@ -1345,8 +1364,8 @@ CHECK (CHAR_LENGTH(TRIM(motivo)) > 0)          -- D-308: motivo obligatorio
 |---|---|---|
 | Las cinco ubicaciones + depósitos de terceros | `ubicaciones` (`tipo = propia / deposito_tercero`) | Un depósito de terceros en otra provincia es una ubicación más, con sus vehículos adentro (§6.4) |
 | Funciones editables | `ubicaciones_funciones` | `vende`, `desarma_exterior`, `desarma_interior`, `guarda_autos`, `guarda_autopartes`. "¿Este lugar desarma?" = existe la fila. Cuando La Loma abra ventas, se agrega `vende` (§6.4) |
-| Zonas y sectores con tope | `zonas`, `sectores` | Letra + número. Topes editables con valor inicial de parámetro. Desactivar en lugar de borrar (la sectorización se reorganiza) |
-| Tope bajo concurrencia | — | `UbicarVehiculo` bloquea en orden `zonas` → `sectores` (`FOR UPDATE`, siempre en ese orden para no generar deadlocks), cuenta las vigentes y rechaza con `sector_lleno`. Sin contadores desnormalizados que se desincronicen |
+| Zonas y sectores con tope | `zonas`, `sectores` | Letra + número. Cada zona y cada sector tiene su tope propio (D-246), editable, con valor inicial de parámetro (D-277). Desactivar en lugar de borrar (la sectorización se reorganiza) |
+| Tope bajo concurrencia | — | `UbicarVehiculo` bloquea en orden `zonas` → `sectores` (`FOR UPDATE`, siempre en ese orden para no generar deadlocks), cuenta las vigentes del sector y de la zona y rechaza con `sector_lleno` o `zona_llena`. Sin contadores desnormalizados que se desincronicen |
 | Estanterías con capacidad opcional | `estanterias` | `capacidad` NULL = no limita. Libres = `capacidad − piezas en estante − estructuras ubicadas ahí` |
 | Ubicación provisoria | `sectores.es_provisorio = 1` | "Donde se descarga"; puede no tener tope |
 | Ubicación actual del vehículo | `ubicaciones_vehiculo` con `retirado_at IS NULL` | Una sola vigente (UK generada). `desde_at` = "desde cuándo está parado" (§6.1). Antes de llegar: `en_transito` (con su tramo) o `en_deposito_tercero`. "Puede tener RP y todavía estar viajando" |
@@ -1354,7 +1373,7 @@ CHECK (CHAR_LENGTH(TRIM(motivo)) > 0)          -- D-308: motivo obligatorio
 | Historial | Las filas cerradas | Traslados tramo a tramo, cambios de sector, idas al desarme de interior |
 | Ubicación actual de la pieza | Derivada | `en_estanteria` → `piezas.estanteria_id`; `puesta` → la ubicación vigente de su estructura (`piezas.estructura_id`) o, si es NULL, la del vehículo; `desarmada`/sucursal → `piezas.ubicacion_id`; `en_transito` → remito interno abierto. Se proyecta resuelta en `mostrador_piezas.etiqueta_ubicacion` |
 
-**Duda de dueño** (Duda 16): `arquitectura.md` pone `ubicaciones` en Stock, pero `zonas` (Predio) cuelga de ella y Predio la necesita para la ocupación; con el grafo actual (`STK → PRE`) Predio no puede pedirle nada a Stock sin ciclo.
+**Dueño**: `ubicaciones` y `ubicaciones_funciones` son de **Predio** (DM-16, `arquitectura.md` §2). `zonas` cuelga de ellas y Predio las necesita para la recepción y la ocupación; Stock ya depende de Predio (`STK → PRE`), así que no hay ciclo. `estanterias` sigue en Stock.
 
 ---
 
@@ -1364,10 +1383,11 @@ CHECK (CHAR_LENGTH(TRIM(motivo)) > 0)          -- D-308: motivo obligatorio
 
 | Columna | Qué guarda | Ejemplo inventado |
 |---|---|---|
-| `numero_leido` | Lo que se leyó, tal cual | `(Rudac 0000012345)` |
+| `codigo_escaneado` | El contenido crudo del QR o del código de barras, si se escaneó (auditoría, DM-21) | (texto del ente con vehículo, color y patente) |
+| `numero_leido` | El número tal como vino; en el QR, el `AA`+8 extraído del contenido | `(Rudac 0000012345)` |
 | `formato` | Cuál de los formatos reconoció el VO `NumeroOblea` | `etiqueta_04d` |
-| `numero` | El número **canónico** (ADR-009: sin separadores, **con** sus ceros), `UNIQUE` | `0000012345` |
-| `numero_sin_ceros` | Columna generada, índice no único: el puente para las grafías sin ceros | `12345` |
+| `numero` | La forma normalizada **con** sus ceros (ADR-009: sin separadores ni prefijos), para mostrar e imprimir. **No única** | `0000012345` |
+| `numero_sin_ceros` | Columna generada: la **identidad** de la oblea, `UNIQUE` | `12345` |
 
 Formatos que conviven (D-112, §6.3), extensibles por Strategy `FormatoOblea` (ADR-009) sin `ALTER`:
 
@@ -1375,32 +1395,30 @@ Formatos que conviven (D-112, §6.3), extensibles por Strategy `FormatoOblea` (A
 |---|---|---|
 | `historica` | 8 dígitos | código de barras |
 | `etiqueta_04d` | 10 dígitos (con ceros adelante) | la planilla del 04D |
-| `nueva` | 2 letras + 8 dígitos | QR (provisorias y definitivas) |
+| `nueva` | 2 letras + 8 dígitos | QR (provisorias y definitivas); el QR trae datos del vehículo y el número se **extrae** del contenido (D-195). Si no se encuentra, se tipea: está impreso en la oblea |
 
-### 9.2 Por qué la búsqueda tolera las cinco grafías
+### 9.2 La identidad de la oblea es el número sin ceros
 
-En el material real el **mismo número** aparece escrito de cinco maneras: con los 10 dígitos de la planilla (`0000012345`), con los 8 de la oblea histórica (`00012345`), sin ceros como "RUDAC" en la factura (`12345`), entre paréntesis con la palabra (`(Rudac 12345)`) y entre guiones o con espacios (`-12345-`, `12 345`) — análisis de los libros, §5.3 de `analisis-entregables-2026-08-25.md`. Si se guarda la grafía, la búsqueda falla 4 de cada 5 veces.
+El **mismo número** llega escrito con distinta cantidad de ceros: la oblea histórica impresa tiene 8 dígitos y empieza con cero, la planilla del 04D lista la misma serie con 10 dígitos, y la factura escribe el "RUDAC" con las cifras significativas (~7) (`analisis-fotos-obleas.md` §1; `analisis-entregables-2026-08-25.md` §3 y §4.2). El propio ente consulta la oblea "sin los ceros a la izquierda" (D-186). Además llega con mayúsculas o minúsculas, espacios, guiones, puntos, la palabra "RUDAC" o "N°" y paréntesis. (Las "cinco maneras" de §5.3 de `analisis-entregables-2026-08-25.md` son del **nombre** de la pieza, no del número.)
 
 **Regla de normalización** — la de ADR-009 §3 (VO `NumeroOblea::parse`, una sola implementación en el Shared):
 1. Mayúsculas; sin espacios, guiones, puntos, barras, guiones bajos ni caracteres invisibles; fuera los prefijos conocidos (`RUDAC`, `N°`, `NRO`) y los paréntesis.
-2. **Los ceros a la izquierda se conservan**: en el formato de 10 dígitos son parte del número (ADR-009 descarta "normalizar quitando ceros").
-3. La estrategia `FormatoOblea` que coincide fija el `formato`; si ninguna coincide → `FormatoObleaDesconocido` (la fila va a revisión, no se fuerza).
+2. **Identidad = sin ceros a la izquierda** (`01234567` = `0001234567` = `1234567`). Los ceros se conservan en `numero` para mostrar e imprimir, pero la igualdad y la unicidad se evalúan sobre `numero_sin_ceros` (D-186, DM-01/DM-22). El formato `AA`+8 tiene letras, así que no puede chocar con los numéricos.
+3. La estrategia `FormatoOblea` que coincide fija el `formato`; si ninguna coincide → `FormatoObleaDesconocido` (la fila va a revisión, no se fuerza). Una lectura sin ceros (la de la factura) sirve para **buscar**; una oblea nueva nace de una lectura con formato reconocido.
 
 Cómo queda cada grafía, con el modelo:
 
 | Grafía leída | Resuelve por |
 |---|---|
-| `0000012345`, `-0000012345-`, `0000 012 345` | `numero` (UK) → `const` |
-| `(Rudac 0000012345)` | `numero` tras quitar prefijo y paréntesis |
-| `12345` (la factura, sin ceros) o `00012345` | `numero_sin_ceros` (índice) → `ref`; si devuelve más de una oblea, se muestran todas para elegir (nunca se asume) |
+| `0000012345`, `-0000012345-`, `0000 012 345`, `(Rudac 0000012345)` | se normaliza → `numero_sin_ceros` (UK) → `const` |
+| `00012345` (8 dígitos) o `12345` (la factura, sin ceros) | lo mismo: es la **misma** oblea, misma fila |
+| `AB00000001`, `ab-00000001` | `numero_sin_ceros` = `AB00000001` (UK) → `const` |
 
-`numero_sin_ceros` = `TRIM(LEADING '0' FROM numero)` como **columna generada STORED** con índice no único (también en `mostrador_piezas.oblea_sin_ceros`). Así la base respeta ADR-009 (el canónico, con ceros, es el único) y la búsqueda tolera las cinco grafías con dos lecturas indexadas, sin `LIKE '%…%'`. En las obleas `nueva` (`AB00000001`) la columna es igual al número.
-
-⚠️ Si la histórica de 8 dígitos y la etiqueta de 10 resultan ser **el mismo número** con más ceros (Duda 1), con el UK sobre el canónico podrían quedar dos filas para la misma oblea física. El chequeo de la migración agrupa por `numero_sin_ceros` y reporta cada grupo con más de una fila; no se fusiona nada solo.
+`numero_sin_ceros` = `TRIM(LEADING '0' FROM numero)` como **columna generada STORED** con **UK** `uk_obleas_identidad` (y `mostrador_piezas.oblea_sin_ceros` con UK `uk_mp_oblea`). Así la base hace cumplir D-304 aunque la misma oblea física llegue por dos caminos (la migración con 8 dígitos y la planilla con 10): la segunda choca contra el UK, la fila va a revisión y **nunca se fusiona sola** (DN-07). La búsqueda es una lectura indexada, sin `LIKE '%…%'`. El chequeo de la migración que agrupa por `numero_sin_ceros` queda como **verificación**, no como decisión.
 
 ### 9.3 Tipo y estados
 
-- `tipo`: `historica`, `provisoria`, `definitiva` (§6.3; la transición provisoria → definitiva es la Duda 2).
+- `tipo`: `historica`, `provisoria`, `definitiva` (§6.3). El manejo de provisorias y definitivas en el stock es §8; valor inicial: la definitiva se suma a la misma pieza y la provisoria queda `reemplazada`, ligada a esa pieza para siempre (DM-02).
 - `estado` (máquina `ObleaEstado`):
 
 ```
@@ -1408,6 +1426,7 @@ stock propio (IPV):   comprada → llegada → disponible → asignada
 emitidas por baja (04D):                     emitida  → asignada
 antes de asignar:     disponible → dada_de_baja → denunciada
 después de asignar:   asignada (+ perdida_at; la pieza queda solo_venta_directa)
+provisoria → definitiva:  asignada → reemplazada (sigue en la misma pieza, reemplazada_por_id)
 ```
 
 - "Cuántas compraron, cuántas asignaron y **el número de cada disponible**" = `obleas WHERE estado = 'disponible' AND tipo = ?` (índice `(estado, tipo)`) + `compras_obleas`.
@@ -1442,12 +1461,12 @@ ADR-004 **existe** (propuesto, 18-dic) y este modelo se alinea con él. Resumen 
 | Permisos `modulo.accion` | `permisos.clave` (sembrados desde código, enum por módulo) |
 | Roles creados por el cliente | `roles` + `rol_permiso` |
 | Varios roles por persona; se suman | `rol_user`; unión en `PermisoResolver` |
-| Ajustes por persona: otorgar / denegar | `user_permiso_ajuste.efecto` (`concede` / `quita`; quita gana) |
+| Ajustes por persona: otorgar / denegar | `user_permiso_ajuste.efecto` (`concede` / `quita`; **quita gana** sobre el rol: §5.2 "sumar o quitar un acceso concreto… sin tener que crear un rol nuevo", DN-11) |
 | Roles fijos | `roles.fijo` |
 | Admin delegado por área | `user_area_admin` + `permisos.area_id` + `roles.area_id` + `users.area_id` (qué puede tocar y a quién) |
-| Caso Complicado protegido | `permisos.protegido` |
+| Caso Complicado protegido | `permisos.protegido`: dos casilleros, `casos.marcar_complicado` y `casos.levantar_complicado` (ADR-004 §6) |
 | Solo lectura / externo | `roles.solo_lectura`, `roles.externo`, `permisos.tipo` |
-| Franjas de acceso por perfil | `roles.franja_acceso` (JSON); unión entre roles (🟡 pendiente de Juani en ADR-004); `feriados` |
+| Franjas de acceso por perfil | `roles.franja_acceso` (JSON); `feriados`. Franja efectiva = **unión** de las franjas de sus roles (§5.2 "los permisos se suman… los roles no se pisan entre sí", D-136) |
 | A quién se avisa el intento fuera de franja | `avisos_suscripciones (tipo_aviso = 'fuera_de_horario')` |
 | Registro de actividad con IP | `registro_actividad` (IP en `VARBINARY(16)`, user-agent, sucursal de la sesión) |
 | Alcance (propias / sucursal / todas) | Permisos tildables + `user_ubicacion` |
@@ -1471,15 +1490,17 @@ Ninguno hardcodeado. Tabla `parametros` (valor vigente) + `parametros_historial`
 | `posventa.devolucion.importe_requiere_superior` | dinero | a definir | — | 6.8 |
 | `posventa.reclamo.importe_revision_mando_medio` | dinero | a definir | — | 6.8 |
 | `tramites.plazo_fin_tramite.dias` | dias | 365 | `tramites.vence_tramite_at`, `plazo_dias_aplicado` | 6.3 |
-| `tramites.aviso_vencimiento.dias_antes` | dias | a definir | — | 6.3 |
+| `tramites.alarma_365.dias_aviso` | lista | [90, 30]: desde los 90 días antes el trámite cae en "por vencer" y sale el primer aviso; segundo aviso a los 30 (el original puede tardar ~3 meses en volver, D-187). Qué ve administración en esa bandeja es §8 (DN-04) | — | 6.3 |
 | `tramites.reiterativo.dias_habiles` | dias_habiles | 5 | `reenvios_tramite.detectado_at` | 6.3 |
 | `tramites.bandeja.en_camino.max` | entero | 3 ("con tres alcanza") | — | 6.3 |
 | `tramites.obleas.meses_promedio_reposicion` | entero | 3 | — | 6.3 |
 | `ordenes.cliente_esperando.limite_por_vendedor` | entero | a definir | — | 6.5 |
 | `ordenes.demora.minutos_aviso` | entero | a definir | — | 6.5 |
 | `predio.sector.tope_inicial` | entero | a definir (§8) | `sectores.tope` al crear | 6.2 |
-| `predio.zona.tope_inicial` | entero | a definir | `zonas.tope` al crear | 6.2 |
+| `predio.zona.tope_inicial` | entero | a definir (si no se carga, la suma de los topes de sus sectores) | `zonas.tope` al crear | 6.2 |
 | `stock.fotos_pieza.max` | entero | 3 | (el `CHECK` de `fotos_pieza` lo fija en 3; si cambia, migración) | 6.4 |
+| `stock.oblea_perdida.permite_estanteria` | booleano | no (D-108) | — | 6.3, §8 |
+| `fotos.original_dias` | dias | 30 (luego se purga la original; queda la 3×2) | — | 6.1 |
 | `facturacion.medios_documentados` | lista | transferencia, tarjetas, cheques, Mercado Pago | `comprobantes.importe_documentado_minimo` | 6.7 |
 | `casos08.espera.dias` | dias | a definir (30/60/90) | `casos_08.espera_vence_at` | 6.11 |
 | `casos08.demora_aval_venta.dias` / `casos08.demora_venta_transferencia.dias` | dias | a definir | — | 6.11 |
@@ -1500,7 +1521,7 @@ Dos capas (ADR-003 §5): el header protege la red, el dato protege el dominio.
 |---|---|
 | Cualquier endpoint que crea algo no duplicable | `idempotency_keys` UK `(user_id, key)`; reenvío idéntico → misma respuesta |
 | Acciones encoladas offline desde el celular (recepción, pieza, foto, faltante, pegado de oblea, mensaje al buscador) | El celular genera el `uuid` (UUIDv7) del recurso → `UNIQUE (uuid)` en `recepciones`, `piezas`, `fotos_caso`, `fotos_pieza`, `ubicaciones_vehiculo`, `obleas_historial`, `piezas_historial`, `consultas_buscador_mensajes`, `faltantes`. Un reenvío después de perder la respuesta choca contra el UK y se devuelve el existente |
-| Asignación de oblea | `UPDATE … WHERE pieza_id IS NULL` + `UNIQUE (obleas.pieza_id)` + trigger: repetir la misma asignación es un no-op; asignar otra falla |
+| Asignación de oblea | `UPDATE … WHERE pieza_id IS NULL` + `UNIQUE (obleas.pieza_vigente_id)` + `UNIQUE (obleas.numero_sin_ceros)` + trigger: repetir la misma asignación es un no-op; asignar otra falla |
 | Emisión de comprobantes | `comprobantes.external_ref` UK (ADR-005: `comprobante-<uuid>`, más `Idempotency-Key` derivada del pedido) + UK `(punto_venta_id, tipo, numero)`: nunca dos CAE para la misma operación |
 | Avisos | `avisos.idempotency_key` UK (`tipo:sujeto:fecha`): el scheduler puede correr dos veces |
 | Listeners async | `eventos_procesados` PK `(listener, evento_id)` |
@@ -1528,13 +1549,12 @@ Dos capas (ADR-003 §5): el header protege la red, el dato protege el dominio.
 
 **Por qué una proyección** (`mostrador_piezas`, ADR-008) y no `JOIN`s: la respuesta mezcla pieza (Stock), vehículo (Casos), oblea y habilitación (Tramites), ubicación vigente del vehículo o la estructura (Predio), foto propia o del caso, reserva y precio (Ventas). En vivo serían 7 tablas de 5 módulos con lógica `OR` según la situación de la pieza; ADR-002 además prohíbe esos `JOIN`. La proyección tiene todo resuelto en una fila. Se alimenta con eventos en la cola `proyecciones` (prioridad alta, `afterCommit`) + verificación nocturna + `stock:reproyectar-mostrador`. **Lo que no puede estar desactualizado ni un segundo** (vender dos veces) **no se decide con la proyección**: la seña y la venta bloquean la fila de `piezas` (`FOR UPDATE`) y usan los UK de `reservas` y `renglones_venta`.
 
-**Índices de `mostrador_piezas`** (los de ADR-008 §3, confirmados por el DBA, más uno):
+**Índices de `mostrador_piezas`** (los de ADR-008 §3, confirmados por el DBA; el UK de oblea va sobre la identidad sin ceros, DM-01 — ADR-008 §3 lo pone sobre `oblea_numero` y hay que alinearlo):
 
 | Índice | Columnas | Búsqueda |
 |---|---|---|
 | PK | `pieza_id` | |
-| `uk_mp_oblea` | `oblea_numero` (UNIQUE) | por oblea (canónica, ADR-009) |
-| `idx_mp_oblea_sin_ceros` | `oblea_sin_ceros` | **agregado del DBA**: el "RUDAC" escrito sin ceros (§9.2) |
+| `uk_mp_oblea` | `oblea_sin_ceros` (UNIQUE) | por oblea: la entrada se normaliza a la identidad sin ceros, así que 8, 10 dígitos o el "RUDAC" de la factura caen en la misma fila (§9.2) |
 | `idx_mp_pieza_modelo_anio` | `(pieza_catalogo_id, modelo_id, anio)` | **la consulta típica**: "motor de Gol 2012" (el modelo ya implica la marca) |
 | `idx_mp_equivalencia` | `(codigo_equivalencia_id)` | piezas equivalentes (E2) |
 | `idx_mp_vehiculo` | `(marca_id, modelo_id, anio, combustible)` | "todo lo que hay de Gol 2012 nafta" |
@@ -1554,7 +1574,7 @@ SELECT mp.pieza_uuid, mp.rp, mp.oblea_numero, mp.nombre_pieza,
 FROM mostrador_piezas mp
 WHERE mp.pieza_catalogo_id = ?                  -- elegido del autocompletado del catálogo + alias
   AND mp.modelo_id = ?
-  AND mp.anio BETWEEN ? AND ?                   -- o = ? ; los de año sin cargar van en una 2.ª consulta (Duda 7)
+  AND mp.anio BETWEEN ? AND ?                   -- o = ? ; los de año sin cargar van en una 2.ª consulta (DM-07)
   AND mp.combustible = ?                        -- solo si se filtró
 ORDER BY mp.donde, mp.ubicacion_id, mp.rp       -- orden por defecto de ADR-008
 LIMIT 50;
@@ -1566,7 +1586,7 @@ LIMIT 50;
 |---|---|---|---|---|---|---|---|---|
 | 1 | SIMPLE | mp | range | idx_mp_pieza_modelo_anio | 19 | ~10–60 | 100.00 (≈ 50 con combustible) | Using index condition; Using where; Using filesort |
 
-(`key_len` 19 = dos `BIGINT` de 8 bytes + `anio SMALLINT` nullable de 3.) El `filesort` es sobre decenas de filas: irrelevante. Las otras entradas: por RP → `ref` sobre `idx_mp_rp` (~50 filas); por oblea → `const` sobre `uk_mp_oblea` (1 fila) y, si no hay, `ref` sobre `idx_mp_oblea_sin_ceros`; por ubicación → `ref` sobre `idx_mp_ubicacion` o `idx_mp_sector`. Objetivo: < 50 ms en el servidor. El precio sugerido no está en la proyección: lo agrega Ventas por interfaz, en lote, para las filas devueltas y solo con `precios.ver` (ADR-008 §4).
+(`key_len` 19 = dos `BIGINT` de 8 bytes + `anio SMALLINT` nullable de 3.) El `filesort` es sobre decenas de filas: irrelevante. Las otras entradas: por RP → `ref` sobre `idx_mp_rp` (~50 filas); por oblea → `const` sobre `uk_mp_oblea` (1 fila, con la entrada ya sin ceros); por ubicación → `ref` sobre `idx_mp_ubicacion` o `idx_mp_sector`. Objetivo: < 50 ms en el servidor. El precio sugerido no está en la proyección: lo agrega Ventas por interfaz, en lote, para las filas devueltas y solo con `precios.ver` (ADR-008 §4).
 
 **Equivalencias (E2)**: como ADR-008 §3 — se resuelven primero en `codigos_equivalencia_items` (tabla chica, cacheada) los `codigo_equivalencia_id` que aplican al modelo y año, y se busca `codigo_equivalencia_id IN (…) OR (pieza_catalogo_id = ? AND modelo_id = ? AND anio = ?)`; MySQL lo resuelve con `index_merge` (union) de `idx_mp_equivalencia` e `idx_mp_pieza_modelo_anio`. Si el EXPLAIN real no lo elige, se reescribe como `UNION ALL` de las dos ramas.
 
@@ -1606,10 +1626,10 @@ Fuente: `estructura-sistema.md` (esquema, sin datos). La migración sale de la b
 
 | Origen Cero4D | Destino | Nota |
 |---|---|---|
-| `Alta 04d` (n.º de alta) | `casos.rp` (si se confirma que es el RP) + `mapeo_legado` | Duda 5 |
+| `Alta 04d` (n.º de alta) | `casos.rp` + `mapeo_legado` | Es el RP del caso: el número del vehículo del Listado Desarmador, del mismo rango que el RP pintado (D-071, D-107; DM-05). Muestra de control de 10 casos en la migración: el RP del alta = la columna `RP` del stock de sus piezas |
 | `Fecha` | `casos.fecha_alta` | |
 | `chkF04D` / `chkIPV` / `chkBajaDefinitiva` / `chkAltaMotor` / `chkFormularioCeroOcho` | `casos.tipo_caso` = `baja_04d` / `ipv` / `baja_04c` / `baja_04cam` / `formulario_08` | Si vienen dos marcados → fila a revisión |
-| `chkRecuperoRobo` / `chkPagoDiferencia` | `casos.variante_08` | "pago por diferencia facturado" no existe en el Cero4D → Duda 10 |
+| `chkRecuperoRobo` / `chkPagoDiferencia` | `casos.variante_08` = `recupero_robo` / `pago_diferencia` | `chkPagoDiferencia` → `pago_diferencia` + `casos_08.factura_determinada = 0`: aparecen como "sin determinar" y administración los resuelve con el circuito normal (§6.11, DM-10) |
 | `chkCasoComplicado` (y `listCero04dCasosComplicados`) | `casos.complicado = 1` | |
 | `Fecha Histórico` (`listCero04dHistorico`) | `casos.estado = historico`, `historico_at` | |
 | `Nro 04D` | `formularios_baja.numero_formulario` (`tipo = 04d`) | |
@@ -1617,7 +1637,7 @@ Fuente: `estructura-sistema.md` (esquema, sin datos). La migración sale de la b
 | `Nro Siniestro` | `casos.numero_siniestro` | |
 | `Patente(dominio)` | `vehiculos.dominio` normalizado | |
 | `MarcaAuto` / `ModeloAuto` / `subModelo` | `vehiculos.marca_id` / `modelo_id` / `submodelo` | Vía `mapeo_legado` de marcas y modelos |
-| (no existe) | `vehiculos.anio` = NULL | El Cero4D no tiene año → Duda 7 |
+| (no existe) | `vehiculos.anio` = NULL, o el año de la planilla IPV adjunta, si existe (se lee con ADR-009) | El Cero4D no tiene año. Los 04D no lo recuperan (su planilla solo trae el dominio). El año se completa en la recepción y en las confirmaciones (§10; DM-07) |
 | `Tipo` | `vehiculos.tipo_vehiculo` si mapea a auto/camioneta/camión | A confirmar con una muestra |
 | `NumeroMotor` / `MarcaMotor` / `NumeroChasis` / `MarcaChasis` | `vehiculos.*` | También en "Facturas de compra de restos" |
 | `Color`, `TipoCombustible`, `chkTieneGnc` | `color_id`, `combustible_id`, `tiene_gnc` | |
@@ -1628,7 +1648,8 @@ Fuente: `estructura-sistema.md` (esquema, sin datos). La migración sale de la b
 | `Precio` / `PrecioDolar` / `ValorDolar` | `casos.costo` / `costo_usd` + `cotizaciones_dolar (fuente = 'migracion')` | |
 | `Pago Unidades` (`listPagoUnidades`: fecha, factura, importe) | `ordenes_pago` + `ordenes_pago_facturas`; `casos.estado_pago` | `ddlRetiene` (retenciones) no se migra: fuera de alcance (§9) |
 | `Factura` / `listFacturaCompraRestos` | `facturas_proveedor` + `facturas_proveedor_casos` | |
-| `semaforo04d` (0,1,2,3,4,33,44) + `recupero` (0,1,2) + `Autorización` | `tramites.estado` (+ semáforo) y `piezas.habilitacion` | Duda 8: falta el significado de cada valor. Mapeo provisorio: `4`+`1` → `finalizado`/`habilitada`; `4`+`0/2` → `enviado`/`autorizada`; resto → `armando`/`pendiente` |
+| `semaforo04d` (0,1,2,3,4,33,44) | completitud documental del caso (hito `documentacion_recibida` / `tramites.documentacion_en_bahia_at`), **no** `tramites.estado` | Es el color de la columna **Alta**: `4` = azul = la documentación física ya está en Bahía Blanca, condición para enviar (D-189). Los valores ≠ 4 son documentación incompleta del caso (DM-08) |
+| `recupero` (0,1,2) + `Autorización` | `tramites.estado` (+ semáforo) y `piezas.habilitacion` | Es la columna del trámite: rojo (por defecto) → blanco (planilla enviada) → azul (finalizado y piezas cargadas) (D-098). `recupero = 1` → `finalizado` / `habilitada` ("apto" = alta azul + recupero azul, demo 27-ago). `recupero ∈ {0,2}` → `enviado` si el `Tracking` tiene el hito "se envió la planilla de individualización", si no `armando` (cuál de 0/2 es rojo y cuál blanco se lee de los datos con ese cruce). Dudosos → `armando` |
 | `UbicacionVh` | `ubicaciones_vehiculo` (vigente) | Se cruza con la **planilla de posiciones por sector** (§10); lo que no parsea → sector provisorio + marca |
 | `Tracking` | `hitos_caso` (`tipo = legado`) / `casos.ultimo_hito` | |
 | `MailRegistro`, `Comentario` | `casos.comentario` | |
@@ -1639,13 +1660,13 @@ Fuente: `estructura-sistema.md` (esquema, sin datos). La migración sale de la b
 | Origen | Destino | Nota |
 |---|---|---|
 | `idPieza` (~38 tipos) | `piezas.pieza_catalogo_id` | Tabla de equivalencia **manual** tipo Cero4D → código oficial (una vez, revisada con el cliente) |
-| `oblea` | `obleas` (`numero` canónico ADR-009, `numero_leido` = tal cual, `formato` detectado, `origen = migracion`, `estado = asignada`, `pieza_id`) | Las cinco grafías; grupos con el mismo `numero_sin_ceros` → reporte, **nunca se fusiona solo** |
-| `RP` (columna de Lista Stock Filtros) | `piezas.caso_id` / `rp` vía `casos.rp` | Sin caso → Duda 6 |
+| `oblea` | `obleas` (`numero` canónico ADR-009, `numero_leido` = tal cual, `formato` detectado, `origen = migracion`, `estado = asignada`, `pieza_id`) | La misma oblea puede venir con 8, 10 o sin ceros y con separadores: se compara por `numero_sin_ceros` (UK). Si una fila choca con otra ya cargada, va a revisión: **nunca se fusiona sola** (§9.2) |
+| `RP` (columna de Lista Stock Filtros) | `piezas.caso_id` / `rp` vía `casos.rp` | Es el RP del vehículo de origen (DM-05). Sin caso → pieza legada identificada por su código interno: `caso_id`/`rp` NULL (`chk_piezas_caso_legado`, DM-06). Cuántas son se ve en la carga (D-085) |
 | `codigoInterno` | `piezas.codigo_interno_legado` | Buscable (§10) |
-| `codigoInternoAuto` | `piezas.codigo_interno_auto_legado` | Duda 5 |
+| `codigoInternoAuto` | `piezas.codigo_interno_auto_legado` | Legado (compras a otros desarmaderos): se guarda y se puede buscar |
 | `idMarca`, `idModelo`, `comentarioSubModelo`, `idTipoCombustible` | Solo validación contra el vehículo del caso | Si difieren → reporte |
 | `ubicacion` (texto) | `estanterias` (se crean con el nombre de hoy) + `piezas.estanteria_id`, `situacion = en_estanteria` | §6.4: "los nombres que ya usan hoy llegan con la migración" |
-| `Tipo Stock` | `piezas.con_documentacion` (si es eso) | Duda 11 |
+| `Tipo Stock` | crudo en `importaciones_filas.datos` / `mapeo_legado` | `piezas.con_documentacion` se **deriva** de tener oblea (D-304: la pieza sin documentación se identifica por el RP). `Tipo Stock` solo se usa para reportar las filas que contradicen la regla (DM-11) |
 | `nroMotor` / `nroChasis` | `piezas.numero_grabado` (motor) | |
 | `nroFormulario04d` / `nroCertificadoBaja` | Validación contra `formularios_baja` | |
 | `precioVenta` / `precioCosto` | No se migran a la pieza: quedan en `importaciones_filas.datos` | La lista de precios entra en la E3 desde el Excel |
@@ -1670,13 +1691,13 @@ Fuente: `estructura-sistema.md` (esquema, sin datos). La migración sale de la b
 
 ### 16.4 Trampas de datos conocidas
 
-- Obleas con cinco grafías del mismo número (§9.2).
-- Sin año en todo el Cero4D (Duda 7).
+- El mismo número de oblea con 8, 10 o sin ceros, y con separadores, "RUDAC" o paréntesis (§9.2).
+- Sin año en todo el Cero4D (DM-07: el de la planilla IPV adjunta, si existe).
 - `ImportacionExcel` en lugar de certificado de baja en parte del libro de compras.
 - Los `.xls` del sistema viejo son **HTML** con otra extensión: leer como HTML.
 - "Transferencia" aparece como **pieza** (`CAJA DE TRANSFERENCIA`), no como medio de pago.
 - Comprobantes con series escritas de dos maneras (`B2-` y `FB2-`).
-- Valores del semáforo sin significado conocido (Duda 8).
+- `semaforo04d` es documentación del caso, no el trámite; el trámite sale de `recupero` cruzado con el hito de planilla enviada (§16.1, DM-08).
 - Dominios con espacios y guiones: normalizar igual que la búsqueda.
 - 🔴 La migración corre en el servidor; **ningún dato real** pasa por el repo, los tests ni los logs (fixtures inventados).
 
@@ -1684,29 +1705,7 @@ Fuente: `estructura-sistema.md` (esquema, sin datos). La migración sale de la b
 
 ## 17. Dudas del modelo
 
-Cada una con su fuente y la propuesta más cercana a cómo trabaja hoy el cliente. Ninguna frena la primera migración salvo que se indique.
-
-| # | Duda | Fuente | Propuesta |
-|---|---|---|---|
-| 1 | ¿La oblea histórica de 8 dígitos, la etiqueta de 10 de la planilla del 04D y el "RUDAC" de ~7 de la factura son **el mismo número** con distinta cantidad de ceros, o hay series que podrían chocar al quitar los ceros? | `analisis-entregables-2026-08-25.md` §4.2 (P-79), `analisis-fotos-obleas.md`, D-107, D-112 | Como fija ADR-009: `UNIQUE (numero)` sobre el canónico **con** ceros, y búsqueda tolerante por la columna generada `numero_sin_ceros`. **Validar antes de migrar** contra el libro de remitos (99 % de números únicos): si dos filas comparten `numero_sin_ceros` y son la misma oblea física, se decide con Franco cuál es la canónica |
-| 2 | ¿La oblea provisoria se reemplaza por una definitiva en la misma pieza? | `analisis-fotos-obleas.md` §2 (P-96), §8 SDR | Hoy `UNIQUE (obleas.pieza_id)` (una oblea por pieza). Si resulta transición: columna `reemplazada_por_id` y el UK pasa a una generada `pieza_vigente_id`, conservando las dos en la historia. La oblea de una pieza sigue sin poder ir a otra |
-| 3 | ¿El vehículo "por identificar" lleva RP al registrarse en el predio? | §6.2, D-033 ("se asigna en el alta administrativa") | No: entra sin RP (`estado = por_identificar`, CHECK) y recibe el RP cuando administración lo completa. Respeta que el RP lo asigna administración |
-| 4 | El alta del caso se autoguarda (§4) y "el sistema propone el siguiente RP y lo deja asignado" (C.1): ¿el borrador ya consume RP? | §4, Anexo C.1 | No: el borrador no consume RP; se asigna al confirmar el alta (la pantalla muestra el propuesto). Evita casos fantasma con RP |
-| 5 | ¿Qué campo del Cero4D es el RP: `Alta 04d`, la columna `RP` del stock o `Codigo Interno Auto`? | `estructura-sistema.md` §2.2, D-107 | Confirmar con una muestra de 10 vehículos en la migración. Propuesta: `Alta 04d` = RP del caso; la columna `RP` del stock = vínculo pieza→caso; `Codigo Interno Auto` se guarda como legado |
-| 6 | Piezas en stock **compradas a otros desarmaderos** (código interno `*1*`, `*2*`): no tienen caso propio, y arquitectura §5 fija `piezas.caso_id NOT NULL` | D-107, §10 ("se conservan los identificadores históricos") | Contar cuántas siguen en stock. Si son pocas: un caso legado por lote **sin RP nuevo** no sirve (rompe la regla del RP). Propuesta: permitir `caso_id NULL` **solo** con `origen = 'legado_otro_desarmadero'` (CHECK) y `rp` NULL en ese caso. Pide OK del CTO porque cambia la fila 3 de arquitectura §5 |
-| 7 | El mostrador busca por año, pero el Cero4D no tiene año: los ~3.500 vehículos migrados quedan con `anio NULL` | `estructura-sistema.md` §7, §6.4 | `anio NULL` en lo migrado; la búsqueda con año devuelve primero los que coinciden y después, separados y marcados, los de año sin cargar del mismo modelo. El año se completa en la recepción, la confirmación del buscador o las tandas de confirmación (§10) |
-| 8 | Significado de `semaforo04d` 0/1/2/3/4/33/44 y `recupero` 0/1/2 | `estructura-sistema.md` §8 | Tabla de mapeo a completar con Franco antes de migrar casos; mientras, el mapeo provisorio de §16.1 y todo caso dudoso entra como `armando` (rojo), que es lo conservador |
-| 9 | ¿El tope de la **zona** es independiente de los de sus sectores o es su suma? | §6.2 ("cada zona y sector tiene un tope") | Los dos se verifican; `zonas.tope NULL` = sin tope propio (manda la suma). Arranca NULL salvo que lo carguen |
-| 10 | "Pago por diferencia facturado" no existe como flag en el Cero4D | `estructura-sistema.md` §7, §6.1 | Migrar como `pago_diferencia` y listar los 08 activos para que administración corrija los que correspondan |
-| 11 | ¿`Tipo Stock` del Cero4D es con/sin documentación? | `estructura-sistema.md` §2.2 | Confirmar con los valores distintos de la columna; si no lo es, se deduce de si tiene oblea |
-| 12 | Franjas de acceso con varios roles: ¿unión o la más restrictiva? | §5.2, ADR-004 §7 🟡 | Unión (coherente con "los permisos se suman"), como propone ADR-004. El modelo no cambia en ningún caso |
-| 13 | Qué es exactamente "vehículo **dado de baja**" para compactar (invariante 6) | §6.4 | El caso no es 08 (o es 08 vuelto al circuito de baja) **y** tiene su baja registrada: certificado de baja en 04D/IPV, o su formulario en 04C/04CAM. El trámite de **piezas** sin finalizar no impide, pide autorización (§6.4) |
-| 14 | Con **facturación parcial**, ¿la regla "comprobante ≥ documentado" se mide por comprobante o por venta acumulada? ¿Bloquea o avisa? | §6.7 ("puede controlar esa regla y avisar antes de emitir"), D-282 ("nunca se puede facturar en blanco menos") | Acumulada por venta: cada comprobante fiscal se emite con `total ≥ documentado − ya facturado`, y la base lo verifica con la instantánea. Bloquea (es su propia regla con "nunca"), con el aviso previo en pantalla. Confirmar con Juani si quiere excepción con autorización |
-| 15 | La lista de precios es por **tipo de pieza** (familias: motores, cajas, cortes, carrocería) y solo ~33 de las 111 piezas tienen familia | D-064, D-065, D-113 | Precio con clave `pieza_catalogo_id` y, si hace falta agrupar, una columna `familia_precio` en el catálogo para que un precio sirva a varias piezas. Se cierra en la E3 con el Excel real |
-| 16 | `ubicaciones` está en Stock (arquitectura §2), pero `zonas` (Predio) cuelga de ella y Predio la necesita para la ocupación y la recepción; el grafo tiene `STK → PRE`, no al revés | `arquitectura.md` §1–2 | Mover `ubicaciones` y `ubicaciones_funciones` a **Predio** (Stock ya depende de Predio, no hay ciclo); `estanterias` sigue en Stock. Lo decide el CTO; la tabla no cambia |
-| 17 | Oblea perdida **después** de asignada: ¿la pieza puede ir a estantería identificada por su RP? ¿Qué pasa si el vehículo va a compactar? | §6.3, §8 | La oblea queda `asignada` con `perdida_at`; la pieza `solo_venta_directa = 1`, en el vehículo. No se le da otra oblea (no hay duplicados). Lo demás es política del cliente; el modelo no cambia |
-| 18 | ¿La recepción guarda la geolocalización del celular, como el login del Cero4D? | `estructura-sistema.md` §1, §5.2 ("desde dónde") | No: "desde dónde" = IP y dispositivo (`registro_actividad`); el EXIF con ubicación se borra de las fotos (`seguridad.md`). No se agrega GPS sin pedido |
-| 19 | Las fotos del vehículo: ¿se guarda la original además de la 3×2? | §6.1 | Sí (`archivo_original_id`), para volver a encuadrar; la 3×2 liviana es la que se muestra y se manda al ente. Si el espacio preocupa, la original se purga a los N días |
+Todas resueltas: ver `docs/dudas.md` (DM-01…DM-22 y DN-01…DN-17, con su fuente). Lo que cambia el modelo ya está aplicado en las secciones de arriba.
 
 ---
 
@@ -1719,8 +1718,8 @@ Cada una con su fuente y la propuesta más cercana a cómo trabaja hoy el client
 | **E1** | Avisos | `avisos`, `avisos_destinatarios`, `avisos_suscripciones`, `avisos_preferencias`, `avisos_tramitadores`, `plantillas_aviso` | 6 |
 | **E1** | Casos | `companias`, `tramitadores`, `transportes`, `marcas`, `modelos`, `combustibles`, `colores`, `provincias`, `cotizaciones_dolar`, `casos`, `vehiculos`, `casos_estados_historial`, `hitos_caso`, `formularios_baja`, `tipos_documento`, `documentos_caso`, `fotos_caso`, `traslados`, `tramos_traslado`, `bateas`, `facturas_proveedor`, `facturas_proveedor_casos`, `ordenes_pago`, `ordenes_pago_facturas`, `gastos_caso` | 25 |
 | **E1** | Tramites | `piezas_catalogo`, `piezas_catalogo_vigencias`, `pieza_catalogo_alias`, `tramites`, `tramites_estados_historial`, `tramite_piezas`, `planillas_ente`, `planillas_ente_filas`, `reenvios_tramite`, `constancias_ingeniero`, `pedidos_urgentes_tramite`, `compras_obleas`, `obleas`, `obleas_historial` | 14 |
-| **E1** | Predio | `zonas`, `sectores`, `recepciones`, `recepciones_diferencias`, `ubicaciones_vehiculo` | 5 |
-| **E1** | Stock | `ubicaciones`, `ubicaciones_funciones`, `estanterias`, `estructuras_vehiculo`, `piezas`, `piezas_historial`, `fotos_pieza`, `mostrador_piezas` | 8 |
+| **E1** | Predio | `ubicaciones`, `ubicaciones_funciones`, `zonas`, `sectores`, `recepciones`, `recepciones_diferencias`, `ubicaciones_vehiculo` | 7 |
+| **E1** | Stock | `estanterias`, `estructuras_vehiculo`, `piezas`, `piezas_historial`, `fotos_pieza`, `mostrador_piezas` | 6 |
 | **E1** | Importacion | `importaciones`, `importaciones_filas`, `mapeo_legado` | 3 |
 | **E1** | Casos08 (seguimiento) | `casos_08`, `transferencias_08`, `comprobantes_compra_08`, `tramites_impositivos`, `exenciones_patentes`, `exenciones_pasos`, `exenciones_cuotas`, `tenencias_08`, `seguros_flota`, `cuotas_patente`, `multas`, `denuncias_venta` | 12 |
 | | | **Subtotal Entrega 1** | **93** |

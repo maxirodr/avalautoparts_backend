@@ -26,7 +26,7 @@ Resolver eso con `join`s en cada búsqueda viola los límites de módulos (ADR-0
 
 | Grupo | Columnas |
 |---|---|
-| identidad | `pieza_id` (PK), `pieza_uuid`, `caso_id`, `rp`, `oblea_numero` (canónico, ADR-009), `codigo_historico` (§10) |
+| identidad | `pieza_id` (PK), `pieza_uuid`, `caso_id`, `rp`, `oblea_numero` (para mostrar, con ceros), `oblea_sin_ceros` (identidad, ADR-009), `codigo_historico` (§10) |
 | qué es | `pieza_catalogo_id`, `nombre_pieza`, `codigo_equivalencia_id`, `grupo` (`suelta` / `chasis` / `cabina`), `es_corte` |
 | vehículo | `marca_id`, `modelo_id`, `version`, `anio`, `combustible`, `tipo_vehiculo` |
 | estado | `confirmacion` (`sugerida` / `confirmada`), `con_documentacion`, `estado_pieza`, `conservacion`, `habilitada`, `paso_tramite` |
@@ -64,7 +64,7 @@ Resolver eso con `join`s en cada búsqueda viola los límites de módulos (ADR-0
 | **por pieza** | la SPA autocompleta contra el catálogo (unos cientos de entradas, códigos 010 a 1422, más alias; búsqueda por nombre en memoria del servidor con cache) y manda `pieza_catalogo_id`; la búsqueda es por id | `(pieza_catalogo_id, modelo_id, anio)` |
 | **por pieza para un vehículo** (con equivalencias, §6.5) | se resuelven primero los `codigo_equivalencia_id` que aplican a ese modelo y año (tabla chica, cacheada) y se busca `codigo_equivalencia_id IN (…) OR (pieza_catalogo_id = ? AND modelo_id = ? AND anio = ?)`; las equivalentes vienen marcadas como tales | `(codigo_equivalencia_id)` |
 | **por RP** | exacto | `(rp)` |
-| **por oblea** | se normaliza con `NumeroOblea::parse` (ADR-009) y se busca exacto; acepta lo que lee la cámara (QR o código de barras) | `UNIQUE(oblea_numero)` |
+| **por oblea** | se normaliza con `NumeroOblea::parse` (ADR-009) y se busca exacto por su forma **sin ceros a la izquierda** (la misma oblea viene con 8, 10 o ~7 dígitos según el papel); acepta lo que lee la cámara (QR o código de barras) | `UNIQUE(oblea_sin_ceros)` |
 | **por marca / modelo / año / versión / combustible** | combinables | `(marca_id, modelo_id, anio, combustible)` |
 | **por ubicación** | sucursal / depósito / estantería / predio-zona-sector | `(ubicacion_id, estanteria_id)`, `(sector_id)` |
 | **código histórico** (§10) | exacto | `(codigo_historico)` |

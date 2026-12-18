@@ -12,15 +12,15 @@ Inventario para la **puerta de staging** (prompt de desarrollo §7) y el método
 
 | Rol | Archivo | Total | Entrega 1 | Entrega 2 | Entrega 3 | Del pack | Del v2.1 (sin paso en el pack) | Negativas de permiso |
 |---|---|---|---|---|---|---|---|---|
-| Administración | [`administracion.md`](administracion.md) | 37 | 32 | 1 | 4 | 17 | 18 | 2 |
-| Predio (receptor y desarmador) | [`predio.md`](predio.md) | 18 | 11 | 7 | 0 | 11 | 3 | 4 |
-| Buscador | [`buscador.md`](buscador.md) | 9 | 1 | 8 | 0 | 6 | 1 | 2 |
-| Vendedor | [`vendedor.md`](vendedor.md) | 26 | 4 | 8 | 14 | 14 | 8 | 4 |
-| Depósito y logística | [`deposito-logistica.md`](deposito-logistica.md) | 20 | 5 | 15 | 0 | 10 | 7 | 3 |
+| Administración | [`administracion.md`](administracion.md) | 37 | 31 | 1 | 5 | 17 | 18 | 2 |
+| Predio (receptor y desarmador) | [`predio.md`](predio.md) | 19 | 12 | 7 | 0 | 11 | 4 | 4 |
+| Buscador | [`buscador.md`](buscador.md) | 10 | 2 | 8 | 0 | 6 | 2 | 2 |
+| Vendedor | [`vendedor.md`](vendedor.md) | 27 | 4 | 8 | 15 | 14 | 8 | 5 |
+| Depósito y logística | [`deposito-logistica.md`](deposito-logistica.md) | 22 | 5 | 16 | 1 | 10 | 8 | 4 |
 | Facturación | [`facturacion.md`](facturacion.md) | 19 | 0 | 0 | 19 | 8 | 7 | 4 |
-| Supervisión y dirección | [`supervision-direccion.md`](supervision-direccion.md) | 26 | 8 | 7 | 11 | 15 | 9 | 2 |
-| Administrador del sistema | [`administrador-sistema.md`](administrador-sistema.md) | 13 | 13 | 0 | 0 | 9 | 1 | 3 |
-| **Total** | | **168** | **74** | **46** | **48** | **90** | **54** | **24** |
+| Supervisión y dirección | [`supervision-direccion.md`](supervision-direccion.md) | 28 | 8 | 9 | 11 | 15 | 11 | 2 |
+| Administrador del sistema | [`administrador-sistema.md`](administrador-sistema.md) | 17 | 15 | 1 | 1 | 9 | 5 | 3 |
+| **Total** | | **179** | **77** | **50** | **52** | **90** | **63** | **26** |
 
 Los **47 pasos** del pack quedan todos cubiertos; algunos se partieron en más de una historia para que cada una tenga un solo criterio verificable (por ejemplo, el paso 4 de Administración —el trámite— quedó en cuatro historias). Las historias "Entra y ve…" salen del campo "al entrar ve" de cada página del pack.
 
@@ -47,26 +47,15 @@ Los **47 pasos** del pack quedan todos cubiertos; algunos se partieron en más d
 | El plan de testing habla de "50 pasos repartidos en 8 roles" | `generar.mjs` (PAGINAS) tiene **47 pasos** (6 + 8 + 5 + 6 + 6 + 5 + 6 + 5); la diferencia probablemente viene del PDF "Las pantallas de cada rol", que numera pantallas, no pasos | Se transcribieron los 47 (algunos partidos en más de una historia para que cada una sea verificable) |
 | Las pantallas del pack son las del Anexo C | El Anexo C v2.1 avisa que **no tienen boceto**: la pantalla de logística, el circuito del 08 y el bloque administrativo (caja, conciliación, gastos, razones sociales); tampoco la lista de pendientes de facturar | En esas historias la pantalla dice "(§x, sin boceto)"; se dibujan en la entrega que las lleva |
 
-## Dudas (con propuesta: la más cercana a cómo trabajan hoy)
+## Historias movidas (ids reservados)
 
-| # | Duda | Fuente | Propuesta |
+Los ids no se reutilizan: una historia que cambió de rol o se partió queda en su archivo tachada, con la remisión, y no cuenta en el conteo ni en la matriz. Las historias que el runner corre con un usuario **con ajuste puntual** (§5.2) dicen "Precondición del runner".
+
+| Id viejo | Historia | Pasa a | Motivo |
 |---|---|---|---|
-| 1 | Quién corre la herramienta de importación de planillas (posiciones por sector, planilla del buscador, lista de precios) | §10 (no nombra rol) | Administración para posiciones y planilla del buscador (H-ADM-24); la lista de precios quien tiene el permiso de precios (H-SUP-20). Hoy esas planillas las maneja una persona de la empresa que acompaña la carga: se le da `importacion.ejecutar` con su rol. |
-| 2 | Quién sube el extracto bancario | §6.7: solo dice que la acreditación "la confirma administración" | Administración sube y confirma (H-ADM-33). |
-| 3 | Quién registra los gastos generales y da de alta las razones sociales | §6.7 (no nombra rol) | Administración (Compras ya lleva la plata del vehículo) — H-ADM-34, H-ADM-35. |
-| 4 | Quién arma la venta de un vehículo entero (08) | §6.1 "se registra como cualquier otra venta"; §6.11 no dice quién vende | La arma quien tenga `ventas.crear`: el vendedor (H-VEN-22) y, como hoy el 08 se lleva aparte desde administración, Administración con ese permiso sumado. |
-| 5 | Quién decide que un 08 antieconómico vuelve a baja | §6.11 "se configura desde el panel de permisos" | Supervisión y dirección (H-SUP-23). |
-| 6 | Quién carga la constancia de compactación | §6.4 (no nombra rol) | Administración, en Documentos del caso (H-ADM-26). |
-| 7 | Quién edita el tope de zonas y sectores y la capacidad de las estanterías | §6.2 y §6.4 "ustedes lo editan" | Supervisión y dirección desde la planificación del predio (H-SUP-05); la capacidad de estantería, quien crea la estantería (depósito). |
-| 8 | Quién marca "listo para compactar" de arranque | §6.4 "lo definen ustedes desde el panel de permisos" | Supervisión y dirección + quien organiza los movimientos en Depósito y logística (H-SUP-17, H-LOG-15, H-LOG-16). |
-| 9 | En qué entrega cae la pantalla de logística | §6.1 la describe; §11 no la nombra | Ver traslados y bateas: Entrega 1 (con el caso) — H-LOG-13. Mandar a desarmar y compactar desde ahí: Entrega 2 (con órdenes y compactación) — H-LOG-14, H-LOG-15. |
-| 10 | Pegar la oblea en el depósito: ¿Entrega 1 o 2? | §11: Entrega 1 trae "el trámite de baja con sus obleas"; Entrega 2 "el depósito con sus estanterías" | Entrega 2 (es la pantalla del depósito); la Entrega 1 solo importa la planilla y lleva el stock de obleas. |
-| 11 | El panel de supervisión es Entrega 3, pero la lista de más desarmados y la de candidatos se usan desde la Entrega 2 | §11 Entrega 2 (compactación) vs Entrega 3 (panel) | En la Entrega 2 se ven desde Compactación y chatarra y la pantalla de logística (H-SUP-17 queda en Entrega 2); el panel las repite en la 3. |
-| 12 | Las tandas de confirmación de piezas sugeridas: quién y en qué pantalla | §10 "en tandas dedicadas que organizan ustedes" | Buscador (o quien tenga `stock.confirmar_pieza`) sobre la ficha del vehículo, desde la Entrega 1 porque el stock del predio se carga ahí (H-BUS-07). |
-| 13 | Quién toma la firma de conformidad | §6.8 "quién la tomó"; §8 lo deja para la entrega | La caja que entrega (H-FAC-09); si despacha el depósito, el mismo permiso `posventa.conformidad`. |
-| 14 | Pieza sin precio: "deja el precio cargado para la próxima" | §6.6, frente a "quién puede modificar precios se configura" | El vendedor consulta y lo carga quien tiene `ventas.modificar_precios`; no se hizo historia de vendedor cargando precio. |
-| 15 | El supervisor ve "solo las operaciones que ellos ejecutan" o "lo de su área" | §5.2 (operaciones que ejecutan, "si quisieron decir su equipo, márquenlo") vs §6.10 y C.10 ("cada supervisor, lo de su área") | Arrancar como dice §5.2 y dejarlo como casillero (H-SUP-26); preguntar en la Entrega 1 si es su equipo. |
-| 16 | Quién levanta la marca de Caso Complicado | §8 (hoy solo está definido quién la pone) | El mismo permiso protegido pone y levanta (H-SUP-22). |
-| 17 | Quién cambia la ubicación de un vehículo ya recibido | §6.2 "quien tenga ese permiso"; §5.1 dice que los choferes de grúa cambian la ubicación | Receptor y choferes, con `predio.cambiar_ubicacion` (H-PRE-04, H-LOG-11). |
-| 18 | Avisos por correo: ¿lo activa cada usuario o el administrador? | §4 "configurable por usuario" | Las dos cosas: el administrador lo activa (H-SIS-09) y cada uno lo cambia en Mi cuenta. |
-| 19 | Inicio de Buscador, Depósito, Facturación y Administrador del sistema | El pack lo marca como "proponemos que al entrar vea…"; el documento solo fija el del receptor, el desarmador, la dirección y el vendedor | Se tomó la propuesta del pack; se valida en la entrega. |
+| H-ADM-24 | Carga las planillas de hoy con la herramienta de importación | H-SIS-15, H-SIS-16, H-SIS-17 | La importación no va al rol Administración completo: la tiene el Administrador del sistema y se suma como ajuste puntual a la persona designada por Aval para migrar; además se partió en tres, una por planilla y entrega (posiciones E1, planilla del buscador E2, lista de precios E3). |
+| H-VEN-22 | Vende un vehículo entero | H-ADM-38 | La venta del vehículo entero la arma Administración (lleva el circuito del 08 y su facturación aparte del desarmadero), con el permiso propio `ventas.vehiculo_entero`; el vendedor de mostrador no lo tiene de arranque (negativa en H-VEN-28). |
+
+## Dudas
+
+Resueltas todas, ninguna abierta: ver [`../dudas.md`](../dudas.md).

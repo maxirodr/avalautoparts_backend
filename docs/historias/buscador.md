@@ -19,6 +19,7 @@
 | H-BUS-07 | Confirma piezas sugeridas en una tanda | 1 | `stock.confirmar_pieza` | del documento v2.1, sin paso en el pack |
 | H-BUS-08 | NO crea ventas ni pedidos de desarme | 2 | `¬ ventas.crear · ¬ ordenes.crear` | negativa de permiso |
 | H-BUS-09 | NO aplica el ajuste de stock de su rechazo | 2 | `¬ stock.aprobar_ajuste` | negativa de permiso |
+| H-BUS-10 | Entra y abre en la consulta de stock (Entrega 1) | 1 | `stock.consultar` | del documento v2.1, sin paso en el pack |
 
 ## H-BUS-01 · Entra y ve su trabajo del día
 
@@ -26,11 +27,11 @@
 - **Historia:** Como Buscador quiero entrar desde el celular y ver las consultas que esperan respuesta y las órdenes que me tocan para arrancar el día sin preguntar.
 - **Pantalla:** C.0 · Entrar desde el celular del predio → C.5 · Mi trabajo de hoy
 - **Botón / acción:** Entrar
-- **Criterio de aceptación (§4 · 6.5):** La misma pantalla de trabajo del día que el desarmador, cada uno con lo que le toca.
+- **Criterio de aceptación (§4 · 6.5):** La misma pantalla de trabajo del día que el desarmador, cada uno con lo que le toca. Rige desde la Entrega 2 (con las órdenes); en la Entrega 1 abre en la consulta de stock. El diseño concreto se valida usándola (§8).
 - **Módulos que toca:** Identidad (lee), Ordenes, Avisos (lee)
 - **Entrega:** 2
 - **Permiso que exige:** `ordenes.trabajar`
-- **Fuente:** pack Buscador, "abre" (propuesta)
+- **Fuente:** pack Buscador, "abre" (propuesta) · §8 · dudas.md DH-19
 
 ## H-BUS-02 · Le llega la consulta del vendedor
 
@@ -102,7 +103,7 @@
 - **Módulos que toca:** Stock
 - **Entrega:** 1
 - **Permiso que exige:** `stock.confirmar_pieza`
-- **Fuente:** §10 (quién y en qué pantalla: duda)
+- **Fuente:** §10 · §11 (Entrega 1) · dudas.md DH-12
 
 ## H-BUS-08 · NO crea ventas ni pedidos de desarme — *(negativa de permiso)*
 
@@ -127,3 +128,15 @@
 - **Entrega:** 2
 - **Permiso que exige:** `¬ stock.aprobar_ajuste`
 - **Fuente:** pack Buscador paso 3
+
+## H-BUS-10 · Entra y abre en la consulta de stock (Entrega 1) — *(del documento v2.1, sin paso en el pack)*
+
+- **Rol:** Buscador
+- **Historia:** Como Buscador quiero entrar desde el celular y abrir en la consulta de stock con las piezas sugeridas a confirmar para trabajar en las tandas de confirmación mientras todavía no hay trabajo del día.
+- **Pantalla:** C.0 · Entrar desde el celular del predio → C.4 · Consulta del mostrador / Ficha de la pieza (por vehículo)
+- **Botón / acción:** Entrar
+- **Criterio de aceptación (§4 · 8 · 10):** En la Entrega 1 el trabajo del día todavía no existe (llega con las órdenes, Entrega 2): el buscador abre en la consulta de stock, desde donde llega a las piezas sugeridas de cada vehículo. Desde la Entrega 2 abre en su trabajo del día. El diseño concreto se valida usándola (§8).
+- **Módulos que toca:** Identidad (lee), Stock (lee), Avisos (lee)
+- **Entrega:** 1
+- **Permiso que exige:** `stock.consultar`
+- **Fuente:** §8 · §10 · §11 · pack Buscador "abre" · dudas.md DH-19

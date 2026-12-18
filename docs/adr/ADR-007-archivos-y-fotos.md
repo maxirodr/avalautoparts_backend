@@ -53,6 +53,7 @@ El celular del predio saca fotos de 3–12 MB (y en iPhone, a veces HEIC), con s
 - **Re-codifica toda imagen** con `intervention/image` v3 (driver Imagick): **borra todos los metadatos EXIF** (incluida la ubicación GPS del celular), fija la orientación, limita a 1.600 px y JPEG 82.
 - Para fotos de vehículo **verifica la proporción 3×2** (tolerancia 1 %) y, si no la cumple, aplica el mismo relleno blanco centrado. El resultado es siempre válido para el ente, venga de donde venga.
 - **HEIC** que llega sin convertir (por ejemplo, subido desde una computadora): se convierte con Imagick + libheif. Si el servidor no lo soportara, se rechaza con un mensaje claro ("convertí la foto a JPG"), nunca un error genérico.
+- **La foto original se conserva** para poder volver a encuadrarla, y se **purga a los `fotos.original_dias` días** (parámetro, inicial 30): después queda solo la versión 3×2 (modelo de datos, `archivo_original_id`).
 - **Thumbnail** de 400 px (lado largo) en la cola `archivos`, después del commit. Hasta que existe, el endpoint `thumb` sirve el original.
 - **Duplicados**: misma `sha256` sobre el mismo propietario → se devuelve el existente (idempotencia natural).
 

@@ -35,7 +35,7 @@ flowchart LR
     CAS[Casos<br/>RP · ficha · documentos · traslados · pagos]
     C08[Casos08<br/>circuito del 08]
     TRA[Tramites<br/>bajas · obleas · semáforo · catálogo]
-    PRE[Predio<br/>recepción · zona/sector · movimientos]
+    PRE[Predio<br/>ubicaciones · recepción · zona/sector · movimientos]
     STK[Stock<br/>piezas · estanterías · remitos · compactación · mostrador]
     ORD[Ordenes<br/>consultas al buscador · órdenes de desarme]
     VEN[Ventas<br/>venta · seña · reserva · precios · clientes]
@@ -110,13 +110,13 @@ Formato de cada ficha: **Responsabilidad** · **Interfaz pública** (`app/Module
 - **Consume:** `CasoRegistrado` (crea el trámite según tipo), `VehiculoRecibido` (bandeja "ya en depósito"), `TrasladoRegistrado` (bandeja "en camino").
 
 ### Predio — §6.2
-- **Responsabilidad:** recepción desde el celular (apto / no apto, diferencias contra las fotos, comentario, fotos), **por identificar**, zonas y sectores con su tope, ubicación provisoria, cambio de ubicación del vehículo, **ocupación** (celular: lugares libres; computadora: planificación y resumen), **pedidos de movimiento** a las grúas, lista de trabajo del día del predio. La **pantalla de logística** (§6.1, D-305) la compone el frontend con endpoints de tres dueños: traslados y bateas (Casos), pedidos y ocupación (Predio), más desarmados y las acciones desarmar / compactar (Stock); así ningún módulo depende de los otros dos para esa pantalla.
-- **Interfaz pública:** `UbicacionVehiculo` (`actual(casoId)`, `estaEnLugarQueDesarma`), `OcupacionPredio` (read model).
+- **Responsabilidad:** **ubicaciones** (las cinco + depósitos de terceros) con sus funciones editables (tablas `ubicaciones` y `ubicaciones_funciones`: el dueño es el módulo más bajo que las usa; Stock ya depende de Predio, sin ciclo), recepción desde el celular (apto / no apto, diferencias contra las fotos, comentario, fotos), **por identificar** (sin RP: se lo asigna administración al completar el alta, D-033), zonas y sectores con su tope, ubicación provisoria, cambio de ubicación del vehículo, **ocupación** (celular: lugares libres; computadora: planificación y resumen), **pedidos de movimiento** a las grúas, lista de trabajo del día del predio. La **pantalla de logística** (§6.1, D-305) la compone el frontend con endpoints de tres dueños: traslados y bateas (Casos), pedidos y ocupación (Predio), más desarmados y las acciones desarmar / compactar (Stock); así ningún módulo depende de los otros dos para esa pantalla.
+- **Interfaz pública:** `Ubicaciones` (`porId`, `conFuncion(funcion)`, `funciones(ubicacionId)`), `UbicacionVehiculo` (`actual(casoId)`, `estaEnLugarQueDesarma`), `OcupacionPredio` (read model).
 - **Publica:** `VehiculoRecibido`, `VehiculoPorIdentificar`, `VehiculoUbicado`, `VehiculoMovido`, `VehiculoRetirado`, `PedidoMovimientoCompletado`.
 - **Consume:** `OrdenDesarmePedida` (genera el pedido de movimiento si el auto está donde no se desarma), `CompactacionRegistrada` (libera el lugar al retirarse).
 
 ### Stock — §6.4 (+ equivalencias de §6.5)
-- **Responsabilidad:** ubicaciones (las cinco + depósitos de terceros) con funciones editables, depósitos de autopartes y estanterías con capacidad, **piezas** (sugerida / confirmada / descartada; con / sin documentación; estado de conservación; hasta tres fotos; tres grupos sueltas / chasis / cabina), **estructuras del vehículo partido**, remitos internos automáticos, confirmación en destino, faltantes, ajustes de stock con autorización, compactación y su constancia, **códigos de equivalencia**, **read model del mostrador** (ADR-008), lista de los vehículos más desarmados.
+- **Responsabilidad:** depósitos de autopartes y estanterías con capacidad (sobre las `ubicaciones` de Predio), **piezas** (sugerida / confirmada / descartada; con / sin documentación; estado de conservación; hasta tres fotos; tres grupos sueltas / chasis / cabina), **estructuras del vehículo partido**, remitos internos automáticos, confirmación en destino, faltantes, ajustes de stock con autorización, compactación y su constancia, **códigos de equivalencia**, **read model del mostrador** (ADR-008), lista de los vehículos más desarmados.
 - **Interfaz pública:** `PiezasDeVehiculo`, `DisponibilidadPieza` (`estaDisponible`, `estaPuesta`, `ubicacion`, `atributosParaPrecio`), `ReingresarPieza` (Posventa), `MoverPiezaASucursal` (Ventas), `ConsultaMostrador` (búsqueda), `EquivalenciasDePieza`, `RemitosParaLibro`.
 - **Publica:** `PiezaStockeada`, `PiezaConfirmada`, `PiezaMovida`, `RemitoInternoGenerado`, `PiezaRecibidaEnDestino`, `FaltanteRegistrado`, `AjusteStockAplicado`, `VehiculoPartido`, `VehiculoMarcadoParaCompactar`, `CompactacionRegistrada`.
 - **Consume:** `VehiculoRecibido` (**carga las piezas como sugeridas**), `SeniaTomada` / `ReservaLiberada` (estado de la pieza), `TramiteFinalizado` y `ObleaAsignada` (habilitación e identificación), `OrdenDesarmePedida` / `OrdenDesarmeCompletada` / `OrdenRechazada` (la pieza sale del vehículo; contador de órdenes abiertas por vehículo que usa la compactación), `EntregaRegistrada`, `NotaCreditoEmitida`, `VehiculoActualizado` (reproyección del mostrador).
@@ -257,15 +257,15 @@ Ninguno depende de la UI. Cada uno tiene **guardia en el dominio + respaldo en l
 | # | Invariante | Dominio | Base de datos | Test |
 |---|---|---|---|---|
 | 1 | **RP correlativo, único de por vida, nunca reutilizado** | `AsignarRp` toma el siguiente valor de `secuencias` con `SELECT … FOR UPDATE` dentro de la transacción del alta. `Caso` no tiene borrado (ni `SoftDeletes`): la anulación es un **estado** (`Anulado`) que conserva el RP. El valor inicial es el "desde qué número sigue" del día de corte (§10), cargado una vez | `UNIQUE(casos.rp)`; FKs hacia `casos` con `RESTRICT`, nunca `CASCADE`; el modelo `Caso` lanza excepción en `delete()` | `test_rp_no_se_reutiliza_al_anular_caso`, `test_altas_concurrentes_no_duplican_rp` |
-| 2 | **Una oblea pertenece a una sola pieza, para siempre** | `Oblea::asignarA(Pieza)` falla si ya tiene pieza. No existe ningún caso de uso que la cambie (D-304). La corrección por pegado equivocado se resuelve **sobre la pieza** según lo que defina el cliente (§8) | `UNIQUE(obleas.numero)`; la asignación es `UPDATE … WHERE id=? AND pieza_id IS NULL` y se verifica la fila afectada; historial de la oblea append-only | `test_oblea_asignada_no_se_puede_asignar_a_otra_pieza`, `test_doble_clic_no_asigna_dos_veces` |
-| 3 | **Pieza sin documentación se identifica por el RP de su vehículo** | `Pieza` nace siempre de un caso y copia su `rp`; `IdentificacionPieza` (VO) = oblea si la tiene, si no RP; excepción explícita: motor del 04CAM con su documento propio | `piezas.caso_id` y `piezas.rp` `NOT NULL` | `test_pieza_sin_documentacion_se_busca_por_rp` |
+| 2 | **Una oblea pertenece a una sola pieza, para siempre** | `Oblea::asignarA(Pieza)` falla si ya tiene pieza. No existe ningún caso de uso que la cambie (D-304). La corrección por pegado equivocado se resuelve **sobre la pieza** según lo que defina el cliente (§8) | `UNIQUE(obleas.numero_sin_ceros)`: la identidad de la oblea es el número sin ceros a la izquierda (8, 10 dígitos o el "RUDAC" de la factura son la misma, D-186; ADR-009 §3); `UNIQUE(obleas.pieza_vigente_id)` (una vigente por pieza; la provisoria reemplazada sigue en la misma pieza); la asignación es `UPDATE … WHERE id=? AND pieza_id IS NULL` y se verifica la fila afectada; historial de la oblea append-only | `test_oblea_asignada_no_se_puede_asignar_a_otra_pieza`, `test_doble_clic_no_asigna_dos_veces`, `test_misma_oblea_con_y_sin_ceros_no_entra_dos_veces` |
+| 3 | **Pieza sin documentación se identifica por el RP de su vehículo** | `Pieza` nace de un caso y copia su `rp`; `IdentificacionPieza` (VO) = oblea si la tiene, si no RP; excepciones explícitas: motor del 04CAM con su documento propio, y la pieza **migrada** que se compró a otro desarmadero, que no tiene caso y se identifica por su código interno (va en lugar del RP en la factura; no se inventa caso ni RP, §10) | `piezas.caso_id` y `piezas.rp` obligatorios salvo `chk_piezas_caso_legado`: `caso_id IS NOT NULL OR (origen = 'migracion' AND codigo_interno_legado IS NOT NULL)`; `chk_piezas_rp` ata `rp` a `caso_id` | `test_pieza_sin_documentacion_se_busca_por_rp`, `test_pieza_sin_caso_solo_si_es_migrada_con_codigo_interno` |
 | 4 | **Vehículo partido: un solo RP, dos estructuras ubicables; la pieza apunta a la estructura** | `PartirVehiculo` crea `EstructuraVehiculo` (`Chasis` y, solo en camioneta y camión, `Cabina`) con ubicación propia; **no crea caso ni RP**. Las piezas puestas se reasignan a su estructura (D-281, D-288, D-307) | `UNIQUE(estructuras_vehiculo.caso_id, tipo)`; `piezas.estructura_id` nullable | `test_partir_vehiculo_conserva_un_solo_rp`, `test_auto_no_tiene_cabina` |
 | 5 | **Marcar para compactar no libera el lugar** | `MarcarParaCompactar` solo cambia el estado. El lugar lo libera únicamente `RegistrarRetiroVehiculo` (Predio), al cerrar la ubicación vigente | ocupación = ubicaciones con `retirado_at IS NULL` | `test_marcar_para_compactar_no_libera_el_sector` |
-| 6 | **Solo se compacta un vehículo dado de baja, y nunca algo pagado sin autorización** | `CompactacionPermitida` (regla pura) consulta `TramiteDeCaso::estaDadoDeBaja`, piezas **puestas** señadas o comprometidas (estado propio de Stock) y el contador de órdenes abiertas del vehículo (alimentado por los eventos de Ordenes); si falta algo, lanza `RequiereAutorizacion` (lo resuelve `Autorizaciones`) | — | `test_compactar_vehiculo_con_pieza_seniada_exige_autorizacion` |
-| 7 | **El comprobante cubre al menos lo que la forma de pago deja documentado** (D-282) | `CoberturaComprobante` (regla pura) en `EmitirComprobante`: total fiscal ≥ suma de los cobros con medios "documentados" (la lista de medios es un parámetro) | — | `test_no_se_emite_factura_por_menos_de_lo_cobrado_con_tarjeta` |
+| 6 | **Solo se compacta un vehículo dado de baja, y nunca algo pagado sin autorización** | `CompactacionPermitida` (regla pura) consulta `TramiteDeCaso::estaDadoDeBaja` (= baja registral hecha: hay formulario de baja registrado para el caso —en el 04CAM, el del chasis— y no es un 08, salvo un 08 vuelto al circuito de baja; D-150), piezas **puestas** señadas o comprometidas (estado propio de Stock) y el contador de órdenes abiertas del vehículo (alimentado por los eventos de Ordenes); si falta algo, lanza `RequiereAutorizacion` (lo resuelve `Autorizaciones`) | — | `test_compactar_vehiculo_con_pieza_seniada_exige_autorizacion` |
+| 7 | **Antes de facturar por menos de lo que la forma de pago deja documentado, el sistema avisa y la diferencia queda confirmada** (D-282, §6.7: "avisar antes de emitir. Qué se factura y cómo sigue siendo decisión de Aval") | `CoberturaComprobante` (regla pura) **devuelve una advertencia, no lanza**. Se mide **por venta, acumulado**: lo facturado en todos los comprobantes fiscales de la venta contra lo cobrado con medios "documentados" (la lista es un parámetro), para no dar avisos falsos en la facturación parcial. Si hay diferencia, `EmitirComprobante` exige `confirmar_cobertura = true` y registra quién confirmó, cuándo y por cuánto (+ registro de actividad). No pide autorización de un superior (no está entre las excepciones de §6.5) | sin `CHECK` ni trigger: guarda la instantánea `importe_documentado_minimo` y `cobertura_confirmada_por` / `_at` | `test_factura_por_menos_de_lo_documentado_avisa_y_exige_confirmacion`, `test_sin_confirmacion_no_se_emite` |
 | 8 | **Toda venta queda registrada, con factura o comprobante interno** | `CerrarVenta` crea en la misma transacción el comprobante fiscal (aunque quede **pendiente** de ARCA) o el comprobante interno de respaldo, según lo que marque Aval por renglón; no hay otro camino a `Cerrada` | verificación nocturna `integridad:verificar` (venta cerrada sin comprobante → aviso) | `test_cerrar_venta_sin_comprobante_es_imposible` |
 
-Reglas hermanas que se hacen cumplir igual: **no se factura ni se entrega una pieza sin habilitar** (`HabilitacionPiezas`, §6.3); **Caso Complicado bloquea el desarme** (`CasoBloqueos` en `PedirDesarme`); **un sector lleno no se puede elegir** (`TopeSector` con `FOR UPDATE` sobre el sector).
+Reglas hermanas que se hacen cumplir igual: **no se factura ni se entrega una pieza sin habilitar** (`HabilitacionPiezas`, §6.3); **Caso Complicado bloquea el desarme** (`CasoBloqueos` en `PedirDesarme`); **un sector lleno no se puede elegir**, y tampoco una zona llena: cada una tiene su tope propio y se verifican los dos (`TopeSector` con `FOR UPDATE` sobre la zona y el sector, D-246).
 
 ## 6. Flujo de una request
 
@@ -301,6 +301,7 @@ Todas las respuestas, éxito o error, tienen la misma forma. Un `ApiResponse` de
 | validación de forma | 422 | `null` | `{ "campo": ["mensaje"] }` |
 | regla de negocio violada (`ReglaDeNegocioException`) | 422 | `null` | `{ "regla": "codigo_estable", "detalle": "texto para el usuario" }` |
 | hace falta autorización de un superior (`RequiereAutorizacion`) | 409 | `null` | `{ "autorizacion": { "tipo": "...", "motivo": "..." } }` → la SPA ofrece pedirla |
+| hace falta confirmar un aviso (p. ej. facturar por menos de lo documentado, invariante 7) | 409 | `null` | `{ "confirmacion": { "tipo": "...", "detalle": "..." } }` → la SPA muestra la diferencia y reenvía con la confirmación |
 | sin sesión / sin permiso / fuera de horario | 401 / 403 | `null` | `{ "acceso": "codigo" }` (403 también para objeto ajeno: no se revela si existe) |
 | reenvío idempotente | el código original | la respuesta original | — |
 
@@ -325,12 +326,14 @@ Ningún número de negocio es una constante (§3 "sin números mágicos"). Viven
 | `posventa.devolucion.importe_requiere_superior` | a definir con el cliente (§8) | §6.8 |
 | `tramites.plazo_fin_tramite.dias` | 365 | §6.3 |
 | `tramites.reiterativo.dias_habiles` | 5 | §6.3, §8 |
-| `tramites.aviso_vencimiento.dias_antes` | a definir | §6.3 |
+| `tramites.alarma_365.dias_aviso` | [90, 30] | §6.3, D-187 |
 | `ordenes.cliente_esperando.limite_por_vendedor` | a definir (§8) | §6.5 |
 | `ordenes.demora.minutos_aviso` | a definir | §6.5 |
 | `ventas.precio.dias_desactualizado` | a definir | §6.6 |
-| `predio.sector.tope_inicial` | a definir (§8) | §6.2 |
-| `facturacion.medios_documentados` | lista de medios | §6.7, D-282 |
+| `predio.sector.tope_inicial` / `predio.zona.tope_inicial` | a definir (§8); las estanterías arrancan sin tope | §6.2, D-277 |
+| `stock.oblea_perdida.permite_estanteria` | no | §6.3, D-108 |
+| `fotos.original_dias` | 30 | §6.1 |
+| `facturacion.medios_documentados` | lista de medios (invariante 7: avisa, no bloquea) | §6.7, D-282 |
 | `casos08.espera.dias` | a definir (30/60/90) | §6.11 |
 | `tramites.obleas.meses_promedio_reposicion` | 3 | §6.3 |
 | `arca.pendiente.minutos_aviso` | 15 | ADR-005 |
@@ -355,7 +358,7 @@ Ningún número de negocio es una constante (§3 "sin números mágicos"). Viven
 | §6.1 Compra, alta, traslado | Casos (+ Predio para la pantalla de logística) | 04C y 04CAM son el circuito del caso |
 | §6.2 Recepción en el predio | Predio (+ Stock para las piezas sugeridas) | |
 | §6.3 Trámite y obleas | Tramites | ADR-009 |
-| §6.4 Stock y ubicaciones | Stock | ADR-008 (mostrador) |
+| §6.4 Stock y ubicaciones | Stock (+ Predio, dueño de `ubicaciones`) | ADR-008 (mostrador) |
 | §6.5 Consultas y órdenes | Ordenes (+ Stock para equivalencias) | |
 | §6.6 Ventas, señas, precios | Ventas | |
 | §6.7 Facturación, cobros, cta cte, bloque administrativo | Facturacion | ADR-005 |

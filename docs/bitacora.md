@@ -19,3 +19,4 @@ Cada rol firma su paso antes de que avance el siguiente. Una línea por firma.
 | 2026-12-18 | CTO / Arquitecto | ADR-009 importación del PDF del ente y formatos de oblea (propuesto, pendiente de Juani) | `docs/adr/ADR-009-importacion-pdf-del-ente.md` |
 | 2026-12-18 | CTO / Arquitecto | ADR-005 reescrito: facturación por la API de Cuonti (decisión de Juani); brechas punto de venta por sucursal y NC por renglón derivadas a la sesión de Cuonti | `docs/adr/ADR-005-arca-adapter.md` |
 | 2026-12-18 | DBA | modelo de datos (propuesto, pendiente de Juani) | `docs/modelo-datos.md` |
+| 2026-12-18 | Analista + PO + DBA + QA | 58 dudas resueltas contra el material de Aval (0 abiertas) y aplicadas a historias, backlog, modelo, arquitectura, ADR y QA | `docs/dudas.md` |

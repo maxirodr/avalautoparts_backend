@@ -2,7 +2,7 @@
 
 - **Estado:** propuesto (Sprint 0, 18-dic-2026) — pendiente de aprobación de Juani.
 - **Rol que lo firma:** CTO / Arquitecto (con el Analista funcional de Tramites).
-- **Fuentes:** documento del sistema v2.1 §6.3 ("se sube el PDF, aunque venga en varias hojas, y el sistema lee los códigos y carga las piezas solo"; "valida que cada oblea sea la que el ente le asignó a esa pieza"; los formatos conviven y "si mañana aparece otro formato, se agrega sin rehacer nada"; stock de obleas por número; constancia del ingeniero; condición de entrega), §9 (la lectura de la patente de la planilla **escaneada** se evalúa aparte), §11 (Entrega 1: "se sube el PDF de una planilla ya tramitada y las piezas quedan cargadas solas"); D-304; prompt §6 ("obleas con cinco grafías distintas del mismo número").
+- **Fuentes:** documento del sistema v2.1 §6.3 ("se sube el PDF, aunque venga en varias hojas, y el sistema lee los códigos y carga las piezas solo"; "valida que cada oblea sea la que el ente le asignó a esa pieza"; los formatos conviven y "si mañana aparece otro formato, se agrega sin rehacer nada"; stock de obleas por número; constancia del ingeniero; condición de entrega), §9 (la lectura de la patente de la planilla **escaneada** se evalúa aparte), §11 (Entrega 1: "se sube el PDF de una planilla ya tramitada y las piezas quedan cargadas solas"); D-304; D-186 (el ente consulta la oblea "sin los ceros a la izquierda"); D-195 (qué muestra el QR al escanearlo); prompt §6 ("obleas con cinco grafías distintas del mismo número"; ojo: las "cinco maneras" de §5.3 del análisis de entregables son del **nombre** de la pieza; las variantes del **número** están en el punto 3).
 - **Material real leído** (no se copian aquí números de oblea, dominios ni CUIT):
   - `C:\NexoSmart\Projects\avalautoparts\docs\referencias\2026-08-19-planillas-dnrpa\analisis-planillas-dnrpa.md`
   - `C:\NexoSmart\Projects\avalautoparts\docs\referencias\2026-08-31-anexo-04d-rudac\analisis-anexo-04d.md`
@@ -23,7 +23,9 @@ Lo que dice el material real sobre las planillas del ente:
 - Son **PDF de texto seleccionable**, no imágenes: `pdftotext` los leyó bien en el análisis.
 - Cada planilla es **la autorización de un vehículo**: los números forman un **bloque contiguo**, pero **el orden impreso no es el orden de asignación** (en el IPV hay números del final del bloque intercalados alfabéticamente). El mapeo número ↔ pieza **se lee de la planilla**, no se deduce.
 - Las descripciones del ente traen **condiciones normativas entre paréntesis** ("sin la traba", "no se permite despiezado") y **no coinciden letra por letra** con el catálogo oficial (p. ej. un nombre con "de agua" en uno y sin él en otro).
-- Conviven **tres formatos de oblea**: **histórica** (8 dígitos, código de barras), **etiqueta del 04D** (10 dígitos) y **nueva** (2 letras + 8 dígitos, QR), esta última en versión provisoria y definitiva. Qué codifica el QR **no está confirmado**.
+- Conviven **tres formatos de oblea**: **histórica** (8 dígitos, código de barras), **etiqueta del 04D** (10 dígitos) y **nueva** (2 letras + 8 dígitos, QR), esta última en versión provisoria y definitiva.
+- **Histórica y etiqueta del 04D son el mismo número con distinta cantidad de ceros**: la histórica impresa tiene 8 dígitos y empieza con cero, la planilla del 04D lista la misma serie con 10, y la factura escribe el "RUDAC" con las cifras significativas (~7). El propio ente consulta la oblea "sin los ceros a la izquierda" (D-186).
+- El QR de las nuevas, al escanearlo, muestra **de qué vehículo salió, su color y su patente** (D-195): es un dato o enlace del ente, no solo el número. El número está impreso en la oblea.
 - Distinto de esto es el **formulario firmado y escaneado** (imagen): leerle la patente es un control que se evalúa en la Entrega 1 y queda fuera si no alcanza precisión (§9). Este ADR no lo cubre.
 
 ## Decisión
@@ -51,15 +53,18 @@ interface ParserPlanillaEnte
 
 ### 3. Formatos de oblea: value object con estrategias
 
-`NumeroOblea` (shared kernel) — inmutable, **siempre en forma canónica**:
+`NumeroOblea` (shared kernel) — inmutable, **siempre normalizado**:
 
 ```php
 NumeroOblea::parse(string $leido): NumeroOblea   // lanza FormatoObleaDesconocido
-$numero->valor();    // canónico: lo que se guarda, se indexa y se compara
-$numero->formato();  // FormatoOblea (Historica, Etiqueta04d, Nueva, …)
+$numero->valor();      // forma normalizada con sus ceros: lo que se muestra e imprime
+$numero->identidad();  // sin ceros a la izquierda: lo que se indexa como único y se compara
+$numero->formato();    // FormatoOblea (Historica, Etiqueta04d, Nueva, …)
+$a->esLaMismaQue($b);  // compara identidades
 ```
 
-- **Normalización común** (las "cinco grafías" del mismo número): mayúsculas, sin espacios, guiones, puntos, barras ni guiones bajos, y sin caracteres invisibles. **Los ceros a la izquierda se conservan** (son parte del número en el formato de 10 dígitos).
+- **Normalización común** (las variantes de escritura del mismo número): mayúsculas, sin espacios, guiones, puntos, barras ni guiones bajos, sin caracteres invisibles, y sin los prefijos `RUDAC` / `N°` / `NRO` ni los paréntesis.
+- **Identidad sin ceros a la izquierda.** Los ceros se conservan en `valor()` para mostrar, pero **no forman parte de la identidad**: `01234567` (histórica), `0001234567` (planilla del 04D) y `1234567` (factura) son la misma oblea, que es como la identifica el ente (D-186). El formato `AA`+8 tiene letras y no puede chocar con los numéricos. Si la unicidad fuera sobre la forma con ceros, la misma oblea física entraría dos veces (por la migración con 8 dígitos y por la planilla con 10) y la base no podría hacer cumplir D-304.
 - **Estrategias por formato** (`FormatoOblea`, una clase por formato, registradas por tag):
 
 | Estrategia | Patrón canónico | Origen |
@@ -68,9 +73,9 @@ $numero->formato();  // FormatoOblea (Historica, Etiqueta04d, Nueva, …)
 | `FormatoEtiqueta04d` | 10 dígitos | planilla del 04D |
 | `FormatoNuevo` | 2 letras + 8 dígitos | IPV, provisoria y definitiva, QR |
 
-  Cada estrategia sabe `coincide(string): bool` y `extraerDeCodigoEscaneado(string): ?string` (para cuando el QR trae algo más que el número). Un formato nuevo = una clase nueva + su registro + sus tests; nada más cambia.
-- Se guarda siempre `numero` (canónico, `UNIQUE`), `formato` y `numero_leido` (como vino, para auditoría).
-- La **provisoria vs. definitiva** no es un formato distinto (mismo patrón): es un atributo de la oblea (`TipoOblea`, ADR-001), y su manejo dentro del stock se define con el cliente (§8).
+  Cada estrategia sabe `coincide(string): bool` y `extraerDeCodigoEscaneado(string): ?string`. El QR de las nuevas trae datos del vehículo (D-195): el lector **extrae el número `AA`+8 del contenido escaneado**; si no lo encuentra, se tipea (está impreso en la oblea). El código de barras de la histórica trae el número de 8 dígitos. Un formato nuevo = una clase nueva + su registro + sus tests; nada más cambia.
+- Se guarda siempre `numero_sin_ceros` (la identidad, **`UNIQUE`**), `numero` (la forma con ceros, para mostrar; no única), `formato`, `numero_leido` (el número como vino) y `codigo_escaneado` (el contenido crudo del QR o del código de barras, para auditoría). Detalle en `modelo-datos.md` §9.
+- La **provisoria vs. definitiva** no es un formato distinto (mismo patrón): es un atributo de la oblea (`TipoOblea`, ADR-001), y su manejo dentro del stock lo termina de definir el cliente (§8). Valor inicial: una oblea vigente por pieza; la definitiva se suma a la misma pieza y la provisoria queda ligada a ella, marcada como reemplazada. Nunca pasa a otra pieza.
 
 ### 4. Del PDF al sistema: leer → validar → previsualizar → confirmar
 
@@ -84,7 +89,7 @@ $numero->formato();  // FormatoOblea (Historica, Etiqueta04d, Nueva, …)
 | circuito | 04D en un caso de baja física, IPV en uno de baja digital | bloquea |
 | formato | cada número parsea con `NumeroOblea` y todos son del mismo formato | bloquea el renglón |
 | bloque | los números forman un bloque contiguo sin repetidos | aviso (no bloquea: el ente es la fuente) |
-| unicidad | ningún número ya pertenece a **otra** pieza del sistema (invariante 2, D-304) | bloquea el renglón |
+| unicidad | ningún número, comparado por su **identidad sin ceros**, ya pertenece a **otra** pieza del sistema (invariante 2, D-304). Dos filas que coinciden sin ceros son la misma oblea física: nunca se fusionan solas | bloquea el renglón |
 | stock propio (IPV) | cada número existe en el **stock de obleas** comprado, disponible y del tipo correcto | bloquea el renglón |
 | catálogo | la descripción corresponde a una `PiezaCatalogo` activa (ver punto 5) | renglón "a revisar", no se descarta |
 | contra lo declarado | lo que trae la planilla vs. las piezas recuperables declaradas en el caso | marca diferencias: lo declarado que no vino se destilda (§6.3, baja digital); lo que vino sin declarar queda "a revisar" |
@@ -106,7 +111,7 @@ $numero->formato();  // FormatoOblea (Historica, Etiqueta04d, Nueva, …)
 
 ### 5 bis. Validación oblea ↔ pieza al pegarla (depósito)
 
-Cuando el depósito pega la oblea y la **escanea** (QR o código de barras, §4), `ObleasDePieza::validarObleaParaPieza(pieza, NumeroOblea)` compara contra el número que la planilla le asignó **a esa pieza**. Si no coincide: **bloquea** y muestra a qué pieza pertenece ese número ("esta oblea es la del capot de este mismo vehículo"). Así se cumple "a cada pieza le corresponde su número" en el momento físico, sin depender de que alguien lo tipee bien. Requiere conexión (ADR-006 §2).
+Cuando el depósito pega la oblea y la **escanea** (QR o código de barras, §4), `ObleasDePieza::validarObleaParaPieza(pieza, NumeroOblea)` compara (por identidad, sin ceros) contra el número que la planilla le asignó **a esa pieza**, y guarda el contenido crudo del escaneo en el historial de la oblea. Si no coincide: **bloquea** y muestra a qué pieza pertenece ese número ("esta oblea es la del capot de este mismo vehículo"). Así se cumple "a cada pieza le corresponde su número" en el momento físico, sin depender de que alguien lo tipee bien. Requiere conexión (ADR-006 §2).
 
 ### 6. Tests
 
@@ -119,7 +124,8 @@ Cuando el depósito pega la oblea y la **escanea** (QR o código de barras, §4)
 - **Librería PHP de lectura de PDF** (`smalot/pdfparser` y similares). Más lenta, peor con tablas a dos columnas y sin coordenadas confiables; el análisis ya mostró que poppler lee bien estos documentos.
 - **`pdftotext -layout` + expresiones regulares.** Funciona con el ejemplar, pero el emparejamiento por orden de lectura se rompe con una descripción que salta de renglón o un cambio mínimo de márgenes. Las coordenadas lo hacen robusto.
 - **OCR.** Las planillas del ente son texto; OCR solo agrega errores. (El control sobre el formulario escaneado es otro tema y está en evaluación, §9.)
-- **Una sola máscara de oblea / normalizar quitando ceros.** El material muestra tres formatos y ceros significativos.
+- **Una sola máscara de oblea.** El material muestra tres formatos; cada uno se reconoce por su estrategia.
+- **Unicidad sobre la forma con ceros.** La misma oblea llega con 8, con 10 y sin ceros; con el `UNIQUE` sobre la forma con ceros entraría dos veces. Los ceros se conservan solo para mostrar.
 - **Coincidencia difusa automática con el catálogo.** Una declaración jurada no se completa por aproximación.
 
 ## Consecuencias
@@ -127,4 +133,4 @@ Cuando el depósito pega la oblea y la **escanea** (QR o código de barras, §4)
 - "Se sube el PDF y las piezas quedan cargadas solas" (§11, Entrega 1) se cumple con una previsualización que muestra lo que no cerró, en vez de cargar mal en silencio.
 - Un formato nuevo de planilla o de oblea es una clase nueva con sus tests.
 - 🟡 **Requiere OK de Juani / DevOps:** instalar **poppler-utils** en los servidores (paquete del sistema operativo, sin costo) — es una dependencia nueva del entorno, fuera de PHP.
-- Pendientes que no frenan la construcción (el Analista los anota en `docs/dudas.md` con su propuesta): qué codifica el QR de las obleas nuevas; si una oblea histórica de 8 dígitos puede aparecer escrita con ceros adelante; el mecanismo del chequeo previo en la baja digital (§8).
+- Resueltos en `docs/dudas.md`: qué codifica el QR (datos del vehículo; se extrae el número, D-195) y los ceros a la izquierda (identidad sin ceros, D-186). Queda para §8, sin frenar la construcción: el mecanismo del chequeo previo en la baja digital.

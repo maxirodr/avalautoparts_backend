@@ -28,6 +28,7 @@
 | H-PRE-16 | NO aplica el ajuste de stock sin aprobación | 2 | `¬ stock.aprobar_ajuste` | negativa de permiso |
 | H-PRE-17 | NO puede tomar una orden de un Caso Complicado | 2 | `¬ ordenes.trabajar (vehículo bloqueado)` | negativa de permiso |
 | H-PRE-18 | NO ve precios ni la parte económica del caso | 1 | `¬ stock.ver_precios · ¬ casos.pagos` | negativa de permiso |
+| H-PRE-19 | Confirma piezas sugeridas en una tanda | 1 | `stock.confirmar_pieza` | del documento v2.1, sin paso en el pack |
 
 ## H-PRE-01 · Entra desde el celular y abre en la recepción
 
@@ -75,7 +76,7 @@
 - **Módulos que toca:** Predio
 - **Entrega:** 1
 - **Permiso que exige:** `predio.cambiar_ubicacion`
-- **Fuente:** §6.2
+- **Fuente:** §5.1 · §6.2
 
 ## H-PRE-05 · Marca solo las diferencias contra las fotos del caso
 
@@ -244,3 +245,15 @@
 - **Entrega:** 1
 - **Permiso que exige:** `¬ stock.ver_precios · ¬ casos.pagos`
 - **Fuente:** §6.4 · pack matriz
+
+## H-PRE-19 · Confirma piezas sugeridas en una tanda — *(del documento v2.1, sin paso en el pack)*
+
+- **Rol:** Predio (receptor)
+- **Historia:** Como Predio (receptor) quiero recorrer un vehículo y confirmar o descartar las piezas que figuran como sugeridas para que lo sugerido pase a confirmado en las tandas que organiza la empresa.
+- **Pantalla:** C.4 · Ficha de la pieza (por vehículo) — pantalla a definir
+- **Botón / acción:** Confirmar / descartar
+- **Criterio de aceptación (§6.2 · 10):** "En tandas dedicadas que organizan ustedes —por ejemplo, una mañana recorriendo vehículo por vehículo—"; el receptor ya confirma o descarta a simple vista al recibir. Desde la Entrega 1, porque el stock del predio se carga ahí. Cada confirmación queda con quién y cuándo.
+- **Módulos que toca:** Stock
+- **Entrega:** 1
+- **Permiso que exige:** `stock.confirmar_pieza`
+- **Fuente:** §6.2 · §10 · §11 (Entrega 1) · dudas.md DH-12

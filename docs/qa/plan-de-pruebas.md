@@ -38,11 +38,13 @@
 
 Nombres que dicen la regla (`test_rp_no_se_reutiliza_aunque_el_caso_se_anule`). Lo mínimo por módulo de la Entrega 1:
 
-- **Value objects:** `Rp` (correlativo, positivo, inmutable), `NumeroOblea` (los tres formatos: histórica 8 dígitos, etiqueta 04D 10 dígitos, nueva 2 letras + 8; extensible sin tocar los existentes; normalización de grafías, ver duda QA-01), `Ubicacion` (predio + zona letra + sector número), `Importe`, `RangoAnios`, `Cuit` (dígito verificador, ver duda QA-02).
+- **Value objects:** `Rp` (correlativo, positivo, inmutable), `NumeroOblea` (los tres formatos: histórica 8 dígitos, etiqueta 04D 10 dígitos, nueva 2 letras + 8; extensible sin tocar los existentes; normalización de grafías, ver abajo), `Ubicacion` (predio + zona letra + sector número), `Importe`, `RangoAnios`, `Cuit` (dígito verificador, ver abajo).
+- **`NumeroOblea`, grafías que son la misma oblea** (resuelto: el ente consulta la oblea "sin los ceros a la izquierda", D-186): se igualan mayúsculas y minúsculas, espacios, guiones, puntos, "RUDAC" / "N°", paréntesis **y los ceros a la izquierda entre los formatos numéricos** (la histórica de 8 dígitos, la etiqueta del 04D de 10 y la forma sin ceros de la factura). El formato `AA`+8 **no** se compara con los numéricos. Se guarda la grafía leída tal cual; la igualdad y la unicidad se evalúan sobre la forma sin ceros. Tests: `test_oblea_de_8_de_10_y_sin_ceros_es_la_misma`, `test_oblea_con_letras_no_se_iguala_a_una_numerica`, `test_oblea_guarda_la_grafia_leida`, `test_dos_filas_iguales_sin_ceros_se_bloquean_y_van_a_revision` (nunca se fusionan solas). Del QR de las obleas nuevas se extrae el `AA`+8 del contenido escaneado; si no está, el test espera que se pida tipearlo.
+- **`Cuit`:** el validador del borde **no se relaja** por los datos de prueba. Los ficticios salen de un generador con el dígito **calculado** (§5.1); `20-00000000-0` es el caso negativo (`test_cuit_con_digito_verificador_invalido_es_rechazado`), y un NN cuyo cálculo da 10 se saltea (no existe con prefijo 20).
 - **Máquinas de estado (State):** caso (incluye `Anulado` y `PorIdentificar`), trámite / semáforo (`Rojo → Blanco → Azul`; no pasa a `Blanco` sin documentación física en Bahía Blanca), pieza (`Sugerida / Confirmada / Descartada`; figura en certificado → oblea pegada → habilitada), orden de desarme (Entrega 2). Para cada máquina: **todas las transiciones válidas pasan y todas las inválidas fallan** (tabla completa, no ejemplos sueltos).
 - **Estrategias:** circuito de baja `Fisica04D` / `DigitalIpv`; prioridad de la orden (Entrega 2); reparto del costo de la batea en partes iguales (redondeo: el centavo que sobra se asigna de forma determinística y la suma da exacto el total).
-- **Reglas puras:** alarma de los 365 días desde `fecha_fin_tramite`; reiterativo a los N días hábiles configurables (5 de partida); nivel de reposición de obleas (promedio de vehículos IPV + 04D de los últimos 3 meses × promedio de piezas por vehículo); recorte 3×2 de fotos (vertical → fondo blanco a los costados; más apaisada que 3×2 → arriba y abajo).
-- **Configuración, no constantes:** un test por parámetro (365, 5 días hábiles, topes de sector, 15 días de reserva, 30/15 de garantía, $100.000 de seña) que lo cambia en configuración y verifica que la regla lo toma.
+- **Reglas puras:** alarma de los 365 días desde `fecha_fin_tramite`, con primer aviso y entrada a "por vencer" a los **90 días** del vencimiento y segundo aviso a los **30** (configurables); cotización del dólar del **Banco Nación**, medio entre compra y venta del día del pago, sin cotización publicada → último día hábil anterior marcado, sin respuesta → "cotización pendiente" con carga manual marcada (nunca un valor inventado: la fuente se reemplaza por un doble en los tests, sin red); cruce del importador diario de ventas (oblea sin ceros → si no, RP + pieza del catálogo → si no cruza o cruza con más de una, a la lista manual); reiterativo a los N días hábiles configurables (5 de partida); nivel de reposición de obleas (promedio de vehículos IPV + 04D de los últimos 3 meses × promedio de piezas por vehículo); recorte 3×2 de fotos (vertical → fondo blanco a los costados; más apaisada que 3×2 → arriba y abajo).
+- **Configuración, no constantes:** un test por parámetro (365, 90 y 30 días de aviso, 5 días hábiles, topes de zona y sector, 15 días de reserva, 30/15 de garantía, $100.000 de seña) que lo cambia en configuración y verifica que la regla lo toma.
 
 ### 2.2 Feature / E2E de API — permitido y denegado por endpoint
 
@@ -59,10 +61,11 @@ Por cada caso de uso, como mínimo:
 
 - **Cobertura de autorización:** recorre `Route::getRoutes()` y falla si una ruta fuera de la lista blanca pública (`/`, `/health`, `/errors` con token, login, recuperación de contraseña, CSRF de Sanctum) no tiene autenticación **y** un permiso declarado. Una ruta nueva sin permiso rompe la CI.
 - **Matriz editable en caliente:** se destilda un permiso desde el panel (API) y la siguiente request del usuario ya da `403` — sin reloguear y sin esperar a que venza el cache.
-- **Los permisos se suman:** usuario con dos roles puede lo de los dos; un ajuste puntual "quitar" a la persona le gana a su rol (§5.2, ver duda QA-05 si el Analista lo define distinto).
+- **Los permisos se suman:** usuario con dos roles puede lo de los dos; un ajuste puntual "quitar" a la persona **le gana a su rol** porque se aplica último (§5.2, "sumar o quitar un acceso concreto a una persona sin tener que crear un rol nuevo"): `test_ajuste_personal_quitar_gana_sobre_el_rol`. Con varios roles, la **franja horaria es la unión** de las de sus roles (`test_franja_con_varios_roles_es_la_union`).
 - **Solo lectura:** el perfil de solo lectura recibe `200` en todo `GET` y `403` en todo `POST/PUT/PATCH/DELETE` (test generado sobre todas las rutas).
 - **Ver precios es un permiso:** sin él, ningún payload trae precio (se verifica la **ausencia de la clave** en la respuesta, no que la UI no lo pinte).
-- **Permiso protegido "Caso Complicado":** solo quien lo tiene marca y levanta; el caso marcado no admite orden de desarme ni compactación.
+- **Permiso protegido "Caso Complicado":** dos casilleros protegidos (poner y levantar) con el mismo titular de arranque; solo quien tiene cada uno lo hace; el caso marcado no admite orden de desarme ni compactación.
+- **Invariante 7 (avisa, no bloquea, §6.7):** emitir un comprobante que cubre menos de lo cobrado con medios que documentan (acumulado por venta) **sin** `confirmar_cobertura` → `422` con la diferencia y nada emitido; **con** la confirmación → se emite y queda quién confirmó, cuándo y por cuánto. No pide autorización de un superior. `test_factura_por_menos_de_lo_documentado_avisa_y_exige_confirmacion`, `test_sin_confirmacion_no_se_emite`.
 
 ### 2.3 Tests de arquitectura
 
@@ -80,11 +83,11 @@ Por cada caso de uso, como mínimo:
 - **Vitest + Testing Library + MSW**, mínimo un test funcional por feature. Obligatorio en cada pantalla: los estados **carga, vacío, error y sin permiso**; el guard por permiso oculta botones y rutas (pero la seguridad la prueba el backend: §2.2); el formulario muestra los `422` del backend en su campo; el guardado automático de las cargas largas retoma desde lo último guardado (§4 del documento).
 - 🔴 **El front no duplica reglas de negocio**: los tests del front verifican forma y que se muestre lo que dice el backend, no recalculan la regla.
 - **TypeScript strict, sin `any`**: `tsc --noEmit` y el build de producción (`vite build`) en CI — el primero solo no alcanza.
-- **Playwright de flujos:** un camino feliz por feature, contra un backend e2e real (no mocks). Proyectos de escritorio y de **celular** (viewport y touch de un teléfono) para recepción, ocupación, depósito y faltantes. **Señal despareja:** `context.setOffline(true)` en medio de una carga → la pantalla la muestra "no enviada" → al volver la señal se envía **una sola vez** (se verifica por API que no se duplicó).
+- **Playwright de flujos:** un camino feliz por feature, contra un backend e2e real (no mocks). Proyectos de escritorio y de **celular** (viewport y touch de un teléfono) para recepción, ocupación, depósito y faltantes. **Señal despareja:** `context.setOffline(true)` en medio de una carga → la pantalla la muestra "no enviada" → al volver la señal se envía **una sola vez** (se verifica por API que no se duplicó). **Computadora compartida (ADR-006):** el borrador y la cola de envío llevan el usuario en la clave; cerrar sesión con envíos pendientes **avisa**, y si entra otra persona en el mismo navegador **no ve** los borradores del anterior ni se envían con su sesión.
 
 ### 2.5 Rendimiento — la consulta del mostrador
 
-Criterio 1 de §12 (*"en segundos"*) y §2 del prompt (*~3.500 vehículos y su stock*). Seeder de volumen `E2eVolumenSeeder`: 3.500 vehículos ficticios, ~41 piezas por vehículo (la planilla real trae 41), repartidas entre estantería y "puestas en el vehículo". Se mide el tiempo de respuesta de la consulta por pieza, RP, oblea, marca/modelo/año y ubicación con `EXPLAIN` sin full scans y un umbral propuesto (ver duda QA-04). Corre antes de subir `Stock` y al cierre de la Entrega 1.
+Criterio 1 de §12 (*"en segundos"*) y §2 del prompt (*~3.500 vehículos y su stock*). Seeder de volumen `E2eVolumenSeeder`: 3.500 vehículos ficticios, ~41 piezas por vehículo (la planilla real trae 41), repartidas entre estantería y "puestas en el vehículo". Se mide el tiempo de respuesta de la consulta por pieza, RP, oblea, marca/modelo/año y ubicación con `EXPLAIN` sin full scans y un umbral de **p95 ≤ 2 s del lado del servidor** con ~3.500 vehículos y ~143.000 piezas. Es una **vara interna de QA, no un compromiso con el cliente**: el criterio de aceptación sigue siendo el texto de §12. Corre antes de subir `Stock` y al cierre de la Entrega 1.
 
 ### 2.6 Material real, solo local
 
@@ -147,11 +150,11 @@ SESSION_DOMAIN=ven.e2e.localhost
 SANCTUM_STATEFUL_DOMAINS=ven.e2e.localhost:5204
 LARAVEL_STORAGE_PATH=storage/e2e/ven   # logs, archivos privados, cache de vistas: propios del runner
 MAIL_MAILER=log                  # el correo queda en el log del runner; el aviso se verifica por API
-ARCA_DRIVER=fake                 # ver 4.7
+FACTURACION_DRIVER=fake                 # ver 4.7
 E2E_PASSWORD=<generada por corrida>
 ```
 
-📌 `LARAVEL_STORAGE_PATH` y la carga de `.env.<APP_ENV>` se verifican contra la versión exacta de Laravel (laravel-boost o context7) al armar el script; si la versión no los soporta, el plan B es **un worktree por rol** con `vendor` copiado. **Nunca `config:cache`** en e2e: congela un `.env` y mezcla runners.
+📌 `LARAVEL_STORAGE_PATH` y la carga de `.env.<APP_ENV>` se verifican contra la versión exacta de Laravel (laravel-boost o context7) **por quien arma `scripts/e2e/up` (DevOps, con QA), al crearlo y antes de la primera corrida de la puerta**; si la versión no los soporta, el plan B es **un worktree por rol** con `vendor` copiado. **Nunca `config:cache`** en e2e: congela un `.env` y mezcla runners.
 
 **Host propio por rol (`<rol>.e2e.localhost`)**: Chromium resuelve `*.localhost` a la máquina local, y como las cookies no se separan por puerto, el host distinto es lo que **garantiza que la cookie de sesión de un rol nunca viaje a otro**. El front se sirve con `vite preview` del build e2e, con proxy de `/api` y `/sanctum` al backend del rol: misma origen, sin CORS.
 
@@ -253,12 +256,12 @@ DEVOLVÉ (y nada más) este bloque:
 
 ### 4.7 ARCA: nunca compartida
 
-- **En la puerta de módulos** `ARCA_DRIVER=fake`: un doble del adapter detrás de la misma interfaz del dominio, sin red. Responde por **punto de venta sembrado**, determinístico: PV `9001` → CAE ficticio; PV `9002` → no responde (prueba la bandeja de pendientes y el reintento); PV `9003` → rechazo con motivo. El provider **lanza una excepción si `ARCA_DRIVER=fake` con `APP_ENV=production`**, y un test de arquitectura lo verifica.
+- **En la puerta de módulos** `FACTURACION_DRIVER=fake`: un doble del cliente de la API de Cuonti (`FakeEmisorComprobantes`, ADR-005) detrás de la misma interfaz del dominio, sin red. Responde por **punto de venta sembrado**, determinístico: PV `9001` → CAE ficticio; PV `9002` → no responde (prueba la bandeja de pendientes y el reintento); PV `9003` → rechazo con motivo. El provider **lanza una excepción si `FACTURACION_DRIVER=fake` con `APP_ENV=production`**, y un test de arquitectura lo verifica.
 - **ARCA real de homologación solo en la corrida de la Entrega 3**, y **de a un runner** (el de Facturación): la sesión principal toma un candado (`storage/e2e/arca-homologacion.lock`) antes de lanzarlo y nadie más corre facturación real mientras tanto. El certificado de homologación vive fuera del repo (ver `docs/seguridad.md` §9).
 
 ### 4.8 Recursos: lo que requiere OK de Juani
 
-Por runner, aproximado: backend con 4 workers + worker de colas ≈ 300 MB, `vite preview` ≈ 80 MB, Chromium headless ≈ 400 MB → **~0,8 GB por rol**; con los 8 roles **~7 GB más MySQL y Redis**. Propuesta: **tope de paralelo configurable `E2E_MAX_PARALELO`, 4 por defecto** (las oleadas se reparten en dos tandas cuando el módulo toca más de 4 roles) y **8 solo en una máquina con 16 GB libres** o en el host de staging. Si la corrida grande va al host de staging, eso lo decide Juani con DevOps.
+Por runner, aproximado: backend con 4 workers + worker de colas ≈ 300 MB, `vite preview` ≈ 80 MB, Chromium headless ≈ 400 MB → **~0,8 GB por rol**; con los 8 roles **~7 GB más MySQL y Redis**. Decisión: la puerta corre en la **máquina de QA** con **tope de paralelo configurable `E2E_MAX_PARALELO`, 4 por defecto** (las oleadas se reparten en dos tandas cuando el módulo toca más de 4 roles). **8 en paralelo, o usar el host de staging, solo con el OK de Juani** (y en una máquina con 16 GB libres): no se toman recursos compartidos sin autorización.
 
 ### 4.9 Formato de `docs/qa/corridas/<fecha>-<modulo>.md`
 
@@ -316,8 +319,9 @@ Un módulo **no sube a staging** hasta que:
 | Dominio | `ZZ` + 3 dígitos + `ZZ` (y `ZZZ` + 3 para el formato viejo) | `ZZ001ZZ`, `ZZZ901` |
 | Oblea nueva | `AB` + 8 dígitos | `AB00000001` |
 | Oblea histórica | `99` + 6 dígitos | `99000001` |
+| Oblea histórica con cero inicial (para las grafías con ceros) | `0` + `99` + 5 dígitos; la misma con 10 dígitos y sin ceros | `09900007` = `0009900007` = `9900007` |
 | Etiqueta del 04D | `99` + 8 dígitos | `9900000001` |
-| CUIT | `20-000000NN-D` con dígito verificador calculado; `20-00000000-0` como caso inválido | `20-00000000-1` (válido) |
+| CUIT | `20-000000NN-D` **generado** con el dígito verificador calculado (nunca un literal escrito a mano); se saltean los NN cuyo cálculo da 10; `20-00000000-0` solo como caso negativo del validador | `20-00000000-1`, `20-00000002-8`, `20-00000003-6` (válidos) · `20-00000000-0` (inválido) |
 | RP | correlativo desde `900001` | `900001` |
 | Motor / chasis | prefijo `ZZ` | `ZZMOT0000001`, `ZZCHA0000000001` |
 | Siniestro / certificado / control 04D | prefijo de prueba | `SIN-E2E-0001`, `CB-E2E-0001`, `CTRL-E2E-0001` |
@@ -335,25 +339,30 @@ Las cinco ubicaciones (Centro, Ruta, Parque Industrial, Garrafas, La Loma) con s
 
 | Caso borde (fuente) | Qué se siembra | Roles que lo usan | Lo que se espera |
 |---|---|---|---|
-| **Oblea con 5 grafías del mismo número** (libro de ventas: el mismo número escrito con y sin "RUDAC", entre paréntesis, entre guiones, con espacios) | La oblea `AB00000007` asignada a una pieza; en la planilla importada y en las búsquedas se usan `AB00000007`, `ab00000007`, `AB 0000 0007`, `AB-00000007`, `(RUDAC AB00000007)`; y `AB00000070` como número parecido pero distinto | adm, log, ven | Las cinco grafías encuentran **la misma** oblea; ninguna crea una segunda; `AB00000070` no la encuentra. Asignar `AB00000007` a otra pieza es rechazado (D-304). Ver duda QA-01. |
+| **Oblea con 5 grafías del mismo número** (libro de ventas: el mismo número escrito con y sin "RUDAC", entre paréntesis, entre guiones, con espacios) | La oblea `AB00000007` asignada a una pieza; en la planilla importada y en las búsquedas se usan `AB00000007`, `ab00000007`, `AB 0000 0007`, `AB-00000007`, `(RUDAC AB00000007)`; y `AB00000070` como número parecido pero distinto | adm, log, ven | Las cinco grafías encuentran **la misma** oblea; ninguna crea una segunda; `AB00000070` no la encuentra. Asignar `AB00000007` a otra pieza es rechazado (D-304). |
+| **La misma oblea con y sin ceros a la izquierda** (D-186: el ente la consulta sin ceros; histórica de 8 con cero inicial, etiqueta del 04D de 10, factura sin ceros) | La histórica `09900007` asignada a una pieza; en la migración llega como `0009900007` y en el listado de ventas como `9900007`; `9900070` como número parecido; un `AB` de prueba con los mismos dígitos | adm, log, ven | Las tres grafías numéricas encuentran **la misma** oblea y se guarda cada grafía tal como se leyó; cargar `0009900007` en otra pieza **se bloquea y va a revisión** (no se fusiona); `9900070` y el `AB` no la encuentran. |
 | **Factura de proveedor que cubre varios vehículos** (§6.1: "vehículos varios") | `FacturaProveedor` FP-E2E-0001 imputada a 3 casos (`ZZ011ZZ`, `ZZ012ZZ`, `ZZ013ZZ`) y una orden de pago que cubre 2 facturas | adm, sup | Los 3 vehículos dejan de figurar "sin factura cargada"; la orden de pago se imputa sola, un comprobante y un solo aviso; el pago factura por factura sigue disponible. |
 | **Remito interno con 32 líneas** (libro de remitos: ~32 líneas por remito) | Un vehículo `ZZ020ZZ` con 32 piezas desarmadas listas para viajar al depósito | log (Entrega 2) | Mover las 32 genera **un** remito con 32 líneas, cada una con RP, oblea si tiene, estado y origen; en destino se confirma pieza por pieza; las que no llegan quedan como faltante. |
-| **Pieza sin precio** (listado de precios: ~78 de 111 piezas sin precio) | Piezas en stock sin precio en la lista | ven (Entrega 3), sup | La consulta la muestra igual, sin precio sugerido y sin romper; el camino de la venta sin precio se prueba cuando el Analista lo especifique (§8 del documento). |
+| **Pieza sin precio** (listado de precios: ~78 de 111 piezas sin precio) | Piezas en stock sin precio en la lista | ven (Entrega 3), sup | La consulta la muestra igual, "sin precio sugerido" y sin romper; el vendedor **pide** el precio desde la venta y no lo puede cargar (403); lo carga quien tiene `ventas.modificar_precios` (sup) con modelo, versión y año, y queda para la próxima. |
 | **Vehículo sin fotos** | Caso `ZZ030ZZ` sin ninguna foto | pre, ven | En la recepción el receptor marca todo lo roto (§6.2); en la consulta la pieza aparece sin foto, sin error. |
 | **Vehículo partido chasis / cabina** (D-281, D-288, D-307) | Camión `ZZ040ZZ` con un solo RP, chasis en el depósito y cabina en otro lugar, piezas de la cabina identificadas una por una y un zócalo puesto en el chasis | log, ven | En el stock se ven tres grupos (sueltas, chasis, cabina); cada estructura con su ubicación; mover el chasis mueve sus piezas puestas; el RP es uno solo. |
 | **04CAM con dos formularios** (§6.1) | Caso `ZZ050ZZ` tipo 04CAM con formulario de chasis y formulario de motor | adm, ven | Se distinguen cuál es cuál; al cargar el caso el motor genera stock **con documentación propia** (sin oblea del ente); el resto sale sin documentación. |
 | **Caso anulado conservando su RP** (§6.1) | Caso RP `900005` anulado con motivo y autorización | adm, sup | El RP `900005` no se vuelve a asignar (el próximo alta es el siguiente del correlativo); el caso sale de las listas de trabajo y sigue visible con su pago y su factura. |
 | **Sector lleno** (§6.2) | `Garrafas A1` con tope 2 y 2 vehículos | pre, log | El sector no se puede elegir; mover uno afuera lo libera; marcar "listo para compactar" **no** lo libera. |
-| **Vehículo "por identificar"** (§6.2) | Ningún caso con dominio `ZZ099ZZ` | pre (lo registra), adm (lo completa), sup (lo ve señalado) | Se registra con foto, dominio, ubicación y comentario; aviso a administración; señalado a supervisión. |
+| **Vehículo "por identificar"** (§6.2) | Ningún caso con dominio `ZZ099ZZ` | pre (lo registra), adm (lo completa), sup (lo ve señalado) | Se registra con foto, dominio, ubicación y comentario, **sin RP**; aviso a administración; señalado a supervisión. El RP se asigna recién cuando administración completa el alta. |
 | Caso complicado | `ZZ060ZZ` marcado | pre, log, sup | No admite desarme ni compactación hasta levantar la marca; solo el permiso protegido la levanta. |
 | Trámite sin finalizar | `ZZ070ZZ` IPV en semáforo blanco con piezas pendientes de habilitación | ven, adm | La pieza se ve con "pendiente de habilitación" y el paso del trámite; no se factura ni entrega; señar o desarmar pide aprobación del supervisor. |
-| Alarma de los 365 días | Trámite con `fecha_fin_tramite` = hoy − 340 días y otro = hoy − 10 | adm | La bandeja lo pone en "por vencer"; el aviso sale al correr el scheduler de la instancia. |
+| Alarma de los 365 días | Trámites con `fecha_fin_tramite` = hoy − 280 días (faltan 85), hoy − 340 (faltan 25) y hoy − 10 | adm | Con el valor inicial 90/30: el de 85 entra en "por vencer" con el **primer** aviso; el de 25 está en "por vencer" con el **segundo** aviso; el de hoy − 10 queda en "puede esperar". Los avisos salen al correr el scheduler de la instancia. |
 | Reiterativo del 04D | 04D enviado hace 6 días hábiles sin aprobación | adm | Aviso, pide confirmar antes de reenviar, queda en la pantalla propia de reenvíos. |
 | Vehículo en tránsito con RP | `ZZ080ZZ` con RP, en un depósito de terceros | adm, log | Se ve dónde está parado y desde cuándo. |
 | 08 recibido | `ZZ090ZZ` tipo 08 | pre | Se recibe sin cargar piezas al stock. |
 | Vehículo no apto | `ZZ091ZZ` con trámite sin condiciones | pre | Se recibe y se ubica igual, con su motivo. |
 | Batea de 3 con costo indivisible | Traslado de 3 vehículos por $100.000,00 | adm | Reparto en partes iguales; la suma da exacto el total (§2.1). |
 | Stock de obleas bajo | Compra de 50 obleas IPV, 45 asignadas | adm | Muestra compradas, asignadas y **el número de cada disponible**; avisa bajo el nivel calculado. |
+| **Listado diario de ventas del sistema viejo** (forma del listado "Piezas Vendidas": pieza, marca, modelo, submodelo, oblea, ubicación, RP, tipo de stock) | Un listado ficticio con: una fila con oblea `0009900007` (cruza sin ceros), una sin oblea por RP + pieza, cuatro cubiertas del mismo RP (cruza con más de una), una fila que no cruza; al día siguiente el mismo listado sin una fila ya descontada | adm | Se descuentan solo las que cruzan con una sola pieza; las ambiguas y las que no cruzan quedan en la lista para resolver a mano; subir el mismo archivo dos veces no descuenta dos veces; la fila que desaparece ("Recuperar Venta") devuelve la pieza. |
+| **Costo en dólares** (fuente: Banco Nación) | Doble de la fuente con: cotización del día; un sábado sin cotización; la fuente caída | adm | Medio compra/venta del día del pago; el sábado toma el último hábil anterior y lo marca; con la fuente caída queda "cotización pendiente" y admite carga manual marcada como manual. Nunca un valor inventado. |
+| **Seña pedida y seña tomada** (Entrega 3) | Una seña pedida por el vendedor sin cobrar; otra cobrada en caja; otra por transferencia | ven, fac, adm | La pedida **no** reserva la pieza ni marca la orden; la cobrada en caja reserva 15 días y marca "señada"; la de transferencia queda tomada y **pendiente de acreditar** hasta que administración la confirma. |
+| **Comprobante que cubre menos de lo documentado** (Entrega 3, invariante 7) | Venta cobrada entera con tarjeta y facturada por un porcentaje | fac | Antes de emitir muestra la diferencia y exige confirmarla; sin confirmar no se emite; confirmada, se emite y queda quién, cuándo y por cuánto. No pide superior. |
 | Recurso de otra sucursal / área | Una operación de la sucursal 2; un caso del área Compras | fac, ven, sup | Fuera de alcance → 404 (IDOR); Facturación **consulta** la otra sucursal pero no factura en ella (§5.1). |
 
 Cada `E2e<Rol>Seeder` siembra solo lo que usan las historias de ese rol, para que la base sea chica y el reset tarde segundos.
@@ -409,15 +418,6 @@ Los hallazgos se separan como el §11 del documento: lo que **impide operar** fr
 
 ---
 
-## 7. Dudas abiertas de QA
+## 7. Dudas de QA
 
-Se pasan a `docs/dudas.md` cuando el Analista lo abra; quedan acá hasta entonces.
-
-| Id | Duda | Fuente | Propuesta |
-|---|---|---|---|
-| QA-01 | **Normalización de grafías de oblea.** El documento dice que los formatos conviven y se aceptan todos (§6.3), pero no qué diferencias de escritura del **mismo** número se consideran iguales. | §6.3; análisis de entregables §5.3 (el mismo número escrito de varias maneras); P-79 (RUDAC ~7 dígitos vs. etiqueta de 10) | Igualar mayúsculas/minúsculas, espacios, guiones y el texto "RUDAC" con paréntesis; **no** igualar ceros a la izquierda entre formatos distintos (8 vs. 10 dígitos) hasta que P-79 lo confirme. Decide el Analista. |
-| QA-02 | **CUIT de prueba.** `20-00000000-0` no tiene dígito verificador válido (el válido es `-1`). Si el backend valida el dígito en el borde, ese literal no se puede sembrar como cliente. | Brief de QA; validación en el borde (§3 del prompt) | Clientes con `20-000000NN-D` calculado; `20-00000000-0` como caso negativo del validador. |
-| QA-03 | **"Una sesión por historia"** se implementa como un subagente nuevo por historia, en oleadas de una historia por rol. | `plan-de-testing.md` (Maxi, 24-nov); §7 del prompt | Así queda en §4.4. Si Juani prefiere un runner por rol que corra todas sus historias en el mismo subagente (más barato, menos aislado), se cambia una línea del orquestador. |
-| QA-04 | **"En segundos"** de la consulta del mostrador no tiene número. | §12 criterio 1; §6.4 | Umbral interno de prueba: p95 ≤ 2 s del lado del servidor con 3.500 vehículos y ~143.000 piezas. Es una vara de QA, no un compromiso con el cliente. Decide Juani. |
-| QA-05 | Si un ajuste puntual "quitar acceso" a una persona le gana a lo que le da su rol. | §5.2 ("sumar o quitar un acceso concreto a una persona") | Sí: el ajuste personal es lo último que se aplica. Lo confirma el Analista. |
-| QA-06 | Dónde corre staging-candidate y con cuánta memoria. | §7 del prompt; §4.8 | Máquina de QA con tope de 4 en paralelo; 8 en el host de staging si Juani lo habilita. |
+Todas resueltas: ver `docs/dudas.md` (QA-01…QA-06 cerradas y aplicadas en este plan).

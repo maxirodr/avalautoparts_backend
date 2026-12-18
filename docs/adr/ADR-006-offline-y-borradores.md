@@ -2,7 +2,7 @@
 
 - **Estado:** propuesto (Sprint 0, 18-dic-2026) — pendiente de aprobación de Juani.
 - **Rol que lo firma:** CTO / Arquitecto (con UX/UI y frontend).
-- **Fuentes:** documento del sistema v2.1 §4 ("las cargas largas se van guardando solas", "si la conexión va y viene, lo que se carga queda guardado en el celular y se envía solo cuando vuelve la señal; mientras está pendiente, la pantalla lo muestra como no enviado", "los avisos se reciben dentro del sistema"), §6.2 (cinco minutos por auto), §6.4 (faltantes desde el celular); prompt §3 ("lo del celular es de verdad del celular", "idempotencia en el backend antes que guards de UI"); §9 (sin app de tiendas).
+- **Fuentes:** documento del sistema v2.1 §5.2 (quién hizo cada cosa), §4 ("las cargas largas se van guardando solas", "si la conexión va y viene, lo que se carga queda guardado en el celular y se envía solo cuando vuelve la señal; mientras está pendiente, la pantalla lo muestra como no enviado", "los avisos se reciben dentro del sistema"), §6.2 (cinco minutos por auto), §6.4 (faltantes desde el celular); prompt §3 ("lo del celular es de verdad del celular", "idempotencia en el backend antes que guards de UI"); §9 (sin app de tiendas).
 
 ## Contexto
 
@@ -40,6 +40,7 @@ Lo que necesita al servidor para decidir en el momento (**asignar una oblea**, s
 
 - Almacén `outbox` en IndexedDB (wrapper `idb`, ~1 KB): cada acción es un registro
   `{ idempotencyKey (UUIDv7), userId, tipo, metodo, url, body, archivos: Blob[], dependeDe?: idempotencyKey, creadoAt, intentos, estado, ultimoError }`.
+- **Clave por usuario (computadoras y celulares compartidos).** En las sucursales y en el predio las PC y los celulares se comparten, y un borrador o un envío pendiente no puede quedar a nombre de otra persona (también lo exige el registro de actividad, §5.2). Todo lo local lleva el **`user_id`** en la clave: la cola es `outbox:{user_id}` y cada borrador local es `borrador:{user_id}:{tipo}:{clave}`. La app solo lee, muestra y envía lo del usuario con sesión abierta; lo de otro usuario no aparece en ninguna pantalla ni en el contador de "sin enviar".
 - **La clave de idempotencia y el UUID del recurso se generan en el cliente** al confirmar la acción. El backend la recibe en el header `Idempotency-Key` y el recurso nace con ese UUID (`UNIQUE`): **un reenvío nunca duplica** (ADR-003 §5), aunque llegue tres días después o dos veces.
 - **Dependencias**: la foto de una recepción referencia el UUID de la recepción (`dependeDe`); el emisor no la manda hasta que la recepción fue aceptada. Por eso el cliente puede armar todo sin conocer IDs del servidor.
 - **El emisor** (un módulo único, `src/shared/offline/outbox.ts`): intenta enviar al confirmar la acción, al volver la señal (`online`), al volver la app a primer plano y cada 30 segundos mientras haya pendientes. FIFO por dependencia, de a uno, con backoff (5 s, 15 s, 60 s, 5 min).
@@ -55,14 +56,16 @@ Lo que necesita al servidor para decidir en el momento (**asignar una oblea**, s
 - **Indicador permanente en la barra** (visible con guantes, alto contraste): "3 sin enviar" con ícono de nube tachada; verde cuando el outbox está vacío.
 - **Cada ítem cargado** muestra su estado en la propia lista: *enviado* / *sin enviar* / *requiere atención*.
 - Una pantalla **"Pendientes de envío"** con cada ítem, su error si lo tiene, y los botones *reintentar ahora* y *descartar* (con confirmación). El supervisor no necesita ver esto: es del dispositivo.
-- Al cerrar sesión con pendientes, la app avisa y no borra el outbox.
+- **Al cerrar sesión:**
+  - con **envíos pendientes** en `outbox:{user_id}`, la app **avisa** ("tenés 3 cargas sin enviar") y ofrece esperar a que se envíen; si la persona cierra igual, quedan guardados bajo su clave y se envían **solo cuando ese mismo usuario vuelve a entrar**. **Nunca se mandan con la sesión de otro usuario** ni se descartan solos.
+  - los **borradores locales** de ese usuario (`borrador:{user_id}:*`) se suben al servidor y **se borran del navegador**; al volver a entrar se retoman desde la copia del servidor (C.0, "lo que quedó a medio cargar aparece como borrador al volver a entrar"). Si no hay conexión para subirlos, la app lo avisa igual que con el outbox y los deja bajo su clave, invisibles para cualquier otro usuario, hasta que puedan subirse.
 
 ### 5. Borradores de las cargas largas (§4)
 
 Dos casos distintos, con una solución cada uno:
 
 - **Lo que ya es una entidad del negocio con estado borrador**: la **venta** (se guarda a medio armar, se retoma, se imprime como cotización, §6.6) y la **consulta del cliente** (§6.6). Se persisten como lo que son (`Venta` en estado `Borrador`, `ConsultaCliente`), con autoguardado `PATCH` cada 3 segundos de inactividad y control de versión optimista (`version`) para que dos pestañas no se pisen.
-- **Formularios largos que todavía no son una entidad**: el **alta del caso** y la **recepción** en curso. Tabla genérica `borradores (user_id, tipo, clave, payload JSON, version, updated_at)` con autoguardado cada 5 segundos, y **copia local en IndexedDB** en cada cambio (con un segundo de espera) para sobrevivir a un corte de luz sin conexión. Al reabrir el formulario se ofrece "retomar desde lo último guardado (hace 4 minutos)". El borrador se borra al confirmar el alta.
+- **Formularios largos que todavía no son una entidad**: el **alta del caso** y la **recepción** en curso. Tabla genérica `borradores (user_id, tipo, clave, payload JSON, version, updated_at)` con autoguardado cada 5 segundos, y **copia local en IndexedDB** bajo la clave `borrador:{user_id}:{tipo}:{clave}` (punto 3) en cada cambio (con un segundo de espera) para sobrevivir a un corte de luz sin conexión. Al reabrir el formulario se ofrece "retomar desde lo último guardado (hace 4 minutos)". El borrador se borra al confirmar el alta.
 - El borrador **no valida reglas de negocio** ni asigna nada (el RP se asigna recién al confirmar el alta): es un apunte, no una operación.
 
 ### 6. Avisos en pantalla: polling, no websockets
@@ -90,3 +93,4 @@ Por qué alcanza: el documento pide que los avisos **lleguen a la pantalla de tr
 - El backend tiene que aceptar **UUID provisto por el cliente** en esos recursos, y el middleware de idempotencia guarda las respuestas 30 días.
 - Las reglas del backend pueden rechazar algo cargado sin señal (sector que se llenó mientras tanto): la app lo deja en "requiere atención", nunca lo pierde.
 - Se prueba en el predio con el operario real (§11), con el celular en modo avión: es un caso de los E2E del rol Predio.
+- Las claves locales con `user_id` y la regla del cierre de sesión se prueban en los flujos de Playwright: un usuario deja pendientes y un borrador, cierra sesión, entra otro en el mismo navegador → no ve nada del anterior y no se envía nada con su sesión; vuelve el primero → se envía todo una sola vez y retoma su borrador.

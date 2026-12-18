@@ -30,6 +30,8 @@
 | H-LOG-18 | NO ve precios | 1 | `¬ stock.ver_precios` | negativa de permiso |
 | H-LOG-19 | NO entra a la parte económica del caso | 1 | `¬ casos.pagos` | negativa de permiso |
 | H-LOG-20 | NO compacta un vehículo con algo pendiente sin autorización | 2 | `¬ stock.autorizar_compactacion` | negativa de permiso |
+| H-LOG-21 | Toma la conformidad al despachar | 3 | `posventa.conformidad` | del documento v2.1, sin paso en el pack |
+| H-LOG-22 | Un chofer de grúa NO marca para compactar ni manda a desarmar | 2 | `¬ stock.compactar · ¬ casos.mandar_desarmar` | negativa de permiso |
 
 ## H-LOG-01 · Entra y ve lo que hay que recibir, ubicar y mover
 
@@ -161,7 +163,7 @@
 - **Módulos que toca:** Predio, Casos (lee)
 - **Entrega:** 1
 - **Permiso que exige:** `predio.cambiar_ubicacion`
-- **Fuente:** pack Depósito paso 5
+- **Fuente:** pack Depósito paso 5 · §5.1 (los choferes de grúa cambian la ubicación)
 
 ## H-LOG-12 · Atiende el pedido de movimiento que sale de una orden
 
@@ -181,47 +183,50 @@
 - **Historia:** Como Depósito y logística (quien organiza los movimientos) quiero ver en un solo lugar los traslados en curso, las bateas armadas y los pedidos a las grúas con su estado y su responsable para organizar los movimientos del día.
 - **Pantalla:** Pantalla de logística de vehículos (§6.1, sin boceto)
 - **Botón / acción:** Abrir logística
-- **Criterio de aceptación (§6.1):** Reúne lo que ya está, sin agregar funciones; el acceso para transportistas de terceros y el GPS quedan fuera.
+- **Criterio de aceptación (§6.1):** Reúne lo que ya está, sin agregar funciones: cada parte llega con su módulo. En la Entrega 1, traslados en curso y bateas; los pedidos a las grúas aparecen desde la Entrega 2 (con las órdenes). Cómo se agrupa se define en la entrega (§8). El acceso para transportistas de terceros y el GPS quedan fuera.
 - **Módulos que toca:** Casos, Predio (lee), Ordenes (lee)
 - **Entrega:** 1
 - **Permiso que exige:** `casos.logistica`
-- **Fuente:** §6.1 · D-289
+- **Fuente:** §6.1 · §8 · §11 · D-289 · dudas.md DH-09
 
 ## H-LOG-14 · Decide desde logística qué vehículo se manda a desarmar — *(del documento v2.1, sin paso en el pack)*
 
-- **Rol:** Depósito y logística (quien organiza los movimientos, con su permiso)
-- **Historia:** Como Depósito y logística (quien organiza los movimientos, con su permiso) quiero ver los vehículos con su ubicación, si están aptos, cuánto les queda por desarmar y los lugares libres, y mandar uno al desarme de interior para elegir con datos qué auto se desarma.
+- **Rol:** Depósito y logística (quien organiza los movimientos, con ajuste puntual)
+- **Historia:** Como Depósito y logística (quien organiza los movimientos, con ajuste puntual) quiero ver los vehículos con su ubicación, si están aptos, cuánto les queda por desarmar y los lugares libres, y mandar uno al desarme de interior para elegir con datos qué auto se desarma.
 - **Pantalla:** Pantalla de logística de vehículos (§6.1, sin boceto)
 - **Botón / acción:** Mandar a desarmar
 - **Criterio de aceptación (§6.1 · 6.5):** Desde ahí lo manda al desarme de interior; si está donde no se desarma, sale solo el pedido de movimiento a las grúas.
 - **Módulos que toca:** Casos, Ordenes, Predio (lee), Stock (lee)
 - **Entrega:** 2
 - **Permiso que exige:** `casos.mandar_desarmar`
-- **Fuente:** §6.1 · D-305
+- **Precondición del runner:** usuario de este rol **con ajuste puntual** `casos.mandar_desarmar` (§5.2); el rol de arranque completo no lo tiene.
+- **Fuente:** §6.1 · D-079 · D-305 · dudas.md DH-08
 
 ## H-LOG-15 · Compacta desde el patio con confirmación y motivo — *(del documento v2.1, sin paso en el pack)*
 
-- **Rol:** Depósito y logística (con el permiso de compactar)
-- **Historia:** Como Depósito y logística (con el permiso de compactar) quiero elegir "compactar" al lado de "desarmar" sobre el vehículo para no pasar por el desarme de interior cuando lo que queda no se justifica.
+- **Rol:** Depósito y logística (quien organiza los movimientos, con ajuste puntual)
+- **Historia:** Como Depósito y logística (quien organiza los movimientos, con ajuste puntual) quiero elegir "compactar" al lado de "desarmar" sobre el vehículo para no pasar por el desarme de interior cuando lo que queda no se justifica.
 - **Pantalla:** Pantalla de logística de vehículos (§6.1) · C.4 · Compactación y chatarra
 - **Botón / acción:** Compactar → "¿está seguro?" → motivo
 - **Criterio de aceptación (§6.4):** Pide confirmación y motivo obligatorio, registrados con quién y cuándo; mismo control de lo señado y lo comprometido.
 - **Módulos que toca:** Stock, Casos
 - **Entrega:** 2
 - **Permiso que exige:** `stock.compactar`
-- **Fuente:** §6.4 · D-308
+- **Precondición del runner:** usuario de este rol **con ajuste puntual** `stock.compactar` (§5.2); el rol de arranque completo no lo tiene.
+- **Fuente:** §6.4 · D-079 · D-305 · D-308 · dudas.md DH-08
 
 ## H-LOG-16 · Marca un vehículo para compactar desde la lista de candidatos
 
-- **Rol:** Depósito y logística (si se le da ese permiso)
-- **Historia:** Como Depósito y logística (si se le da ese permiso) quiero entrar al detalle de un candidato y marcarlo listo para compactar para sacarlo de la lista de desarme.
+- **Rol:** Depósito y logística (quien organiza los movimientos, con ajuste puntual)
+- **Historia:** Como Depósito y logística (quien organiza los movimientos, con ajuste puntual) quiero entrar al detalle de un candidato y marcarlo listo para compactar para sacarlo de la lista de desarme.
 - **Pantalla:** C.4 · Compactación y chatarra
 - **Botón / acción:** Marcar listo para compactar
 - **Criterio de aceptación (§6.4):** Muestra cuántas piezas se pidieron, vendieron, quedan en depósito y faltan; marcarlo no libera el lugar (recién cuando se lo llevan); al marcarlo llega el aviso a quien se encarga.
 - **Módulos que toca:** Stock, Predio, Avisos
 - **Entrega:** 2
 - **Permiso que exige:** `stock.compactar`
-- **Fuente:** pack Depósito paso 6
+- **Precondición del runner:** usuario de este rol **con ajuste puntual** `stock.compactar` (§5.2); el rol de arranque completo no lo tiene.
+- **Fuente:** pack Depósito paso 6 · D-079 · D-305 · dudas.md DH-08
 
 ## H-LOG-17 · Libera el lugar cuando se llevan el vehículo — *(del documento v2.1, sin paso en el pack)*
 
@@ -270,3 +275,27 @@
 - **Entrega:** 2
 - **Permiso que exige:** `¬ stock.autorizar_compactacion`
 - **Fuente:** pack Depósito "para tener en cuenta"
+
+## H-LOG-21 · Toma la conformidad al despachar — *(del documento v2.1, sin paso en el pack)*
+
+- **Rol:** Depósito y logística
+- **Historia:** Como Depósito y logística quiero que quien recibe la pieza despachada firme en el celular, o adjuntar el remito firmado en papel para que la conformidad quede archivada con la operación aunque la pieza no se entregue en la caja.
+- **Pantalla:** C.7 · Remito de entrega (desde el celular del depósito)
+- **Botón / acción:** Firmar en pantalla · Adjuntar firmado
+- **Criterio de aceptación (§6.8):** Cuando la pieza se despacha, la conformidad la toma quien la despacha (del cliente o del transportista); el trazo queda junto al comprobante con fecha y quién la tomó, o el papel escaneado. El momento exacto y qué se guarda junto al trazo se definen en la entrega (§8); de partida, al cerrar la entrega del remito y opcional frente al adjunto.
+- **Módulos que toca:** Posventa, Stock (lee), Facturacion (lee)
+- **Entrega:** 3
+- **Permiso que exige:** `posventa.conformidad`
+- **Fuente:** §6.8 · §8 · D-287 · P-168 · dudas.md DH-13
+
+## H-LOG-22 · Un chofer de grúa NO marca para compactar ni manda a desarmar — *(negativa de permiso)*
+
+- **Rol:** Depósito y logística (chofer de grúa, sin ajuste puntual)
+- **Historia:** Como Depósito y logística (chofer de grúa, sin ajuste puntual) quiero que no me aparezcan "Compactar", "Marcar listo para compactar" ni "Mandar a desarmar" para que esa decisión quede en quien organiza los movimientos y en los mandos medios.
+- **Pantalla:** Pantalla de logística de vehículos · C.4 · Compactación y chatarra (URL directa)
+- **Botón / acción:** Compactar · Marcar listo para compactar · Mandar a desarmar (no visibles / prohibido)
+- **Criterio de aceptación (§5.2 · 6.1 · 6.4):** "Quién puede marcarlo lo definen ustedes desde el panel de permisos": de arranque lo tienen supervisores y mandos medios y, por ajuste puntual, quien organiza los movimientos; el rol completo, que incluye a los choferes, no. Sin el ajuste: los botones no aparecen y la API responde prohibido.
+- **Módulos que toca:** Stock, Casos, Identidad
+- **Entrega:** 2
+- **Permiso que exige:** `¬ stock.compactar · ¬ casos.mandar_desarmar`
+- **Fuente:** §5.1 · §5.2 · §6.4 · D-078 · D-079 · D-305 · dudas.md DH-08

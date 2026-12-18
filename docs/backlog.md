@@ -11,7 +11,7 @@
 
 ### Regla de oro
 
-1. **No se agrega, no se quita y no se cambia funcionalidad respecto del documento.** Cada ítem cita su sección. Si un criterio no se puede derivar del texto, no se inventa: va a la sección "Dudas" con su fuente y una propuesta.
+1. **No se agrega, no se quita y no se cambia funcionalidad respecto del documento.** Cada ítem cita su sección. Si un criterio no se puede derivar del texto, no se inventa: va a `docs/dudas.md` con su fuente y una propuesta.
 2. **§9 queda afuera, siempre**: WhatsApp en cualquier forma, app de tiendas, catálogo online, conexión directa con los sistemas del ente y con los de patentes, el circuito comercial de compras, contabilidad y retenciones, acceso de terceros de logística y GPS, RRHH, acceso de consulta de la compañía de seguros, remito de traslado electrónico, impresión del F04D sobre el preimpreso, presupuestos formales con tasa de cierre, planes de pago en cuotas.
 3. **§8 se define durante el desarrollo**: son definiciones de *cómo funciona* lo que ya está incluido. **No bloquean** ningún ítem: se construye con un valor inicial configurable o la opción más cercana a cómo trabajan hoy, y se acuerda con el cliente **en la entrega** que lo trae. Cada ítem lista las que le aplican.
 4. 🔴 **No se construye nada que reutilice obleas**: una oblea queda atada a su pieza de por vida (D-304). De D-309 entra **solo la parte trazable**: la lista de piezas con documentación pendientes de facturar y en qué comprobante se facturó cada una.
@@ -91,6 +91,7 @@ Revisión del Tech Lead aprobada · tests de feature y E2E en verde contra la ba
   5. **Ver precios es un permiso**: a quien no lo tiene, el precio no le aparece en ninguna pantalla (§6.4) — test de respuesta de la API sin el campo, no solo de UI.
   6. Ningún rol está escrito en el código: toda autorización se lee de la matriz (test de IDOR y de permisos permitidos/denegados por endpoint).
   7. La configuración inicial es **la propuesta del pack por rol**, cargada como semilla editable; la visibilidad entre áreas es parte de esa configuración, no algo fijo.
+  8. **El ajuste personal se aplica último**: "quitar" a una persona un acceso que su rol le da **gana sobre el rol** (§5.2, "sumar o quitar un acceso concreto a una persona sin tener que crear un rol nuevo").
 - **Depende de:** —
 - **§8:** configuración inicial del panel de permisos (qué ve cada rol el primer día); quién pone y quién levanta la marca de Caso Complicado.
 - **Tamaño:** L · **Historias:** pack sis·2
@@ -124,7 +125,7 @@ Revisión del Tech Lead aprobada · tests de feature y E2E en verde contra la ba
   1. Por perfil se define **cualquier horario o una franja**.
   2. Fuera de la franja **no deja entrar** y **avisa el intento** a quienes el cliente elija.
   3. **Solo se avisa cuando se rompe una restricción**; todo lo demás queda en el registro de actividad.
-  4. Con varios roles, la franja resultante sigue la regla de "los permisos se suman" (la más amplia).
+  4. Con varios roles, la franja efectiva es **la unión** de las franjas de sus roles: si alguno lo deja entrar a esa hora, entra (§5.2, "los permisos se suman… los roles no se pisan entre sí").
 - **Depende de:** E1-IDE-03, E1-AVI-01
 - **§8:** las franjas de cada perfil y a quién se avisa.
 - **Tamaño:** M · **Historias:** pack sis·4
@@ -136,6 +137,7 @@ Revisión del Tech Lead aprobada · tests de feature y E2E en verde contra la ba
   1. El inicio muestra los números que le importan a esa persona y sus accesos frecuentes, según sus permisos.
   2. El receptor abre directo en la recepción; la dirección en el panel (en la E1, en la ocupación del predio y la bandeja de casos hasta que exista el panel).
   3. Los accesos a módulos que llegan en entregas posteriores no aparecen (no hay botones muertos).
+  4. Valor inicial del resto (§8, la propuesta del pack): Buscador → su trabajo del día; Depósito y logística → lo que hay que recibir, ubicar y mover; Facturación → las ventas que llegaron para cobrar; Administrador del sistema → usuarios y permisos. **En la E1 el Buscador todavía no tiene trabajo del día (E2): abre en la consulta de stock / piezas sugeridas para las tandas.**
 - **Depende de:** E1-IDE-03
 - **§8:** diseño concreto de cada pantalla.
 - **Tamaño:** S · **Historias:** —
@@ -193,7 +195,7 @@ Revisión del Tech Lead aprobada · tests de feature y E2E en verde contra la ba
 - **Criterios:**
   1. Por compañía se configura **a quiénes les llega cada aviso y cuáles**: una quiere tres destinatarios y otra dos, unas todos los avisos y otras solo algunos.
   2. Cada envío queda registrado: **qué se avisó, a quién y cuándo**.
-  3. Los textos salen **ya armados** (ver Duda 5).
+  3. Los textos salen **ya armados**: son **los mensajes preseteados del tracking del sistema actual** (una grilla con un texto por movimiento), que **se migran** (E1-IMP-02); el administrador los edita desde el sistema, con el mismo criterio que las palabras de los estados.
 - **Depende de:** E1-CAS-01
 - **§8:** —
 - **Tamaño:** M · **Historias:** pack adm·(pasa) "tramitador"
@@ -217,7 +219,7 @@ Revisión del Tech Lead aprobada · tests de feature y E2E en verde contra la ba
 - **Criterios:**
   1. Dado un alta, el sistema **propone el siguiente RP y lo deja asignado**: correlativo, **único de por vida, sin reinicio por año ni por sucursal**, nunca reutilizado (ni si el caso se anula). Dos altas simultáneas no obtienen el mismo RP (test de concurrencia).
   2. La ficha guarda: dominio, marca, modelo, submodelo, año, motor, chasis, número de siniestro, compañía, tramitador, color, combustible, GNC, clasificación normativa (Artículo 20 BIS) y los números del trámite (certificado de baja y número de control del 04D, o número de trámite del IPV).
-  3. Tipo de caso: **04D, IPV, 04C, 04CAM y 08**; el 08 con su variante (recupero de robo, pago por diferencia, pago por diferencia facturado).
+  3. Tipo de caso: **04D, IPV, 04C, 04CAM y 08**; el 08 con su variante (recupero de robo, pago por diferencia). "Facturado" no es una variante aparte: es **si lleva factura** (E1-C08-01).
   4. **Cuando un caso lleva más de un formulario, se guardan todos sus números** y se sabe cuál es cuál (04CAM: chasis y motor).
   5. Al dar de alta, administración elige las **piezas recuperables que se van a pedir** y **las no recuperables que igual conviene stockear**, de la lista corta que define el cliente (§6.2).
   6. Un caso puede tener RP y estar todavía viajando: ubicación y estado desde el primer día ("en tránsito", depósito de terceros, en el predio).
@@ -242,7 +244,7 @@ Revisión del Tech Lead aprobada · tests de feature y E2E en verde contra la ba
 - **Fuente:** §6.1 · D-128
 - **Roles:** Adm ●
 - **Criterios:**
-  1. Cada aviso de avance **sale por correo al tramitador de la compañía**, con los textos ya armados.
+  1. Cada aviso de avance **sale por correo al tramitador de la compañía**, con los textos ya armados (los preseteados del sistema actual, migrados; ver E1-AVI-03).
   2. A quiénes y qué avisos, según la configuración de la compañía (E1-AVI-03).
   3. Queda registrado qué se avisó, a quién y cuándo, visible en la ficha del caso.
 - **Depende de:** E1-AVI-03, E1-CAS-03
@@ -339,10 +341,10 @@ Revisión del Tech Lead aprobada · tests de feature y E2E en verde contra la ba
 - **Roles:** Adm ●
 - **Criterios:**
   1. En los 08 y otros costos en dólares se guarda **el costo con su cotización y la fecha del pago de la unidad**.
-  2. **La cotización la toma el sistema solo**: la del día del pago, **valor medio entre compra y venta**, de la fuente en línea acordada (ver Duda 2).
+  2. **La cotización la toma el sistema solo**: la del **Banco Nación** (directa o por un servicio que devuelva el mismo valor), del **día del pago**, **valor medio entre compra y venta**. Si ese día no tiene cotización publicada (fin de semana, feriado) → la del **último día hábil anterior**, marcada así. Si la fuente no responde → el costo queda **"cotización pendiente"** y admite **carga manual marcada como manual**. **Nunca se inventa un valor.**
   3. La venta sigue siendo **siempre en pesos**.
 - **Depende de:** E1-CAS-09
-- **§8:** — (la fuente se acuerda al construirlo, §6.1)
+- **§8:** — (fuente acordada: Banco Nación, D-177 y reunión del 28-sep)
 - **Tamaño:** S · **Historias:** —
 
 #### E1-CAS-13 · Caso Complicado: bloqueado y separado
@@ -351,8 +353,9 @@ Revisión del Tech Lead aprobada · tests de feature y E2E en verde contra la ba
 - **Criterios:**
   1. Un vehículo marcado como Caso Complicado **queda bloqueado y separado**: no se lo puede mandar a desarmar hasta que se levante la marca (el bloqueo se verifica en el backend; la orden de desarme de la E2 lo respeta).
   2. Solo quien tiene el permiso protegido pone la marca.
+  3. **Dos casilleros protegidos**: poner la marca y levantarla. Valor inicial: **el mismo titular pone y levanta** (hoy, solo la dirección), así el ajuste de §8 es tildar y no programar.
 - **Depende de:** E1-IDE-03, E1-CAS-02
-- **§8:** quién puede poner y quién puede levantar la marca.
+- **§8:** quién puede poner y quién puede levantar la marca (valor inicial: el mismo titular).
 - **Tamaño:** S · **Historias:** —
 
 #### E1-CAS-14 · Anular un caso que se cae
@@ -384,7 +387,7 @@ Revisión del Tech Lead aprobada · tests de feature y E2E en verde contra la ba
 - **Roles:** Log ●, Adm ●, Sup ○
 - **Criterios:**
   1. Reúne en un solo lugar los **traslados en curso** y las **bateas armadas**, con su estado y su responsable, más los vehículos con su ubicación, si están aptos y **los lugares libres de cada predio**.
-  2. Lo que depende de la E2 (pedidos a las grúas, mandar a desarmar o a compactar, lista de los más desarmados) se suma en **E2-CAS-01**, con el mismo criterio que la consulta del mostrador: cada acción se habilita con la entrega de su módulo (ver Duda 6).
+  2. Lo que depende de la E2 (pedidos a las grúas, mandar a desarmar o a compactar, lista de los más desarmados) se suma en **E2-CAS-01**, con el mismo criterio que la consulta del mostrador: "cada una de esas acciones se habilita con la entrega de su módulo" (§6.4). La pantalla es parte del caso (§6.1, §7 punto 1) y **va en la E1**; moverla entera a la E2 (R6) solo vale con acuerdo escrito de Aval.
   3. ❌ Sin acceso para transportistas de terceros ni GPS (§9).
 - **Depende de:** E1-CAS-07, E1-CAS-08, E1-PRE-07
 - **§8:** cómo se agrupa la pantalla de logística y qué muestra primero.
@@ -399,7 +402,7 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 - **Roles:** Adm ●, Sup ○
 - **Criterios:**
   1. El 08 entra por la **misma lista**, con fecha de alta, marca, modelo, dominio, **registro de radicación**, compañía, **tipo de gestión**, **si lleva factura** y **si eso ya está determinado** (dos datos distintos), y la **deuda de patentes y multas** con la que se toma.
-  2. Variante registrada: recupero de robo / pago por diferencia / pago por diferencia facturado.
+  2. Variante registrada: recupero de robo / pago por diferencia; el "pago por diferencia facturado" es el pago por diferencia que **lleva factura**. Los 08 de pago por diferencia migrados entran **sin determinar** y administración los resuelve con el circuito normal.
   3. Costo con cotización y fecha del pago (E1-CAS-12).
   4. **Se recibe sin cargar piezas**: llegada, ubicación y fotos; no propone ni carga stock (§6.2).
   5. Por regla **no se desarma ni se compacta** (el bloqueo vive en el backend).
@@ -488,7 +491,7 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 - **Fuente:** §6.1, §6.11 ("lo que falta para cerrar este circuito")
 - **Roles:** quien tenga el permiso ●, Sup ○
 - **Criterios:**
-  1. **Quién puede decidirlo se configura** desde el panel de permisos.
+  1. **Quién puede decidirlo se configura** desde el panel de permisos; valor inicial: **Supervisión y dirección**.
   2. El sistema **no calcula** si es antieconómica: **registra la decisión con su fecha y quién la tomó**.
   3. El caso **vuelve al circuito de baja** y desde ahí sigue las reglas de siempre (compactación incluida); conserva la factura de compra que traía.
 - **Depende de:** E1-C08-01, E1-TRA-04
@@ -554,6 +557,8 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
   4. Una oblea nunca queda asignada a dos piezas (restricción en base de datos) y **nunca se reasigna**.
   5. Se prueba con los PDF reales del material del cliente (copia local, fuera del repo), incluidas las grafías distintas del mismo número.
   6. Subir el mismo archivo dos veces no duplica piezas (idempotente).
+  7. **Grafías que son la misma oblea**: mayúsculas y minúsculas, espacios, guiones, puntos, "RUDAC" / "N°", paréntesis **y los ceros a la izquierda entre los formatos numéricos** (8 y 10 dígitos y la forma sin ceros de la factura): el propio ente consulta la oblea "sin los ceros a la izquierda" (D-186). El formato `AA`+8 no se compara con los numéricos. El número **se guarda tal como se leyó**; la igualdad y la unicidad se evalúan **sin ceros**. Dos filas que coinciden sin ceros se **bloquean y van a revisión**; nunca se fusionan solas.
+  8. Del **QR** de las obleas nuevas se extrae el número `AA`+8 del contenido escaneado (que también trae datos del vehículo); si no se encuentra, se tipea. El contenido crudo se guarda para auditoría.
 - **Depende de:** E1-TRA-01, E1-CAS-02, E1-STK-01
 - **§8:** —
 - **Tamaño:** XL · **Historias:** pack adm·4
@@ -576,7 +581,7 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
   3. Administración **registra cuándo quedó aprobado**: en 04D desde la consulta pública (con una oblea habilitada alcanza para el vehículo); en IPV, **a mano desde el archivo que devuelve el ente**, y la bandeja, la alerta y la alarma funcionan igual.
   4. Al registrarse, **el sistema hace el resto solo**: habilita las piezas, corta la espera y actualiza la bandeja.
 - **Depende de:** E1-TRA-04
-- **§8:** cómo se detecta la finalización en la baja digital.
+- **§8:** cómo se detecta la finalización en la baja digital; qué ve administración en la bandeja y desde cuándo un trámite cae en "por vencer" (valor inicial: 90 días antes del vencimiento, E1-TRA-08).
 - **Tamaño:** L · **Historias:** pack adm·5
 
 #### E1-TRA-08 · Fecha de fin de trámite y alarma de los 365 días
@@ -585,10 +590,10 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 - **Criterios:**
   1. **El listado del día se sube** en **una sola operación por día** y de ahí salen las fechas y sus alarmas, sin ir caso por caso.
   2. **Si no se pudiera obtener como listado**, la fecha se carga **caso por caso** con la misma alarma.
-  3. Los **365 días corren desde la fecha de fin de trámite** y el sistema **avisa antes de que se venza** (ver Duda 4 por la anticipación).
+  3. Los **365 días corren desde la fecha de fin de trámite** y el sistema **avisa antes de que se venza**: primer aviso y entrada a la cola "por vencer" a los **90 días** del vencimiento (el original puede tardar unos tres meses en volver, D-187) y **segundo aviso a los 30**. Los dos valores y los 365 son configurables (valor inicial §8: SDR §6.3 deja la bandeja "para terminar de definir con ustedes").
   4. El sistema **no pide ni guarda las claves del ente**.
 - **Depende de:** E1-TRA-07
-- **§8:** en qué formato entra el listado diario de bajas concluidas.
+- **§8:** en qué formato entra el listado diario de bajas concluidas; la anticipación de la alarma (valor inicial 90 y 30 días).
 - **Tamaño:** M · **Historias:** pack adm·5
 
 #### E1-TRA-09 · El reiterativo: aviso y reenvío con confirmación
@@ -625,7 +630,7 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
   6. **Oblea perdida después de asignar**: la pieza se marca **"solo para venta directa"** (no va a estantería, queda en el vehículo).
   7. 🔴 **No existe reasignar ni duplicar una oblea**: no hay endpoint ni pantalla para hacerlo (test negativo explícito). Una oblea pegada en la pieza equivocada **se corrige en la pieza**, no cruzando piezas entre vehículos.
 - **Depende de:** E1-TRA-04
-- **§8:** manejo de obleas provisorias y definitivas; cómo se tramita la denuncia de una oblea perdida; política de oblea pegada en la pieza equivocada y de pieza con oblea perdida.
+- **§8:** manejo de obleas provisorias y definitivas (valor inicial: una oblea vigente por pieza; la definitiva se suma a la misma pieza y la provisoria queda ligada a ella, marcada como reemplazada, nunca pasa a otra pieza); cómo se tramita la denuncia de una oblea perdida; política de oblea pegada en la pieza equivocada y de pieza con oblea perdida (valor inicial, D-108: no va a estantería y, si no se vende, se destruye al compactar con el vehículo; configurable).
 - **Tamaño:** L · **Historias:** pack adm·4
 
 #### E1-TRA-12 · Control del catálogo también en la baja digital
@@ -680,9 +685,10 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 - **Criterios:**
   1. Las **cinco ubicaciones** (Centro, Ruta, Parque Industrial, Garrafas, La Loma) con **funciones editables** (vende, desarma, guarda autos, guarda autopartes); los depósitos de terceros también figuran.
   2. Predio + **Zona (letra) + Sector (número)**, editables.
-  3. **Cada zona y sector tiene un tope** con un valor inicial que el cliente edita; **un sector lleno no se puede elegir** (validación en el backend).
+  3. **Cada zona y sector tiene un tope propio** con un valor inicial que el cliente edita; se verifican los dos (el de la zona además del de cada sector); **un sector lleno no se puede elegir** (validación en el backend).
+  4. Editan el tope **Supervisión y dirección** y, por ajuste puntual, quien organiza los movimientos y los espacios.
 - **Depende de:** —
-- **§8:** el valor inicial del tope de cada zona y sector.
+- **§8:** el valor inicial del tope de cada zona y sector (propuesta: lo ocupado hoy por sector según la planilla de posiciones importada; **nunca bloquea la importación**).
 - **Tamaño:** M · **Historias:** pack pre receptor·2
 
 #### E1-PRE-02 · Recepción del vehículo desde el celular: veredicto y ubicación
@@ -796,7 +802,7 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
   2. Cada pieza guarda **en qué depósito y estantería** está; si no se desarmó, **en qué vehículo y en qué zona y sector** está ese vehículo.
   3. **Hasta tres fotos** por pieza (no exige más de una); si no tiene propias, **se muestran las fotos del caso**.
   4. **Estado** con escala simple (muy bueno / bueno / regular / malo) y observación.
-  5. Conserva **identificadores históricos** (código interno de piezas compradas a otros desarmaderos) y se busca por ellos (§10).
+  5. Conserva **identificadores históricos** (código interno de piezas compradas a otros desarmaderos) y se busca por ellos (§10). Esas piezas migradas pueden no tener caso ni RP: se identifican por su código interno, sin inventar un caso ni un RP.
   6. Invariante: una oblea, una pieza, para siempre (restricción en base).
 - **Depende de:** E1-TRA-01, E1-PRE-01
 - **§8:** la escala de estado de la pieza; si las piezas sin oblea llevan rótulo interno impreso.
@@ -808,7 +814,7 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 - **Criterios:**
   1. Busca **por pieza, RP, oblea, marca / modelo / año / versión y combustible, o ubicación** (y por código histórico).
   2. Muestra **las piezas en estantería de cada sucursal y las que todavía están puestas en los vehículos**, con **dónde está, en qué estado y con qué foto**, si es sugerida o confirmada, y si está **pendiente de habilitación** con el paso del trámite.
-  3. **Responde en segundos** sobre ~3.500 vehículos y su stock: objetivo medido en staging con volumen real anonimizado (p95 < 2 s), con EXPLAIN de las consultas.
+  3. **Responde en segundos** sobre ~3.500 vehículos y su stock: medido en staging con volumen real anonimizado, con EXPLAIN de las consultas. Vara interna de QA, **no contractual**: p95 ≤ 2 s del lado del servidor.
   4. **Precio sugerido**: aparece **desde la E3** (cuando la lista de precios está cargada); **ver precios es un permiso**.
   5. Las acciones **sumar a la venta, pedir el desarme y mandar al buscador** aparecen **con la entrega de su módulo** (E2 y E3); en la E1 no hay botones muertos.
   6. Prueba de aceptación: cualquiera de las piezas de los diez vehículos de la prueba aparece con su estado y su ubicación.
@@ -830,7 +836,7 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 
 #### E1-STK-04 · Confirmar las piezas sugeridas, por tandas
 - **Fuente:** §10 (stock del predio), §6.2
-- **Roles:** Bus ●, Log ●, Pre ●, Sup ○
+- **Roles:** Bus ●, Pre ●, Sup ○ (de arranque; `stock.confirmar_pieza`)
 - **Criterios:**
   1. En **tandas dedicadas** que organiza el cliente (vehículo por vehículo), se confirman o descartan las piezas sugeridas de cada vehículo, con foto opcional y estado.
   2. Queda registrado quién confirmó y cuándo.
@@ -844,7 +850,7 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 - **Roles:** Sis ●, Log ○
 - **Criterios:**
   1. Cada depósito de autopartes con sus **estanterías con nombre, editables**, y **los nombres que ya usan hoy, que llegan con la migración** del stock.
-  2. Capacidad opcional por estantería; si la tiene, muestra los lugares libres; si no, no limita nada.
+  2. Capacidad opcional por estantería, **cargada al crearla** con el mismo permiso que crea estanterías (de arranque Supervisión y dirección + ajuste puntual a quien organiza los espacios); arrancan **sin tope**. Si la tiene, muestra los lugares libres; si no, no limita nada.
   3. La pantalla de trabajo del depósito (recibir, pegar oblea, ubicar) llega con la E2.
 - **Depende de:** E1-PRE-01, E1-IMP-04
 - **§8:** —
@@ -869,6 +875,7 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 - **Criterios:**
   1. Se migran automáticamente; quedan elegibles en el alta del caso.
   2. Las duplicadas se informan para que el cliente decida, no se fusionan solas.
+  3. Se migra también **la grilla de mensajes preseteados del tracking** (un texto por movimiento), que son los textos de los avisos al tramitador (E1-AVI-03).
 - **Depende de:** E1-IMP-06, E1-CAS-01
 - **§8:** —
 - **Tamaño:** S · **Historias:** —
@@ -890,7 +897,8 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 - **Roles:** Adm ○, Log ○
 - **Criterios:**
   1. Se migran las piezas con su oblea, su ubicación (texto libre de hoy → estanterías con esos nombres), su RP y su código interno histórico.
-  2. Las obleas con grafías distintas del mismo número se normalizan sin perder la original; los conflictos (misma oblea en dos piezas) **no se cargan**: van al informe para que el cliente decida.
+  2. Las obleas con grafías distintas del mismo número (incluidos los ceros a la izquierda: 8 dígitos, 10 dígitos y sin ceros son la misma oblea) se normalizan sin perder la original; los conflictos (misma oblea sin ceros en dos piezas) **no se cargan**: van al informe para que el cliente decida.
+  3. "Con documentación" se deriva de tener oblea; el `Tipo Stock` del sistema actual se guarda crudo y solo se usa para reportar diferencias.
 - **Depende de:** E1-IMP-03, E1-STK-01, E1-STK-05
 - **§8:** —
 - **Tamaño:** L · **Historias:** —
@@ -899,7 +907,7 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 - **Fuente:** §10 ("el stock de los vehículos que ya están en el predio"), §11 (aceptación de la E1)
 - **Roles:** Adm ○, Sup ○
 - **Criterios:**
-  1. Se importa la **planilla de posiciones de los vehículos por sector**, **predio por predio**, con la herramienta de importación.
+  1. Se importa la **planilla de posiciones de los vehículos por sector**, **predio por predio**, con la herramienta de importación. Es la planilla que entra **con la E1** (la del buscador entra con la E2 y la lista de precios con la E3).
   2. Para cada vehículo, el sistema carga **las piezas que le corresponden como sugeridas** (como en la recepción).
   3. **Lo acordado en el plan de carga está cargado antes de la prueba de aceptación** de la E1.
 - **Depende de:** E1-IMP-06, E1-IMP-03, E1-PRE-01, E1-STK-01
@@ -907,12 +915,13 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 - **Tamaño:** L · **Historias:** —
 
 #### E1-IMP-06 · Herramienta de importación de planillas
-- **Fuente:** §10 ("se sube el Excel y el sistema lo procesa")
-- **Roles:** Adm ●, Sis ●
+- **Fuente:** §10 ("se sube el Excel y el sistema lo procesa") · D-080
+- **Roles:** Sis ●; Adm ● solo por **ajuste puntual** a la persona que Aval designó para migrar
 - **Criterios:**
   1. Se **sube el Excel** y el sistema lo procesa, con vista previa, informe de errores por fila y confirmación.
   2. Ninguna fila con error se carga a medias (todo o nada por lote, o rechazo por fila informado).
-  3. Es la misma herramienta para las posiciones (E1), la planilla del buscador (E2) y la lista de precios (E3).
+  3. Es la misma herramienta para las tres planillas, **cada una con su entrega**: las posiciones (E1, E1-IMP-05), la planilla del buscador (E2, E2-IMP-01) y la lista de precios (E3, E3-IMP-03).
+  4. `importacion.ejecutar` lo tiene de arranque el **Administrador del sistema** y se suma como ajuste puntual a la persona designada; **no** va a un rol completo. La lista de precios exige además `ventas.modificar_precios`. Las hojas que no entran derecho las prepara NexoSmart.
 - **Depende de:** —
 - **§8:** —
 - **Tamaño:** M · **Historias:** —
@@ -921,13 +930,13 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 - **Fuente:** §10 ("mientras convivan dos bloques…"), prompt §4 ("es una feature, no una tarea manual")
 - **Roles:** Adm ● (o quien se acuerde al firmar), Sup ○
 - **Criterios:**
-  1. Entre la E1 y la E3, **lo que se vende por el sistema viejo se descuenta del stock nuevo** con la **carga diaria del listado de ventas**.
-  2. Cada fila se cruza con su pieza (propuesta en la Duda 1: por oblea; sin oblea, por RP + pieza); **lo que no cruza no se descuenta solo**: queda en una lista para resolver a mano.
-  3. Subir el mismo listado dos veces no descuenta dos veces; una venta deshecha en el sistema viejo devuelve la pieza.
+  1. Entre la E1 y la E3, **lo que se vende por el sistema viejo se descuenta del stock nuevo** con la **carga diaria del listado de ventas**. Valor inicial del listado (§10 deja el "cómo" para la firma): **"Piezas Vendidas" del sistema actual, tal como lo exportan** (pieza, marca, modelo, submodelo, oblea, ubicación, RP, tipo de stock).
+  2. Cada fila se cruza con su pieza: **por oblea** primero, comparada **sin ceros a la izquierda** (como en E1-TRA-05); **sin oblea, por RP + pieza del catálogo**. Lo que **no cruza, o cruza con más de una pieza** (por ejemplo, cuatro cubiertas del mismo RP), **no se descuenta solo**: queda en una lista para resolver a mano (el mismo patrón de "pendientes de asignar" de §6.7).
+  3. Idempotente por archivo y por fila: subir el mismo listado dos veces no descuenta dos veces; si una fila ya descontada desaparece del listado ("Recuperar Venta" en el sistema viejo), la pieza vuelve.
   4. Esa carga sostiene, en ese tramo, **el aviso antes de compactar** (E2): el sistema avisa si el vehículo tiene piezas ya vendidas o señadas.
   5. Se mide cuánto le lleva por día a quien lo haga (lo que se deja por escrito al firmar).
 - **Depende de:** E1-STK-01, E1-IMP-04
-- **§8:** —
+- **§8:** — (el "cómo, quién y cuánto" se deja por escrito al firmar, §10)
 - **Tamaño:** L · **Historias:** —
 
 #### E1-IMP-08 · El día del cambio de la E1
@@ -968,11 +977,11 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 | E2-STK-02 | Alta de pieza con o sin documentación | §6.4 | Misma pantalla para las dos: vehículo, pieza del catálogo, foto (hasta 3), estado, ubicación; sin oblea → identificada por RP; motores: incluye girarlos | Log ●, Pre ● | E2-STK-01 | escala de estado; rótulo interno impreso | M | pack log·1 |
 | E2-STK-03 | Movimiento entre sucursales con remito interno automático | §6.4, §6.6 · C.4 *Movimiento entre sucursales* | Mover genera **el remito interno solo**, listo para el libro de actas; control de la camioneta de fin de día contra la lista del sistema; **en destino se confirma pieza por pieza**; lo que no llega queda como diferencia | Log ●, Adm ● | E2-STK-01 | quién arma el despacho y su remito | L | pack log·4 |
 | E2-STK-04 | Control de faltantes | §6.4 · C.4 *Control de faltantes* | Registro desde el celular con motivo y foto si corresponde; corregir ubicación o dar de baja; toda diferencia **identificada y explicada** con motivo y quién la cargó | Bus ●, Log ●, Sup ● | E2-STK-03 | — | M | pack bus·5, sup·6 |
-| E2-STK-05 | Compactación | §6.4 · C.4 *Compactación y chatarra* · D-308 | Lista de **candidatos** con detalle (pedidas, vendidas, en depósito, faltantes); marcar **listo para compactar** con permiso; **no libera el lugar** hasta que se lo llevan; **solo un vehículo dado de baja** (trámite sin finalizar → autorización); muestra señadas / comprometidas / órdenes abiertas **de lo que sigue puesto** y pide autorización; **compactar directo desde el patio** junto a "desarmar", con "¿está seguro?" + motivo obligatorio; constancia → histórico salvo pendientes; en el tramo E1–E3 el aviso se apoya en el importador diario | Sup ●, Log ●, Pre ● | E2-STK-01, E1-IMP-07, E1-IDE-08 | orden entre marcar, constancia y venta de chatarra | L | pack log·6, sup·4 |
+| E2-STK-05 | Compactación | §6.4 · C.4 *Compactación y chatarra* · D-308, D-079, D-150 | Lista de **candidatos** con detalle (pedidas, vendidas, en depósito, faltantes); marcar **listo para compactar** con permiso (de arranque **Supervisión y dirección** + ajuste puntual a quien organiza los movimientos; **no** el rol Depósito y logística completo, que incluye a los choferes); **solo un vehículo dado de baja** = con su baja registral hecha (ya no está a nombre del titular); **no libera el lugar** hasta que se lo llevan; trámite de piezas sin finalizar → autorización; muestra señadas / comprometidas / órdenes abiertas **de lo que sigue puesto** y pide autorización; **compactar directo desde el patio** junto a "desarmar", con "¿está seguro?" + motivo obligatorio; constancia → histórico salvo pendientes; en el tramo E1–E3 el aviso se apoya en el importador diario | Sup ●, Log ●, Pre ● | E2-STK-01, E1-IMP-07, E1-IDE-08 | orden entre marcar, constancia y venta de chatarra | L | pack log·6, sup·4 |
 | E2-STK-06 | Vehículo partido: chasis y cabina | §6.4 · D-281, D-288, D-307 | **Un solo RP**, dos estructuras con **ubicación propia**; cabina solo en camioneta y camión, con sus piezas identificadas una por una; el chasis ocupa un lugar del depósito; piezas del vehículo en **tres grupos** (sueltas, chasis, cabina); lo que queda puesto en el chasis se mueve y se compacta con él | Log ●, Ven ○ | E2-STK-01, E2-STK-05 | cómo se ven en el depósito y desde dónde se ubica cada parte | L | — |
 | E2-STK-07 | Políticas de oblea en el depósito | §6.3 | Oblea perdida después de asignar → la pieza queda en el vehículo "solo para venta directa"; oblea pegada en la pieza equivocada → se corrige en la pieza; nunca se reasigna | Log ●, Adm ● | E2-STK-01, E1-TRA-11 | política de oblea equivocada / perdida | S | — |
-| E2-CAS-01 | Pantalla de logística completa | §6.1 · D-289, D-305 | Suma a lo de la E1: **pedidos a las grúas** con estado y responsable, **cuánto le queda por desarmar** a cada vehículo, y **desde ahí se lo manda al desarme de interior** (con el pedido a las grúas si hace falta) **o a compactar** | Log ●, Sup ● | E1-CAS-16, E2-ORD-07, E2-ORD-12, E2-STK-05 | cómo se agrupa; cómo se planifica qué pasa al interior y qué permiso lo habilita | M | pack log·5 |
-| E2-IMP-01 | Carga de la planilla del buscador | §10, §11 | Con la herramienta de importación (E1-IMP-06); informe de errores | Adm ○, Bus ○ | E1-IMP-06, E2-ORD-03 | — | M | — |
+| E2-CAS-01 | Pantalla de logística completa | §6.1 · D-289, D-305 | Suma a lo de la E1: **pedidos a las grúas** con estado y responsable, **cuánto le queda por desarmar** a cada vehículo, y **desde ahí se lo manda al desarme de interior** (con el pedido a las grúas si hace falta) **o a compactar** (mandar a desarmar y compactar desde ahí: Supervisión y dirección + ajuste puntual, igual que en E2-STK-05); la lista de los más desarmados vive acá y en E2-ORD-12, y el panel de la E3 la reutiliza | Log ●, Sup ● | E1-CAS-16, E2-ORD-07, E2-ORD-12, E2-STK-05 | cómo se agrupa; cómo se planifica qué pasa al interior y qué permiso lo habilita | M | pack log·5 |
+| E2-IMP-01 | Carga de la planilla del buscador | §10, §11 | Entra **con la E2**, con la herramienta de importación (E1-IMP-06); informe de errores; la corre el Administrador del sistema o la persona designada por ajuste puntual | Sis ●, Bus ○ | E1-IMP-06, E2-ORD-03 | — | M | H-SIS-16 |
 | E2-IDE-01 | Autorizaciones de la E2 enchufadas al mecanismo común | §6.5 | Pasar el límite de prioridad, ajuste por rechazo, desarmar con trámite sin finalizar, compactar con pendientes: todas por E1-IDE-08, configurables, con traza | Sup ● | E1-IDE-08 | — | S | pack sup·2 |
 
 ### 3.2 Entrega 3 — La venta y el cierre (9 semanas, final)
@@ -987,12 +996,12 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 | E3-VEN-03 | El vendedor ve el estado del cobro | §6.6 | Seña pedida / cobrada por la caja; transferencia **pendiente de acreditar** hasta que administración la confirma (nunca sola) | Ven ●, Adm ● | E3-FAC-01 | — | M | — |
 | E3-VEN-04 | Vender una pieza de otra sucursal | §6.6 | Se elige dónde retira el cliente; si es otra sucursal viaja con remito interno automático y el vendedor ve cuándo llegó; sin reparto a domicilio | Ven ●, Log ● | E3-VEN-01, E2-STK-03 | — | M | — |
 | E3-VEN-05 | Consulta del cliente como borrador | §6.6 | Desde la misma búsqueda de stock, la pieza y opcionalmente nombre y teléfono; se encuentra por pieza o cliente; sobre ese borrador se cierra la venta, se pide el desarme o se consulta al buscador; acceso propio desde el inicio y desde ventas | Ven ● | E1-STK-02 | cómo se registra y se encuentra | M | pack ven·2 |
-| E3-VEN-06 | Seña y reserva según la política | §6.6 · C.6 *Seña y reserva* | Por producto: < $100.000 completo, ≥ $100.000 seña (monto o %) — valores configurables; reserva **15 días corridos**; reservada a nombre del cliente y visible a todos; vence → disponible; el reloj no corre si espera la habilitación; fuera de política con autorización; señas por vencer en el inicio del vendedor; saldo al despachar; devolución contra el mismo comprobante | Ven ●, Fac ●, Sup ● | E3-VEN-01, E3-FAC-01 | seña vencida; cómo revisa supervisión las señas | L | pack ven·3 |
-| E3-VEN-07 | La seña pone en marcha el desarme | §6.6 | Al señar, la orden queda marcada ("señada" o la palabra que elijan) y el desarmador lo ve; si no compra, la pieza pasa a stock | Ven ●, Pre ○ | E3-VEN-06, E2-ORD-02 | — | S | pack ven·4 |
+| E3-VEN-06 | Seña y reserva según la política | §6.6 · C.6 *Seña y reserva* | La seña queda **tomada cuando la caja la cobra** (el vendedor solo la **pide**; mientras está "pedida" la pieza no queda reservada); con transferencia queda tomada pero **pendiente de acreditar** hasta que administración la confirma, nunca sola; la reserva y la marca de desarme corren **desde que se toma**, no al pedir. Por producto: < $100.000 completo, ≥ $100.000 seña (monto o %) — valores configurables; reserva **15 días corridos**; reservada a nombre del cliente y visible a todos; vence → disponible; el reloj no corre si espera la habilitación; fuera de política con autorización; señas por vencer en el inicio del vendedor; saldo al despachar; devolución contra el mismo comprobante | Ven ●, Fac ●, Sup ● | E3-VEN-01, E3-FAC-01 | seña vencida; cómo revisa supervisión las señas | L | pack ven·3 |
+| E3-VEN-07 | La seña pone en marcha el desarme | §6.6 | Al **tomar** la seña (cobro en caja), la orden queda marcada ("señada" o la palabra que elijan) y el desarmador lo ve; si no compra, la pieza pasa a stock | Ven ●, Pre ○ | E3-VEN-06, E2-ORD-02 | — | S | pack ven·4 |
 | E3-VEN-08 | Aviso de orden de desarme sin seña | §6.6 · D-283 | Aviso al mando medio / supervisor con vendedor, producto y cliente; **no se emite si el cliente tiene cuenta corriente** | Sup ●, Ven ○ | E3-VEN-07, E3-FAC-09 | a quién llega | S | — |
 | E3-VEN-09 | Dos vendedores con el mismo cliente | §6.6 | Muestra quién tiene la gestión y desde cuándo; deja seguir y registra; reconoce por ficha (nombre, teléfono, CUIT) o teléfono si está | Ven ● | E3-VEN-01 | — | S | — |
-| E3-VEN-10 | Lista de precios | §6.6 · C.6 *Lista de precios* | Por tipo de pieza, marca, modelo (versión y combustible) y año, **año por año o por rango**; variantes de una misma pieza; fecha de carga y **aviso de precio desactualizado**; modificar es un permiso; mismo precio en todas las sucursales; sin aumentos parejos | Ven ○, Sup ● | E1-TRA-01 | cómo se ordenan las variantes | L | pack ven (ojo) |
-| E3-VEN-11 | Pieza sin precio | §6.6 | Ofrece consultar a quienes manejan la lista y deja el precio cargado con su especificación completa | Ven ●, Sup ● | E3-VEN-10 | — | S | — |
+| E3-VEN-10 | Lista de precios | §6.6 · C.6 *Lista de precios* | Por tipo de pieza, marca, modelo (versión y combustible) y año, **año por año o por rango**; variantes de una misma pieza; la pestaña del Excel es solo una agrupación, no la clave; fecha de carga y **aviso de precio desactualizado**; modificar es un permiso; mismo precio en todas las sucursales; sin aumentos parejos | Ven ○, Sup ● | E1-TRA-01 | cómo se ordenan las variantes | L | pack ven (ojo) |
+| E3-VEN-11 | Pieza sin precio | §6.6 | El vendedor **pide** el precio desde la venta (no lo carga); **lo carga quien tiene `ventas.modificar_precios`** (mando medio de Ventas y quienes arman la lista, por ajuste) y queda con su especificación completa (modelo, versión, año); el mostrador muestra "sin precio sugerido" sin bloquear | Ven ●, Sup ● | E3-VEN-10 | — | S | — |
 | E3-VEN-12 | Precio sugerido en la consulta del mostrador | §6.4 | El precio aparece en la consulta para quien tiene el permiso | Ven ● | E3-VEN-10, E1-STK-02 | — | S | pack ven·1 |
 | E3-VEN-13 | Señar una pieza a confirmar o con el trámite sin finalizar | §6.3, §6.6 | Pieza a confirmar: avisa y sigue (queda quién siguió); trámite sin finalizar: aprobación del supervisor; no se factura ni entrega sin habilitación | Ven ●, Sup ● | E3-VEN-06, E1-TRA-14 | — | S | pack sup·2 |
 | **Facturacion** | | | | | | | | |
@@ -1002,16 +1011,16 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 | E3-FAC-04 | Piezas con documentación pendientes de facturar | §6.7 · D-309, D-304 | Lista con oblea, RP y venta de origen; al facturarse queda **en qué comprobante ARCA se facturó cada una**; **cada oblea solo en el renglón de su propia pieza** (test negativo: no se puede poner la oblea de una pieza en el renglón de otra) | Fac ●, Adm ○ | E3-FAC-03 | — | M | — |
 | E3-FAC-05 | Remito de entrega y facturación parcial | §6.7 · C.7 *Remito de entrega* | Remito con piezas, RP y oblea; contra él se factura **el total, un %, un monto o los renglones** elegidos; registra la fecha de entrega (corre la garantía) | Fac ● | E3-FAC-01 | — | L | pack fac·4 |
 | E3-FAC-06 | Puntos de venta y caja por sucursal | §6.7 | Puntos de venta sin límite fijado; cada cajero factura lo de su sucursal y **consulta las operaciones de las otras** | Fac ● | E3-FAC-15 | — | M | pack fac (ojo) |
-| E3-FAC-07 | Medios y condición de pago | §6.7 | Contado, transferencia, crédito, débito, cheque físico y electrónico, cuenta corriente, Mercado Pago, pagaré; uno o varios por venta con su importe, plazo, vencimiento y **recargo de tarjeta calculado**; **avisa antes de emitir si el comprobante no cubre lo que la forma de pago deja documentado**; sin cuotas | Fac ● | E3-FAC-01 | — | L | pack fac·2 |
+| E3-FAC-07 | Medios y condición de pago | §6.7 | Contado, transferencia, crédito, débito, cheque físico y electrónico, cuenta corriente, Mercado Pago, pagaré; uno o varios por venta con su importe, plazo, vencimiento y **recargo de tarjeta calculado**; **invariante 7 — avisa, no bloquea** (§6.7: "avisar antes de emitir. Qué se factura y cómo sigue siendo decisión de Aval"): antes de emitir, si lo facturado de la venta (acumulado en todos sus comprobantes) queda por debajo de lo cobrado con medios que documentan, **muestra la diferencia y exige confirmarla**; queda registrado **quién confirmó, cuándo y por cuánto**; sin confirmación no se emite; **no** pide autorización de un superior y **no** hay bloqueo en la base; la facturación parcial (E3-FAC-05) sigue siendo legítima; sin cuotas | Fac ● | E3-FAC-01 | — | L | pack fac·2 |
 | E3-FAC-08 | Concepto de lo que no va al comprobante | §6.7 · D-301 | Lista corta editable; queda cuánto y en concepto de qué | Fac ● | E3-FAC-03 | lista de conceptos | S | — |
 | E3-FAC-09 | Cuenta corriente de clientes | §6.7 · C.7 *Cuenta corriente* | Saldos, pagos y recibos | Fac ● | E3-FAC-01 | límite por cliente y qué pasa si se supera | L | pack fac·5 |
 | E3-FAC-10 | Notas de crédito | §6.7 · C.7 *Nota de crédito* | Encadenada al comprobante original; la pieza vuelve al stock con su oblea y su historia | Fac ● | E3-FAC-01 | — | M | pack fac·5 |
 | E3-FAC-11 | No se factura ni se entrega sin habilitación | §6.3 | Bloqueo en el backend para piezas pendientes de habilitación | Fac ● | E1-TRA-14 | — | S | pack fac (ojo) |
 | E3-FAC-12 | Cierre de caja del día | §6.7 | Por cajero y sucursal, abierto por medio de pago con el detalle detrás; se imprime; diferencia registrada con comentario y quién cerró; supervisión ve todos | Fac ●, Sup ○ | E3-FAC-07 | contra qué se controla cada medio y qué pasa con una diferencia | M | — |
-| E3-FAC-13 | Conciliación de lo que entra al banco | §6.7 | Se sube el extracto; cruza solo por importe y nombre, CUIT o documento; lo no reconocido queda **pendiente de asignar**; **la acreditación la confirma administración**, nunca sola; Mercado Pago directo se **evalúa** (no comprometido) | Adm ●, Fac ● | E3-FAC-07 | cuentas, formatos y tolerancia | L | — |
+| E3-FAC-13 | Conciliación de lo que entra al banco | §6.7 | Administración sube el extracto; cruza solo por importe y nombre, CUIT o documento; lo no reconocido queda **pendiente de asignar**; **la acreditación la confirma administración**, nunca sola; Mercado Pago directo se **evalúa** (no comprometido) | Adm ●, Fac ● | E3-FAC-07 | cuentas, formatos y tolerancia | L | — |
 | E3-FAC-14 | Gastos generales | §6.7 | Fecha, concepto de lista, importe, medio de pago, comprobante adjunto; exportables; sin plan de cuentas | Adm ● | — | lista de conceptos | S | — |
 | E3-FAC-15 | Más de una razón social | §6.7 | Cada una con datos fiscales, certificado ARCA y puntos de venta propios; comprobantes, libros y reportes por una o todas; sin retenciones | Sis ●, Fac ○ | — | — | M | — |
-| E3-FAC-16 | Venta del vehículo entero | §6.1 | Como cualquier venta, con el vehículo como renglón (marca, modelo, año, dominio, certificado de baja si corresponde), comprobante ARCA, remito y cuenta corriente con el plazo pactado | Ven ●, Fac ● | E3-FAC-05, E3-FAC-09 | — | M | — |
+| E3-FAC-16 | Venta del vehículo entero | §6.1 · D-291 | La arma **Administración** (lleva el circuito de los 08 y esa facturación, cuenta corriente y cobros aparte del desarmadero), con un casillero propio `ventas.vehiculo_entero`; el vendedor de mostrador **no** la tiene de arranque. Como cualquier venta, con el vehículo como renglón (marca, modelo, año, dominio, certificado de baja si corresponde); el comprobante sale por el circuito normal de facturación: ARCA, remito y cuenta corriente con el plazo pactado | Adm ●, Fac ● | E3-FAC-05, E3-FAC-09 | — | M | H-ADM-38, H-VEN-28 |
 | E3-FAC-17 | Venta de chatarra | §6.4 | Una venta más con su comprobante, incluida la facturación a la compactadora | Fac ●, Sup ○ | E2-STK-05, E3-FAC-01 | orden entre marcar, constancia y venta | S | — |
 | **Posventa** | | | | | | | | |
 | E3-POS-01 | Garantías vigentes | §6.8 · C.8 *Garantías vigentes* | Motores y cajas 30 días corridos, generales 15 (configurables), desde la entrega o el retiro registrados; días restantes a la vista | Ven ●, Fac ● | E3-FAC-05 | segundo control al despachar motores | M | — |
@@ -1020,27 +1029,27 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 | E3-POS-04 | Cambio de pieza | §6.8 · D-268 | NC por la que vuelve + factura por la nueva; si la nueva no está desarmada, entra al pedido de desarme; el resuelto en el mostrador **también se carga en el panel**, distinguido | Ven ●, Fac ● | E3-POS-03 | cómo queda un cambio resuelto en el mostrador; quién lo da de alta | M | pack ven·6 |
 | E3-POS-05 | Devolución o cambio sin reclamo previo | §6.8 | En el mismo panel, **motivo obligatorio**; NC y factura de reemplazo; por encima de un importe configurable aprueba un superior | Ven ●, Sup ● | E3-POS-03 | — | M | — |
 | E3-POS-06 | La pieza que vuelve | §6.8 | Conserva oblea y número, registra que volvió y por qué; se revende o va a compactación (facturada a la compactadora) | Log ●, Fac ● | E3-POS-03 | — | S | — |
-| E3-POS-07 | Conformidad de la entrega | §6.8 · D-285, D-287 | Firma en pantalla (trazo con fecha y quién la tomó) **o** adjunto en papel; el sistema captura y guarda, sin prometer valor legal | Fac ●, Ven ● | E3-FAC-05 | en qué momento se pide la firma y qué se guarda | M | — |
+| E3-POS-07 | Conformidad de la entrega | §6.8 · D-285, D-287 | La toma **la caja que entrega**, sobre el remito de entrega; si la pieza **se despacha**, la toma quien la despacha (Depósito y logística); firma en pantalla (trazo con fecha y quién la tomó) **o** adjunto en papel; el sistema captura y guarda, sin prometer valor legal | Fac ●, Log ●, Ven ○ | E3-FAC-05 | en qué momento se pide la firma y qué se guarda (valor inicial: al cerrar la entrega del remito, opcional frente al adjunto) | M | — |
 | **Libros** | | | | | | | | |
 | E3-LIB-01 | Libro de ventas | §6.9 · C.9 | Columnas exactas (comprobante · razón social · detalle de piezas); Excel real e impresión paginada para el libro de actas; por razón social o todas | Adm ● | E3-FAC-01 | — | M | pack adm·6 |
 | E3-LIB-02 | Libro de remitos internos | §6.9 | Número · razón social · detalle, desde los remitos de la E2 | Adm ● | E2-STK-03 | — | M | pack adm·6 |
 | E3-LIB-03 | Libro de compras | §6.9 | Dominio · certificado de baja · detalle del vehículo, desde las facturas del proveedor de la E1 | Adm ● | E1-CAS-09 | — | M | pack adm·6 |
 | E3-LIB-04 | Archivo consultable | §6.9 | Comprobantes, remitos, planillas del trámite y libros archivados y consultables para una inspección | Adm ●, Sup ○ | E3-LIB-01 | — | M | — |
 | **Panel** | | | | | | | | |
-| E3-PAN-01 | Panel por niveles | §6.10 · C.10 | Pocos indicadores en la portada, detalle por módulo, escalonado (mando medio: su área; dirección: por sector y mando medio, vendidas y desarmadas por día y mes con comparativas, ingresados, órdenes enviadas vs. desarmadas) | Sup ● | E2-ORD-02, E3-VEN-01 | lista definitiva de indicadores | L | pack sup·1 |
+| E3-PAN-01 | Panel por niveles | §6.10 · C.10 | Pocos indicadores en la portada, detalle por módulo, escalonado (mando medio: su área; dirección: por sector y mando medio, vendidas y desarmadas por día y mes con comparativas, ingresados, órdenes enviadas vs. desarmadas); repite las listas de más desarmados y de candidatos a compactar, que viven en la E2 | Sup ● | E2-ORD-02, E3-VEN-01 | lista definitiva de indicadores | L | pack sup·1 |
 | E3-PAN-02 | Cuánto tarda cada orden | §6.10 | Desde que se pide hasta lista, con promedio por sector | Sup ● | E2-ORD-02 | — | M | pack sup·1 |
 | E3-PAN-03 | Desempeño por vendedor | §6.10 | Ventas, importe y cantidad de clientes con compra | Sup ● | E3-VEN-01 | — | M | — |
 | E3-PAN-04 | Consultas que terminaron en venta | §6.10 · D-286 | El cociente sobre las consultas registradas; sin presupuesto formal ni tasa de cierre por vendedor | Sup ● | E3-VEN-05 | — | S | — |
 | E3-PAN-05 | Exportar a Excel cualquier listado | §6.10 | Eligiendo filas y orden; componente común que ya usa el registro de actividad desde la E1 | todos ● | E1-IDE-05 | — | M | — |
 | **Casos08 (cierre)** | | | | | | | | |
-| E3-C08-01 | Salida del 08: venta, factura de salida y baja o cambio | §6.11 ("la salida") | Factura de salida **obligatoria** si estuvo a nombre de Aval o entró con factura o autofactura; venta como vehículo entero (E3-FAC-16); baja o cambio impositivo; caso cerrado con todos sus comprobantes | Adm ●, Fac ● | E3-FAC-16, E1-C08-04 | si la autofactura pasa a emitirse desde el sistema | M | — |
+| E3-C08-01 | Salida del 08: venta, factura de salida y baja o cambio | §6.11 ("la salida") | Factura de salida **obligatoria** si estuvo a nombre de Aval o entró con factura o autofactura; venta como vehículo entero, armada por Administración (E3-FAC-16); baja o cambio impositivo; caso cerrado con todos sus comprobantes | Adm ●, Fac ● | E3-FAC-16, E1-C08-04 | si la autofactura pasa a emitirse desde el sistema | M | — |
 | E3-C08-02 | Quién paga el mantenimiento | §6.11 | Vendido → a la **cuenta corriente del cliente**, a facturación o con remito; no vendido → lo absorbe la empresa, visible como costo del vehículo parado | Adm ●, Fac ● | E1-C08-06, E3-FAC-09 | interés por lo adelantado; facturación o remito | L | — |
 | E3-C08-03 | 08 antieconómico: sale por piezas | §6.11 | No lleva factura de salida del vehículo ni genera cuenta corriente al cliente | Adm ● | E1-C08-08 | — | S | — |
 | E3-C08-04 | Comprobante del ingreso en el camino corto | §6.11 | El que se acuerde con el cliente | Adm ●, Fac ● | E1-C08-02, E3-FAC-03 | qué comprobante se emite | S | — |
 | **Importacion (E3)** | | | | | | | | |
 | E3-IMP-01 | Clientes | §10 | Más de 7.000, migrados automáticamente, con detección de duplicados | Fac ○ | E1-IMP-06 | — | L | — |
 | E3-IMP-02 | Saldos de cuenta corriente | §10 | Saldos a la fecha de corte de la E3; el detalle anterior queda en el sistema viejo | Fac ○ | E3-FAC-09, E3-IMP-01 | — | M | — |
-| E3-IMP-03 | Lista de precios | §10 | La mayoría de las hojas directo; Carrocería, Llantas y Cortes con trabajo previo nuestro (puede requerir preguntar valores puntuales) | Sup ○ | E3-VEN-10, E1-IMP-06 | — | L | — |
+| E3-IMP-03 | Lista de precios | §10 | Entra **con la E3**; la corre quien tenga `importacion.ejecutar` **y** `ventas.modificar_precios`; la mayoría de las hojas directo; Carrocería, Llantas y Cortes con trabajo previo nuestro (puede requerir preguntar valores puntuales); las ~78 piezas sin precio siguen el camino "pieza sin precio" (E3-VEN-11) | Sis ●, Sup ○ | E3-VEN-10, E1-IMP-06 | — | L | — |
 | E3-IMP-04 | Ventas con garantía vigente | §10 | Comprobante, cliente y piezas, para atender un reclamo | Ven ○, Fac ○ | E3-POS-01 | — | M | — |
 | E3-IMP-05 | Día del cambio de la E3 | §10 | Desde qué número sigue cada punto de venta; casos a mitad de trámite; corte del importador diario de ventas (deja de hacer falta) | Adm ●, Fac ● | E3-FAC-06, E1-IMP-07 | — | S | — |
 | **Identidad (E3)** | | | | | | | | |
@@ -1097,13 +1106,13 @@ Ninguno saca alcance de la Etapa 1: **mueven cuándo llega**. Nada se entrega a 
 |---|---|---|---|
 | **R0** | **Arrancar el núcleo apenas Juani apruebe arquitectura y modelo, sin esperar la conformidad** (Identidad, catálogo, lectura de PDF, modelo de pieza, herramienta de importación). Cada semana previa vale ≈ 16–20 días-línea con 4–5 líneas. Riesgo: si la firma trae cambios, se rehace esa parte (entra como decisión nueva). | 16–20 por semana | No |
 | **R1** | El **importador diario de ventas (IMP-07)** y el **día del cambio (IMP-08)** se terminan en la **ventana de prueba** de la E1: la prueba de aceptación no los usa, pero la puesta en uso diario sí. | 2,5 | No |
-| **R2** | **Los 08 en la E1 = el caso, la lista, la decisión de factura, la espera y el camino largo** (C08-01/02/03/08). Los **trámites impositivos, la exención, estadía y flota, el mantenimiento y la denuncia de venta** (C08-04/05/06/07) se entregan **con la E2**. §11 dice "arrancan en la Entrega 1 —su caso, sus trámites y su seguimiento—": esto es mover "sus trámites" a la semana 6. | 5,5 | **Sí** → Juani y aviso a Aval |
+| **R2** | **Los 08 en la E1 = el caso, la lista, la decisión de factura, la espera y el camino largo** (C08-01/02/03/08). Los **trámites impositivos, la exención, estadía y flota, el mantenimiento y la denuncia de venta** (C08-04/05/06/07) se entregan **con la E2**. §11 dice "arrancan en la Entrega 1 —su caso, sus trámites y su seguimiento—" (D-303): esto es mover "sus trámites" a la semana 6. **Contradice §11: solo vale con acuerdo escrito de Aval al firmar**; sin ese acuerdo, C08-04…07 van en la E1. | 5,5 | **Sí** → Juani y **acuerdo escrito de Aval** |
 | **R3** | **Órdenes de pago multi-factura (CAS-10) y reclamo automático de la factura faltante (CAS-11)** pasan a la E2. Lo que mide §12 criterio 7 (impagos y sin factura a la vista, CAS-09) **se queda** en la E1. | 2 | **Sí** (son del sector compras, que D-303 puso en la E1) → Juani |
 | **R4** | **Carga por voz (PRE-10)** a la E2: el documento ya dice "se prueba con ustedes en el predio durante las primeras entregas"; la alternativa de foto y texto corto está desde la E1. | 1 | No |
 | **R5** | **Control del catálogo en la baja digital (TRA-12)** a la E2: su mecanismo se cierra con el cliente antes de construirlo (§8), así que no puede empezar el día uno. | 1 | Marginal |
-| **R6** | **Pantalla de logística (CAS-16)** entera a la E2: la mitad de sus acciones son de la E2. Los traslados y bateas siguen en la E1 en la ficha del caso. | 1 | Marginal |
+| **R6** | **Pantalla de logística (CAS-16)** entera a la E2: la mitad de sus acciones son de la E2. Los traslados y bateas siguen en la E1 en la ficha del caso. **Contradice §7 punto 1 y §11 (D-303), que la ponen en el caso de la E1**: el documento ya resuelve la parte de la E2 con el criterio de §6.4 "cada una de esas acciones se habilita con la entrega de su módulo" (E1-CAS-16 → E2-CAS-01). **Solo vale con acuerdo escrito de Aval.** | 1 | **Sí** → Juani y **acuerdo escrito de Aval** |
 
-Con **R0 (una semana) + R1…R6** y **cinco líneas**: 90 − 13 = 77 días-línea contra 60 + 20 = 80 → **entra, sin margen**. Lo que se mueve (≈ 10,5) cae en la E2, que es la más liviana: 26,5 + 10,5 + los adelantos de la E3 (≈ 10) ≈ 47, dentro de su capacidad con 4 líneas (48). Sin R0, la recomendación es que **Maxi confirme al firmar un plazo de 5 semanas para la E1** (el número de semanas se fija con la propuesta de trabajo, §11 y D-303) en lugar de prometer 3 y correrlo después.
+Con **R0 (una semana) + R1…R6** y **cinco líneas**: 90 − 13 = 77 días-línea contra 60 + 20 = 80 → **entra, sin margen** (con la salvedad de que R2 y R6 solo se aplican con acuerdo escrito de Aval; sin él, esos 6,5 días-línea se quedan en la E1). Lo que se mueve (≈ 10,5) cae en la E2, que es la más liviana: 26,5 + 10,5 + los adelantos de la E3 (≈ 10) ≈ 47, dentro de su capacidad con 4 líneas (48). Sin R0, la recomendación es que **Maxi confirme al firmar un plazo de 5 semanas para la E1** (el número de semanas se fija con la propuesta de trabajo, §11 y D-303) en lugar de prometer 3 y correrlo después.
 
 ### 4.5 La Entrega 3 (la más riesgosa): qué se adelanta y qué se recorta
 
@@ -1139,7 +1148,7 @@ Con **R0 (una semana) + R1…R6** y **cinco líneas**: 90 − 13 = 77 días-lín
 | 7 | **El sistema muestra en todo momento qué vehículos están impagos o sin su factura cargada.** | E1-CAS-09, E1-CAS-11, E1-CAS-10 |
 | 8 | El sistema **mantiene el stock con su ubicación** a partir de lo que se carga en la recepción y en el desarme, y deja de depender de la memoria de las personas. | E1-PRE-02, E1-PRE-03, E1-STK-01, E1-PRE-06, E1-IMP-07, E2-ORD-02, E2-STK-01, E2-STK-03, E2-STK-04 |
 
-Si se aplica R3, el criterio 7 se sigue cumpliendo en la E1 con E1-CAS-09.
+Si se aplica R3, el criterio 7 se sigue cumpliendo en la E1 con E1-CAS-09. R2 y R6 no tocan ningún criterio de §12, pero cambian lo que §11 promete para la E1 (los trámites de los 08 y la pantalla de logística, D-303): **solo se aplican con acuerdo escrito de Aval**; la pantalla de logística sigue el criterio §6.4 "cada acción se habilita con la entrega de su módulo".
 
 ---
 
@@ -1152,7 +1161,7 @@ Se deja por escrito al firmar. Si se atrasa, **se corre esa entrega, no se da po
 | **Plan de carga del predio**: cuántos vehículos, con cuánta gente y en qué semanas | Define el mínimo cargado para aceptar la E1 (E1-IMP-05, E1-STK-04) | **E1** | Al firmar; a más tardar fin de la semana 1 |
 | Copia del sistema actual y de las planillas (posiciones por sector, lista de precios, planilla del buscador) | Migración (E1-IMP-01…05, E2-IMP-01, E3-IMP-03) | E1 / E2 / E3 | Al firmar (las posiciones); semana 3 (buscador); semana 5 (precios) |
 | Diez vehículos suyos y el PDF de una planilla ya tramitada | La prueba de aceptación de la E1 | **E1** | Semana 2 |
-| **Cómo, quién y cuánto** de la carga diaria del listado de ventas, y una muestra del listado | E1-IMP-07 (Duda 1) | **E1** (uso diario) | Al firmar |
+| **Cómo, quién y cuánto** de la carga diaria del listado de ventas, y una muestra del listado | E1-IMP-07 (valor inicial: listado "Piezas Vendidas" tal como lo exportan) | **E1** (uso diario) | Al firmar |
 | Día del cambio de cada bloque: desde qué número sigue el RP; cuánto histórico se trae | E1-IMP-03, E1-IMP-08 | E1 | Semana 2 |
 | Formato del listado diario de bajas concluidas (§8) y la casilla del registro para el reiterativo | E1-TRA-08, E1-TRA-09 | E1 | Semana 2 (no bloquea: hay carga caso por caso) |
 | Configuración inicial de permisos, acompañando la reorganización de puestos | E1-IDE-03 | E1 | Semana 2 (no bloquea: arranca con la propuesta del pack) |
@@ -1165,16 +1174,7 @@ Se deja por escrito al firmar. Si se atrasa, **se corre esa entrega, no se da po
 
 ## 7. Dudas
 
-Solo lo que **no** está en §8 ni cerrado en `preguntas-abiertas.md` (P-01…P-176, todas cerradas). Cada una con su fuente, una propuesta (la opción más cercana a cómo trabajan hoy) y quién decide.
-
-| # | Duda | Fuente | Propuesta | ¿Cambia lo que ve el cliente? |
-|---|---|---|---|---|
-| 1 | **Importador diario de ventas del sistema viejo: con qué se cruza cada venta y qué pasa con lo que no cruza.** §10 dice que "cómo se hace" se deja por escrito al firmar, pero no hay formato ni clave definidos en ninguna decisión ni pregunta. | §10; D-130; prompt §4; su sistema actual tiene el listado "Piezas Vendidas" con pieza, marca, modelo, submodelo, oblea, ubicación, RP y tipo de stock (`docs\referencias\2026-08-28-sistema-cero4d\estructura-sistema.md`) | Exportar ese listado tal como sale hoy, una vez por día. Cruce por **oblea**; sin oblea, por **RP + nombre de pieza**. Lo que no cruza o cruza con más de una pieza **no se descuenta solo**: queda en una lista "ventas por identificar" para resolver a mano. Una venta deshecha en el sistema viejo ("Recuperar Venta") devuelve la pieza. Idempotente por archivo y por fila. | **Sí** (una lista nueva para quien hace la carga) → **Juani**; el "quién y cuánto" lo cierra Maxi al firmar |
-| 2 | **Qué fuente en línea da la cotización del dólar**, y qué hace el sistema si la fuente no responde o el día del pago no tiene cotización (fin de semana, feriado). | §6.1 ("una fuente en línea confiable que acordamos con ustedes al construirlo"); D-177 (condición: "que sea certero") | Banco Nación como fuente primaria, con una segunda fuente de respaldo; valor medio compra/venta; día sin cotización → la del último día hábil anterior, marcada como tal. Si ninguna fuente responde, queda pendiente y avisa (no se inventa un valor). | Sí (el número que ven y su origen) → **Juani**, y se valida con el cliente en la E1 |
-| 3 | **Qué parte del circuito de los 08 recibe el cliente en la E1.** §11 dice que arrancan en la E1 "con su caso, sus trámites y su seguimiento" y cierran en la E3 "con su facturación", pero no reparte §6.11 renglón por renglón. | §6.11, §11; D-303 | Lo que no factura va en la E1 (C08-01…08); la factura de salida, la venta del vehículo, el pase a cuenta corriente y el comprobante del camino corto van en la E3 (E3-C08-01…04). Si el plazo aprieta, ver R2. | Sí → **Juani** |
-| 4 | **Con cuánta anticipación avisa la alarma de los 365 días**, y desde cuándo un trámite cae en la cola "por vencer". El documento dice "avisa antes de que se venza", sin número, y no está en §8. | §6.3; D-187 (el original puede tardar meses en volver) | Parámetro configurable, arranca en **90 días** antes del vencimiento (cubre el regreso del original que, según nos contaron, puede tardar unos tres meses), con un segundo aviso a los 30. | Sí (cuándo les llega el aviso) → **Juani**; se ajusta con ellos en la E1 |
-| 5 | **De dónde salen los textos de los correos al tramitador** ("con los textos ya armados") y si administración puede editarlos. | §6.1; D-128 (hoy su sistema ya manda esos avisos) | Arrancar con **los textos que mandan hoy**, uno por estado, que se piden en la semana 1; editables por el administrador sin programador (mismo criterio que las palabras de los estados). | Sí → **Juani** |
-| 6 | **Pantalla de logística en la E1 a medias.** §7 punto 1 la pone en el caso (E1), pero la mitad de lo que reúne —pedidos a las grúas, mandar a desarmar o a compactar— es de la E2. | §6.1, §7 punto 1, §11; D-289, D-305 | Mismo criterio que el documento aplica a la consulta del mostrador ("cada una de esas acciones se habilita con la entrega de su módulo"): en la E1 con traslados, bateas, ubicación y lugares libres; completa en la E2 (E2-CAS-01). Con R6, entera en la E2. | Sí → **Juani** |
+Todas resueltas: ver `docs/dudas.md` (cada una con su fuente y dónde quedó aplicada en este backlog).
 
 ---
 
@@ -1251,7 +1251,7 @@ Las historias son las que corre la puerta de staging (una sesión por historia, 
 | E1-STK-04 | H-BUS-07 |
 | E1-STK-05 | — |
 | E1-IMP-01 … 04 | — (tests de importación con copias locales) |
-| E1-IMP-05, E1-IMP-06 | H-ADM-24 |
+| E1-IMP-05, E1-IMP-06 | H-SIS-15 |
 | E1-IMP-07, E1-IMP-08 | — |
 | E2-ORD-01 | H-BUS-02, H-BUS-03, H-VEN-06 |
 | E2-ORD-02 | H-VEN-07, H-PRE-15, H-PRE-17, H-BUS-08 |
@@ -1274,7 +1274,7 @@ Las historias son las que corre la puerta de staging (una sesión por historia, 
 | E2-STK-06 | H-LOG-07 |
 | E2-STK-07 | — |
 | E2-CAS-01 | H-LOG-14, H-SUP-17 |
-| E2-IMP-01 | — |
+| E2-IMP-01 | H-SIS-16 |
 | E2-IDE-01 | H-SUP-07, H-SUP-08, H-SUP-10, H-SUP-11 |
 | E3-VEN-01 | H-VEN-13 |
 | E3-VEN-02 | H-VEN-16 |
@@ -1303,7 +1303,7 @@ Las historias son las que corre la puerta de staging (una sesión por historia, 
 | E3-FAC-13 | H-ADM-33, H-FAC-19 |
 | E3-FAC-14 | H-ADM-34 |
 | E3-FAC-15 | H-ADM-35 |
-| E3-FAC-16 | H-VEN-22 |
+| E3-FAC-16 | H-ADM-38, H-VEN-28 |
 | E3-FAC-17 | H-FAC-14 |
 | E3-POS-01, E3-POS-02, E3-POS-06 | — |
 | E3-POS-03 | H-VEN-20, H-SUP-18, H-FAC-10 |
@@ -1317,7 +1317,8 @@ Las historias son las que corre la puerta de staging (una sesión por historia, 
 | E3-PAN-05 | — |
 | E3-C08-01, E3-C08-02 | H-FAC-15 |
 | E3-C08-03, E3-C08-04 | — |
-| E3-IMP-01 … 05 | — |
+| E3-IMP-01, E3-IMP-02, E3-IMP-04, E3-IMP-05 | — |
+| E3-IMP-03 | H-SIS-17 |
 | E3-IDE-01 | H-SUP-09, H-SUP-13 |
 
 ---
