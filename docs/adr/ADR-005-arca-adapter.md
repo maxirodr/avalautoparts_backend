@@ -48,4 +48,4 @@ Juani las derivó a la sesión de Cuonti el 18-dic y quedaron en producción el 
 - La Entrega 3 se achica: el ítem "ARCA" pasa de construir un emisor a **integrar una API ya hecha** (checklist §15 de la guía). Se puede integrar contra sandbox desde la Entrega 1 sin mostrarlo.
 - Aval depende de la disponibilidad de Cuonti; la bandeja de pendientes y el reintento cubren la caída igual que cubrirían la de ARCA.
 - El rate limit es de 60 req/min por credencial (compartido por todas las cuentas): sobra para ~1.200 operaciones/mes, pero el polling de reconciliación tiene que ser espaciado.
-- Las brechas 1 y 2 son trabajo en el repo de Cuonti, con su propia suite (`phpunit.pub.xml`), no en Aval.
+- Las brechas 1 y 2 se resolvieron en el repo de Cuonti, con su propia suite (`phpunit.pub.xml`); Aval solo consume el contrato publicado.
