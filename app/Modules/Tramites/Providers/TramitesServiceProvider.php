@@ -20,6 +20,8 @@ final class TramitesServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
+        parent::register();
+
         $this->app->bind(CatalogoPiezas::class, EloquentCatalogoPiezas::class);
 
         $this->app->bind(LectorPdf::class, static fn (): PopplerLectorPdf => new PopplerLectorPdf(

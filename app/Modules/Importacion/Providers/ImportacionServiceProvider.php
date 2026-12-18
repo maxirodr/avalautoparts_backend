@@ -47,6 +47,8 @@ final class ImportacionServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
+        parent::register();
+
         $this->app->bind(LectorPlanilla::class, LectorPlanillaArchivo::class);
         $this->app->bind(EscritorInformeRechazos::class, InformeRechazosCsv::class);
         $this->app->bind(MapeoLegadoRepository::class, EloquentMapeoLegadoRepository::class);

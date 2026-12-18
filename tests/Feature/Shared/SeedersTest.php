@@ -23,6 +23,7 @@ it('el seeder de todo entorno no usa factories ni Faker (en el servidor no está
         app_path('Modules/Identidad/Database/Seeders/CatalogoPermisosSeeder.php'),
         app_path('Modules/Identidad/Database/Seeders/MatrizInicialSeeder.php'),
         app_path('Modules/Predio/Database/Seeders/UbicacionesInicialesSeeder.php'),
+        app_path('Modules/Tramites/Database/Seeders/PiezasCatalogoSeeder.php'),
     ])->map(fn (string $f): string => (string) file_get_contents($f))->implode("\n");
 
     expect($fuentes)->not->toContain('factory(')->not->toContain('fake(')->not->toContain('Faker\\');
