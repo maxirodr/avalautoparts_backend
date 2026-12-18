@@ -147,12 +147,35 @@ php artisan up
 
 | Entorno | Servidor | Estado |
 |---|---|---|
-| **Staging** | **Servidor 9 de NexoSmart** ("Clientes"), compartido con otros clientes de NexoSmart (decisión de Juani, 18-dic-2026) | Asignado; falta relevarlo (PHP, MySQL, Redis, Supervisord, dominio) y hacer el primer deploy |
+| **Staging** | **Servidor 9 de NexoSmart** ("Clientes"), compartido con otros clientes de NexoSmart (decisión de Juani, 18-dic-2026) | **Andando** desde el 18-dic-2026 (ver 6.1) |
 | **Producción** | A definir con Juani | Pendiente |
 
 - **Acceso:** por SSH con la clave de NexoSmart y segundo factor (Duo). IP, puerto y claves **no van en este repo**: los tiene Juani y la configuración local del equipo. Un login por sesión de trabajo; cada login le avisa al dueño.
 - Al ser un servidor **compartido**, Aval va aislado: usuario de sistema propio, base y usuario MySQL propios (sin privilegios de administración), prefijo de Redis `avalautoparts_staging:`, programas de Supervisord con prefijo `avalautoparts-` (los genera `supervisor:sync`), vhost propio. Nunca se tocan los otros sitios del servidor.
-- El relevamiento (versiones, rutas, dominio de staging) se anota acá al hacerlo.
+
+### 6.1 Staging (servidor 9) — montado el 18-dic-2026
+
+| Qué | Valor |
+|---|---|
+| URL | **https://clientes.nexosmart.com.ar/aval/** (SPA) · API en `/aval/api/v1/` · `/aval/api/health` · `/aval/api/errors` · `/aval/sanctum/csrf-cookie` |
+| TLS | Cloudflare termina TLS; nginx declara `HTTPS on` al pasar a PHP (`TRUSTED_PROXIES` vacío) |
+| Sistema | Ubuntu 26.04, 4 vCPU, 8 GB RAM (compartido con otros clientes de NexoSmart) |
+| Carpeta | `/var/www/clientes.nexosmart.com.ar/aval/` con los dos repos clonados (`avalautoparts_backend`, `avalautoparts_frontend`), rama `main` |
+| PHP | 8.4 (`/opt/php8.4/bin/php`), pool php-fpm propio `avalautoparts-staging` (`/etc/php/8.4/fpm/pool.d/avalautoparts-staging.conf`, `open_basedir` al backend) |
+| nginx | bloque `AVAL STAGING` dentro de `sites-available/clientes.nexosmart.com.ar` + `snippets/avalautoparts-staging-php.conf` (mismo esquema que el staging de Tecnoservicios). Respaldo previo: `clientes.nexosmart.com.ar.bak-20261218-aval` |
+| MySQL | 8.4, base `avalautoparts_staging`, usuario `avalautoparts_stg` (@localhost y @127.0.0.1, solo esa base) |
+| Redis | instancia del puerto 6390 (con contraseña), bases 12 (datos/colas/sesión) y 13 (cache), prefijo `avalautoparts_stg_` |
+| Sesión | cookie `sid` con `path=/aval`, dominio `clientes.nexosmart.com.ar`, secure, httponly |
+| Workers | Supervisord, 9 procesos `avalautoparts-staging-*` generados por `supervisor:sync` (colas default×2, mail, avisos, facturacion, importacion, archivos, proyecciones + scheduler) |
+| Mail | `MAIL_MAILER=log` hasta tener la API key de Resend y el dominio verificado |
+| Front | build en el servidor: `npm ci && VITE_API_BASE_URL=/aval npx vite build --base=/aval/` |
+
+**Deploy a staging** (desde `/var/www/clientes.nexosmart.com.ar/aval/`, PHP = `/opt/php8.4/bin/php`):
+1. Backend: `git pull` · `composer install --no-dev --optimize-autoloader` · `php artisan migrate --force` · `php artisan db:seed --force` · `php artisan config:cache && php artisan route:cache && php artisan event:cache` · `chown -R www-data:www-data storage bootstrap/cache` · `php artisan supervisor:sync` · `php artisan queue:restart`.
+2. Front: `git pull` · `npm ci` · `VITE_API_BASE_URL=/aval npx vite build --base=/aval/`.
+3. Verificar: `curl -s https://clientes.nexosmart.com.ar/aval/api/health` (200, todo `true`) y `/aval/api/errors` con el token (sin errores nuevos).
+
+El seeder principal (`DatabaseSeeder`) corre con `--no-dev`: no puede usar factories ni Faker. Los usuarios e2e van en un seeder aparte.
 
 Checklist de lo que necesita cada entorno en el primer deploy:
 
@@ -167,8 +190,6 @@ Checklist de lo que necesita cada entorno en el primer deploy:
 | **Resend** | Mail | Dominio verificado (SPF, DKIM, DMARC) para el `noreply@`; casilla real de reply-to que defina Aval |
 | **Backups** | §8 | Destino fuera del servidor, cifrado |
 | **Acceso** | Deploy | Usuario de deploy con clave SSH; quién del equipo tiene acceso |
-
-Hasta que el primer deploy esté hecho, la "puerta de staging" de cada módulo no se puede cruzar.
 
 ## 7. Monitoreo
 
