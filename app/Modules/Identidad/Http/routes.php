@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Identidad\Contracts\IdentidadPermiso;
+use App\Modules\Identidad\Http\Controllers\ActividadController;
 use App\Modules\Identidad\Http\Controllers\AreasController;
 use App\Modules\Identidad\Http\Controllers\ContrasenaController;
 use App\Modules\Identidad\Http\Controllers\MatrizController;
@@ -51,6 +52,12 @@ Route::prefix('identidad')->name('identidad.')->group(function (): void {
             Route::put('{persona:uuid}/roles', [PersonasController::class, 'roles'])->name('roles');
             Route::put('{persona:uuid}/ajustes/{clave}', [PersonasController::class, 'ajustar'])->where('clave', '[a-z0-9_.]+')->name('ajustes.update');
             Route::delete('{persona:uuid}/ajustes/{clave}', [PersonasController::class, 'quitarAjuste'])->where('clave', '[a-z0-9_.]+')->name('ajustes.destroy');
+        });
+
+        Route::middleware(Permiso::requiere(IdentidadPermiso::VerActividad))->group(function (): void {
+            Route::get('actividad', [ActividadController::class, 'index'])->name('actividad.index');
+            Route::get('actividad/acciones', [ActividadController::class, 'acciones'])->name('actividad.acciones');
+            Route::get('actividad/exportar', [ActividadController::class, 'exportar'])->name('actividad.exportar');
         });
 
         Route::middleware(Permiso::requiere(IdentidadPermiso::Delegar))->group(function (): void {

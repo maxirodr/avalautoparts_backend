@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace App\Modules\Identidad\Providers;
 
+use App\Modules\Identidad\Application\Services\RegistroDeActividad;
 use App\Modules\Identidad\Contracts\PermisoResolver;
+use App\Modules\Identidad\Contracts\RegistradorDeActividad;
 use App\Modules\Identidad\Contracts\SucursalDeSesion;
+use App\Modules\Identidad\Domain\Ports\Planilla;
 use App\Modules\Identidad\Events\PermisosCambiados;
 use App\Modules\Identidad\Http\Middleware\AdministraPersonas;
 use App\Modules\Identidad\Http\Middleware\CerrarSesionAlTerminarElTurno;
+use App\Modules\Identidad\Http\Middleware\RegistrarActividadDeLaRuta;
 use App\Modules\Identidad\Http\Middleware\RequierePermiso;
 use App\Modules\Identidad\Infrastructure\Listeners\InvalidarCacheDePermisos;
 use App\Modules\Identidad\Infrastructure\PermisoResolverCacheado;
+use App\Modules\Identidad\Infrastructure\PlanillaXlsx;
+use App\Modules\Identidad\Infrastructure\RegistradorDeActividadLocal;
 use App\Modules\Identidad\Infrastructure\SucursalDeSesionHttp;
 use App\Shared\Modules\ModuleServiceProvider;
 use App\Shared\Permisos\CatalogoPermisos;
@@ -30,6 +36,9 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
 
         $this->app->scoped(PermisoResolver::class, PermisoResolverCacheado::class);
         $this->app->bind(SucursalDeSesion::class, SucursalDeSesionHttp::class);
+        $this->app->scoped(RegistroDeActividad::class);
+        $this->app->bind(RegistradorDeActividad::class, RegistradorDeActividadLocal::class);
+        $this->app->bind(Planilla::class, PlanillaXlsx::class);
     }
 
     public function boot(): void
@@ -38,6 +47,7 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
         $router->aliasMiddleware(Permiso::MIDDLEWARE, RequierePermiso::class);
         $router->aliasMiddleware(AdministraPersonas::ALIAS, AdministraPersonas::class);
         $router->pushMiddlewareToGroup('api', CerrarSesionAlTerminarElTurno::class);
+        $router->pushMiddlewareToGroup('api', RegistrarActividadDeLaRuta::class);
         // Tiene que correr antes de autenticar (y del throttle, que también resuelve al usuario).
         $this->antesDeAutenticar($router, CerrarSesionAlTerminarElTurno::class);
 
