@@ -92,7 +92,8 @@ El cliente habla con palabras propias (RP, oblea, seña, batea, semáforo, corte
 | Reclamo / garantía | `Reclamo`, `Garantia` | Panel de reclamos para todos los casos, incluidos devolución y cambio sin reclamo previo. | 6.8 |
 | Conformidad de la entrega | `ConformidadEntrega` | Firma en pantalla (trazo) o adjunto en papel. | 6.8 |
 | Libros del ente | `LibroVentas`, `LibroRemitos`, `LibroCompras` | Las tres salidas imprimibles. | 6.9 |
-| Aviso | `Aviso` | Dentro del sistema para todos; correo opcional por usuario. | 4, transversal |
+| Aviso | `Aviso`, `AvisoDestinatario`, `PreferenciaAviso` | Dentro del sistema para todos; correo opcional por usuario. Cada destinatario (persona o tramitador) queda registrado con su canal y su estado. | 4, transversal |
+| Texto armado del aviso | `PlantillaAviso` | Los mensajes preseteados del tracking del sistema actual, uno por movimiento; los edita el administrador. | 6.1, DN-05 |
 | Registro de actividad | `RegistroActividad` | Quién hizo qué, cuándo y desde dónde. | 5.2 |
 | Horario de acceso | `FranjaAcceso` | Por perfil; fuera de franja no entra y avisa. | 5.2 |
 

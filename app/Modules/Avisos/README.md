@@ -25,4 +25,39 @@ Tests del módulo: `tests/Modules/Avisos/{Unit,Feature}`, con nombres que digan 
 
 ## Reglas del módulo
 
-_Se completan con la primera historia del módulo, con su fuente en el documento._
+Fuente: §4, §6.1, §9, C.0 *Avisos del sistema*, DN-05, DH-18.
+
+- **Dentro del sistema, para todos** (§4): cada aviso queda contra cada persona que tiene que enterarse (`avisos_destinatarios`, canal `sistema`), con leído / no leído por persona y el acceso directo a lo que lo originó (`sujeto_tipo` + `sujeto_uuid`; el front arma el enlace, nunca se guarda una URL).
+- **Nunca WhatsApp** (§9): los canales son `sistema` y `email`, y nada más.
+- **Una sola vez**: `avisos.idempotency_key` es única. Un doble clic, un reintento o el scheduler corriendo dos veces devuelven el aviso que ya existe, sin avisar ni mandar correo de nuevo. La clave identifica el hecho: `tipo:sujeto:fecha`.
+- **También por correo, si la persona lo eligió** (§4, DH-18): `avisos_preferencias.recibir_email`, desactivado para todos de entrada (sin fila = no). Lo cambia la persona en Mi cuenta (sin permiso de la matriz) o quien tenga `avisos.configurar`. Las dos personas que nombra §4 se activan en la configuración inicial: no se siembran. A una persona desactivada no le sale el correo.
+- **El correo nunca frena la operación**: sale por la cola `mail` (`QueuedMailable`, 1/s) y recién después del commit. Al salir, el envío queda `enviado` con su hora; si se agotan los reintentos, `fallido` con el motivo.
+- **Al tramitador, según la compañía** (§6.1): por compañía se guarda qué aviso le llega a cada tramitador (`avisos_tramitadores`, la grilla entera, como la matriz de permisos). Solo tramitadores de esa compañía, activos, y avisos que tienen texto. Cada envío queda registrado: qué se avisó, a quién (correo copiado en ese momento) y cuándo.
+- **Textos ya armados** (DN-05): `plantillas_aviso`, uno por movimiento. Arrancan con la grilla de mensajes del tracking del sistema actual, que migra Importacion por `RegistroMensajesPreseteados` (no pisa lo editado). Los edita quien cambia las palabras de los estados (`parametros.editar`). Una plantilla inactiva no sale. Variables `{rp}`, `{dominio}`…: la que no tiene valor queda escrita, para que se note.
+- **Compañías y tramitadores son de Casos**: Avisos guarda `compania_id` / `tramitador_id` sin FK y lee los tramitadores por `Casos\Contracts\DirectorioTramitadores` (lo implementa Casos). La FK compuesta `(tramitador_id, compania_id) → tramitadores(id, compania_id)` se agrega cuando existan esas tablas.
+
+## Cómo avisa otro módulo
+
+```php
+app(Avisador::class)->avisar(new AvisoParaPersonas(          // App\Modules\Avisos\Contracts\*
+    tipo: 'orden_pedida', titulo: 'Nueva orden de desarme', cuerpo: "Hay una orden para el RP {$rp}.",
+    userIds: [$buscadorId], idempotencyKey: "orden_pedida:orden:{$orden->uuid}",
+    sujeto: new SujetoDelAviso('orden', $orden->uuid),
+));
+// Al tramitador: app(AvisadorDeTramitadores::class)->avisarATramitadores(new AvisoParaTramitadores($companiaId, 'vehiculo_retirado', ['rp' => $rp, 'dominio' => $dominio], "vehiculo_retirado:caso:{$caso->uuid}", new SujetoDelAviso('caso', $caso->uuid)));
+```
+
+Llamalo desde un listener async (`afterCommit`) o dentro de la transacción de la acción: si se deshace, no sale ningún correo.
+
+## API
+
+| Método y ruta (`/api/v1`) | Permiso | Qué hace |
+|---|---|---|
+| `GET avisos?no_leidos=1&per_page=` | sesión | Mi bandeja, paginada |
+| `GET avisos/resumen` | sesión | `{ no_leidos, ultimos[5] }` con `ETag` (304 si no cambió) |
+| `POST avisos/{uuid}/leido` · `POST avisos/leidos` | sesión | Marcar uno / todos los míos |
+| `GET` · `PUT avisos/mi-correo` `{ recibir_email }` | sesión | Mi cuenta: correo opcional |
+| `GET avisos/preferencias` · `PUT avisos/preferencias/{user_uuid}` | `avisos.configurar` | El correo de cada persona |
+| `GET avisos/plantillas` · `PUT avisos/plantillas/{uuid}` `{ asunto, cuerpo, activo }` | `parametros.editar` | Textos armados |
+| `GET` · `PUT avisos/companias/{id}/tramitadores` `{ tramitadores: [{ id, avisos: [tipo] }] }` | `casos.companias` | A quién le llega cada aviso |
+| `GET avisos/companias/{id}/envios?sujeto_uuid=` | `casos.companias` | Qué se avisó, a quién y cuándo |
