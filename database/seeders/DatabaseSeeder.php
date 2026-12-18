@@ -4,24 +4,25 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Modules\Identidad\Database\Seeders\CatalogoPermisosSeeder;
+use App\Modules\Identidad\Database\Seeders\MatrizInicialSeeder;
+use App\Modules\Predio\Database\Seeders\UbicacionesInicialesSeeder;
 use Illuminate\Database\Seeder;
 
-class DatabaseSeeder extends Seeder
+/**
+ * Lo que corre en todo entorno, producción incluida (`php artisan db:seed --force` en cada deploy).
+ * Idempotente y sin factories ni Faker (en el servidor no hay dependencias de desarrollo).
+ * Los usuarios de prueba van aparte: `php artisan db:seed --class=Database\\Seeders\\E2eBaseSeeder`.
+ */
+final class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            UbicacionesInicialesSeeder::class,
+            CatalogoPermisosSeeder::class,
+            ConfiguracionDeNegocioSeeder::class,
+            MatrizInicialSeeder::class,
         ]);
     }
 }
