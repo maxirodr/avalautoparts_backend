@@ -1,6 +1,6 @@
 # ADR-005 — Facturación electrónica: Aval emite por la API de Cuonti
 
-- **Estado:** aceptado en lo principal (Juani, 18-dic-2026: *"para ARCA acordate que tenemos Cuonti, la key, eso ya está programado"*) · **dos brechas abiertas** (ver "Lo que la API de hoy no cubre"), derivadas por Juani a la sesión de Cuonti el 18-dic-2026.
+- **Estado:** aceptado en lo principal (Juani, 18-dic-2026: *"para ARCA acordate que tenemos Cuonti, la key, eso ya está programado"*) · **las dos brechas quedaron cerradas en producción de Cuonti el 18-dic-2026** (commit `fd4bfb3d` de `contador_digital`): punto de venta por comprobante y nota de crédito por renglones. **Aceptado completo.**
 - **Rol:** CTO / Arquitecto.
 - **Reemplaza** a la versión anterior de este ADR, que proponía un adapter propio contra WSAA/WSFEv1.
 - **Fuentes:** documento v2.1 §6.7 y §11 (Entrega 3); contrato de la API: `C:\NexoSmart\Projects\contador_digital\docs\api-publica\GUIA-IA.md` (§1 reglas, §5 flujo, §8 idempotencia, §10 webhooks, §15 checklist), `SPEC.md`, `openapi.yaml` y el SDK PHP `packages/cuonti-php`.
@@ -28,12 +28,15 @@ Aval necesita Factura A, Factura B y notas de crédito con CAE (§6.7), varias r
 10. **Certificado**: los avisos `cuenta.certificado_por_vencer` / `_vencido` se convierten en **avisos de Aval** a quien tenga el permiso de facturación de esa razón social. El alta y renovación del certificado de Aval la hace NexoSmart con ellos (es lo que §11 llama "lo que hay que gestionar ante ARCA").
 11. **Entornos**: desarrollo y staging contra la credencial **sandbox** (homologación, sin valor fiscal) — es exactamente la prueba de aceptación de la Entrega 3 (*"facturan un día completo contra el entorno de homologación de ARCA"*). La puerta de staging por roles usa el doble; la sandbox real se usa de a un runner.
 
-## Lo que la API de hoy no cubre — brechas a cerrar del lado de Cuonti (requiere OK de Juani)
+## Brechas de la API de Cuonti — cerradas (en producción desde el 18-dic-2026)
 
-1. 🔴 **Punto de venta por sucursal.** En la API el punto de venta **es de la cuenta y no viaja en la emisión**. Aval tiene al menos seis puntos de venta bajo el mismo CUIT y *"cada cajero factura lo de su sucursal"* (§6.7). Una cuenta por punto de venta no sirve: el mismo CUIT dos veces da `409 cuenta_cuit_ya_registrado`. **Propuesta:** en Cuonti, aceptar `punto_venta` opcional en `POST /comprobantes` validado contra los puntos de venta activos de la cuenta (`422 cuenta_punto_venta_invalido` si no lo es), con el fijado como default. Es un cambio chico, compatible hacia atrás, y es bloqueante para la Entrega 3.
-2. 🟡 **Nota de crédito por renglón.** La NC hoy acepta solo `monto` (total o parcial). Aval emite la NC **por la pieza que vuelve** (§6.7, §6.8), y el libro de ventas tiene que decir qué pieza y qué oblea volvieron. **Propuesta:** aceptar `items` opcionales en la NC (misma forma que en la factura; Cuonti valida que no exceda el saldo). Si no se hace, Aval emite la NC por `monto` y guarda de su lado qué renglones cubre (el libro sale bien porque lo arma Aval), pero el PDF fiscal de la NC no nombra la pieza.
+Juani las derivó a la sesión de Cuonti el 18-dic y quedaron en producción el mismo día (`contador_digital` `fd4bfb3d`, contrato en `docs/api-publica/GUIA-IA.md`):
 
-Ninguna de las dos frena las Entregas 1 y 2.
+1. ✅ **Punto de venta por sucursal.** `POST /comprobantes` acepta `punto_venta` opcional: el **número** de ARCA (nunca un id), validado contra los puntos de venta activos de la cuenta (`422 punto_venta_invalido` con `details.puntos_venta`). Si viene, gana sobre el predeterminado sin cambiarlo; cada punto de venta numera por su cuenta. Sin `punto_venta` y con varios activos sin predeterminado → `422 cuenta_punto_venta_ambiguo`.
+   - **Cómo lo usa Aval:** **siempre** manda `punto_venta`: el de la caja/sucursal desde la que se cobra (§6.7, *"cada cajero factura lo de su sucursal"*). Nunca depende del predeterminado de la cuenta. El número de punto de venta de cada caja es un dato configurable de la sucursal en Aval. `punto_venta` es parte del cuerpo: entra en el cálculo de la `Idempotency-Key`.
+   - `GET /cuenta/puntos-venta` lista los válidos: el panel de Aval lo usa para validar la configuración de cada caja antes de facturar.
+2. ✅ **Nota de crédito por renglón.** `POST /comprobantes/{id}/notas-credito` acepta `renglones` (mismo esquema que `items`), **excluyente con `monto`**. El total sale de los renglones con el mismo cálculo de IVA; cada renglón tiene que usar un IVA que la factura tuvo (`422 payload_invalido`), y no puede superar lo que queda por acreditar (`422 nota_credito_excede_saldo`). La NC sale con el punto de venta **de la factura** (no acepta `punto_venta`) y su PDF nombra la pieza devuelta.
+   - **Cómo lo usa Aval:** la NC de una devolución (§6.7, §6.8) se emite **por renglones**: uno por pieza que vuelve, con su descripción. Aval guarda además qué renglón de su venta y qué oblea cubre cada renglón de la NC (el libro de ventas lo arma Aval).
 
 ## Alternativas descartadas
 
