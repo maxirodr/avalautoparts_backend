@@ -11,3 +11,5 @@ pest()->extend(TestCase::class)
     ->in('Feature', 'Modules');
 
 pest()->extend(TestCase::class)->in('Unit');
+
+require_once __DIR__.'/Helpers/identidad.php';

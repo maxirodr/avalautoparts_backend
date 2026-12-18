@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Shared\Permisos\CatalogoPermisos;
+use App\Shared\Permisos\Permiso;
+use Illuminate\Routing\Route;
+
+/*
+| Default deny (seguridad §2, plan de pruebas §2.2): toda ruta de la API exige sesión y un permiso
+| de la matriz. Una ruta nueva sin permiso rompe la CI. Las excepciones están listadas acá, a la vista.
+*/
+
+const RUTAS_PUBLICAS = [
+    'identidad.sucursales', 'identidad.login', 'identidad.contrasena.olvido', 'identidad.contrasena.restablecer',
+];
+
+/** Con sesión y sin permiso de la matriz: lo que es de la propia persona. */
+const RUTAS_DE_LA_PROPIA_PERSONA = [
+    'identidad.me', 'identidad.logout', 'identidad.sucursal', 'identidad.mi-cuenta.contrasena',
+    'identidad.mi-cuenta.cerrar-otras-sesiones',
+    'borradores.index', 'borradores.show', 'borradores.update', 'borradores.destroy',
+];
+
+/** @return list<Route> */
+function rutasDeLaApi(): array
+{
+    return array_values(array_filter(
+        app('router')->getRoutes()->getRoutes(),
+        fn (Route $route): bool => str_starts_with($route->uri(), 'api/v1/'),
+    ));
+}
+
+it('toda ruta de la API tiene nombre', function (): void {
+    $sinNombre = array_map(fn (Route $r): string => $r->uri(), array_filter(rutasDeLaApi(), fn (Route $r): bool => $r->getName() === null));
+
+    expect($sinNombre)->toBe([]);
+});
+
+it('toda ruta de la API exige sesión y un permiso de la matriz, salvo las listadas', function (): void {
+    $faltan = [];
+
+    foreach (rutasDeLaApi() as $route) {
+        $nombre = (string) $route->getName();
+        if (in_array($nombre, RUTAS_PUBLICAS, true)) {
+            continue;
+        }
+
+        $middleware = $route->gatherMiddleware();
+        $conSesion = in_array('auth:sanctum', $middleware, true);
+        $conPermiso = collect($middleware)->contains(fn (mixed $m): bool => is_string($m) && str_starts_with($m, Permiso::MIDDLEWARE.':'));
+
+        if (! $conSesion || (! $conPermiso && ! in_array($nombre, RUTAS_DE_LA_PROPIA_PERSONA, true))) {
+            $faltan[] = $nombre;
+        }
+    }
+
+    expect($faltan)->toBe([]);
+});
+
+it('cada permiso que piden las rutas existe en el catálogo', function (): void {
+    $catalogo = app(CatalogoPermisos::class);
+    $inexistentes = [];
+
+    foreach (rutasDeLaApi() as $route) {
+        foreach ($route->gatherMiddleware() as $middleware) {
+            if (is_string($middleware) && str_starts_with($middleware, Permiso::MIDDLEWARE.':')) {
+                foreach (explode(',', substr($middleware, strlen(Permiso::MIDDLEWARE) + 1)) as $clave) {
+                    $catalogo->existe($clave) ?: $inexistentes[] = $clave;
+                }
+            }
+        }
+    }
+
+    expect($inexistentes)->toBe([]);
+});
