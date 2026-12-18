@@ -143,9 +143,18 @@ php artisan up
 - [ ] Verificación con curl (mismos tres pedidos del checklist de despliegue).
 - [ ] Rollback anotado en `docs/bitacora.md` con la causa; el fix va por PR normal.
 
-## 6. 🟡 Pendiente de decisión de Juani: servidores de staging y producción
+## 6. Servidores
 
-Ningún entorno remoto tiene servidor asignado todavía. Para levantar **staging** (y después producción) hace falta decidir y proveer:
+| Entorno | Servidor | Estado |
+|---|---|---|
+| **Staging** | **Servidor 9 de NexoSmart** ("Clientes"), compartido con otros clientes de NexoSmart (decisión de Juani, 18-dic-2026) | Asignado; falta relevarlo (PHP, MySQL, Redis, Supervisord, dominio) y hacer el primer deploy |
+| **Producción** | A definir con Juani | Pendiente |
+
+- **Acceso:** por SSH con la clave de NexoSmart y segundo factor (Duo). IP, puerto y claves **no van en este repo**: los tiene Juani y la configuración local del equipo. Un login por sesión de trabajo; cada login le avisa al dueño.
+- Al ser un servidor **compartido**, Aval va aislado: usuario de sistema propio, base y usuario MySQL propios (sin privilegios de administración), prefijo de Redis `avalautoparts_staging:`, programas de Supervisord con prefijo `avalautoparts-` (los genera `supervisor:sync`), vhost propio. Nunca se tocan los otros sitios del servidor.
+- El relevamiento (versiones, rutas, dominio de staging) se anota acá al hacerlo.
+
+Checklist de lo que necesita cada entorno en el primer deploy:
 
 | Qué | Para qué | Mínimo propuesto |
 |---|---|---|
@@ -159,7 +168,7 @@ Ningún entorno remoto tiene servidor asignado todavía. Para levantar **staging
 | **Backups** | §8 | Destino fuera del servidor, cifrado |
 | **Acceso** | Deploy | Usuario de deploy con clave SSH; quién del equipo tiene acceso |
 
-Hasta que esté decidido, staging no existe y la "puerta de staging" de cada módulo no se puede cruzar. No se inventan IPs ni dominios en este repo.
+Hasta que el primer deploy esté hecho, la "puerta de staging" de cada módulo no se puede cruzar.
 
 ## 7. Monitoreo
 
