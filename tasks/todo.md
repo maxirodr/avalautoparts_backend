@@ -27,3 +27,18 @@ Objetivo: dejar todo listo para que Juani apruebe arquitectura y modelo de datos
 - **Cambios de fondo por las resoluciones:** invariante 7 avisa y pide confirmación registrada (no bloquea, §6.7); oblea única por su número **sin ceros a la izquierda**; venta del vehículo entero = Administración; importación por planilla y por entrega; franja horaria = unión.
 - **Riesgo de plazo:** la E1 estimada (~90 días-línea) no entra en 3 semanas; recortes R0–R6 en el backlog, R2 y R6 solo con acuerdo escrito de Aval.
 - **Staging = servidor 9** (Juani, 18-dic). **Pendiente:** servidor de producción; OK de recursos de QA (4 runners) y Workflow; poppler-utils + Imagick en servidores; aprobación del Sprint 0.
+
+---
+
+# Línea A — Identidad (tramo previo de E1: IDE-01, IDE-03, IDE-09 + infraestructura común)
+
+## Plan
+- [ ] Kernel común: `Actor`, `ReglaDeNegocioException`, catálogo de permisos por módulo (`ModuleServiceProvider::permisos()`), parámetros por módulo (`parametros()`), etiquetas de estado, feriados, borradores
+- [ ] Predio mínimo para la sucursal de la sesión: `ubicaciones` + contrato `Ubicaciones` (las 5 ubicaciones)
+- [ ] Identidad: áreas, permisos, roles, rol_permiso, rol_user, ajustes, user_area_admin, user_ubicacion, registro_actividad
+- [ ] `PermisoResolver` cacheado (versión global), middleware `permiso:`, `Gate::before`
+- [ ] IDE-01: login (usuario/correo + contraseña + sucursal), throttle, cambiar sucursal, /me, logout, recuperación por correo (cola), Mi cuenta (contraseña, cerrar otras sesiones), turno
+- [ ] IDE-03: matriz (ver/guardar), roles (crear/dividir/combinar, fijo, borrar), protegidos, ver precios en Resources, cobertura de rutas
+- [ ] IDE-09: parámetros (lectura cacheada + edición con historial), etiquetas editables, borradores con versión
+- [ ] Seeders: catálogo (idempotente), parámetros, matriz inicial (una vez), e2e (no productivo)
+- [ ] Front: entrar, sucursal, recuperar, Mi cuenta, guard + menú por permiso, panel de matriz, hook de borradores

@@ -25,4 +25,24 @@ Tests del módulo: `tests/Modules/Identidad/{Unit,Feature}`, con nombres que dig
 
 ## Reglas del módulo
 
-_Se completan con la primera historia del módulo, con su fuente en el documento._
+Fuente: §5.1, §5.2, C.0, C.11 y ADR-004.
+
+- **Permisos efectivos** = (unión de los roles activos ∪ ajustes "concede") − ajustes "quita". El ajuste personal que quita **gana** sobre el rol (§5.2, DN-11). Un rol de solo lectura aporta solo permisos de lectura; un colaborador externo pierde los protegidos y los de administración; una persona desactivada no tiene ninguno. Cache por usuario invalidada por `PermisosCambiados` (después del commit): destildar en el panel rige en la request siguiente.
+- **Los roles son datos**, nunca código. La matriz de arranque (`MatrizInicialSeeder`) corre una sola vez; a partir de ahí es del cliente.
+- **Permisos protegidos** (caso complicado): solo los toca el administrador general (`identidad.administrar_todo`). Nunca queda el sistema sin administrador general.
+- **Rol fijo**: no se borra ni se renombra; solo el administrador general marca un rol como fijo. No se borra un rol con personas.
+- **Entrar**: usuario (o correo) + contraseña + sucursal. Mismo mensaje con usuario inexistente, contraseña mala o persona desactivada. Límite: 5 intentos por usuario+IP y 20 por IP por minuto. La sesión dura hasta el fin del turno (parámetro `identidad.sesion.horas_turno`). La sucursal se cambia sin volver a entrar; si la persona tiene sucursales asignadas, solo esas.
+- **Recuperación**: solo por correo, por la cola `mail`; la respuesta es la misma exista o no el correo.
+- **Registro de actividad**: entradas, salidas y cambios de la matriz (con lo agregado y lo quitado). Nunca la contraseña.
+
+## Cómo protege una ruta otra línea
+
+```php
+// app/Modules/Stock/Contracts/StockPermiso.php declara el permiso (enum que implementa PermisoDelModulo).
+Route::middleware(['auth:sanctum', Permiso::requiere(StockPermiso::Mover)])   // basta con uno de los listados
+    ->post('stock/movimientos', [MovimientosController::class, 'store'])->name('stock.movimientos.store');
+// En código: $user->can('stock.mover') o app(PermisoResolver::class)->tiene($userId, StockPermiso::Mover)
+// Campo que depende de un permiso: CamposConPermiso::siPuede($request, StockPermiso::VerPrecios, fn () => $this->precio)
+```
+
+Toda ruta de `/api/v1` sin `permiso:` rompe `tests/Feature/Http/CoberturaDeAutorizacionTest.php` (salvo las listadas ahí). En los tests: `actingAsWithPermissions(['stock.mover'])` o `actingAsRolInicial('Vendedor')` (helpers en `tests/Helpers/identidad.php`, después de `sembrarBase()`).

@@ -312,10 +312,11 @@ Los `message` y `detalle` están en el idioma del cliente y **nunca** muestran c
 Ningún número de negocio es una constante (§3 "sin números mágicos"). Viven en la tabla **`parametros`**, editable desde el panel por quien tenga `parametros.editar`, con historial.
 
 - **Modelo:** `parametros(clave UNIQUE, modulo, tipo [dinero|dias|dias_habiles|entero|porcentaje|booleano|lista|hora], valor JSON, descripcion, updated_by, updated_at)` + `parametros_historial` (append-only: quién, cuándo, valor anterior y nuevo).
-- **Acceso tipado:** enum `Parametro` en el Shared, un case por clave, que sabe su tipo, su módulo y **su valor inicial** (el que siembra el seeder la primera vez). El código pide `Parametros::dinero(Parametro::SeniaUmbral)`; nunca la clave suelta. Cache en Redis, invalidada al guardar.
+- **Acceso tipado:** cada módulo declara sus claves en un enum propio `app/Modules/{Modulo}/Contracts/{Modulo}Parametro` (implementa `ParametroDelModulo`): un case por clave, que sabe su tipo, su descripción y **su valor inicial** (`null` = "a definir"). `ModuleServiceProvider` lo registra solo, así ninguna línea toca un archivo compartido. El código pide `app(Parametros::class)->dinero(VentasParametro::SeniaUmbralPagoCompleto)`; nunca la clave suelta. Un parámetro "a definir" lanza `ParametroSinValorException` (422 `parametro_sin_valor`): nunca se inventa un número. Cache invalidada al guardar. El seeder siembra los nuevos y **nunca pisa** un valor ya guardado.
+- **Permisos:** igual, cada módulo declara los suyos en `Contracts/{Modulo}Permiso` (implementa `PermisoDelModulo`); el seeder sincroniza el catálogo (lo que deja de declararse queda `obsoleto`, nunca se borra). Ver ADR-004 y el README de Identidad.
 - **Instantánea en la entidad:** cuando un valor fija un plazo, se **copia al crear** la entidad (`reserva_hasta`, `garantia_hasta`, `vence_tramite_at`). Cambiar el parámetro rige de ahí en adelante, no reescribe lo ya pactado.
 - **Días hábiles:** calendario `feriados` editable + sábados y domingos.
-- **Etiquetas de estado:** tabla `etiquetas_estado (enum, case, etiqueta)`: el *case* es estable, la palabra que ve el cliente se edita (§8).
+- **Etiquetas de estado:** tabla `etiquetas_estado (maquina, valor, etiqueta, color)`: el *valor* es estable, la palabra que ve el cliente se edita (§8). Cada enum de estado implementa `EstadoConEtiqueta` y el módulo lo declara en `estados()` de su ServiceProvider; se lee con `EtiquetasEstado::de($estado)`.
 
 | Clave (ejemplo) | Valor inicial | Fuente |
 |---|---|---|

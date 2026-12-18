@@ -454,7 +454,7 @@ Uso: siempre dentro de la transacción del alta, `SELECT ultimo_valor FROM secue
 | `clave` | VARCHAR(80) | NO | **UK**. `modulo.tema.valor` (`ventas.senia.umbral_pago_completo`) |
 | `modulo` | VARCHAR(20) | NO | Dueño del parámetro |
 | `tipo` | VARCHAR(16) | NO | `dinero`, `dias`, `dias_habiles`, `entero`, `porcentaje`, `booleano`, `lista`, `hora` |
-| `valor` | JSON | NO | Tipado por `tipo` (dinero en centavos, porcentaje en puntos básicos) |
+| `valor` | JSON | SÍ | Tipado por `tipo` (dinero en centavos, porcentaje en puntos básicos). `NULL` = "a definir" con el cliente: leerlo lanza `parametro_sin_valor`, nunca se inventa un número |
 | `vigente_desde` | DATETIME | NO | Desde cuándo rige el valor actual |
 | `descripcion` | VARCHAR(255) | NO | En palabras del cliente |
 
@@ -549,6 +549,7 @@ UK `(user_id, key)`. Índice `(expires_at)`.
 | `[E]` | | | |
 | `name` | VARCHAR(120) | NO | |
 | `email` | VARCHAR(190) | NO | **UK**. Recuperación de contraseña por correo (§4) |
+| `usuario` | VARCHAR(60) | SÍ | **UK**. El "Usuario" de la pantalla de entrar (C.0); también se entra con el correo |
 | `password` | VARCHAR(255) | NO | Hash |
 | `remember_token` | VARCHAR(100) | SÍ | |
 | `area_id` | BIGINT UNSIGNED | SÍ | FK `areas`: a qué área pertenece (qué admin delegado la gestiona) |
@@ -586,6 +587,7 @@ Los usuarios **no se migran** del Cero4D: se dan de alta con el cliente (§10). 
 | `fijo` | TINYINT(1) | NO | No se borra ni se renombra |
 | `solo_lectura` | TINYINT(1) | NO | |
 | `externo` | TINYINT(1) | NO | Colaborador externo (§5.1); le quita protegidos aunque otro rol los dé |
+| `activo` | TINYINT(1) | NO | Default 1. Un rol inactivo no da permisos (el colaborador externo arranca inactivo: "existe, no se activa", §5.1) |
 | `franja_acceso` | JSON | SÍ | NULL = cualquier horario; si no, `[{"dias":[1,2,3,4,5],"desde":"08:00","hasta":"18:00"}]` (ADR-004 §7) |
 
 #### `rol_permiso` — qué tilda cada rol
@@ -627,6 +629,7 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 | `user_id` | BIGINT UNSIGNED | SÍ | FK `users`; NULL en login fallido de un correo inexistente |
 | `accion` | VARCHAR(80) | NO | Nombre de ruta o evento (`auth.login`, `auth.fuera_de_horario`, `casos.anular`) |
 | `resultado` | VARCHAR(10) | NO | `ok`, `denegado`, `error` |
+| `detalle` | JSON | SÍ | Antes/después de los cambios de permisos (qué se agregó y qué se quitó). Nunca contraseñas ni datos sensibles |
 | `entidad` | VARCHAR(40) | SÍ | |
 | `entidad_uuid` | CHAR(36) | SÍ | |
 | `ip` | VARBINARY(16) | NO | `INET6_ATON` (IPv4 e IPv6) |
