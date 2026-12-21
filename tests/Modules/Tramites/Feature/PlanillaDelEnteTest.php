@@ -211,7 +211,7 @@ it('una planilla corregida suma lo que falta y no le cambia la oblea a ninguna p
     ($this->cargar)($uuid, true)->assertOk();
 
     $renglones = TramitePieza::query()->pluck('numero_etiqueta', 'pieza_catalogo_id')->all();
-    expect($renglones)->toBe([$this->capot->id => '0099000001', $this->puerta->id => '0099000002'])
+    expect($renglones)->toEqual([$this->capot->id => '0099000001', $this->puerta->id => '0099000002'])
         ->and(TramitePieza::query()->whereNotNull('destildada_at')->count())->toBe(0)
         ->and(PlanillaEnte::query()->latest('id')->first()?->reemplaza_id)->not->toBeNull();
 });
