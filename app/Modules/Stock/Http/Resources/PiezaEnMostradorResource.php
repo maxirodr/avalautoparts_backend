@@ -40,8 +40,14 @@ final class PiezaEnMostradorResource extends JsonResource
             'estado_conservacion' => $this->conservacion,
             'pendiente_de_habilitacion' => ! $this->habilitada,
             'paso_del_tramite' => $this->paso_tramite,
-            'foto_uuid' => $this->foto_archivo_uuid,
+            'foto_url' => $this->urlDeLaFoto('archivos.show'),
+            'foto_url_miniatura' => $this->urlDeLaFoto('archivos.thumb'),
             'foto_es_del_vehiculo' => $this->foto_es_del_caso,
         ];
+    }
+
+    private function urlDeLaFoto(string $ruta): ?string
+    {
+        return $this->foto_archivo_uuid === null ? null : route($ruta, $this->foto_archivo_uuid, absolute: false);
     }
 }

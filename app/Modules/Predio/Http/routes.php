@@ -42,6 +42,9 @@ Route::prefix('predio')->name('predio.')->middleware('auth:sanctum')->group(func
     Route::post('recepciones', [RecepcionController::class, 'recibir'])
         ->middleware([Permiso::requiere(PredioPermiso::Recibir), Permiso::requiere(PredioPermiso::Ubicar)])
         ->name('recepciones.store');
+    Route::post('recepciones/{recepcion:uuid}/fotos', [RecepcionController::class, 'sumarFoto'])
+        ->middleware(Permiso::requiere(PredioPermiso::Recibir))
+        ->name('recepciones.fotos.store');
     Route::post('vehiculos-por-identificar', [RecepcionController::class, 'recibirPorIdentificar'])
         ->middleware([Permiso::requiere(PredioPermiso::Recibir), Permiso::requiere(PredioPermiso::Ubicar)])
         ->name('vehiculos.por-identificar');

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Stock\Application\Services;
 
 use App\Modules\Casos\Contracts\DatosDeVehiculos;
+use App\Modules\Casos\Contracts\FotosDelCaso;
 use App\Modules\Predio\Contracts\UbicacionActual;
 use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Predio\Contracts\Ubicaciones;
@@ -36,6 +37,7 @@ final class FilasDelMostrador
         private readonly Ubicaciones $ubicaciones,
         private readonly CatalogoPiezas $catalogo,
         private readonly ObleasDePiezas $obleas,
+        private readonly FotosDelCaso $fotos,
     ) {}
 
     /**
@@ -57,6 +59,7 @@ final class FilasDelMostrador
         $casoIds = array_values($piezas->pluck('caso_id')->filter()->unique()->all());
         $vehiculos = $this->vehiculos->de($casoIds);
         $lugares = $this->lugares->actuales($casoIds);
+        $fotos = $this->fotos->de($casoIds);
         $catalogo = $this->catalogo->porIds(array_values($piezas->pluck('pieza_catalogo_id')->unique()->all()));
         $obleas = $this->obleas->numeros(array_values($piezas->pluck('id')->all()));
 
@@ -64,6 +67,7 @@ final class FilasDelMostrador
         foreach ($piezas as $pieza) {
             $vehiculo = $pieza->caso_id === null ? null : ($vehiculos[$pieza->caso_id] ?? null);
             $oblea = $obleas[$pieza->id] ?? null;
+            $foto = $pieza->caso_id === null ? null : ($fotos[$pieza->caso_id][0] ?? null);
 
             $fila = [
                 'pieza_id' => $pieza->id,
@@ -89,6 +93,8 @@ final class FilasDelMostrador
                 'con_documentacion' => $pieza->con_documentacion,
                 'estado_pieza' => $pieza->situacion->value,
                 'conservacion' => $pieza->estado_conservacion?->value,
+                'foto_archivo_uuid' => $foto?->archivoUuid,
+                'foto_es_del_caso' => $foto !== null,
                 'habilitada' => $pieza->habilitacion !== HabilitacionPieza::Pendiente,
                 ...$this->donde($pieza, $pieza->caso_id === null ? null : ($lugares[$pieza->caso_id] ?? null)),
             ];

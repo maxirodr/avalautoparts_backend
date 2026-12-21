@@ -160,7 +160,7 @@ it('el receptor no ve datos económicos del caso', function (): void {
     actingAsRolInicial('Predio');
 
     expect(array_keys($this->getJson('/api/v1/predio/vehiculos?buscar=99001')->json('data.0')))->toBe([
-        'uuid', 'rp', 'tipo_caso', 'dominio', 'marca', 'modelo', 'version', 'anio', 'numero_chasis', 'marca_fisica', 'apto', 'motivo_no_apto', 'ubicacion',
+        'uuid', 'rp', 'tipo_caso', 'dominio', 'marca', 'modelo', 'version', 'anio', 'numero_chasis', 'marca_fisica', 'apto', 'motivo_no_apto', 'ubicacion', 'fotos', 'recepcion_uuid',
     ]);
 });
 

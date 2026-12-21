@@ -9,6 +9,7 @@ use App\Modules\Casos\Application\Services\FotosDelVehiculo;
 use App\Modules\Casos\Domain\Enums\OrigenFoto;
 use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Models\FotoCaso;
+use App\Modules\Casos\Events\FotosDelCasoCambiadas;
 use App\Shared\Archivos\Fotos\ProcesadorFotos;
 use App\Shared\Archivos\Fotos\Recorte;
 use Illuminate\Support\Facades\DB;
@@ -53,6 +54,8 @@ final readonly class AddFotoCasoAction
 
                 return $existente;
             }
+
+            event(new FotosDelCasoCambiadas($caso->id));
 
             return FotoCaso::query()->create([
                 'caso_id' => $caso->id,

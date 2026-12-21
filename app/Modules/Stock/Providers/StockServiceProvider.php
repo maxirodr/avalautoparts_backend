@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Stock\Providers;
 
+use App\Modules\Casos\Events\FotosDelCasoCambiadas;
 use App\Modules\Predio\Events\VehiculoIdentificado;
 use App\Modules\Predio\Events\VehiculoRecibido;
 use App\Modules\Predio\Events\VehiculoUbicado;
@@ -32,7 +33,7 @@ final class StockServiceProvider extends ModuleServiceProvider
         Event::listen(VehiculoRecibido::class, CargarPiezasAlRecibir::class);
         Event::listen(VehiculoIdentificado::class, CargarPiezasAlIdentificar::class);
 
-        foreach ([PiezaStockeada::class, PiezaConfirmada::class, VehiculoUbicado::class] as $evento) {
+        foreach ([PiezaStockeada::class, PiezaConfirmada::class, VehiculoUbicado::class, FotosDelCasoCambiadas::class] as $evento) {
             Event::listen($evento, ActualizarMostrador::class);
         }
 
