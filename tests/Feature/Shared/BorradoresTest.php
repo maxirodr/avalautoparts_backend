@@ -18,6 +18,15 @@ it('guarda el borrador de la persona y lo retoma desde lo último guardado', fun
         ->assertJsonPath('data.payload.marca', 'Prueba');
 });
 
+it('devuelve los campos vacíos tal como se guardaron', function (): void {
+    actingAsRolInicial('Administración');
+    $valores = ['dominio' => '', 'comentario' => 'a medio escribir ', 'vehiculo' => ['marca_id' => '', 'tiene_gnc' => false]];
+
+    $this->putJson('/api/v1/borradores/alta_caso/nuevo', ['payload' => $valores, 'version' => 0])->assertOk();
+
+    expect($this->getJson('/api/v1/borradores/alta_caso/nuevo')->json('data.payload'))->toEqual($valores);
+});
+
 it('si otra pestaña guardó antes, responde 409 con la versión vigente y no pisa nada', function (): void {
     actingAsRolInicial('Administración');
     $this->putJson('/api/v1/borradores/alta_caso/nuevo', ['payload' => ['a' => 1], 'version' => 0])->assertOk();
