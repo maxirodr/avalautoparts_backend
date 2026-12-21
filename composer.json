@@ -47,6 +47,10 @@
             "@php artisan config:clear --ansi",
             "@php artisan test"
         ],
+        "test:grupos": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php scripts/test-grupos.php"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
@@ -90,6 +94,7 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "scripts-descriptions": {
+        "test:grupos": "La suite entera en hasta 3 grupos a la vez, cada uno con su base *_testing",
         "lint": "Pint en modo verificación (CI)",
         "lint:fix": "Formatea con Pint",
         "analyse": "Larastan nivel 8",
