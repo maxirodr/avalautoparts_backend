@@ -23,6 +23,16 @@ const RUTAS_DE_LA_PROPIA_PERSONA = [
     'avisos.index', 'avisos.resumen', 'avisos.leer', 'avisos.leer-todos', 'avisos.mi-correo.show', 'avisos.mi-correo.update',
 ];
 
+/**
+ * La pantalla de Usuarios también la abre el administrador de un área, que no tiene casillero (lo nombra el
+ * administrador general, §5.2): la protege `administra_personas`, y cada Action limita a quién toca.
+ */
+const RUTAS_DE_ADMINISTRACION_DE_PERSONAS = [
+    'identidad.usuarios.index', 'identidad.usuarios.resumen', 'identidad.usuarios.opciones', 'identidad.usuarios.store',
+    'identidad.usuarios.show', 'identidad.usuarios.update', 'identidad.usuarios.roles',
+    'identidad.usuarios.ajustes.update', 'identidad.usuarios.ajustes.destroy',
+];
+
 /** @return list<Route> */
 function rutasDeLaApi(): array
 {
@@ -50,6 +60,10 @@ it('toda ruta de la API exige sesión y un permiso de la matriz, salvo las lista
         $middleware = $route->gatherMiddleware();
         $conSesion = in_array('auth:sanctum', $middleware, true);
         $conPermiso = collect($middleware)->contains(fn (mixed $m): bool => is_string($m) && str_starts_with($m, Permiso::MIDDLEWARE.':'));
+
+        if (in_array($nombre, RUTAS_DE_ADMINISTRACION_DE_PERSONAS, true)) {
+            $conPermiso = in_array('administra_personas', $middleware, true);
+        }
 
         if (! $conSesion || (! $conPermiso && ! in_array($nombre, RUTAS_DE_LA_PROPIA_PERSONA, true))) {
             $faltan[] = $nombre;

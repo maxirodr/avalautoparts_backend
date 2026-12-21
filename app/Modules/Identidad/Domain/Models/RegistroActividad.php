@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $user_id
  * @property string $accion
  * @property ResultadoActividad $resultado
+ * @property bool $excepcion
  * @property string|null $entidad
  * @property string|null $entidad_uuid
  * @property array<string, mixed>|null $detalle
@@ -35,6 +36,6 @@ final class RegistroActividad extends Model
 
     protected function casts(): array
     {
-        return ['resultado' => ResultadoActividad::class, 'detalle' => 'array'];
+        return ['resultado' => ResultadoActividad::class, 'excepcion' => 'boolean', 'detalle' => 'array'];
     }
 }

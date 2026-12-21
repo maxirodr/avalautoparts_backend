@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Modules\Identidad\Domain\Models\Area;
 use App\Modules\Identidad\Domain\Models\Rol;
 use App\Modules\Identidad\Infrastructure\Mail\RecuperarContrasenaMail;
 use Database\Factories\UserFactory;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -30,6 +32,7 @@ use Illuminate\Support\Facades\Mail;
  * @property int|null $area_id
  * @property bool $activo
  * @property Carbon|null $ultimo_acceso_at
+ * @property-read Area|null $area
  * @property-read Collection<int, Rol> $roles
  */
 #[Fillable(['name', 'usuario', 'email', 'password', 'area_id', 'activo'])]
@@ -62,6 +65,12 @@ class User extends Authenticatable
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Rol::class, 'rol_user', 'user_id', 'rol_id');
+    }
+
+    /** @return BelongsTo<Area, $this> */
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Area::class);
     }
 
     /** La recuperación sale solo por correo y por la cola de mail (§4, seguridad §1). */
