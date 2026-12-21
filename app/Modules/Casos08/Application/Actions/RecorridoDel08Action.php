@@ -41,9 +41,9 @@ final readonly class RecorridoDel08Action
         $variante = $this->casos->porUuid($casoUuid)?->variante08;
 
         $this->expedientes->trabajar($casoUuid, function (Caso08 $e) use ($datos, $variante, $actorId): void {
-            $camino = RecorridoDel08::camino($variante, $datos->llevaFactura, $datos->facturaDeterminada);
+            $transferido = $e->transferencias()->exists();
 
-            if ($e->transferencias()->exists() && $camino !== $e->camino && ! $e->a_autofacturar) {
+            if ($transferido && ($e->lleva_factura !== $datos->llevaFactura || $e->factura_determinada !== $datos->facturaDeterminada)) {
                 throw new ReglaDeNegocioException('expediente_en_marcha', 'Ya hay una transferencia registrada: no se puede cambiar si lleva factura.');
             }
 
@@ -59,9 +59,9 @@ final readonly class RecorridoDel08Action
                 'updated_by' => $actorId,
             ]);
 
-            // Vencida la espera, sigue marcado para autofacturar aunque se corrija otro dato.
-            if (! $e->a_autofacturar) {
-                $this->tomarCamino($e, $camino);
+            // Con una transferencia hecha o la espera vencida, corregir otro dato no cambia el camino.
+            if (! $transferido && ! $e->a_autofacturar) {
+                $this->tomarCamino($e, RecorridoDel08::camino($variante, $datos->llevaFactura, $datos->facturaDeterminada));
             }
 
             $e->save();

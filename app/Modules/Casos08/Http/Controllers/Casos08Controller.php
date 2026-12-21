@@ -89,7 +89,7 @@ final readonly class Casos08Controller
 
     public function registrarVenta(VentaRequest $request, string $caso, RecorridoDel08Action $accion): JsonResponse
     {
-        $accion->registrarVenta($caso, $request->texto('cliente'), $request->fecha(), $request->comprobante(), Actor::desde($request)->userId());
+        $accion->registrarVenta($caso, $request->texto('comprador'), $request->fecha(), $request->comprobante(), Actor::desde($request)->userId());
 
         return $this->ficha($caso, 'La venta quedó registrada.');
     }
@@ -100,7 +100,7 @@ final readonly class Casos08Controller
             $caso,
             TipoTransferencia::from($request->texto('tipo')),
             $request->fecha(),
-            $request->textoOpcional('cliente'),
+            $request->textoOpcional('comprador'),
             new Radicacion($request->texto('registro'), $request->integer('provincia_id'), EntePatente::from($request->texto('ente'))),
             $request->comprobante(),
             Actor::desde($request)->userId(),

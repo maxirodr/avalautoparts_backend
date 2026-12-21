@@ -11,7 +11,7 @@ final class VentaRequest extends ConComprobanteRequest
     {
         return [
             ...parent::rules(),
-            'cliente' => ['required', 'string', 'max:160'],
+            'comprador' => ['required', 'string', 'max:160'],
         ];
     }
 
@@ -19,7 +19,7 @@ final class VentaRequest extends ConComprobanteRequest
     {
         return [
             ...parent::messages(),
-            'cliente.required' => 'Escribí el nombre completo de quien lo compró.',
+            'comprador.required' => 'Escribí el nombre completo de quien lo compró.',
         ];
     }
 }

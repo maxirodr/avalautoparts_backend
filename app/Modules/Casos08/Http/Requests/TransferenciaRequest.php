@@ -16,7 +16,7 @@ final class TransferenciaRequest extends ConComprobanteRequest
         return [
             ...parent::rules(),
             'tipo' => ['required', Rule::enum(TipoTransferencia::class)],
-            'cliente' => ['nullable', 'string', 'max:160', 'required_if:tipo,directa_comprador'],
+            'comprador' => ['nullable', 'string', 'max:160', 'required_if:tipo,directa_comprador'],
             'registro' => ['required', 'string', 'max:80'],
             'provincia_id' => ['required', 'integer', 'exists:provincias,id'],
             'ente' => ['required', Rule::enum(EntePatente::class)],
@@ -27,7 +27,7 @@ final class TransferenciaRequest extends ConComprobanteRequest
     {
         return [
             ...parent::messages(),
-            'cliente.required_if' => 'Escribí el nombre completo de quien lo compró.',
+            'comprador.required_if' => 'Escribí el nombre completo de quien lo compró.',
             'registro.required' => 'Escribí en qué registro queda radicado.',
             'provincia_id.required' => 'Elegí la provincia donde queda radicado.',
             'ente.required' => 'Elegí quién cobra la patente ahí.',

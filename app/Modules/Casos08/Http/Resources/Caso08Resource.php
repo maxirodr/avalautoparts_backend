@@ -61,13 +61,13 @@ final class Caso08Resource extends JsonResource
             'espera_desde' => $e->espera_desde?->toDateString(),
             'espera_vence_el' => $e->espera_vence_at?->toDateString(),
             'a_autofacturar' => $e->a_autofacturar,
-            'venta' => $e->venta_fecha === null ? null : ['cliente' => $e->venta_cliente, 'fecha' => $e->venta_fecha->toDateString(), 'comprobante' => self::url($e->archivoVenta)],
+            'venta' => $e->venta_fecha === null ? null : ['comprador' => $e->venta_cliente, 'fecha' => $e->venta_fecha->toDateString(), 'comprobante' => self::url($e->archivoVenta)],
             'denuncia_requerida' => $e->denuncia_requerida,
             'denuncia' => $e->denuncia === null ? null : ['fecha' => $e->denuncia->fecha->toDateString(), 'comprobante' => self::url($e->denuncia->archivo)],
             'vuelve_a_la_baja' => $e->decidido_desarmar_at === null ? null : ['cuando' => $e->decidido_desarmar_at->toIso8601String(), 'motivo' => $e->decidido_desarmar_motivo],
             'cerrado_at' => $e->cerrado_at?->toIso8601String(),
             'transferencias' => $e->transferencias->map(static fn (Transferencia08 $t): array => [
-                'uuid' => $t->uuid, 'tipo' => self::opcion($t->tipo), 'fecha' => $t->fecha->toDateString(), 'cliente' => $t->cliente_nombre, 'titulo' => self::url($t->archivo),
+                'uuid' => $t->uuid, 'tipo' => self::opcion($t->tipo), 'fecha' => $t->fecha->toDateString(), 'comprador' => $t->cliente_nombre, 'titulo' => self::url($t->archivo),
             ])->all(),
             'compras' => $e->compras->map(static fn (ComprobanteCompra08 $c): array => [
                 'uuid' => $c->uuid, 'tipo' => self::opcion($c->tipo), 'numero' => $c->numero, 'fecha' => $c->fecha->toDateString(), 'comprobante' => self::url($c->archivo),

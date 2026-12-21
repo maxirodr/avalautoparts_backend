@@ -140,15 +140,17 @@ it('camino corto: directo al comprador, con su trámite, y el caso se cierra', f
     $caso = caso08DePrueba(Variante08::PagoDiferencia);
     datosDeEntrada($caso, ['lleva_factura' => false])->assertOk();
 
-    transferirA($caso, 'directa_comprador', $provincia)->assertUnprocessable()->assertJsonStructure(['errors' => ['cliente']]);
-    $ficha = transferirA($caso, 'directa_comprador', $provincia, datos: ['cliente' => 'Persona Ficticia'])->assertOk()
+    transferirA($caso, 'directa_comprador', $provincia)->assertUnprocessable()->assertJsonStructure(['errors' => ['comprador']]);
+    $ficha = transferirA($caso, 'directa_comprador', $provincia, datos: ['comprador' => 'Persona Ficticia'])->assertOk()
         ->assertJsonPath('data.camino.valor', 'corto')->assertJsonCount(1, 'data.tramites')
         ->assertJsonPath('data.tramites.0.tipo.valor', $tramite)->assertJsonPath('data.tramites.0.pendiente', true)->assertJsonPath('data.exencion', null);
     expect($caso->refresh()->estado)->toBe(CasoEstado::Activo);
+    datosDeEntrada($caso, ['lleva_factura' => false, 'deuda_multas' => 500])->assertOk()->assertJsonPath('data.camino.valor', 'corto');
+    datosDeEntrada($caso, ['lleva_factura' => true])->assertUnprocessable()->assertJsonPath('errors.regla', 'expediente_en_marcha');
 
     cargarEn08($caso, 'tramites/'.$ficha->json('data.tramites.0.uuid'), ['tipo' => $tramite, 'ente' => 'Ente Ficticio'])->assertOk();
     expect($caso->refresh()->estado)->toBe(CasoEstado::Historico);
-    cargarEn08($caso, 'venta', ['cliente' => 'Otra Persona Ficticia'])->assertUnprocessable();
+    cargarEn08($caso, 'venta', ['comprador' => 'Otra Persona Ficticia'])->assertUnprocessable();
 })->with(['misma jurisdicción' => [0, 'cambio'], 'otra jurisdicción' => [1, 'baja']]);
 
 it('a la entrada propone cambio, o baja y alta si cambia de jurisdicción', function (int $provincia, array $tramites): void {
@@ -165,7 +167,7 @@ it('cada transferencia va en su orden', function (): void {
     $caso = caso08DePrueba(Variante08::RecuperoRobo);
     datosDeEntrada($caso, ['lleva_factura' => true])->assertOk();
 
-    transferirA($caso, 'directa_comprador', 0, datos: ['cliente' => 'Persona Ficticia'])->assertUnprocessable()->assertJsonPath('errors.regla', 'transferencia_no_corresponde');
+    transferirA($caso, 'directa_comprador', 0, datos: ['comprador' => 'Persona Ficticia'])->assertUnprocessable()->assertJsonPath('errors.regla', 'transferencia_no_corresponde');
     transferirA($caso, 'a_cliente', 0)->assertUnprocessable();
     transferirA($caso, 'a_aval', 0)->assertOk();
     transferirA($caso, 'a_aval', 0)->assertUnprocessable();
@@ -176,7 +178,7 @@ it('ninguna fecha se guarda sin su comprobante', function (): void {
     actingAsRolInicial('Administración');
     $caso = aNombreDeAval();
 
-    foreach (['venta' => ['cliente' => 'Persona Ficticia'], 'multas' => ['importe' => 100], 'compras' => ['tipo' => 'autofactura', 'numero' => '1'], 'denuncia' => []] as $ruta => $datos) {
+    foreach (['venta' => ['comprador' => 'Persona Ficticia'], 'multas' => ['importe' => 100], 'compras' => ['tipo' => 'autofactura', 'numero' => '1'], 'denuncia' => []] as $ruta => $datos) {
         $this->postJson("/api/v1/casos08/{$caso->uuid}/{$ruta}", ['fecha' => now()->toDateString(), ...$datos])
             ->assertUnprocessable()->assertJsonStructure(['errors' => ['comprobante']]);
     }
@@ -189,7 +191,7 @@ it('el camino largo completo: compra, venta, transferencia del cliente y cierre'
     $url = cargarEn08($caso, 'compras', ['tipo' => 'autofactura', 'numero' => 'A-0001'])->assertOk()->json('data.compras.0.comprobante');
     $this->get($url)->assertOk();
     cargarEn08($caso, 'tenencias', ['tipo' => 'estadia'])->assertOk();
-    cargarEn08($caso, 'venta', ['cliente' => 'Persona Ficticia'])->assertOk();
+    cargarEn08($caso, 'venta', ['comprador' => 'Persona Ficticia'])->assertOk();
     $this->getJson('/api/v1/casos08?pendiente=transferir_al_cliente')->assertJsonPath('meta.total', 1);
 
     $ficha = transferirA($caso, 'a_cliente', 1)->assertOk()->assertJsonPath('data.tenencias.0.hasta', now()->toDateString());
@@ -213,7 +215,7 @@ it('avisa las dos demoras pasado el plazo de cada una', function (): void {
 
     $this->travelTo(now()->addDays(11));
     $this->artisan('casos08:vigilar')->assertSuccessful();
-    cargarEn08($caso, 'venta', ['cliente' => 'Persona Ficticia'])->assertOk();
+    cargarEn08($caso, 'venta', ['comprador' => 'Persona Ficticia'])->assertOk();
     $this->travelTo(now()->addDays(6));
     $this->artisan('casos08:vigilar')->assertSuccessful();
 
@@ -273,7 +275,7 @@ it('la cuota la da por pagada su comprobante, avisa antes de vencer y suma al co
 
     $this->postJson("/api/v1/casos08/{$caso->uuid}/cuotas/{$uuid}/pago", ['fecha' => now()->toDateString()])->assertUnprocessable();
     cargarEn08($caso, "cuotas/{$uuid}/pago")->assertOk()->assertJsonPath('data.cuotas.0.pagada', true)->assertJsonPath('data.costo_mantenimiento.de_la_empresa', 5000);
-    cargarEn08($caso, 'venta', ['cliente' => 'Persona Ficticia'])->assertOk();
+    cargarEn08($caso, 'venta', ['comprador' => 'Persona Ficticia'])->assertOk();
     cargarEn08($caso, 'multas', ['importe' => 700])->assertOk()->assertJsonPath('data.costo_mantenimiento.del_cliente', 700);
 });
 
@@ -287,14 +289,14 @@ it('flota: entra, se paga el seguro, sale y puede volver a venta', function (): 
     cargarEn08($caso, "tenencias/{$uuid}/seguros", ['poliza' => 'POL-1', 'importe' => 900])->assertOk()->assertJsonPath('data.costo_mantenimiento.de_la_empresa', 900);
     cargarEn08($caso, "tenencias/{$uuid}/salida")->assertOk();
     $this->getJson('/api/v1/casos08?pendiente=flota')->assertJsonPath('meta.total', 0);
-    cargarEn08($caso, 'venta', ['cliente' => 'Persona Ficticia'])->assertOk();
+    cargarEn08($caso, 'venta', ['comprador' => 'Persona Ficticia'])->assertOk();
 });
 
 it('la denuncia de venta se pide siempre o caso por caso', function (): void {
     actingAsRolInicial('Administración');
     $caso = aNombreDeAval();
     cargarEn08($caso, 'denuncia')->assertUnprocessable()->assertJsonPath('errors.regla', 'sin_venta');
-    cargarEn08($caso, 'venta', ['cliente' => 'Persona Ficticia'])->assertOk();
+    cargarEn08($caso, 'venta', ['comprador' => 'Persona Ficticia'])->assertOk();
     $faltan = fn (): int => $this->getJson('/api/v1/casos08?pendiente=denuncia_de_venta')->json('meta.total');
 
     expect($faltan())->toBe(0);

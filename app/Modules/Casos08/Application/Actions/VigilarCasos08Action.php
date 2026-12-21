@@ -21,6 +21,7 @@ use App\Modules\Casos08\Domain\Models\Caso08;
 use App\Modules\Identidad\Contracts\DirectorioDePersonas;
 use App\Shared\Calendario\CalendarioHabil;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Lo que hoy se reclama de memoria (§6.11): la espera que se vence, las dos demoras, el ente que no contesta, la
@@ -36,7 +37,13 @@ final readonly class VigilarCasos08Action
         private Avisador $avisador,
     ) {}
 
+    /** En una transacción: si el aviso no se puede registrar, la espera no queda marcada como vencida sin que nadie se entere. */
     public function execute(): int
+    {
+        return DB::transaction(fn (): int => $this->vigilar());
+    }
+
+    private function vigilar(): int
     {
         $hoy = CarbonImmutable::now(CalendarioHabil::ZONA_HORARIA)->toDateString();
         $avisos = [...$this->esperas($hoy), ...$this->demoras($hoy), ...$this->exenciones($hoy), ...$this->cuotas($hoy)];
