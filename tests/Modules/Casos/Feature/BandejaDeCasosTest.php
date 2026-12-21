@@ -109,3 +109,56 @@ it('la bandeja hace las mismas consultas con dos casos que con doce', function (
 
     expect($contar())->toBe($conDos);
 });
+
+it('muestra en qué está el trámite y dónde está cada vehículo, sin una consulta por renglón', function (): void {
+    $enPredio = casoDePrueba();
+    $viajando = casoDePrueba(dominio: 'ZZ888ZZ');
+    $sector = sectorDePrueba(numero: 2);
+    ubicarVehiculo($enPredio->id, $sector);
+    ubicarVehiculo($viajando->id, $sector);
+    [$origen, $destino] = DB::table('ubicaciones')->orderBy('id')->limit(2)->pluck('uuid')->all();
+    actingAsRolInicial('Administración');
+    $traslado = $this->postJson("/api/v1/casos/{$viajando->uuid}/traslados", ['origen' => $origen, 'destino' => $destino, 'grua_propia' => true])->assertCreated();
+    $this->postJson('/api/v1/casos/tramos/'.$traslado->json('data.tramos.0.uuid').'/salida')->assertSuccessful();
+
+    $casos = collect($this->getJson('/api/v1/casos')->assertOk()->json('data'))->keyBy('uuid');
+    expect($casos[$enPredio->uuid]['donde'])->toBe('La Loma · A-2')
+        ->and($casos[$enPredio->uuid]['tramite'])->toBe(['valor' => 'rojo', 'etiqueta' => 'Sin enviar', 'color' => 'rojo'])
+        ->and($casos[$viajando->uuid]['donde'])->toBe('Viajando');
+    $this->getJson("/api/v1/casos/{$enPredio->uuid}")->assertJsonPath('data.donde', 'La Loma · A-2')->assertJsonPath('data.tramite.valor', 'rojo');
+
+    $consultas = function (): int {
+        DB::flushQueryLog();
+        $this->getJson('/api/v1/casos')->assertOk();
+
+        return count(DB::getQueryLog());
+    };
+    DB::enableQueryLog();
+    $conDos = $consultas();
+    casoDePrueba(dominio: 'ZZ777ZZ');
+    casoDePrueba(dominio: 'ZZ666ZZ');
+    expect($consultas())->toBe($conDos);
+});
+
+it('se filtra y se cuenta por predio y por compañía, y se busca por el nombre de la compañía', function (): void {
+    $compania = companiaDePrueba('Cooperativa Ficticia');
+    $caso = casoDePrueba(compania: $compania);
+    casoDePrueba(dominio: 'ZZ888ZZ');
+    $sector = sectorDePrueba(numero: 1);
+    ubicarVehiculo($caso->id, $sector);
+    $predio = $sector->zona->ubicacion;
+    actingAsRolInicial('Administración');
+
+    $resumen = $this->getJson('/api/v1/casos/resumen')->assertOk()->json('data');
+    expect($resumen['companias'])->toBe([['uuid' => $compania->uuid, 'razon_social' => 'Cooperativa Ficticia', 'total' => 1]])
+        ->and(collect($resumen['ubicaciones'])->pluck('total', 'uuid')->filter()->all())->toBe([$predio->uuid => 1]);
+
+    foreach (["ubicacion={$predio->uuid}", 'buscar=cooperativa'] as $filtro) {
+        expect($this->getJson("/api/v1/casos?{$filtro}")->json('data.*.uuid'))->toBe([$caso->uuid]);
+    }
+    $otro = DB::table('ubicaciones')->where('uuid', '!=', $predio->uuid)->value('uuid');
+    expect($this->getJson("/api/v1/casos?ubicacion={$otro}")->json('data'))->toBe([]);
+
+    actingAsRolInicial('Vendedor');
+    $this->getJson('/api/v1/predio/ubicaciones')->assertForbidden();
+});

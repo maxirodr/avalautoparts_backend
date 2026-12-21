@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Tramites\Providers;
 
+use App\Modules\Casos\Contracts\TramitesDeLaBandeja;
 use App\Modules\Casos\Events\CasoEstadoCambiado;
 use App\Modules\Casos\Events\CasoRegistrado;
 use App\Modules\Casos\Events\CasoVolvioALaBaja;
@@ -29,6 +30,7 @@ use App\Modules\Tramites\Infrastructure\Catalogo\EloquentCatalogoPiezas;
 use App\Modules\Tramites\Infrastructure\Console\AvisarVencimientosCommand;
 use App\Modules\Tramites\Infrastructure\Console\DetectarReiterativosCommand;
 use App\Modules\Tramites\Infrastructure\Contracts\ObleasDePiezasPorEloquent;
+use App\Modules\Tramites\Infrastructure\Contracts\SemaforosDeLaBandeja;
 use App\Modules\Tramites\Infrastructure\Contracts\TramiteDeCasoPorEloquent;
 use App\Modules\Tramites\Infrastructure\Excel\OpenSpoutLectorDeListado;
 use App\Modules\Tramites\Infrastructure\Listeners\AbrirTramiteDelCaso;
@@ -53,6 +55,7 @@ final class TramitesServiceProvider extends ModuleServiceProvider
         parent::register();
 
         $this->app->bind(CatalogoPiezas::class, EloquentCatalogoPiezas::class);
+        $this->app->bind(TramitesDeLaBandeja::class, SemaforosDeLaBandeja::class);
         $this->app->bind(TramiteDeCaso::class, TramiteDeCasoPorEloquent::class);
         $this->app->bind(ObleasDePiezas::class, ObleasDePiezasPorEloquent::class);
 

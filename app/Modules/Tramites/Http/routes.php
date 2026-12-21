@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Modules\Casos\Contracts\CasosPermiso;
 use App\Modules\Tramites\Contracts\TramitesPermiso;
+use App\Modules\Tramites\Http\Controllers\PiezasQueSePidenController;
 use App\Modules\Tramites\Http\Controllers\PlanillasEnteController;
 use App\Modules\Tramites\Http\Controllers\SeguimientoController;
 use App\Modules\Tramites\Http\Controllers\TramitesController;
@@ -14,6 +16,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(function (): void {
+    // En el alta del caso se eligen las piezas que se esperan del vehículo (§6.1).
+    Route::get('piezas-que-se-piden', PiezasQueSePidenController::class)->name('piezas-que-se-piden')
+        ->middleware(Permiso::requiere(CasosPermiso::Crear, CasosPermiso::Editar, TramitesPermiso::Gestionar));
+
     // Supervisión mira en qué paso va cada baja; administración la trabaja.
     Route::middleware(Permiso::requiere(TramitesPermiso::Gestionar, TramitesPermiso::Finalizar, TramitesPermiso::Importar, TramitesPermiso::AutorizarExcepcion))->group(function (): void {
         Route::get('casos/{caso}', [TramitesController::class, 'delCaso'])->whereUuid('caso')->name('del-caso');

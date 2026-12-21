@@ -10,6 +10,7 @@ use App\Modules\Casos\Application\Actions\RegisterCasoAction;
 use App\Modules\Casos\Application\Actions\UpdateCasoAction;
 use App\Modules\Casos\Application\Queries\BandejaDeCasosQuery;
 use App\Modules\Casos\Application\Queries\FichaDelCasoQuery;
+use App\Modules\Casos\Application\Services\ColumnasDeOtrosModulos;
 use App\Modules\Casos\Application\Services\RpDelCaso;
 use App\Modules\Casos\Http\Requests\FichaCasoRequest;
 use App\Modules\Casos\Http\Requests\FiltrosDeBandejaRequest;
@@ -25,12 +26,12 @@ final readonly class CasosController
 {
     public function __construct(private FichaDelCasoQuery $ficha) {}
 
-    public function index(FiltrosDeBandejaRequest $request, BandejaDeCasosQuery $bandeja): JsonResponse
+    public function index(FiltrosDeBandejaRequest $request, BandejaDeCasosQuery $bandeja, ColumnasDeOtrosModulos $columnas): JsonResponse
     {
-        return ApiResponse::paginated(
-            $bandeja->consulta($request->filtros())->paginate(ApiResponse::perPage($request)),
-            CasoEnBandejaResource::class,
-        );
+        $pagina = $bandeja->consulta($request->filtros())->paginate(ApiResponse::perPage($request));
+        $columnas->cargar($pagina->items());
+
+        return ApiResponse::paginated($pagina, CasoEnBandejaResource::class);
     }
 
     public function resumen(BandejaDeCasosQuery $bandeja): JsonResponse
