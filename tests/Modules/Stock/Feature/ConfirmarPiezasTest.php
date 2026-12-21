@@ -23,7 +23,8 @@ it('muestra qué vehículos tienen piezas sugeridas, dónde están y cuáles son
         ->assertJsonPath('data.0.rp', 99001)
         ->assertJsonPath('data.0.sugeridas', 2)
         ->assertJsonPath('data.0.ubicacion', 'La Loma · A-1');
-    $this->getJson("{$this->url}/piezas-sugeridas")->assertOk()->assertJsonCount(2, 'data');
+    $this->getJson("{$this->url}/piezas-sugeridas")->assertOk()->assertJsonCount(2, 'data.piezas')
+        ->assertJsonPath('data.vehiculo.rp', 99001)->assertJsonPath('data.vehiculo.ubicacion', 'La Loma · A-1')->assertJsonPath('data.vehiculo.fotos', []);
 })->with(['Buscador', 'Predio']);
 
 it('una tanda confirma y descarta, con el estado, quién y cuándo; reenviarla no cambia nada', function (): void {

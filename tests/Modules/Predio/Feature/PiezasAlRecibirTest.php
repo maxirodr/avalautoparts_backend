@@ -153,3 +153,26 @@ it('registrar un vehículo sin cargar pide los permisos del receptor', function 
 
     $this->postJson('/api/v1/predio/vehiculos-por-identificar', ['uuid' => Str::uuid7()->toString(), 'sector_uuid' => $this->sector->uuid])->assertForbidden();
 });
+
+it('el motor del 04CAM ya está en el stock desde el alta: si el receptor marca que falta, queda descartado con su motivo', function (array $marca, string $confirmacion, ?string $motivo): void {
+    actingAsRolInicial('Administración');
+    $caso = $this->postJson('/api/v1/casos', ['tipo_caso' => 'baja_04cam', 'vehiculo' => ['dominio' => 'ZZ999ZZ', 'anio' => 2019]])->assertCreated()->json('data.uuid');
+    $motor = PiezaCatalogo::query()->where('codigo_oficial', '0200')->sole();
+    expect(($this->enStock)($motor))->toBe(['sugerida']);
+    actingAsRolInicial('Predio');
+
+    $this->getJson("/api/v1/predio/vehiculos/{$caso}/piezas")->assertOk()->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.uuid', $motor->uuid)->assertJsonPath('data.0.con_documentacion', true);
+    ($this->recibir)($caso, match ($marca) {
+        ['falta'] => ['diferencias' => [['pieza_uuid' => $motor->uuid, 'tipo' => 'falta', 'comentario' => 'vino sin motor']]],
+        ['vista'] => ['piezas_confirmadas' => [$motor->uuid]],
+        default => [],
+    })->assertCreated();
+
+    expect(($this->enStock)($motor))->toBe([$confirmacion])
+        ->and(Pieza::query()->sole()->historial()->where('hacia', $confirmacion)->orderByDesc('id')->first()?->motivo)->toBe($motivo);
+})->with([
+    'falta' => [['falta'], 'descartada', 'Faltaba al recibir el vehículo: vino sin motor'],
+    'está' => [['vista'], 'confirmada', null],
+    'sin marcar' => [[], 'sugerida', null],
+]);

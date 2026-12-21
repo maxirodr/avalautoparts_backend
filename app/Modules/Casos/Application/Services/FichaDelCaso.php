@@ -15,6 +15,7 @@ use App\Modules\Casos\Domain\Models\PiezaPedida;
 use App\Modules\Casos\Domain\Models\Tramitador;
 use App\Modules\Casos\Domain\Models\Vehiculo;
 use App\Modules\Casos\Domain\ValueObjects\Dominio;
+use App\Modules\Casos\Events\DatosDelVehiculoCambiados;
 use App\Shared\Exceptions\ReglaDeNegocioException;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -125,6 +126,11 @@ final class FichaDelCaso
         ]);
         $vehiculo->created_by ??= $actorId;
         $vehiculo->save();
+
+        // Al darlo de alta wasChanged() es falso: todavía no hay nada suyo a la vista de nadie.
+        if ($vehiculo->wasChanged(['marca_id', 'modelo_id', 'submodelo', 'anio', 'combustible_id'])) {
+            event(new DatosDelVehiculoCambiados($caso->id));
+        }
     }
 
     private function guardarFormularios(Caso $caso, FichaCasoData $data, ?int $actorId): void

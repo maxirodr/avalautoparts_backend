@@ -6,11 +6,14 @@ namespace App\Modules\Predio\Providers;
 
 use App\Modules\Casos\Contracts\LugaresDeLaBandeja;
 use App\Modules\Casos\Events\CasoRegistrado;
+use App\Modules\Casos\Events\TramoIniciado;
+use App\Modules\Casos\Events\TramoTerminado;
 use App\Modules\Predio\Contracts\CargaDeUbicaciones;
 use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Predio\Contracts\Ubicaciones;
 use App\Modules\Predio\Infrastructure\CargaDeUbicacionesEloquent;
 use App\Modules\Predio\Infrastructure\Listeners\MarcarVehiculoIdentificado;
+use App\Modules\Predio\Infrastructure\Listeners\SeguirElViaje;
 use App\Modules\Predio\Infrastructure\LugaresParaLaBandeja;
 use App\Modules\Predio\Infrastructure\UbicacionDeVehiculosEloquent;
 use App\Modules\Predio\Infrastructure\UbicacionesEloquent;
@@ -34,5 +37,6 @@ final class PredioServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Event::listen(CasoRegistrado::class, MarcarVehiculoIdentificado::class);
+        Event::listen([TramoIniciado::class, TramoTerminado::class], SeguirElViaje::class);
     }
 }
