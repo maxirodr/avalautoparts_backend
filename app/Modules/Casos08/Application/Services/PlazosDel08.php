@@ -22,6 +22,14 @@ final readonly class PlazosDel08
         }
     }
 
+    /** Desde cuántas centésimas de cuota para abajo la exención está mal otorgada, si el vehículo no tiene un valor propio. */
+    public function exencionAvisaHasta(): ?int
+    {
+        $cuotas = $this->dias(Casos08Parametro::ExencionAvisaHastaCuotas);
+
+        return $cuotas === null ? null : $cuotas * 100;
+    }
+
     public function denunciaSiempre(): bool
     {
         try {

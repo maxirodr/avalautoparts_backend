@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Casos\Http\Resources;
 
 use App\Modules\Casos\Application\Actions\PedirAnulacionAction;
+use App\Modules\Casos\Application\Services\ColumnasDeOtrosModulos;
 use App\Modules\Casos\Application\Services\PapelesDelCaso;
 use App\Modules\Casos\Application\Services\PosicionDelCaso;
 use App\Modules\Casos\Contracts\CasosPermiso;
@@ -63,6 +64,7 @@ final class CasoResource extends JsonResource
                 'datos' => $this->datos_retiro,
             ],
             'comentario' => $this->comentario,
+            ...app(ColumnasDeOtrosModulos::class)->de($this->resource),
             'complicado' => $this->complicado,
             'complicado_motivo' => $this->complicado ? $this->complicado_motivo : null,
             'anulacion' => $this->anulacion(),

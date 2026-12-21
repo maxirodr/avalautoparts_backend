@@ -23,7 +23,7 @@ enum CasosParametro: string implements ParametroDelModulo
     {
         return match ($this) {
             self::FotosOriginalDias => new ParametroDeclarado($this->value, TipoParametro::Dias, 30, 'Días que se guarda la foto original antes de quedarse solo con la 3×2'),
-            self::ReclamoFacturaDias => new ParametroDeclarado($this->value, TipoParametro::Dias, null, 'Días sin factura del proveedor para reclamarla, y cada cuántos días se insiste'),
+            self::ReclamoFacturaDias => new ParametroDeclarado($this->value, TipoParametro::Dias, null, 'Días sin factura del proveedor para reclamarla, y cada cuántos días se insiste', 'El reclamo está apagado: el sistema no le reclama facturas a nadie.'),
         };
     }
 }

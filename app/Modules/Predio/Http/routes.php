@@ -15,8 +15,11 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::prefix('predio')->name('predio.')->middleware('auth:sanctum')->group(function (): void {
+    // Los nombres de los lugares también los necesita quien pide o mira un traslado (§6.1).
+    Route::get('ubicaciones', [ConfiguracionPredioController::class, 'ubicaciones'])->name('ubicaciones.index')->middleware(Permiso::requiere(
+        PredioPermiso::Configurar, PredioPermiso::Planificar, CasosPermiso::Trasladar, CasosPermiso::Logistica, ...CasosPermiso::queAbrenLaFicha(),
+    ));
     Route::middleware(Permiso::requiere(PredioPermiso::Configurar, PredioPermiso::Planificar))->group(function (): void {
-        Route::get('ubicaciones', [ConfiguracionPredioController::class, 'ubicaciones'])->name('ubicaciones.index');
         Route::get('ubicaciones/{ubicacion:uuid}/zonas', [ConfiguracionPredioController::class, 'zonas'])->name('zonas.index');
     });
 

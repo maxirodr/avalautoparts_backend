@@ -1222,9 +1222,9 @@ Nivel: tablas + columnas clave (el §11 lo arranca en la E1; su detalle fino de 
 | `transferencias_08` | `[E]`, `caso_id` FK, `tipo` (`a_aval`, `a_cliente`, `directa_comprador`), `fecha`, `cliente_nombre`, `cliente_id` FK NULL (E3), `archivo_id` | apaga la demora correspondiente | 6.11 |
 | `comprobantes_compra_08` | `[E]`, `caso_id` FK, `tipo` (`factura_compania`, `factura_vendedor`, `autofactura`), `numero`, `fecha`, `archivo_id` | la autofactura se **registra** (papel con CAI, D-229) | 6.11 |
 | `tramites_impositivos` | `[E]`, `caso_id` FK, `momento` (`entrada`/`salida`), `tipo` (`baja`, `alta`, `cambio`), `ente` VARCHAR(80), `radicacion_anterior`, `radicacion_nueva`, `fecha` NULL, `archivo_id` NULL | NULL `fecha` = pendiente a la vista | 6.11 |
-| `exenciones_patentes` | `[E]`, `caso_id` FK, `numero_tramite`, `estado` (`por_solicitar`, `presentada`, `derivada_expediente`, `resuelta`), `fecha_estimada_respuesta`, `expediente` NULL, `suma_esperada` BIGINT NULL, `suma_otorgada` BIGINT, `cierra` TINYINT NULL | dos colas: presentada sin resolver / no solicitada | 6.11 |
+| `exenciones_patentes` | `[E]`, `caso_id` FK, `numero_tramite`, `estado` (`por_solicitar`, `presentada`, `derivada_expediente`, `resuelta`), `fecha_estimada_respuesta`, `expediente` NULL, `avisa_hasta_centesimas` SMALLINT NULL (propio del vehículo; NULL = el general), `suma_centesimas` SMALLINT, `cierra` TINYINT NULL | dos colas: presentada sin resolver / no solicitada | 6.11 |
 | `exenciones_pasos` | `[H]`, `exencion_id` FK, `paso`, `fecha`, `archivo_id` (el correo del ente) | | 6.11 |
-| `exenciones_cuotas` | `id`, `exencion_id` FK, `cuota`, `importe_exento` BIGINT | control de que "la suma cierre" (umbral a definir, §8) | 6.11 |
+| `exenciones_cuotas` | `id`, `exencion_id` FK, `cuota`, `tipo` (`completa`, `media`, `parcial`), `centesimas` SMALLINT | control de que "la suma cierre": se cuentan cuotas, en centésimas | 6.11 |
 | `tenencias_08` | `[E]`, `caso_id` FK, `tipo` (`estadia`/`flota`), `desde` DATE, `hasta` DATE NULL | flota: entra y sale | 6.11 |
 | `seguros_flota` | `[E]`, `tenencia_08_id` FK, `poliza`, `vence_el`, `importe_cuota` BIGINT | datos a definir (§8) | 6.11 |
 | `cuotas_patente` | `[E]`, `caso_id` FK, `ente` (`provincia`/`municipio`), `periodo`, `importe` BIGINT, `vence_el`, `pagada_at` NULL, `archivo_pago_id` NULL, `a_cargo_de` (`cliente`/`aval`), `movimiento_cc_id` FK NULL (E3) | "lo que la da por pagada es el comprobante": **CHECK** `pagada_at IS NULL OR archivo_pago_id IS NOT NULL` | 6.11 |
@@ -1537,6 +1537,7 @@ Ninguno hardcodeado. Tabla `parametros` (valor vigente) + `parametros_historial`
 | `casos08.espera.dias` | dias | a definir (30/60/90) | `casos_08.espera_vence_at` | 6.11 |
 | `casos08.demora_aval_venta.dias` / `casos08.demora_venta_transferencia.dias` | dias | a definir | — | 6.11 |
 | `casos08.exencion.dias` | dias | 90 | — | 6.11 |
+| `casos08.exencion.avisa_hasta_cuotas` | entero | 2 (avisa con dos cuotas o menos) | `exenciones_patentes.avisa_hasta_centesimas` si el vehículo lleva uno propio | 6.11 |
 | `casos08.cuota_patente.aviso_dias_antes` | dias | a definir | — | 6.11 |
 | `casos08.denuncia_venta.obligatoria` | booleano | a definir | — | 6.11 |
 | `arca.pendiente.minutos_aviso` | entero | 15 | — | ADR-005 |

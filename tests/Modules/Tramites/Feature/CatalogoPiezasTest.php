@@ -30,3 +30,18 @@ it('una pieza desactivada se sigue leyendo por id, con su condición de entrega'
         ->and($catalogo->condicionDeEntrega($pieza->id))->toBe('SIN LA TRABA')
         ->and($catalogo->porId(999999))->toBeNull();
 });
+
+it('en el alta del caso se eligen las piezas que le corresponden a ese tipo de vehículo', function (): void {
+    sembrarBase();
+    PiezaCatalogo::query()->update(['activo' => false]);
+    PiezaCatalogo::factory()->soloCamion()->create(['codigo_oficial' => '9002']);
+    $pieza = PiezaCatalogo::factory()->create(['codigo_oficial' => '9001']);
+    actingAsRolInicial('Administración');
+
+    $this->getJson('/api/v1/tramites/piezas-que-se-piden?tipo_vehiculo=auto')->assertOk()
+        ->assertJsonPath('data', [['pieza_uuid' => $pieza->uuid, 'codigo' => '9001', 'descripcion' => $pieza->descripcion]]);
+    $this->getJson('/api/v1/tramites/piezas-que-se-piden')->assertUnprocessable();
+
+    actingAsRolInicial('Vendedor');
+    $this->getJson('/api/v1/tramites/piezas-que-se-piden?tipo_vehiculo=auto')->assertForbidden();
+});
