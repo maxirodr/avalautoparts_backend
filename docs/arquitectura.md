@@ -190,7 +190,8 @@ Todos extienden `App\Shared\Domain\EventoDominio` (id UUIDv7, `ocurrido_at`, `ac
 | `CasoRegistrado` | Casos | Tramites (sync), Casos08 (sync), **Stock (sync)**, Avisos (async) | crea el trámite según el tipo; abre el expediente del 08; el motor del 04CAM entra al stock; aviso al tramitador |
 | `CasoEstadoCambiado` | Casos | Casos08 (después del commit), Avisos (async) | cierra el expediente del 08 anulado o histórico; correo al tramitador según la configuración de la compañía |
 | `TramoIniciado` | Casos | Predio (sync), Tramites (async) | el vehículo salió: libera su zona y sector; bandeja "en camino" |
-| `TramoTerminado` | Casos | Predio (sync) | llegó a ese destino del recorrido |
+| `TramoTerminado` | Casos | Predio (sync) | llegó a ese destino del recorrido (al predio lo hace entrar la recepción) |
+| `DatosDelVehiculoCambiados`, `FotosDelCasoCambiadas` | Casos | Stock proyección (async) | la consulta del mostrador muestra lo corregido en la ficha |
 | `OrdenDePagoConfirmada` | Casos | Casos (después del commit) | un solo aviso al tramitador por orden |
 | `DocumentoDelMotorCargado` | Casos | **Stock (sync)** | ata el formulario del motor del 04CAM a su pieza |
 | `CasoVolvioALaBaja` | Casos | Tramites (sync) | el 08 que se decide desarmar queda esperando que administración elija el tipo de baja; ahí se abre su trámite |

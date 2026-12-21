@@ -18,11 +18,6 @@ use LogicException;
  */
 final readonly class CargarMotorDel04camAction
 {
-    private const string TIPO_04CAM = 'baja_04cam';
-
-    /** "Motor semiarmado" en el catálogo oficial del ente. */
-    private const string CODIGO_MOTOR = '0200';
-
     public function __construct(
         private CasoLookup $casos,
         private DocumentoDelMotor $documento,
@@ -34,7 +29,7 @@ final readonly class CargarMotorDel04camAction
     {
         $caso = $this->casos->porId($casoId);
 
-        if ($caso === null || $caso->rp === null || $caso->tipoCaso !== self::TIPO_04CAM) {
+        if ($caso === null || $caso->rp === null || $caso->tipoCaso !== CatalogoPiezas::TIPO_DE_CASO_CON_MOTOR_PROPIO) {
             return;
         }
 
@@ -47,7 +42,7 @@ final readonly class CargarMotorDel04camAction
             return;
         }
 
-        $catalogo = $this->catalogo->porCodigoOficial(self::CODIGO_MOTOR)
+        $catalogo = $this->catalogo->porCodigoOficial(CatalogoPiezas::CODIGO_MOTOR)
             ?? throw new LogicException('Falta el motor en el catálogo oficial de piezas: corré los seeders.');
 
         $this->registrar->execute(new NuevaPieza(

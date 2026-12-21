@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Stock\Application\Queries;
 
+use App\Modules\Predio\Contracts\Ubicaciones;
+use App\Modules\Predio\Contracts\UbicacionResumen;
 use App\Modules\Stock\Domain\Models\MostradorPieza;
 use Illuminate\Contracts\Cache\Repository as Cache;
 
@@ -12,7 +14,10 @@ final readonly class OpcionesDelMostradorQuery
 {
     private const int SEGUNDOS = 60;
 
-    public function __construct(private Cache $cache) {}
+    public function __construct(
+        private Cache $cache,
+        private Ubicaciones $ubicaciones,
+    ) {}
 
     /** @return array<string, mixed> */
     public function todas(): array
@@ -22,7 +27,21 @@ final readonly class OpcionesDelMostradorQuery
             'marcas' => $this->pares('marca_id', 'marca'),
             'modelos' => $this->pares('modelo_id', 'modelo', 'marca_id'),
             'combustibles' => MostradorPieza::query()->whereNotNull('combustible')->distinct()->orderBy('combustible')->pluck('combustible')->all(),
+            'ubicaciones' => $this->dondeHayPiezas(),
         ]);
+    }
+
+    /** @return list<array{id: int, nombre: string}> */
+    private function dondeHayPiezas(): array
+    {
+        $ids = MostradorPieza::query()->whereNotNull('ubicacion_id')->distinct()->pluck('ubicacion_id');
+
+        return array_values($ids
+            ->map(fn (mixed $id): ?UbicacionResumen => $this->ubicaciones->porId((int) $id))
+            ->filter()
+            ->sortBy('nombre')
+            ->map(fn (UbicacionResumen $u): array => ['id' => $u->id, 'nombre' => $u->nombre])
+            ->all());
     }
 
     /** @return list<array<string, mixed>> */

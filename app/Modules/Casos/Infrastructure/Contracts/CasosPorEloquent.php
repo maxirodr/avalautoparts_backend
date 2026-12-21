@@ -64,6 +64,19 @@ final class CasosPorEloquent implements CasoBloqueos, CasoLookup, PiezasPedidasD
         return $chasis === '' ? [] : $this->porVehiculo('numero_chasis', $chasis);
     }
 
+    public function activosSalvo(array $casoIds, int $limite): array
+    {
+        return array_values(Caso::query()
+            ->where('estado', CasoEstado::Activo)
+            ->whereNotIn('id', $casoIds)
+            ->with(['vehiculo.marca', 'vehiculo.modelo'])
+            ->orderByDesc('id')
+            ->limit($limite)
+            ->get()
+            ->map(fn (Caso $caso): CasoResumen => $this->resumen($caso))
+            ->all());
+    }
+
     public function estaComplicado(int $casoId): bool
     {
         return $this->caso($casoId)->complicado;

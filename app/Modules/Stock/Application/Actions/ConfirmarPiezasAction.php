@@ -27,7 +27,7 @@ final readonly class ConfirmarPiezasAction
      * @param  list<RevisionDePieza>  $revisiones
      * @return int cuántas cambiaron
      */
-    public function execute(int $casoId, array $revisiones, int $actorId): int
+    public function execute(int $casoId, array $revisiones, ?int $actorId): int
     {
         return DB::transaction(function () use ($casoId, $revisiones, $actorId): int {
             $piezas = Pieza::query()
@@ -46,7 +46,7 @@ final readonly class ConfirmarPiezasAction
         }, attempts: 3);
     }
 
-    private function revisar(Pieza $pieza, RevisionDePieza $revision, int $actorId): bool
+    private function revisar(Pieza $pieza, RevisionDePieza $revision, ?int $actorId): bool
     {
         if ($pieza->confirmacion === $revision->resultado) {
             return false;

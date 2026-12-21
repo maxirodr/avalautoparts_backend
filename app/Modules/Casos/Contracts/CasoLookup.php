@@ -23,4 +23,12 @@ interface CasoLookup
 
     /** @return list<CasoResumen> */
     public function porChasis(string $numeroChasis): array;
+
+    /**
+     * Los casos activos menos los que se piden excluir, del más nuevo al más viejo.
+     *
+     * @param  list<int>  $casoIds
+     * @return list<CasoResumen>
+     */
+    public function activosSalvo(array $casoIds, int $limite): array;
 }

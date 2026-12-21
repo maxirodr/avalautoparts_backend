@@ -30,10 +30,11 @@ Tests del módulo: `tests/Modules/Predio/{Unit,Feature}`, con nombres que digan 
 - **Apto o no apto lo dice el sistema** (`VeredictoDeRecepcion`), nunca el receptor: sin identificar, Caso Complicado, 08 y, por último, el trámite. El no apto se recibe y se ubica igual.
 - **Reenviar no duplica**: el celular genera el uuid de cada envío (ADR-006). La recepción y el cambio de lugar lo usan como clave.
 - **Por identificar**: entra sin RP, avisa a quien puede cargar casos y, cuando administración completa los datos, publica `VehiculoIdentificado` y Stock carga sus piezas.
+- **Sin señal**: `GET predio/vehiculos-esperados` da los que todavía no llegaron, con sus piezas, para que el celular los tenga guardados.
 - **Lista del día** (`GET predio/recepciones?dia=`): el día es el de Argentina.
 - **RP o patente pintada**: `PredioParametro::TiposConPatentePintada`; la regla final es de Aval (DN-20).
 
-Pendiente: las fotos de la recepción entran al caso por `Casos\Contracts\FotosDelCaso`.
+- **Las fotos de la recepción son fotos del caso** (`Casos\Contracts\FotosDelCaso`): mismo 3×2, y se pueden sumar después de recibido.
 
 ### Lo que ofrece a otros módulos
 

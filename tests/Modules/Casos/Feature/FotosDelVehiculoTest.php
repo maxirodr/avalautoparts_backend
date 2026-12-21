@@ -140,7 +140,16 @@ it('sin permiso no se suben ni se ven', function (): void {
     subirFoto($caso, jpegMinimo('otra'))->assertForbidden();
     $this->get($foto['url'])->assertOk();
 
-    actingAsWithPermissions(['stock.consultar']);
+    actingAsWithPermissions(['ventas.crear']);
     $this->getJson($foto['url'])->assertForbidden();
     $this->getJson($foto['url_miniatura'])->assertForbidden();
 });
+
+it('quien consulta el stock, ubica piezas o recibe ve la foto del vehículo, pero no la original', function (string $permiso): void {
+    $foto = subirFotoComoAdministracion(casoDePrueba(), jpegMinimo());
+
+    actingAsWithPermissions([$permiso]);
+    $this->get($foto['url'])->assertOk();
+    $this->get($foto['url_miniatura'])->assertOk();
+    $this->getJson($foto['url_original'])->assertForbidden();
+})->with(['stock.consultar', 'stock.deposito', 'predio.recibir']);

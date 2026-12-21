@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Models\Combustible;
 use App\Modules\Casos\Domain\Models\Marca;
 use App\Modules\Casos\Domain\Models\Modelo;
@@ -50,6 +51,8 @@ it('dice que la pieza está, en qué vehículo y en qué lugar, sin que nadie la
         ->assertJsonPath('data.0.confirmacion', 'sugerida')
         ->assertJsonPath('data.0.pendiente_de_habilitacion', true)
         ->assertJsonPath('data.0.vehiculo.modelo', 'Modelo Uno');
+    $this->getJson('/api/v1/stock/mostrador/opciones')->assertOk()
+        ->assertJsonPath('data.ubicaciones', [['id' => ubicacion('La Loma')->id, 'nombre' => 'La Loma']]);
 });
 
 it('no muestra precio ni reservas en esta entrega', function (): void {
@@ -58,7 +61,7 @@ it('no muestra precio ni reservas en esta entrega', function (): void {
 
     expect(array_keys(($this->buscar)()->json('data.0')))->toBe([
         'uuid', 'nombre', 'rp', 'oblea', 'codigo_historico', 'vehiculo', 'donde', 'ubicacion', 'confirmacion', 'con_documentacion',
-        'situacion', 'estado_conservacion', 'pendiente_de_habilitacion', 'paso_del_tramite', 'foto_uuid', 'foto_es_del_vehiculo',
+        'situacion', 'estado_conservacion', 'pendiente_de_habilitacion', 'paso_del_tramite', 'foto_url', 'foto_url_miniatura', 'foto_es_del_vehiculo',
     ]);
 });
 
@@ -155,7 +158,8 @@ it('las opciones para buscar salen de lo que hay en el stock', function (): void
 
     $this->getJson('/api/v1/stock/mostrador/opciones')->assertOk()
         ->assertJsonPath('data.piezas', [['id' => $this->capot, 'nombre' => 'CAPOT DE PRUEBA']])
-        ->assertJsonPath('data.modelos', [['id' => $modelo->id, 'nombre' => 'Modelo Uno', 'marca_id' => $modelo->marca_id]]);
+        ->assertJsonPath('data.modelos', [['id' => $modelo->id, 'nombre' => 'Modelo Uno', 'marca_id' => $modelo->marca_id]])
+        ->assertJsonPath('data.ubicaciones', []);
 });
 
 it('solo consulta el stock quien tiene el permiso', function (): void {
@@ -163,4 +167,23 @@ it('solo consulta el stock quien tiene el permiso', function (): void {
 
     $this->getJson('/api/v1/stock/mostrador')->assertForbidden();
     $this->getJson('/api/v1/stock/mostrador/opciones')->assertForbidden();
+});
+
+it('corregir la marca, el modelo o el año en la ficha del vehículo actualiza la consulta', function (): void {
+    rpDesdeElRangoDePrueba();
+    actingAsRolInicial('Administración');
+    $caso = $this->postJson('/api/v1/casos', ['tipo_caso' => 'baja_04d', 'vehiculo' => ['dominio' => 'ZZ999ZZ', 'anio' => 2015]])->assertCreated()->json('data');
+    $casoId = Caso::query()->where('uuid', $caso['uuid'])->sole()->id;
+    Piezas::nueva(casoId: $casoId, rp: $caso['rp'], catalogoId: $this->capot);
+    $marca = Marca::query()->create(['nombre' => 'Marca Corregida']);
+    $modelo = Modelo::query()->create(['marca_id' => $marca->id, 'nombre' => 'Modelo Corregido']);
+
+    $this->putJson("/api/v1/casos/{$caso['uuid']}", ['tipo_caso' => 'baja_04d', 'vehiculo' => [
+        'dominio' => 'ZZ999ZZ', 'marca_id' => $marca->id, 'modelo_id' => $modelo->id, 'anio' => 2018,
+    ]])->assertOk();
+
+    actingAsRolInicial('Vendedor');
+    ($this->buscar)(['modelo_id' => $modelo->id, 'anio' => 2018])->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.vehiculo.marca', 'Marca Corregida')->assertJsonPath('data.0.vehiculo.anio', 2018);
+    ($this->buscar)(['anio' => 2015])->assertJsonCount(0, 'data');
 });

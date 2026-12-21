@@ -7,6 +7,7 @@ namespace App\Modules\Casos\Application\Actions;
 use App\Modules\Casos\Application\Services\FotosDelVehiculo;
 use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Models\FotoCaso;
+use App\Modules\Casos\Events\FotosDelCasoCambiadas;
 use App\Shared\Archivos\AlmacenArchivos;
 use App\Shared\Archivos\Archivo;
 use App\Shared\Archivos\Fotos\ProcesadorFotos;
@@ -38,6 +39,7 @@ final readonly class ReencuadrarFotoAction
             $procesada = $this->procesador->a3x2($this->almacen->contenido($original), $original->mime, $recorte);
             $version = $this->fotos->guardarVersion3x2($caso, $original, $procesada, $actor->userId());
             $foto->update(['archivo_id' => $version->id, 'updated_by' => $actor->userId()]);
+            event(new FotosDelCasoCambiadas($caso->id));
 
             return $foto;
         });

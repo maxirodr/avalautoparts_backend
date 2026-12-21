@@ -6,6 +6,8 @@ namespace App\Modules\Stock\Application\Queries;
 
 use App\Models\User;
 use App\Modules\Casos\Contracts\DatosDeVehiculos;
+use App\Modules\Casos\Contracts\FotoDelVehiculo;
+use App\Modules\Casos\Contracts\FotosDelCaso;
 use App\Modules\Stock\Application\Services\FilasDelMostrador;
 use App\Modules\Stock\Domain\Enums\HabilitacionPieza;
 use App\Modules\Stock\Domain\Models\Pieza;
@@ -23,6 +25,7 @@ final readonly class FichaDePiezaQuery
         private FilasDelMostrador $filas,
         private DatosDeVehiculos $vehiculos,
         private ObleasDePiezas $obleas,
+        private FotosDelCaso $fotos,
     ) {}
 
     /** @return array<string, mixed> */
@@ -66,6 +69,11 @@ final readonly class FichaDePiezaQuery
             'solo_venta_directa' => $pieza->solo_venta_directa,
             'estado_conservacion' => $pieza->estado_conservacion?->value,
             'observacion' => $pieza->observacion,
+            // Todavía no hay fotos propias de la pieza: se ven las del vehículo (C.4).
+            'fotos_del_vehiculo' => array_map(
+                fn (FotoDelVehiculo $foto): array => $foto->paraMostrar(),
+                $pieza->caso_id === null ? [] : ($this->fotos->de([$pieza->caso_id])[$pieza->caso_id] ?? []),
+            ),
             'historia' => $this->historia($pieza),
         ];
     }

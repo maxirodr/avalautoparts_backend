@@ -17,6 +17,7 @@ use App\Modules\Predio\Domain\Enums\MotivoUbicacion;
 use App\Modules\Predio\Domain\Enums\SituacionVehiculo;
 use App\Modules\Predio\Domain\Models\Recepcion;
 use App\Modules\Predio\Domain\Models\Sector;
+use App\Modules\Predio\Domain\Models\UbicacionVehiculo;
 use App\Modules\Predio\Events\VehiculoRecibido;
 use App\Modules\Tramites\Contracts\CatalogoPiezas;
 use App\Shared\Exceptions\ReglaDeNegocioException;
@@ -122,11 +123,13 @@ final readonly class RecibirVehiculoAction
     /** Dos celulares no reciben el mismo vehículo: la lectura bloqueante hace esperar (o reintentar) al segundo. */
     private function verificarQueNoEste(int $casoId): void
     {
-        $recibido = Recepcion::query()->where('caso_id', $casoId)->lockForUpdate()->exists();
-        $lugar = $this->ubicaciones->actual($casoId);
-        $enPredio = $lugar !== null && $lugar->situacion === SituacionVehiculo::EnPredio->value;
+        $vigente = UbicacionVehiculo::query()->vigentes()
+            ->where('caso_id', $casoId)->whereNull('estructura_id')
+            ->lockForUpdate()->first();
 
-        if ($recibido || $enPredio) {
+        // El que salió de un predio y llega a otro se vuelve a recibir.
+        if ($vigente?->situacion === SituacionVehiculo::EnPredio) {
+            $lugar = $this->ubicaciones->actual($casoId);
             $donde = $lugar === null ? '' : " Está en {$lugar->etiqueta}.";
 
             throw new ReglaDeNegocioException('vehiculo_ya_recibido', 'Ese vehículo ya está recibido.'.$donde);
