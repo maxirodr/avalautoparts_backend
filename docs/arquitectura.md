@@ -194,7 +194,7 @@ Todos extienden `App\Shared\Domain\EventoDominio` (id UUIDv7, `ocurrido_at`, `ac
 | `DatosDelVehiculoCambiados`, `FotosDelCasoCambiadas` | Casos | Stock proyección (async) | la consulta del mostrador muestra lo corregido en la ficha |
 | `OrdenDePagoConfirmada` | Casos | Casos (después del commit) | un solo aviso al tramitador por orden |
 | `DocumentoDelMotorCargado` | Casos | **Stock (sync)** | ata el formulario del motor del 04CAM a su pieza |
-| `CasoVolvioALaBaja` | Casos | Tramites (sync) | el 08 que se decide desarmar abre su trámite de baja |
+| `CasoVolvioALaBaja` | Casos | Tramites (sync) | el 08 que se decide desarmar queda esperando que administración elija el tipo de baja; ahí se abre su trámite |
 | `VehiculoRecibido` | Predio | **Stock (sync)**, Casos (sync), Tramites (async), Ordenes (async), Avisos (async) | **carga las piezas que le corresponden como sugeridas** (no en los 08); "por identificar" avisa a administración y supervisión |
 | `VehiculoMovido` | Predio | Ordenes (async), Stock (async, proyección) | la orden sigue al auto |
 | `PiezaStockeada` | Stock | **Stock (sync)**, Stock proyección (async) | **genera el remito interno solo**; actualiza el mostrador |

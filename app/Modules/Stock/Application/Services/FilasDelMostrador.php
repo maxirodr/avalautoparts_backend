@@ -10,6 +10,7 @@ use App\Modules\Predio\Contracts\UbicacionActual;
 use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Predio\Contracts\Ubicaciones;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
+use App\Modules\Stock\Domain\Enums\OrigenPieza;
 use App\Modules\Stock\Domain\Enums\SituacionPieza;
 use App\Modules\Stock\Domain\Models\Estanteria;
 use App\Modules\Stock\Domain\Models\Pieza;
@@ -45,7 +46,15 @@ final class FilasDelMostrador
      */
     public function de(Collection $piezas): array
     {
-        return $this->todas($piezas->filter(self::seMuestra(...)));
+        $visibles = $piezas->filter(self::seMuestra(...));
+        $porLlegar = $visibles->filter(static fn (Pieza $p): bool => $p->origen === OrigenPieza::PlanillaEnte
+            && $p->recepcion_uuid === null && $p->situacion === SituacionPieza::Puesta)->pluck('id')->flip()->all();
+
+        // La planilla del ente puede llegar antes que el vehículo: sus piezas se ofrecen recién cuando está (§6.2).
+        return array_filter(
+            $this->todas($visibles),
+            static fn (array $fila): bool => ! isset($porLlegar[$fila['pieza_id']]) || $fila['ubicacion_id'] !== null,
+        );
     }
 
     /**

@@ -45,6 +45,11 @@ enum TramiteEstado: string implements EstadoConEtiqueta
         };
     }
 
+    public function yaSeEnvio(): bool
+    {
+        return $this === self::Enviado || $this === self::Finalizado;
+    }
+
     public function puedePasarA(self $hacia): bool
     {
         return in_array($hacia, match ($this) {

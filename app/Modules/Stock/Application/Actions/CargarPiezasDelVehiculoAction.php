@@ -47,6 +47,8 @@ final readonly class CargarPiezasDelVehiculoAction
         $pedidas = $this->pedidas->de($casoId);
         $catalogo = $this->catalogo->porUuids(array_map(fn (PiezaPedidaData $p): string => $p->piezaCatalogoUuid, $pedidas));
         $yaCargadas = Pieza::query()->where('caso_id', $casoId)->distinct()->pluck('pieza_catalogo_id')->all();
+        Pieza::query()->where('caso_id', $casoId)->where('origen', OrigenPieza::PlanillaEnte)->whereNull('recepcion_uuid')
+            ->update(['recepcion_uuid' => $recepcionUuid]);
         $marcadas = $this->porPieza($diferencias);
         $this->revisarLasQueYaEstaban($casoId, $marcadas, $confirmadas, $actorId);
 
@@ -80,8 +82,8 @@ final readonly class CargarPiezasDelVehiculoAction
     }
 
     /**
-     * El motor del 04CAM entra al stock con el caso, antes de que llegue el vehículo: lo que marca el receptor también
-     * vale para él. Lo que alguien ya revisó no se toca.
+     * El motor del 04CAM (§6.1) y las piezas de la planilla del ente (§6.3) pueden entrar al stock antes de que llegue
+     * el vehículo: lo que marca el receptor también vale para ellas. Lo que alguien ya revisó no se toca.
      *
      * @param  array<string, DiferenciaDeRecepcion>  $marcadas
      * @param  list<string>  $confirmadas

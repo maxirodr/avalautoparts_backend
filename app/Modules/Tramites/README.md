@@ -28,11 +28,20 @@ Tests del módulo: `tests/Modules/Tramites/{Unit,Feature}`, con nombres que diga
 ### La baja ante el ente (E1-TRA-02 y 04, §6.3)
 
 - **Un trámite por caso 04D o IPV**: nace solo con el alta (`CasoRegistrado`, sync), en rojo y con las piezas recuperables que se pidieron. El 04C, el 04CAM y el 08 no llevan.
+- **El 08 que vuelve a la baja** (`CasoVolvioALaBaja`, sync): lo decide supervisión y queda en `GET por-definir`, con un aviso a administración, que elige 04D o IPV (`POST por-definir/{caso}`). Recién ahí nace el trámite, sabiendo si el vehículo ya había llegado (`Casos\Contracts\ViajeDelVehiculo`).
 - **Recorrido** (`TramiteEstado`): armando → lista congelada → enviado → finalizado, o rechazado → armando otra vez, con lo ya cargado. El semáforo (rojo, blanco, azul) es una columna generada. Cada paso queda en `tramites_estados_historial`.
 - **No se envía sin la documentación en Bahía Blanca.** Enviar presenta la lista si todavía se estaba armando.
 - **La lista es una declaración jurada**: queda quién la presentó y cuándo, y congelada no se toca. Solo entran piezas que se piden hoy y que le corresponden al tipo de vehículo. Sin el número grabado no se avanza (también lo impide la base).
 - **`TramiteDeCaso::aptitud`**: apto = finalizado (DN-25).
 - Eventos (después del commit): `TramiteEnviado`, `TramiteFinalizado` (Stock habilita las piezas autorizadas; Casos anota el movimiento), `TramiteRechazado`, `ObleaAsignada` (mostrador).
+
+### El seguimiento (E1-TRA-03, 07, 08, 09 y 10, §6.3)
+
+- **Bandeja** (`GET bandeja?cola=`): por enviar y esperando aprobación son los pasos del trámite; por vencer, finalizar, en camino y puede esperar son un reparto de los que no están finalizados, cada uno en una sola cola y con esa precedencia. Dónde está el vehículo es una copia que mantiene `SeguirAlVehiculo`. El caso anulado sale y, si se deshace la anulación, vuelve.
+- **Fin de trámite y alarma**: la fecha se carga a mano o con el listado del día (`POST fechas-fin`, xlsx o csv), que responde renglón por renglón y nunca pisa una fecha distinta. `tramites:avisar-vencimientos` (todos los días) avisa una vez por umbral.
+- **Reiterativo**: `tramites:detectar-reiterativos` (lunes a viernes) propone reenviar los 04D sin aprobación. **El sistema no le manda nada al ente**: registra el reenvío que confirma una persona y con qué formulario firmado salió (DN-34).
+- **Ingeniero**: el anexo se emite con las piezas con asterisco; el informe y la constancia firmados son papeles del caso. Si faltan, avisa (409) y deja seguir. No hay tabla `constancias_ingeniero`: alcanza con esos papeles y la fecha de emisión en el trámite.
+- **Pedido urgente** (`POST pedidos-urgentes`): uno abierto por persona y trámite; al finalizar o rechazar, le llega la respuesta a quien lo pidió.
 
 ### Obleas (§6.3; modelo de datos §7.2 y §9)
 
@@ -46,6 +55,22 @@ Tests del módulo: `tests/Modules/Tramites/{Unit,Feature}`, con nombres que diga
 | `PUT {uuid}/circuito` `{ circuito }` | gestionar | `fisica_04d` o `digital_ipv`, antes de presentar |
 | `POST {uuid}/documentacion-en-bahia` · `congelar-lista` · `enviar` · `rehacer` | gestionar | Los pasos |
 | `POST {uuid}/finalizar` `{ aprobado_el? }` · `rechazar` `{ motivo }` | finalizar | Lo que contestó el ente |
+
+### La planilla del ente (E1-TRA-05 y 06; ADR-009)
+
+1. **Subir**: se lee en el momento, se controla que sea de este dominio y de este circuito (si no, se rechaza y no se guarda) y queda entre los papeles del caso (`planilla_ente`), lista para imprimir por `GET /archivos/{archivo_uuid}`. La abre también quien pega las obleas.
+2. **Revisar** (`RevisionDePlanilla`, siempre contra lo que hay en ese momento): cada renglón queda listo, a revisar (lo resuelve una persona eligiendo la pieza, y puede dejar recordada esa manera de escribirla) o con error (número inválido, oblea de otra pieza, o que no está en el stock propio del IPV).
+3. **Cargar**, todo o nada y solo con el trámite enviado: la pieza queda con documentación, autorizada y con su oblea; la declarada que no vino se destilda; la ficha se completa donde estaba vacía. Con renglones sin resolver responde 409 y pide `confirmar`. Repetirlo solo suma lo que falta.
+
+Tramites no depende de Stock: le pide las piezas por `Contracts\PiezasDelEnte`, que implementa Stock.
+
+| Método y ruta (`/api/v1/tramites`) | Permiso | Qué hace |
+|---|---|---|
+| `GET {uuid}/planillas` | gestionar, importar, autorizar_excepcion o stock.pegar_oblea | Las planillas del trámite, la última primero |
+| `POST {uuid}/planillas` (`archivo`, PDF) | importar | Sube y lee |
+| `GET planillas/{uuid}` | importar | La previsualización, con `renglones[].grupo` y las diferencias con la ficha |
+| `PUT planillas/{uuid}/renglones` `{ filas: [{ fila, pieza_uuid, recordar? }] }` | importar | Resuelve los que quedaron a revisar |
+| `POST planillas/{uuid}/cargar` `{ confirmar? }` | importar | Carga las piezas con sus obleas |
 
 ### Catálogo de piezas (E1-TRA-01, §6.3)
 

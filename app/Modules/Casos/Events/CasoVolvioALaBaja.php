@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Casos\Events;
 
 /**
- * Un 08 antieconómico volvió al circuito de baja (§6.11). **Sync**: Tramites abre su trámite en la misma transacción.
- * El tipo de baja lo elige administración: el 08 no trae uno.
+ * Un 08 antieconómico volvió al circuito de baja (§6.11). **Sync**: Tramites lo deja esperando su tipo de baja en la
+ * misma transacción. El evento no trae el tipo: esto lo decide supervisión y el tipo lo elige administración después.
  */
 final readonly class CasoVolvioALaBaja
 {
