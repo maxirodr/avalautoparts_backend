@@ -28,11 +28,20 @@ Tests del módulo: `tests/Modules/Tramites/{Unit,Feature}`, con nombres que diga
 ### La baja ante el ente (E1-TRA-02 y 04, §6.3)
 
 - **Un trámite por caso 04D o IPV**: nace solo con el alta (`CasoRegistrado`, sync), en rojo y con las piezas recuperables que se pidieron. El 04C, el 04CAM y el 08 no llevan.
+- **El 08 que vuelve a la baja** (`CasoVolvioALaBaja`, sync): lo decide supervisión y queda en `GET por-definir`, con un aviso a administración, que elige 04D o IPV (`POST por-definir/{caso}`). Recién ahí nace el trámite, sabiendo si el vehículo ya había llegado (`Casos\Contracts\ViajeDelVehiculo`).
 - **Recorrido** (`TramiteEstado`): armando → lista congelada → enviado → finalizado, o rechazado → armando otra vez, con lo ya cargado. El semáforo (rojo, blanco, azul) es una columna generada. Cada paso queda en `tramites_estados_historial`.
 - **No se envía sin la documentación en Bahía Blanca.** Enviar presenta la lista si todavía se estaba armando.
 - **La lista es una declaración jurada**: queda quién la presentó y cuándo, y congelada no se toca. Solo entran piezas que se piden hoy y que le corresponden al tipo de vehículo. Sin el número grabado no se avanza (también lo impide la base).
 - **`TramiteDeCaso::aptitud`**: apto = finalizado (DN-25).
 - Eventos (después del commit): `TramiteEnviado`, `TramiteFinalizado` (Stock habilita las piezas autorizadas; Casos anota el movimiento), `TramiteRechazado`, `ObleaAsignada` (mostrador).
+
+### El seguimiento (E1-TRA-03, 07, 08, 09 y 10, §6.3)
+
+- **Bandeja** (`GET bandeja?cola=`): por enviar y esperando aprobación son los pasos del trámite; por vencer, finalizar, en camino y puede esperar son un reparto de los que no están finalizados, cada uno en una sola cola y con esa precedencia. Dónde está el vehículo es una copia que mantiene `SeguirAlVehiculo`. El caso anulado sale y, si se deshace la anulación, vuelve.
+- **Fin de trámite y alarma**: la fecha se carga a mano o con el listado del día (`POST fechas-fin`, xlsx o csv), que responde renglón por renglón y nunca pisa una fecha distinta. `tramites:avisar-vencimientos` (todos los días) avisa una vez por umbral.
+- **Reiterativo**: `tramites:detectar-reiterativos` (lunes a viernes) propone reenviar los 04D sin aprobación. **El sistema no le manda nada al ente**: registra el reenvío que confirma una persona y con qué formulario firmado salió (DN-34).
+- **Ingeniero**: el anexo se emite con las piezas con asterisco; el informe y la constancia firmados son papeles del caso. Si faltan, avisa (409) y deja seguir. No hay tabla `constancias_ingeniero`: alcanza con esos papeles y la fecha de emisión en el trámite.
+- **Pedido urgente** (`POST pedidos-urgentes`): uno abierto por persona y trámite; al finalizar o rechazar, le llega la respuesta a quien lo pidió.
 
 ### Obleas (§6.3; modelo de datos §7.2 y §9)
 

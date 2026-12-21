@@ -7,6 +7,7 @@ namespace App\Modules\Tramites\Http\Controllers;
 use App\Modules\Tramites\Application\Actions\ImportFechasFinAction;
 use App\Modules\Tramites\Application\Actions\RequestTramiteUrgenteAction;
 use App\Modules\Tramites\Application\Data\ResultadoDelListado;
+use App\Modules\Tramites\Application\Queries\BajasPorDefinirQuery;
 use App\Modules\Tramites\Application\Queries\BandejaDeTramitesQuery;
 use App\Modules\Tramites\Application\Queries\ReenviosQuery;
 use App\Modules\Tramites\Domain\Enums\ColaDeTramites;
@@ -33,6 +34,11 @@ final readonly class SeguimientoController
         $pagina = $bandeja->listar(ColaDeTramites::from($request->string('cola')->toString()), $buscar === '' ? null : $buscar, ApiResponse::perPage($request));
 
         return ApiResponse::paginated($pagina->setCollection(collect($bandeja->filas($pagina->items()))));
+    }
+
+    public function porDefinir(BajasPorDefinirQuery $bajas): JsonResponse
+    {
+        return ApiResponse::success($bajas->listar());
     }
 
     public function reenvios(Request $request, ReenviosQuery $reenvios): JsonResponse

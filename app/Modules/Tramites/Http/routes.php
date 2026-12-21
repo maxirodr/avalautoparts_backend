@@ -19,6 +19,7 @@ Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(
         Route::get('casos/{caso}', [TramitesController::class, 'delCaso'])->whereUuid('caso')->name('del-caso');
         Route::get('bandeja', [SeguimientoController::class, 'bandeja'])->name('bandeja');
         Route::get('bandeja/totales', [SeguimientoController::class, 'totales'])->name('bandeja.totales');
+        Route::get('por-definir', [SeguimientoController::class, 'porDefinir'])->name('por-definir');
         Route::get('reenvios', [SeguimientoController::class, 'reenvios'])->name('reenvios');
         Route::get('{tramite:uuid}', [TramitesController::class, 'show'])->whereUuid('tramite')->name('show');
     });
@@ -33,6 +34,7 @@ Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(
         Route::post('{tramite}/anexo-ingeniero', [TramitesController::class, 'emitirAnexo'])->whereUuid('tramite')->name('anexo-ingeniero');
         Route::post('{tramite}/reenviar', [TramitesController::class, 'reenviar'])->whereUuid('tramite')->name('reenviar');
         Route::put('{tramite}/fecha-fin', [TramitesController::class, 'fechaFin'])->whereUuid('tramite')->name('fecha-fin');
+        Route::post('por-definir/{caso}', [TramitesController::class, 'elegirTipoDeBaja'])->whereUuid('caso')->name('por-definir.elegir');
         Route::post('fechas-fin', [SeguimientoController::class, 'listadoDelDia'])->name('fechas-fin');
         Route::post('{tramite}/rehacer', [TramitesController::class, 'rehacer'])->whereUuid('tramite')->name('rehacer');
     });

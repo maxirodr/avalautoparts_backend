@@ -6,6 +6,7 @@ namespace App\Modules\Tramites\Http\Controllers;
 
 use App\Modules\Casos\Contracts\CasoLookup;
 use App\Modules\Tramites\Application\Actions\ChangeCircuitoAction;
+use App\Modules\Tramites\Application\Actions\ChooseTipoDeBajaAction;
 use App\Modules\Tramites\Application\Actions\EmitAnexoIngenieroAction;
 use App\Modules\Tramites\Application\Actions\FinishTramiteAction;
 use App\Modules\Tramites\Application\Actions\FreezeListaPiezasAction;
@@ -105,6 +106,11 @@ final readonly class TramitesController
     public function rehacer(Request $request, string $tramite, RedoTramiteAction $rehacer): JsonResponse
     {
         return $this->responder($rehacer->execute($tramite, Actor::desde($request)), 'El trámite se puede volver a armar con lo que ya estaba cargado.');
+    }
+
+    public function elegirTipoDeBaja(CircuitoRequest $request, string $caso, ChooseTipoDeBajaAction $elegir): JsonResponse
+    {
+        return $this->responder($elegir->execute($caso, $request->circuito(), Actor::desde($request)), 'Trámite de baja abierto.');
     }
 
     public function emitirAnexo(Request $request, string $tramite, EmitAnexoIngenieroAction $emitir): JsonResponse

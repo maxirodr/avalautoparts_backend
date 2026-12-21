@@ -6,6 +6,7 @@ namespace App\Modules\Tramites\Providers;
 
 use App\Modules\Casos\Events\CasoEstadoCambiado;
 use App\Modules\Casos\Events\CasoRegistrado;
+use App\Modules\Casos\Events\CasoVolvioALaBaja;
 use App\Modules\Casos\Events\TramoIniciado;
 use App\Modules\Predio\Events\VehiculoIdentificado;
 use App\Modules\Predio\Events\VehiculoRecibido;
@@ -31,6 +32,8 @@ use App\Modules\Tramites\Infrastructure\Contracts\ObleasDePiezasPorEloquent;
 use App\Modules\Tramites\Infrastructure\Contracts\TramiteDeCasoPorEloquent;
 use App\Modules\Tramites\Infrastructure\Excel\OpenSpoutLectorDeListado;
 use App\Modules\Tramites\Infrastructure\Listeners\AbrirTramiteDelCaso;
+use App\Modules\Tramites\Infrastructure\Listeners\AnotarBajaPorDefinir;
+use App\Modules\Tramites\Infrastructure\Listeners\AvisarBajaPorDefinir;
 use App\Modules\Tramites\Infrastructure\Listeners\AvisarDelTramite;
 use App\Modules\Tramites\Infrastructure\Listeners\ResponderPedidosUrgentes;
 use App\Modules\Tramites\Infrastructure\Listeners\SeguirAlVehiculo;
@@ -73,6 +76,8 @@ final class TramitesServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Event::listen(CasoRegistrado::class, AbrirTramiteDelCaso::class);
+        Event::listen(CasoVolvioALaBaja::class, AnotarBajaPorDefinir::class);
+        Event::listen(CasoVolvioALaBaja::class, AvisarBajaPorDefinir::class);
         Event::listen([TramoIniciado::class, VehiculoRecibido::class, VehiculoIdentificado::class, CasoEstadoCambiado::class], SeguirAlVehiculo::class);
         Event::listen([TramiteSinAvanzar::class, TramitePorVencer::class, TramiteUrgentePedido::class], AvisarDelTramite::class);
         Event::listen([TramiteFinalizado::class, TramiteRechazado::class], ResponderPedidosUrgentes::class);
