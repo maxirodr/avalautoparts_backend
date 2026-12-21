@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tramites\Application\Services;
 
 use App\Modules\Casos\Contracts\CasoBloqueos;
+use App\Modules\Tramites\Domain\Models\PlanillaEnte;
 use App\Modules\Tramites\Domain\Models\Tramite;
 use App\Shared\Exceptions\ReglaDeNegocioException;
 
@@ -22,5 +23,10 @@ final readonly class TramiteBloqueado
         }
 
         return $tramite;
+    }
+
+    public function deLaPlanilla(string $planillaUuid): Tramite
+    {
+        return $this->porUuid(PlanillaEnte::query()->where('uuid', $planillaUuid)->with('tramite')->firstOrFail()->tramite->uuid);
     }
 }

@@ -15,10 +15,12 @@ use App\Modules\Stock\Events\PiezaConfirmada;
 use App\Modules\Stock\Events\PiezaStockeada;
 use App\Modules\Stock\Infrastructure\Console\ReconstruirMostradorCommand;
 use App\Modules\Stock\Infrastructure\Console\VerificarMostradorCommand;
+use App\Modules\Stock\Infrastructure\Contracts\PiezasDelEntePorEloquent;
 use App\Modules\Stock\Infrastructure\Listeners\ActualizarMostrador;
 use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlIdentificar;
 use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlRecibir;
 use App\Modules\Stock\Infrastructure\Listeners\HabilitarPiezasAlFinalizar;
+use App\Modules\Tramites\Contracts\PiezasDelEnte;
 use App\Modules\Tramites\Events\ObleaAsignada;
 use App\Modules\Tramites\Events\TramiteFinalizado;
 use App\Shared\Calendario\CalendarioHabil;
@@ -28,6 +30,13 @@ use Illuminate\Support\Facades\Event;
 
 final class StockServiceProvider extends ModuleServiceProvider
 {
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->bind(PiezasDelEnte::class, PiezasDelEntePorEloquent::class);
+    }
+
     public function boot(): void
     {
         parent::boot();

@@ -47,6 +47,22 @@ Tests del módulo: `tests/Modules/Tramites/{Unit,Feature}`, con nombres que diga
 | `POST {uuid}/documentacion-en-bahia` · `congelar-lista` · `enviar` · `rehacer` | gestionar | Los pasos |
 | `POST {uuid}/finalizar` `{ aprobado_el? }` · `rechazar` `{ motivo }` | finalizar | Lo que contestó el ente |
 
+### La planilla del ente (E1-TRA-05 y 06; ADR-009)
+
+1. **Subir**: se lee en el momento, se controla que sea de este dominio y de este circuito (si no, se rechaza y no se guarda) y queda entre los papeles del caso (`planilla_ente`), lista para imprimir por `GET /archivos/{archivo_uuid}`. La abre también quien pega las obleas.
+2. **Revisar** (`RevisionDePlanilla`, siempre contra lo que hay en ese momento): cada renglón queda listo, a revisar (lo resuelve una persona eligiendo la pieza, y puede dejar recordada esa manera de escribirla) o con error (número inválido, oblea de otra pieza, o que no está en el stock propio del IPV).
+3. **Cargar**, todo o nada y solo con el trámite enviado: la pieza queda con documentación, autorizada y con su oblea; la declarada que no vino se destilda; la ficha se completa donde estaba vacía. Con renglones sin resolver responde 409 y pide `confirmar`. Repetirlo solo suma lo que falta.
+
+Tramites no depende de Stock: le pide las piezas por `Contracts\PiezasDelEnte`, que implementa Stock.
+
+| Método y ruta (`/api/v1/tramites`) | Permiso | Qué hace |
+|---|---|---|
+| `GET {uuid}/planillas` | gestionar, importar, autorizar_excepcion o stock.pegar_oblea | Las planillas del trámite, la última primero |
+| `POST {uuid}/planillas` (`archivo`, PDF) | importar | Sube y lee |
+| `GET planillas/{uuid}` | importar | La previsualización, con `renglones[].grupo` y las diferencias con la ficha |
+| `PUT planillas/{uuid}/renglones` `{ filas: [{ fila, pieza_uuid, recordar? }] }` | importar | Resuelve los que quedaron a revisar |
+| `POST planillas/{uuid}/cargar` `{ confirmar? }` | importar | Carga las piezas con sus obleas |
+
 ### Catálogo de piezas (E1-TRA-01, §6.3)
 
 - `piezas_catalogo` + `pieza_catalogo_alias`. Lo carga `PiezasCatalogoSeeder` (idempotente, se corre en cada deploy: `docs/deploy.md` paso 4b) desde `Database/Seeders/data/piezas_catalogo_oficial.php`: 188 códigos del reverso del F04D, del Anexo 04D y del listado oficial IPV, con clase APC / C, asterisco (requiere constancia del ingeniero) y condición de entrega. Donde las fuentes no coinciden en la clase (1320, 1330) queda `null`.

@@ -14,6 +14,7 @@ use App\Shared\Exceptions\ReglaDeNegocioException;
 use App\Shared\Obleas\NumeroOblea;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
  * Lo único que da de alta y mueve una oblea, siempre dentro de la transacción de quien llama. Asignarla a una pieza
@@ -42,19 +43,23 @@ final readonly class MovimientosDeObleas
             throw new ReglaDeNegocioException('oblea_ya_existe', "La oblea {$numero->valor()} ya está cargada en el sistema.");
         }
 
-        $oblea = Oblea::query()->create([
-            'numero' => $numero->valor(),
-            'numero_leido' => mb_substr($numero->leido(), 0, 40),
-            'codigo_escaneado' => $numero->codigoEscaneado() === null ? null : mb_substr($numero->codigoEscaneado(), 0, 512),
-            'formato' => $numero->formato()->clave(),
-            'tipo' => $tipo,
-            'origen' => $origen,
-            'estado' => $estado,
-            'tramite_id' => $tramiteId,
-            'compra_obleas_id' => $compraId,
-            'created_by' => $actorId,
-            'updated_by' => $actorId,
-        ]);
+        try {
+            $oblea = Oblea::query()->create([
+                'numero' => $numero->valor(),
+                'numero_leido' => mb_substr($numero->leido(), 0, 40),
+                'codigo_escaneado' => $numero->codigoEscaneado() === null ? null : mb_substr($numero->codigoEscaneado(), 0, 512),
+                'formato' => $numero->formato()->clave(),
+                'tipo' => $tipo,
+                'origen' => $origen,
+                'estado' => $estado,
+                'tramite_id' => $tramiteId,
+                'compra_obleas_id' => $compraId,
+                'created_by' => $actorId,
+                'updated_by' => $actorId,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw new ReglaDeNegocioException('oblea_ya_existe', "La oblea {$numero->valor()} la acaba de cargar otra persona.");
+        }
         $this->anotar($oblea, null, $actorId);
 
         return $oblea;

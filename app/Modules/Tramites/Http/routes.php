@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Tramites\Contracts\TramitesPermiso;
+use App\Modules\Tramites\Http\Controllers\PlanillasEnteController;
 use App\Modules\Tramites\Http\Controllers\TramitesController;
 use App\Shared\Permisos\Permiso;
 use Illuminate\Support\Facades\Route;
@@ -31,5 +32,16 @@ Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(
     Route::middleware(Permiso::requiere(TramitesPermiso::Finalizar))->group(function (): void {
         Route::post('{tramite}/finalizar', [TramitesController::class, 'finalizar'])->whereUuid('tramite')->name('finalizar');
         Route::post('{tramite}/rechazar', [TramitesController::class, 'rechazar'])->whereUuid('tramite')->name('rechazar');
+    });
+
+    // La planilla se lista y se imprime también desde el depósito, que es quien pega las obleas (§6.3).
+    Route::get('{tramite:uuid}/planillas', [PlanillasEnteController::class, 'index'])->whereUuid('tramite')->name('planillas.index')
+        ->middleware(Permiso::requiere(TramitesPermiso::Gestionar, TramitesPermiso::Importar, TramitesPermiso::AutorizarExcepcion, 'stock.pegar_oblea'));
+
+    Route::middleware(Permiso::requiere(TramitesPermiso::Importar))->group(function (): void {
+        Route::post('{tramite}/planillas', [PlanillasEnteController::class, 'store'])->whereUuid('tramite')->name('planillas.store');
+        Route::get('planillas/{planilla:uuid}', [PlanillasEnteController::class, 'show'])->whereUuid('planilla')->name('planillas.show');
+        Route::put('planillas/{planilla}/renglones', [PlanillasEnteController::class, 'resolver'])->whereUuid('planilla')->name('planillas.renglones');
+        Route::post('planillas/{planilla}/cargar', [PlanillasEnteController::class, 'cargar'])->whereUuid('planilla')->name('planillas.cargar');
     });
 });

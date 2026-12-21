@@ -10,10 +10,12 @@ use App\Modules\Casos\Contracts\PiezaPedidaData;
 use App\Modules\Casos\Contracts\PiezasPedidasDelCaso;
 use App\Modules\Predio\Contracts\DiferenciaDeRecepcion;
 use App\Modules\Stock\Application\Data\NuevaPieza;
+use App\Modules\Stock\Application\Data\RevisionDePieza;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
 use App\Modules\Stock\Domain\Enums\OrigenPieza;
 use App\Modules\Stock\Domain\Models\Pieza;
 use App\Modules\Tramites\Contracts\CatalogoPiezas;
+use Illuminate\Support\Collection;
 
 /**
  * Al dar por recibido el vehículo, sus piezas quedan en el stock (§6.2): las que eligió administración, las
@@ -29,6 +31,7 @@ final readonly class CargarPiezasDelVehiculoAction
         private PiezasPedidasDelCaso $pedidas,
         private CatalogoPiezas $catalogo,
         private RegisterPiezaAction $registrar,
+        private ConfirmarPiezasAction $confirmar,
     ) {}
 
     /**
@@ -44,12 +47,14 @@ final readonly class CargarPiezasDelVehiculoAction
 
         $pedidas = $this->pedidas->de($casoId);
         $catalogo = $this->catalogo->porUuids(array_map(fn (PiezaPedidaData $p): string => $p->piezaCatalogoUuid, $pedidas));
-        $yaCargadas = Pieza::query()->where('caso_id', $casoId)->distinct()->pluck('pieza_catalogo_id')->all();
+        $yaCargadas = Pieza::query()->where('caso_id', $casoId)->orderBy('id')->get()->groupBy('pieza_catalogo_id');
+        Pieza::query()->where('caso_id', $casoId)->where('origen', OrigenPieza::PlanillaEnte)->whereNull('recepcion_uuid')
+            ->update(['recepcion_uuid' => $recepcionUuid]);
         $marcadas = $this->porPieza($diferencias);
 
         foreach ($pedidas as $pedida) {
             $pieza = $catalogo[$pedida->piezaCatalogoUuid] ?? null;
-            if ($pieza === null || in_array($pieza->id, $yaCargadas, true)) {
+            if ($pieza === null) {
                 continue;
             }
 
@@ -60,6 +65,13 @@ final readonly class CargarPiezasDelVehiculoAction
                 in_array($pieza->uuid, $confirmadas, true) => [ConfirmacionPieza::Confirmada, 1],
                 default => [ConfirmacionPieza::Sugerida, 1],
             };
+
+            $cargadas = $yaCargadas->get($pieza->id);
+            if ($cargadas !== null) {
+                $this->revisarLaDeLaPlanilla($casoId, $cargadas, $confirmacion, $diferencia, $actorId);
+
+                continue;
+            }
 
             for ($i = 0; $i < $cantidad; $i++) {
                 $this->registrar->execute(new NuevaPieza(
@@ -73,6 +85,22 @@ final readonly class CargarPiezasDelVehiculoAction
                     motivo: $diferencia === null ? null : $this->motivo($diferencia),
                 ), $actorId);
             }
+        }
+    }
+
+    /**
+     * La planilla del ente pudo llegar antes que el vehículo (§6.3): su pieza ya está cargada, a confirmar, y vale lo
+     * que se vio al recibirlo. Lo que ya estaba revisado no se toca.
+     *
+     * @param  Collection<int, Pieza>  $cargadas
+     */
+    private function revisarLaDeLaPlanilla(int $casoId, Collection $cargadas, ConfirmacionPieza $vista, ?DiferenciaDeRecepcion $diferencia, ?int $actorId): void
+    {
+        $pieza = $cargadas->first();
+
+        if ($pieza !== null && $actorId !== null && $vista !== ConfirmacionPieza::Sugerida
+            && $pieza->origen === OrigenPieza::PlanillaEnte && $pieza->confirmacion === ConfirmacionPieza::Sugerida) {
+            $this->confirmar->execute($casoId, [new RevisionDePieza($pieza->uuid, $vista, observacion: $diferencia === null ? null : $this->motivo($diferencia))], $actorId);
         }
     }
 
