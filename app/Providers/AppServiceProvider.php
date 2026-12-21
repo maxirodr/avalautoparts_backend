@@ -7,12 +7,15 @@ namespace App\Providers;
 use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Archivos\Fotos\ProcesadorFotos;
 use App\Shared\Archivos\Fotos\ProcesadorFotosImagick;
+use App\Shared\Mail\CuidarCasillasReales;
 use App\Shared\Modules\ModuleDiscovery;
 use App\Shared\Planillas\Planilla;
 use App\Shared\Planillas\PlanillaXlsx;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -34,6 +37,7 @@ final class AppServiceProvider extends ServiceProvider
     {
         $this->configureTransport();
         $this->configureRateLimiters();
+        Event::listen(MessageSending::class, CuidarCasillasReales::class);
     }
 
     private function configureTransport(): void

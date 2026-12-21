@@ -9,6 +9,7 @@ use App\Modules\Avisos\Contracts\AvisadorDeTramitadores;
 use App\Modules\Avisos\Contracts\DestinatariosDeAvisos;
 use App\Modules\Avisos\Contracts\EnviosRegistrados;
 use App\Modules\Avisos\Contracts\RegistroMensajesPreseteados;
+use App\Modules\Avisos\Contracts\TextosDeCorreo;
 use App\Modules\Avisos\Domain\Ports\CorreoDeAvisos;
 use App\Modules\Avisos\Infrastructure\AvisadorDeTramitadoresPorCorreo;
 use App\Modules\Avisos\Infrastructure\AvisadorPorBandeja;
@@ -16,6 +17,7 @@ use App\Modules\Avisos\Infrastructure\DestinatariosPorSuscripcion;
 use App\Modules\Avisos\Infrastructure\EnviosRegistradosEnBase;
 use App\Modules\Avisos\Infrastructure\Mail\CorreoDeAvisosPorCola;
 use App\Modules\Avisos\Infrastructure\RegistroMensajesPreseteadosEnPlantillas;
+use App\Modules\Avisos\Infrastructure\TextosDeCorreoEnPlantillas;
 use App\Shared\Modules\ModuleServiceProvider;
 
 final class AvisosServiceProvider extends ModuleServiceProvider
@@ -29,6 +31,7 @@ final class AvisosServiceProvider extends ModuleServiceProvider
         $this->app->bind(AvisadorDeTramitadores::class, AvisadorDeTramitadoresPorCorreo::class);
         $this->app->bind(EnviosRegistrados::class, EnviosRegistradosEnBase::class);
         $this->app->bind(CorreoDeAvisos::class, CorreoDeAvisosPorCola::class);
+        $this->app->bind(TextosDeCorreo::class, TextosDeCorreoEnPlantillas::class);
         $this->app->bind(RegistroMensajesPreseteados::class, RegistroMensajesPreseteadosEnPlantillas::class);
     }
 }

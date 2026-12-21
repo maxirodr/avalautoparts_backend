@@ -18,6 +18,7 @@ final class PlantillaResource extends JsonResource
             'uuid' => $this->uuid,
             'tipo_aviso' => $this->tipo_aviso,
             'nombre' => $this->nombre,
+            'destinatario' => $this->destinatario,
             'canal' => $this->canal->value,
             'asunto' => $this->asunto,
             'cuerpo' => $this->cuerpo,

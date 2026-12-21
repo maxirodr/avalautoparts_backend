@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tramites\Domain\Models;
 
 use App\Modules\Tramites\Domain\Enums\CircuitoBaja;
+use App\Modules\Tramites\Domain\Enums\EnvioReiterativo;
 use App\Modules\Tramites\Domain\Enums\SemaforoTramite;
 use App\Modules\Tramites\Domain\Enums\TramiteEstado;
 use App\Shared\Calendario\CalendarioHabil;
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $uuid
  * @property int $caso_id
  * @property CircuitoBaja $circuito
+ * @property string|null $correo_registro
  * @property TramiteEstado $estado
  * @property-read SemaforoTramite $semaforo
  * @property CarbonImmutable $estado_desde_at
@@ -99,12 +101,20 @@ final class Tramite extends Model
     {
         $consulta->where('tramites.estado', TramiteEstado::Enviado)->whereHas(
             'reenviosDeLaPlanilla',
-            static fn (Builder $q): Builder => $q->whereNull('enviado_at')->whereColumn('detectado_at', '>=', 'tramites.estado_desde_at'),
+            static fn (Builder $q): Builder => $q->esperandoPersona()->whereColumn('detectado_at', '>=', 'tramites.estado_desde_at'),
         );
     }
 
-    /** El reenvío que espera que una persona lo confirme. El de antes de un rechazo ya no cuenta. */
+    /** El reenvío que espera a una persona: propuesto, o que no pudo salir. El de antes de un rechazo ya no cuenta. */
     public function reenvioPropuesto(): ?ReenvioTramite
+    {
+        $reenvio = $this->reenvioSinSalir();
+
+        return $reenvio?->envio_estado === EnvioReiterativo::Pendiente ? null : $reenvio;
+    }
+
+    /** El de este envío que todavía no salió: propuesto, saliendo o fallido. */
+    public function reenvioSinSalir(): ?ReenvioTramite
     {
         return $this->reenviosDeLaPlanilla()->whereNull('enviado_at')->where('detectado_at', '>=', $this->estado_desde_at)->latest('id')->first();
     }

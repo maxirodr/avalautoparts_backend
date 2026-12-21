@@ -59,6 +59,8 @@ final readonly class FichaDelTramiteQuery
             'dias_para_vencer' => $tramite->diasParaVencer(),
             'reenvio_propuesto' => $tramite->estado === TramiteEstado::Enviado && $tramite->reenvioPropuesto() !== null,
             'reenvios' => $tramite->reenvios,
+            'correo_registro' => $tramite->correo_registro,
+            'ultimo_reenvio' => $this->ultimoReenvio($tramite),
             'ingeniero' => $this->ingeniero($tramite),
             'lista' => [
                 'congelada_at' => $tramite->lista_congelada_at?->toIso8601String(),
@@ -82,6 +84,22 @@ final readonly class FichaDelTramiteQuery
                 'cuando' => $paso->created_at->toIso8601String(),
                 'quien' => $personas[$paso->created_by] ?? null,
             ])->all()),
+        ];
+    }
+
+    /** @return array<string, mixed>|null a quién se le mandó, quién lo confirmó y si salió (§6.3) */
+    private function ultimoReenvio(Tramite $tramite): ?array
+    {
+        $reenvio = $tramite->reenviosDeLaPlanilla()->whereNotNull('confirmado_at')->latest('confirmado_at')->latest('id')->first();
+
+        return $reenvio === null ? null : [
+            'medio' => $reenvio->medio?->value,
+            'correo_registro' => $reenvio->correo_registro,
+            'confirmado_por' => User::query()->whereKey($reenvio->confirmado_por)->value('name'),
+            'confirmado_at' => $reenvio->confirmado_at?->toIso8601String(),
+            'enviado_at' => $reenvio->enviado_at?->toIso8601String(),
+            'envio_estado' => $reenvio->envio_estado?->value,
+            'envio_error' => $reenvio->envio_error,
         ];
     }
 

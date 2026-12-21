@@ -21,6 +21,7 @@ use App\Modules\Tramites\Domain\Planillas\Parsers\ParserPlanilla04d;
 use App\Modules\Tramites\Domain\Planillas\Parsers\ParserPlanillaIpv;
 use App\Modules\Tramites\Domain\Planillas\Pdf\LectorPdf;
 use App\Modules\Tramites\Domain\Planillas\SelectorParserPlanilla;
+use App\Modules\Tramites\Domain\Ports\CorreoAlRegistro;
 use App\Modules\Tramites\Events\StockDeObleasBajo;
 use App\Modules\Tramites\Events\TramiteFinalizado;
 use App\Modules\Tramites\Events\TramitePorVencer;
@@ -43,6 +44,7 @@ use App\Modules\Tramites\Infrastructure\Listeners\AvisarDelTramite;
 use App\Modules\Tramites\Infrastructure\Listeners\AvisarStockDeObleas;
 use App\Modules\Tramites\Infrastructure\Listeners\ResponderPedidosUrgentes;
 use App\Modules\Tramites\Infrastructure\Listeners\SeguirAlVehiculo;
+use App\Modules\Tramites\Infrastructure\Mail\CorreoAlRegistroPorCola;
 use App\Modules\Tramites\Infrastructure\Pdf\PopplerLectorPdf;
 use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Calendario\CalendarioHabil;
@@ -63,6 +65,7 @@ final class TramitesServiceProvider extends ModuleServiceProvider
         $this->app->bind(TramiteDeCaso::class, TramiteDeCasoPorEloquent::class);
         $this->app->bind(ObleasDePiezas::class, ObleasDePiezasPorEloquent::class);
 
+        $this->app->bind(CorreoAlRegistro::class, CorreoAlRegistroPorCola::class);
         $this->app->bind(LectorDeListado::class, OpenSpoutLectorDeListado::class);
         $this->app->bind(LectorPdf::class, static fn (): PopplerLectorPdf => new PopplerLectorPdf(
             directorioBinarios: (string) config('tramites.planilla_ente.poppler_bin_dir'),

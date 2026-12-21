@@ -1165,7 +1165,7 @@ Se deja por escrito al firmar. Si se atrasa, **se corre esa entrega, no se da po
 | Diez vehículos suyos y el PDF de una planilla ya tramitada | La prueba de aceptación de la E1 | **E1** | Semana 2 |
 | **Cómo, quién y cuánto** de la carga diaria del listado de ventas, y una muestra del listado | E1-IMP-07 (valor inicial: listado "Piezas Vendidas" tal como lo exportan) | **E1** (uso diario) | Al firmar |
 | Día del cambio de cada bloque: desde qué número sigue el RP; cuánto histórico se trae | E1-IMP-03, E1-IMP-08 | E1 | Semana 2 |
-| Formato del listado diario de bajas concluidas (§8) y la casilla del registro para el reiterativo | E1-TRA-08, E1-TRA-09 | E1 | Semana 2 (no bloquea: hay carga caso por caso) |
+| Formato del listado diario de bajas concluidas (§8) | E1-TRA-08 | E1 | Semana 2 (no bloquea: hay carga caso por caso) |
 | Configuración inicial de permisos, acompañando la reorganización de puestos | E1-IDE-03 | E1 | Semana 2 (no bloquea: arranca con la propuesta del pack) |
 | **Gestión ante ARCA**: certificado (producción, y el de homologación para probar), clave fiscal con el servicio de factura electrónica delegado, **alta de los puntos de venta** para web services | E3-FAC-01, E3-FAC-06, E3-FAC-15, prueba de homologación | **E3** | **Semana 5** (deja tres semanas para homologar antes de la prueba de la semana 9) |
 | Formatos de los extractos bancarios y cuentas a conciliar (§8) | E3-FAC-13 | E3 | Semana 6 |

@@ -6,7 +6,6 @@ namespace App\Modules\Avisos\Http\Controllers;
 
 use App\Modules\Avisos\Application\Actions\GuardarAvisosDeCompaniaAction;
 use App\Modules\Avisos\Application\Queries\EnviosDeCompaniaQuery;
-use App\Modules\Avisos\Domain\Enums\Canal;
 use App\Modules\Avisos\Domain\Models\ConfiguracionTramitador;
 use App\Modules\Avisos\Domain\Models\PlantillaAviso;
 use App\Modules\Avisos\Http\Requests\GuardarAvisosDeCompaniaRequest;
@@ -35,7 +34,7 @@ final readonly class AvisosDeCompaniaController
             'avisos' => $configurados->get($t->id, []),
         ], $directorio->tramitadoresDe($compania));
 
-        $disponibles = PlantillaAviso::query()->where('canal', Canal::Email)->orderBy('nombre')
+        $disponibles = PlantillaAviso::query()->paraTramitadores()->orderBy('nombre')
             ->get(['tipo_aviso', 'nombre', 'activo'])
             ->map(fn (PlantillaAviso $p): array => ['tipo_aviso' => $p->tipo_aviso, 'nombre' => $p->nombre, 'activo' => $p->activo]);
 

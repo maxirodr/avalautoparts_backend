@@ -37,6 +37,7 @@ La plantilla completa es `.env.example` (valores de producción, sin secretos). 
 | `RESEND_API_KEY` | Clave de Resend | Secreto. |
 | `MAIL_FROM_ADDRESS` | Remitente | `noreply@<dominio verificado en Resend>`. |
 | `MAIL_REPLY_TO_ADDRESS` | Casilla real donde Aval quiere recibir las respuestas | La define Aval. |
+| `MAIL_CASILLAS_DE_PRUEBA` | Solo staging: casillas a las que se puede escribir de verdad, separadas por coma | Con `APP_ENV` distinto de `production`, cualquier otra casilla se rechaza y el envío queda como fallido. |
 | `SUPERVISOR_CONFIG_PATH` | Dónde Supervisord incluye los `.conf` | Normalmente `/etc/supervisor/conf.d`. |
 | `SUPERVISOR_USER` | Usuario que corre los workers | El dueño del código en el servidor. |
 | `SUPERVISOR_PHP_BINARY` | PHP 8.3 del servidor | p. ej. `/usr/bin/php8.3`. |

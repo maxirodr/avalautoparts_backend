@@ -55,6 +55,7 @@ final readonly class BandejaDeTramitesQuery
 
         return $consulta->orderByDesc('urgente')
             ->when($cola === ColaDeTramites::PorVencer, static fn (Builder $q): Builder => $q->orderBy('vence_tramite_at'))
+            ->when($cola === ColaDeTramites::Finalizadas, static fn (Builder $q): Builder => $q->orderByDesc('finalizado_at'))
             ->orderBy('estado_desde_at')->orderBy('id')->paginate($porPagina);
     }
 
@@ -90,6 +91,10 @@ final readonly class BandejaDeTramitesQuery
      */
     private function cola(Builder $consulta, ColaDeTramites $cola): Builder
     {
+        if ($cola === ColaDeTramites::Finalizadas) {
+            return $consulta->where('estado', TramiteEstado::Finalizado)->whereNull('caso_anulado_at');
+        }
+
         $consulta->sinFinalizar();
         if ($cola === ColaDeTramites::EsperandoAprobacion) {
             return $consulta->where('estado', TramiteEstado::Enviado);

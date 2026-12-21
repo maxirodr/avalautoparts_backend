@@ -705,7 +705,7 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 | `created_by`, `created_at` | | | |
 
 #### `plantillas_aviso` — los textos "ya armados" (§6.1)
-`[E]`, `tipo_aviso` VARCHAR(48), `canal` VARCHAR(8), `nombre` VARCHAR(160) (el movimiento como lo ve el cliente), `asunto` VARCHAR(160), `cuerpo` TEXT (con variables `{rp}`, `{dominio}`…), `activo`. UK `(tipo_aviso, canal)`. Los textos al tramitador **no se piden a mano**: arrancan con la grilla de mensajes predeterminados del "tracking" del Cero4D (un texto por tipo de movimiento, p. ej. "vehículo retirado"), migrada con el resto (§10). Los edita el administrador desde el sistema, con permiso, igual que las palabras de los estados (DN-05).
+`[E]`, `tipo_aviso` VARCHAR(48), `canal` VARCHAR(8), `destinatario` VARCHAR(12) (`tramitador`, `ente`), `nombre` VARCHAR(160) (el movimiento como lo ve el cliente), `asunto` VARCHAR(160), `cuerpo` TEXT (con variables `{rp}`, `{dominio}`…), `activo`. UK `(tipo_aviso, canal)`. Los textos al tramitador **no se piden a mano**: arrancan con la grilla de mensajes predeterminados del "tracking" del Cero4D (un texto por tipo de movimiento, p. ej. "vehículo retirado"), migrada con el resto (§10). Los edita el administrador desde el sistema, con permiso, igual que las palabras de los estados (DN-05).
 
 ### 4.4 Casos (dueño: Casos) — §6.1
 
@@ -940,6 +940,7 @@ UK `(compania_id, tipo_comprobante, numero)`.
 | `lista_congelada_at` / `lista_congelada_por` | DATETIME / BIGINT | SÍ | Declaración jurada: quién y cuándo (§6.3) |
 | `enviado_at` | DATETIME | SÍ | Primer envío |
 | `reenvios` | TINYINT UNSIGNED | NO | Cantidad de reiterativos |
+| `correo_registro` | VARCHAR(190) | SÍ | Casilla del registro a la que va el reiterativo (04D). **Importación (§10): sale de `MailRegistro` del sistema actual**, que lo tiene por caso |
 | `finalizado_at` / `finalizado_por` | DATETIME / BIGINT | SÍ | Administración registra la aprobación (azul) |
 | `fecha_fin_tramite` | DATE | SÍ | La que publica el ente; arranca los 365 días |
 | `vence_tramite_at` | DATETIME | SÍ | **Instantánea** = `fecha_fin_tramite + plazo` vigente al cargarla (arquitectura §7) |
@@ -975,7 +976,7 @@ UK `(tramite_id, pieza_catalogo_id)`. **CHECK** `exige_numero_grabado = 0 OR rec
 `id`, `planilla_ente_id` FK, `numero_fila` SMALLINT, `codigo_pieza` VARCHAR(6), `descripcion` VARCHAR(160), `numero_etiqueta_original` VARCHAR(40), `numero_etiqueta` VARCHAR(16), `pieza_catalogo_id` FK NULL, `tramite_pieza_id` FK NULL, `resultado` VARCHAR(20) (`ok`, `no_declarada`, `codigo_desconocido`, `oblea_duplicada`, `numero_invalido`), `detalle` VARCHAR(255), `created_at`. UK `(planilla_ente_id, numero_fila)`.
 
 #### `reenvios_tramite` — el reiterativo, con confirmación (§6.3)
-`[E]`, `tramite_id` FK, `numero` TINYINT, `motivo` VARCHAR(12) (`sin_avanzar`, `rechazo`, `manual`), `detectado_at`, `confirmado_por` FK NULL, `confirmado_at`, `enviado_at`, `documento_caso_id` FK NULL (planilla reemplazada). UK `(tramite_id, numero)`. La "pantalla propia" de reenviados es un listado sobre esta tabla.
+`[E]`, `tramite_id` FK, `numero` TINYINT, `motivo` VARCHAR(12) (`sin_avanzar`, `manual`), `detectado_at`, `confirmado_por` FK NULL, `confirmado_at`, `medio` VARCHAR(10) (`correo`, `por_fuera`; NULL = propuesto), `correo_registro` VARCHAR(190) NULL (copia de la casilla usada), `envio_estado` VARCHAR(10) NULL (`pendiente`, `enviado`, `fallido`), `envio_error` VARCHAR(255) NULL, `enviado_at` (cuando salió de verdad), `documento_caso_id` FK NULL (planilla reemplazada). UK `(tramite_id, numero)`. La "pantalla propia" de reenviados es un listado sobre esta tabla. **CHECK**: por correo exige quién confirmó, casilla, planilla y resultado.
 
 #### `constancias_ingeniero` (§6.3)
 > **No se creó** (E1): la emisión del anexo son dos columnas de `tramites` (`anexo_ingeniero_emitido_at/por`) y los firmados son `documentos_caso`.

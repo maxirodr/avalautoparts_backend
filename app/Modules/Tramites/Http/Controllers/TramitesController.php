@@ -12,9 +12,11 @@ use App\Modules\Tramites\Application\Actions\FinishTramiteAction;
 use App\Modules\Tramites\Application\Actions\FreezeListaPiezasAction;
 use App\Modules\Tramites\Application\Actions\RedoTramiteAction;
 use App\Modules\Tramites\Application\Actions\RegisterDocumentacionEnBahiaAction;
+use App\Modules\Tramites\Application\Actions\RegisterReenvioPorFueraAction;
 use App\Modules\Tramites\Application\Actions\RejectTramiteAction;
 use App\Modules\Tramites\Application\Actions\ResendPlanillaAction;
 use App\Modules\Tramites\Application\Actions\SendTramiteAction;
+use App\Modules\Tramites\Application\Actions\SetCorreoDelRegistroAction;
 use App\Modules\Tramites\Application\Actions\SetFechaFinTramiteAction;
 use App\Modules\Tramites\Application\Actions\UpdateListaPiezasAction;
 use App\Modules\Tramites\Application\Queries\FichaDelTramiteQuery;
@@ -23,6 +25,7 @@ use App\Modules\Tramites\Contracts\PiezaCatalogoData;
 use App\Modules\Tramites\Contracts\TipoVehiculo;
 use App\Modules\Tramites\Domain\Models\Tramite;
 use App\Modules\Tramites\Http\Requests\CircuitoRequest;
+use App\Modules\Tramites\Http\Requests\CorreoDelRegistroRequest;
 use App\Modules\Tramites\Http\Requests\FechaFinRequest;
 use App\Modules\Tramites\Http\Requests\FinalizarTramiteRequest;
 use App\Modules\Tramites\Http\Requests\ListaPiezasRequest;
@@ -120,7 +123,17 @@ final readonly class TramitesController
 
     public function reenviar(Request $request, string $tramite, ResendPlanillaAction $reenviar): JsonResponse
     {
-        return $this->responder($reenviar->execute($tramite, $request->boolean('confirmar'), Actor::desde($request)), 'Quedó registrado el reenvío.');
+        return $this->responder($reenviar->execute($tramite, $request->boolean('confirmar'), Actor::desde($request)), 'Reiterativo confirmado: sale por correo al registro.');
+    }
+
+    public function reenviadoPorFuera(Request $request, string $tramite, RegisterReenvioPorFueraAction $anotar): JsonResponse
+    {
+        return $this->responder($anotar->execute($tramite, Actor::desde($request)), 'Quedó anotado el reenvío.');
+    }
+
+    public function correoDelRegistro(CorreoDelRegistroRequest $request, string $tramite, SetCorreoDelRegistroAction $guardar): JsonResponse
+    {
+        return $this->responder($guardar->execute($tramite, $request->correo(), Actor::desde($request)), 'Correo del registro guardado.');
     }
 
     public function fechaFin(FechaFinRequest $request, string $tramite, SetFechaFinTramiteAction $cargar): JsonResponse

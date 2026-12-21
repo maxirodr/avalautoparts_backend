@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Avisos\Application\Actions;
 
-use App\Modules\Avisos\Domain\Enums\Canal;
 use App\Modules\Avisos\Domain\Models\ConfiguracionTramitador;
 use App\Modules\Avisos\Domain\Models\PlantillaAviso;
 use App\Modules\Casos\Contracts\DirectorioTramitadores;
@@ -31,7 +30,7 @@ final readonly class GuardarAvisosDeCompaniaAction
         }
 
         $tipos = array_values(array_unique(array_merge([], ...array_values($avisosPorTramitador))));
-        $conTexto = PlantillaAviso::query()->where('canal', Canal::Email)->whereIn('tipo_aviso', $tipos)->pluck('tipo_aviso')->all();
+        $conTexto = PlantillaAviso::query()->paraTramitadores()->whereIn('tipo_aviso', $tipos)->pluck('tipo_aviso')->all();
         if (array_diff($tipos, $conTexto) !== []) {
             throw new ReglaDeNegocioException('aviso_sin_texto', 'Alguno de los avisos elegidos no tiene un texto cargado.');
         }
