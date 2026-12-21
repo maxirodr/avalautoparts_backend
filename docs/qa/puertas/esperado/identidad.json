@@ -110,7 +110,7 @@
         "otra-sucursal": "si",
         "fuera-de-horario": "no"
       },
-      "nota": "solo-lectura: seguridad.md §2 y plan-de-pruebas.md §2.2 dicen que recibe 403 en toda escritura; el SDR dice que esta pantalla la usan todos (C.0). Manda el SDR: es lo propio de la persona, no un dato del negocio."
+      "nota": "solo-lectura: puede, porque es lo propio de la persona y no un dato del negocio. El SDR dice que esta pantalla la usan todos (C.0); seguridad.md §2 y plan-de-pruebas.md §2.2 ya lo dicen igual."
     },
     {
       "id": "me",
@@ -239,7 +239,7 @@
         "otra-sucursal": "si",
         "fuera-de-horario": "no"
       },
-      "nota": "solo-lectura: seguridad.md §2 y plan-de-pruebas.md §2.2 dicen que recibe 403 en toda escritura; el SDR dice que esta pantalla la usan todos (C.0). Manda el SDR: es lo propio de la persona, no un dato del negocio."
+      "nota": "solo-lectura: puede, porque es lo propio de la persona y no un dato del negocio. El SDR dice que esta pantalla la usan todos (C.0); seguridad.md §2 y plan-de-pruebas.md §2.2 ya lo dicen igual."
     },
     {
       "id": "cerrar-otras-sesiones",
@@ -261,14 +261,14 @@
         "otra-sucursal": "si",
         "fuera-de-horario": "no"
       },
-      "nota": "solo-lectura: seguridad.md §2 y plan-de-pruebas.md §2.2 dicen que recibe 403 en toda escritura; el SDR dice que esta pantalla la usan todos (C.0). Manda el SDR: es lo propio de la persona, no un dato del negocio."
+      "nota": "solo-lectura: puede, porque es lo propio de la persona y no un dato del negocio. El SDR dice que esta pantalla la usan todos (C.0); seguridad.md §2 y plan-de-pruebas.md §2.2 ya lo dicen igual."
     },
     {
       "id": "sucursales-ver",
       "accion": "Ver las sucursales entre las que puede elegir",
       "rutas": ["identidad.sucursales"],
       "pantalla": true,
-      "fuente": "sdr-final.md:621 (C.0, todos)",
+      "fuente": "sdr-final.md:621 (C.0, todos) · plan-de-pruebas.md:64 (lista de rutas públicas) · ADR-004-permisos-matriz-editable.md:102",
       "puede": {
         "administracion": "si",
         "predio": "si",
@@ -281,9 +281,9 @@
         "solo-lectura": "si",
         "multirol": "si",
         "otra-sucursal": "si",
-        "fuera-de-horario": "sin definir"
+        "fuera-de-horario": "no"
       },
-      "nota": "fuera-de-horario: la pantalla de entrar muestra la lista, pero ningún documento dice si se ve antes de identificarse. Buscado en SDR C.0, H-SIS-13, dudas.md DH-21, seguridad.md §1 y ADR-004 §7."
+      "nota": "fuera-de-horario: esta ruta no está entre las públicas (plan-de-pruebas.md:64), así que pide sesión, y fuera de su franja no tiene ninguna (ADR-004:102). El campo Sucursal de la pantalla de entrar se ve igual: el rechazo se mira en la API."
     },
     {
       "id": "sucursal-cambiar",
@@ -305,7 +305,7 @@
         "otra-sucursal": "si",
         "fuera-de-horario": "no"
       },
-      "nota": "solo-lectura: seguridad.md §2 y plan-de-pruebas.md §2.2 dicen que recibe 403 en toda escritura; el SDR dice que esta pantalla la usan todos (C.0). Manda el SDR: es lo propio de la persona, no un dato del negocio. Con una sola sucursal asignada se vuelve a elegir esa misma."
+      "nota": "solo-lectura: puede, porque es lo propio de la persona y no un dato del negocio. El SDR dice que esta pantalla la usan todos (C.0); seguridad.md §2 y plan-de-pruebas.md §2.2 ya lo dicen igual. Con una sola sucursal asignada se vuelve a elegir esa misma."
     },
     {
       "id": "sucursal-no-asignada",
@@ -1504,7 +1504,7 @@
         "fuera-de-horario": "no",
         "administrador-de-area": "sin definir"
       },
-      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. Ningún documento dice si el horario entra en lo que se delega. Buscado en SDR §5.2, H-SIS-05/06/12, backlog E1-IDE-04/06, ADR-004 §5 y §7, dudas.md."
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. Los documentos apuntan para los dos lados: puede editar los roles de su área (ADR-004 §5) y la franja es un dato del rol (ADR-004:42, modelo-datos.md:591), pero la franja tiene un permiso propio que solo tiene el Administrador del sistema (identidad.franjas). Buscado además en SDR §5.2, H-SIS-05/06/12, backlog E1-IDE-04/06, arquitectura.md, dudas.md."
     },
     {
       "id": "area-actividad",
@@ -1512,7 +1512,7 @@
       "rutas": ["identidad.actividad.index"],
       "pantalla": true,
       "persona": "administrador de área",
-      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · sdr-final.md:859 · H-SIS-07",
+      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · sdr-final.md:859 · seguridad.md §11",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -1526,9 +1526,9 @@
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no",
-        "administrador-de-area": "sin definir"
+        "administrador-de-area": "no"
       },
-      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. Ningún documento dice si ve el registro, ni si vería solo lo de su área. Buscado en SDR §5.2 y C.11, H-SIS-07/12, backlog E1-IDE-04/05, ADR-004 §5 y §10, seguridad.md §11."
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. La persona tampoco tiene el rol Supervisión y dirección. El SDR (:859) da el registro al Administrador y a Supervisión; ADR-004 §5 enumera lo que se delega y no lo incluye. Nadie se lo da en ningún documento, y lo que no se da no se puede (seguridad.md §2, sdr-final.md:137)."
     },
     {
       "id": "actividad-ver",
@@ -1774,7 +1774,7 @@
       "accion": "Rechazar un pedido que hizo uno mismo",
       "rutas": ["identidad.autorizaciones.rechazar"],
       "pantalla": false,
-      "fuente": "sdr-final.md:127, :168 y :256 · backlog.md E1-IDE-08 · H-SUP-12 · matriz-roles-modulos.md § Catálogo de permisos, casos.autorizar_anulacion · seguridad.md §2",
+      "fuente": "modelo-datos.md:659 · seguridad.md §2",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -1782,14 +1782,14 @@
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
-        "supervision": "sin definir",
+        "supervision": "no",
         "sistema": "no",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: los documentos prohíben aprobarse a sí mismo y no dicen nada de rechazarse. Buscado en SDR §6.4 y §6.5, backlog E1-IDE-08, H-SUP-07, H-SUP-12 y H-SUP-13, seguridad.md §2, dudas.md."
+      "nota": "Caso principal: supervision con un pedido a su nombre. modelo-datos.md:659 exige que quien resuelve no sea quien pidió, y rechazar también es resolver."
     },
     {
       "id": "autorizaciones-tipos-ver",
@@ -1811,7 +1811,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: el SDR dice que se configura «cuidando que al supervisor no le lleguen más avisos de los que puede atender», no quién lo configura, y el backlog marca a Supervisión en E1-IDE-08. Buscado en SDR §5.2, §6.4, §6.5 y C.11, backlog E1-IDE-08/09, catálogo de la matriz (no tiene un permiso para esto), dudas.md."
+      "nota": "supervision: el SDR dice que se configura «cuidando que al supervisor no le lleguen más avisos de los que puede atender», no quién lo configura, y el backlog marca a Supervisión en E1-IDE-08. Buscado en SDR §5.2, §6.4, §6.5 y C.11, backlog E1-IDE-08/09, catálogo de la matriz (no tiene un permiso para esto), dudas.md, ADR-004, arquitectura.md y modelo-datos.md:662."
     },
     {
       "id": "autorizaciones-tipos-cambiar",
@@ -1833,7 +1833,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: el SDR dice que se configura «cuidando que al supervisor no le lleguen más avisos de los que puede atender», no quién lo configura, y el backlog marca a Supervisión en E1-IDE-08. Buscado en SDR §5.2, §6.4, §6.5 y C.11, backlog E1-IDE-08/09, catálogo de la matriz (no tiene un permiso para esto), dudas.md."
+      "nota": "supervision: el SDR dice que se configura «cuidando que al supervisor no le lleguen más avisos de los que puede atender», no quién lo configura, y el backlog marca a Supervisión en E1-IDE-08. Buscado en SDR §5.2, §6.4, §6.5 y C.11, backlog E1-IDE-08/09, catálogo de la matriz (no tiene un permiso para esto), dudas.md, ADR-004, arquitectura.md y modelo-datos.md:662."
     },
     {
       "id": "parametros-ver",
@@ -1855,7 +1855,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "El catálogo de la matriz no tiene un permiso propio para esto; el rol sale del backlog."
+      "nota": "El catálogo de la matriz no lista un permiso para esto (arquitectura.md §7 nombra parametros.editar para los valores); el rol sale del backlog."
     },
     {
       "id": "parametros-cambiar",
@@ -1877,29 +1877,29 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "El catálogo de la matriz no tiene un permiso propio para esto; el rol sale del backlog."
+      "nota": "El catálogo de la matriz no lista un permiso para esto (arquitectura.md §7 nombra parametros.editar para los valores); el rol sale del backlog."
     },
     {
       "id": "etiquetas-ver",
       "accion": "Ver la lista de palabras de los estados",
       "rutas": ["etiquetas-estado.index"],
       "pantalla": true,
-      "fuente": "backlog.md E1-IDE-09 (2) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "backlog.md E1-IDE-09 (2), rol Administrador del sistema · modelo-datos.md:1482 · seguridad.md §2 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
       "puede": {
-        "administracion": "sin definir",
-        "predio": "sin definir",
-        "buscador": "sin definir",
-        "vendedor": "sin definir",
-        "deposito": "sin definir",
-        "facturacion": "sin definir",
-        "supervision": "sin definir",
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
         "sistema": "si",
         "solo-lectura": "si",
-        "multirol": "sin definir",
-        "otra-sucursal": "sin definir",
+        "multirol": "no",
+        "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Todos ven los estados con esas palabras en sus pantallas, pero ningún documento dice si la lista en sí la puede leer cualquiera o solo quien la edita. Buscado en SDR §6.1, §6.3, §8 y C.11, backlog E1-IDE-09, catálogo de la matriz, dudas.md DN-05."
+      "nota": "La lista es de la pantalla donde se editan las palabras. Los demás no la necesitan: cada dato ya les llega con su palabra (modelo-datos.md:1482). Nadie se lo da en ningún documento, y lo que no se da no se puede (seguridad.md §2, sdr-final.md:137)."
     },
     {
       "id": "etiquetas-cambiar",
@@ -1921,7 +1921,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "El catálogo de la matriz no tiene un permiso propio para esto; el rol sale del backlog."
+      "nota": "El catálogo de la matriz no lista un permiso para esto (arquitectura.md §7 nombra parametros.editar para los valores); el rol sale del backlog."
     },
     {
       "id": "borradores-listar",
@@ -1950,7 +1950,7 @@
       "accion": "Retomar una carga propia que quedó a medias",
       "rutas": ["borradores.show"],
       "pantalla": true,
-      "fuente": "sdr-final.md:101 y :637 (C.0, todos)",
+      "fuente": "sdr-final.md:101 y :637 (C.0, todos) · ADR-006-offline-y-borradores.md:68",
       "puede": {
         "administracion": "si",
         "predio": "si",
@@ -1960,56 +1960,56 @@
         "facturacion": "si",
         "supervision": "si",
         "sistema": "si",
-        "solo-lectura": "sin definir",
+        "solo-lectura": "si",
         "multirol": "si",
         "otra-sucursal": "si",
         "fuera-de-horario": "no"
       },
-      "nota": "solo-lectura: no carga nada, así que no puede tener un borrador propio, y ningún documento dice qué se le responde. Buscado en SDR §4, §5.1 y C.0, H-SUP-25, plan-de-pruebas.md §2.2."
+      "nota": "Retomar es leer lo propio, y C.0 dice que es de todos: vale también para solo-lectura. A quien hoy no tiene ninguna carga larga se le siembra un borrador a su nombre (por ejemplo, porque antes tuvo otro rol)."
     },
     {
-      "id": "borrador-guardar",
-      "accion": "Guardar a medias una carga que su rol puede hacer",
+      "id": "borrador-guardar-recepcion",
+      "accion": "Guardar a medias la recepción de un vehículo",
       "rutas": ["borradores.update"],
       "pantalla": true,
-      "fuente": "sdr-final.md:101 y :637 (C.0, todos) · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:101 y :637 (C.0, todos) · ADR-006-offline-y-borradores.md:68 · modelo-datos.md:535 y :540 · matriz-roles-modulos.md § Catálogo de permisos, predio.recibir · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
       "puede": {
-        "administracion": "si",
+        "administracion": "no",
         "predio": "si",
-        "buscador": "si",
-        "vendedor": "si",
-        "deposito": "si",
-        "facturacion": "si",
-        "supervision": "si",
-        "sistema": "si",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
         "solo-lectura": "no",
         "multirol": "si",
-        "otra-sucursal": "si",
+        "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Los documentos nombran el alta del caso (Administración), la recepción (Predio) y la venta y la consulta (Vendedor, Entrega 3). Si para un rol todavía no hay una carga larga, la celda queda sin probar."
+      "nota": "El borrador es de quien puede hacer la carga. Por esta vía hay dos, la recepción y el alta del caso (modelo-datos.md:540); la venta y la consulta se guardan aparte. Nadie se lo da en ningún documento, y lo que no se da no se puede (seguridad.md §2, sdr-final.md:137)."
     },
     {
-      "id": "borrador-guardar-de-otro-rol",
-      "accion": "Guardar un borrador del alta de un caso",
+      "id": "borrador-guardar-alta",
+      "accion": "Guardar a medias el alta de un caso",
       "rutas": ["borradores.update"],
-      "pantalla": false,
-      "fuente": "sdr-final.md:101 y :637 (C.0, todos) · H-ADM-02 · matriz-roles-modulos.md § Catálogo de permisos, casos.crear · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "pantalla": true,
+      "fuente": "sdr-final.md:101 y :637 (C.0, todos) · ADR-006-offline-y-borradores.md:68 · modelo-datos.md:535 y :540 · matriz-roles-modulos.md § Catálogo de permisos, casos.crear · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
       "puede": {
         "administracion": "si",
-        "predio": "sin definir",
-        "buscador": "sin definir",
-        "vendedor": "sin definir",
-        "deposito": "sin definir",
-        "facturacion": "sin definir",
-        "supervision": "sin definir",
-        "sistema": "sin definir",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
         "solo-lectura": "no",
-        "multirol": "sin definir",
-        "otra-sucursal": "sin definir",
+        "multirol": "no",
+        "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Quien no puede dar de alta un caso no ve esa pantalla, pero ningún documento dice si el sistema le acepta igual el borrador. Buscado en SDR §4, §5.2 y C.0, backlog E1-IDE-09, dudas.md DM-04 y DN-17, seguridad.md §2 y §3."
+      "nota": "El borrador es de quien puede dar de alta un caso. Que sea un apunte y no asigne nada (ADR-006:69) no se lo da a los demás. Nadie se lo da en ningún documento, y lo que no se da no se puede (seguridad.md §2, sdr-final.md:137)."
     },
     {
       "id": "borrador-descartar",
@@ -2031,7 +2031,7 @@
         "otra-sucursal": "sin definir",
         "fuera-de-horario": "no"
       },
-      "nota": "Los documentos dicen que el borrador se guarda solo y vuelve a aparecer; ninguno dice que la persona lo pueda descartar. Buscado en SDR §4, §6.6 y C.0, decisiones D-238, D-239 y D-262, backlog E1-IDE-01/09, dudas.md DM-04 y DN-17."
+      "nota": "Los documentos dicen que el borrador se guarda solo y vuelve a aparecer; ninguno dice que la persona lo pueda descartar. ADR-006 dice que se borra solo al confirmar la carga (:68) y que se ofrece retomarlo; el «descartar» que nombra (:51 y :58) es de los envíos sin señal, no de los borradores. Es una sola decisión para todos los dueños de un borrador. Buscado además en SDR §4, §6.6 y C.0, modelo-datos.md:540, decisiones D-238, D-239 y D-262, backlog E1-IDE-01/09, dudas.md DM-04 y DN-17."
     },
     {
       "id": "borrador-ajeno-ver",

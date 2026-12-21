@@ -65,7 +65,7 @@
         "otra-sucursal": "si",
         "fuera-de-horario": "no"
       },
-      "nota": "solo-lectura: seguridad.md §2 y plan-de-pruebas.md §2.2 dicen que recibe 403 en toda escritura; el SDR dice que esta pantalla la usan todos (C.0). Manda el SDR: es lo propio de la persona, no un dato del negocio."
+      "nota": "solo-lectura: puede, porque es lo propio de la persona y no un dato del negocio. El SDR dice que esta pantalla la usan todos (C.0); seguridad.md §2 y plan-de-pruebas.md §2.2 ya lo dicen igual."
     },
     {
       "id": "aviso-leer-ajeno",
@@ -109,7 +109,7 @@
         "otra-sucursal": "si",
         "fuera-de-horario": "no"
       },
-      "nota": "solo-lectura: seguridad.md §2 y plan-de-pruebas.md §2.2 dicen que recibe 403 en toda escritura; el SDR dice que esta pantalla la usan todos (C.0). Manda el SDR: es lo propio de la persona, no un dato del negocio. No toca los avisos de los demás."
+      "nota": "solo-lectura: puede, porque es lo propio de la persona y no un dato del negocio. El SDR dice que esta pantalla la usan todos (C.0); seguridad.md §2 y plan-de-pruebas.md §2.2 ya lo dicen igual. No toca los avisos de los demás."
     },
     {
       "id": "mi-correo-ver",
@@ -152,7 +152,7 @@
         "otra-sucursal": "si",
         "fuera-de-horario": "no"
       },
-      "nota": "solo-lectura: seguridad.md §2 y plan-de-pruebas.md §2.2 dicen que recibe 403 en toda escritura; el SDR dice que esta pantalla la usan todos (C.0). Manda el SDR: es lo propio de la persona, no un dato del negocio."
+      "nota": "solo-lectura: puede, porque es lo propio de la persona y no un dato del negocio. El SDR dice que esta pantalla la usan todos (C.0); seguridad.md §2 y plan-de-pruebas.md §2.2 ya lo dicen igual."
     },
     {
       "id": "preferencias-ver",
@@ -262,7 +262,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "sistema: H-ADM-25 le da esta configuración a Administración con casos.pagos, que el Administrador del sistema no tiene, y H-SIS-09 (avisos.configurar) habla solo del correo. Ningún documento dice si también puede. Buscado en SDR §4, §5.2, §6.9 y §8, H-ADM-25, H-SIS-09, backlog E1-AVI-02/03, dudas.md DN-24. Si el sistema no tiene un tipo de aviso para el reclamo de facturas, la fila queda sin probar y se informa."
+      "nota": "sistema: H-ADM-25 le da esta configuración a Administración con casos.pagos, que el Administrador del sistema no tiene, y H-SIS-09 (avisos.configurar) habla solo del correo. Ningún documento dice si también puede. El catálogo le da al Administrador del sistema «avisos.configurar», y H-SIS-06 le deja elegir a quién se avisa otro tipo de aviso: no alcanza para darlo ni para negarlo. Buscado en arquitectura.md:172, modelo-datos.md:694 y :697, SDR §4, §5.2, §6.9 y §8, H-ADM-25, H-SIS-09, backlog E1-AVI-02/03, dudas.md DN-24. Si el sistema no tiene un tipo de aviso para el reclamo de facturas, la fila queda sin probar y se informa."
     },
     {
       "id": "suscripcion-facturas-cambiar",
@@ -284,7 +284,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "sistema: H-ADM-25 le da esta configuración a Administración con casos.pagos, que el Administrador del sistema no tiene, y H-SIS-09 (avisos.configurar) habla solo del correo. Ningún documento dice si también puede. Buscado en SDR §4, §5.2, §6.9 y §8, H-ADM-25, H-SIS-09, backlog E1-AVI-02/03, dudas.md DN-24. Si el sistema no tiene un tipo de aviso para el reclamo de facturas, la fila queda sin probar y se informa."
+      "nota": "sistema: H-ADM-25 le da esta configuración a Administración con casos.pagos, que el Administrador del sistema no tiene, y H-SIS-09 (avisos.configurar) habla solo del correo. Ningún documento dice si también puede. El catálogo le da al Administrador del sistema «avisos.configurar», y H-SIS-06 le deja elegir a quién se avisa otro tipo de aviso: no alcanza para darlo ni para negarlo. Buscado en arquitectura.md:172, modelo-datos.md:694 y :697, SDR §4, §5.2, §6.9 y §8, H-ADM-25, H-SIS-09, backlog E1-AVI-02/03, dudas.md DN-24. Si el sistema no tiene un tipo de aviso para el reclamo de facturas, la fila queda sin probar y se informa."
     },
     {
       "id": "plantillas-ver",
@@ -306,7 +306,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "administracion: DN-05 y el backlog dicen que los edita «el administrador», pero el ítem E1-AVI-03 lleva el rol Administración, y el catálogo de la matriz no tiene un permiso para esto. Buscado en SDR §6.1, H-ADM-10, H-SIS-09, decisiones D-128 y D-173."
+      "nota": "administracion: DN-05 y el backlog dicen que los edita «el administrador», pero el ítem E1-AVI-03 lleva el rol Administración, y el catálogo de la matriz no tiene un permiso para esto. modelo-datos.md:708 y ADR-001:96 repiten «el administrador». Buscado además en SDR §6.1, H-ADM-10, H-SIS-09, decisiones D-128 y D-173."
     },
     {
       "id": "plantillas-cambiar",
@@ -328,7 +328,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "administracion: DN-05 y el backlog dicen que los edita «el administrador», pero el ítem E1-AVI-03 lleva el rol Administración, y el catálogo de la matriz no tiene un permiso para esto. Buscado en SDR §6.1, H-ADM-10, H-SIS-09, decisiones D-128 y D-173."
+      "nota": "administracion: DN-05 y el backlog dicen que los edita «el administrador», pero el ítem E1-AVI-03 lleva el rol Administración, y el catálogo de la matriz no tiene un permiso para esto. modelo-datos.md:708 y ADR-001:96 repiten «el administrador». Buscado además en SDR §6.1, H-ADM-10, H-SIS-09, decisiones D-128 y D-173."
     },
     {
       "id": "compania-tramitadores-ver",
