@@ -46,7 +46,8 @@ foreach ($reparto as $i => $archivos) {
 
     $salida = fopen("{$trabajo}/salida-{$n}.txt", 'w');
     $proceso = proc_open(
-        [PHP_BINARY, 'vendor/bin/pest', '--configuration', $config, '--log-junit', $junit, '--do-not-cache-result'],
+        // La suite entera en pocos grupos pasa los 512 MB que trae PHP por defecto en Laragon.
+        [PHP_BINARY, '-d', 'memory_limit=1536M', 'vendor/bin/pest', '--configuration', $config, '--log-junit', $junit, '--do-not-cache-result'],
         [0 => ['pipe', 'r'], 1 => $salida, 2 => $salida],
         $pipes,
         $raiz,
