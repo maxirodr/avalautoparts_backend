@@ -53,6 +53,8 @@ it('al confirmar sale el correo al registro con la planilla firmada, y queda qui
         ->and($correo->getAttachments()[0]->getFilename())->toBe('planilla.pdf');
     $this->getJson("/api/v1/tramites/{$tramite->uuid}")
         ->assertJsonPath('data.reenvios', 1)
+        ->assertJsonPath('data.estado_etiqueta', 'Esperando al ente')
+        ->assertJsonPath('data.papeles.formulario_baja_firmado.nombre', 'planilla.pdf')
         ->assertJsonPath('data.ultimo_reenvio.medio', 'correo')
         ->assertJsonPath('data.ultimo_reenvio.correo_registro', CASILLA_DEL_REGISTRO)
         ->assertJsonPath('data.ultimo_reenvio.confirmado_por', $this->persona->name)

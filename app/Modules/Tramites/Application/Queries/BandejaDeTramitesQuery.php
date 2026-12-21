@@ -12,6 +12,7 @@ use App\Modules\Tramites\Contracts\TramitesParametro;
 use App\Modules\Tramites\Domain\Enums\ColaDeTramites;
 use App\Modules\Tramites\Domain\Enums\TramiteEstado;
 use App\Modules\Tramites\Domain\Models\Tramite;
+use App\Shared\Etiquetas\EtiquetasEstado;
 use App\Shared\Parametros\Parametros;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,6 +28,7 @@ final readonly class BandejaDeTramitesQuery
         private Parametros $parametros,
         private DatosDeVehiculos $vehiculos,
         private CasoLookup $casos,
+        private EtiquetasEstado $etiquetas,
     ) {}
 
     /** @return array<string, mixed> */
@@ -67,12 +69,14 @@ final readonly class BandejaDeTramitesQuery
     {
         $vehiculos = $this->vehiculos->de(array_values(array_map(static fn (Tramite $t): int => $t->caso_id, $tramites)));
 
-        return array_values(array_map(static fn (Tramite $t): array => [
+        return array_values(array_map(fn (Tramite $t): array => [
             'uuid' => $t->uuid,
             'vehiculo' => self::vehiculo($vehiculos[$t->caso_id] ?? null),
             'circuito' => $t->circuito->value,
             'estado' => $t->estado->value,
+            'estado_etiqueta' => $this->etiquetas->de($t->estado)['etiqueta'],
             'semaforo' => $t->semaforo->value,
+            'semaforo_etiqueta' => $this->etiquetas->de($t->semaforo)['etiqueta'],
             'desde' => $t->estado_desde_at->toIso8601String(),
             'dias_en_el_estado' => (int) $t->estado_desde_at->diffInDays(CarbonImmutable::now()),
             'documentacion_en_bahia' => $t->documentacion_en_bahia_at !== null,
