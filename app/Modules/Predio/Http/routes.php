@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Modules\Casos\Contracts\CasosPermiso;
 use App\Modules\Predio\Contracts\PredioPermiso;
 use App\Modules\Predio\Http\Controllers\ConfiguracionPredioController;
 use App\Modules\Predio\Http\Controllers\OcupacionController;
@@ -32,6 +33,9 @@ Route::prefix('predio')->name('predio.')->middleware('auth:sanctum')->group(func
     Route::get('vehiculos', [RecepcionController::class, 'buscar'])
         ->middleware(Permiso::requiere(PredioPermiso::Recibir, PredioPermiso::CambiarUbicacion))
         ->name('vehiculos.index');
+    Route::get('recepciones', [RecepcionController::class, 'delDia'])
+        ->middleware(Permiso::requiere(CasosPermiso::Crear, PredioPermiso::Planificar))
+        ->name('recepciones.index');
     Route::post('recepciones', [RecepcionController::class, 'recibir'])
         ->middleware([Permiso::requiere(PredioPermiso::Recibir), Permiso::requiere(PredioPermiso::Ubicar)])
         ->name('recepciones.store');

@@ -6,13 +6,21 @@ namespace App\Modules\Stock\Providers;
 
 use App\Modules\Predio\Events\VehiculoIdentificado;
 use App\Modules\Predio\Events\VehiculoRecibido;
+use App\Modules\Predio\Events\VehiculoUbicado;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
 use App\Modules\Stock\Domain\Enums\EstadoConservacion;
 use App\Modules\Stock\Domain\Enums\HabilitacionPieza;
 use App\Modules\Stock\Domain\Enums\SituacionPieza;
+use App\Modules\Stock\Events\PiezaConfirmada;
+use App\Modules\Stock\Events\PiezaStockeada;
+use App\Modules\Stock\Infrastructure\Console\ReconstruirMostradorCommand;
+use App\Modules\Stock\Infrastructure\Console\VerificarMostradorCommand;
+use App\Modules\Stock\Infrastructure\Listeners\ActualizarMostrador;
 use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlIdentificar;
 use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlRecibir;
+use App\Shared\Calendario\CalendarioHabil;
 use App\Shared\Modules\ModuleServiceProvider;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 
 final class StockServiceProvider extends ModuleServiceProvider
@@ -23,6 +31,18 @@ final class StockServiceProvider extends ModuleServiceProvider
 
         Event::listen(VehiculoRecibido::class, CargarPiezasAlRecibir::class);
         Event::listen(VehiculoIdentificado::class, CargarPiezasAlIdentificar::class);
+
+        foreach ([PiezaStockeada::class, PiezaConfirmada::class, VehiculoUbicado::class] as $evento) {
+            Event::listen($evento, ActualizarMostrador::class);
+        }
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([ReconstruirMostradorCommand::class, VerificarMostradorCommand::class]);
+            $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+                $schedule->command(VerificarMostradorCommand::class)
+                    ->dailyAt('03:30')->timezone(CalendarioHabil::ZONA_HORARIA)->withoutOverlapping()->onOneServer();
+            });
+        }
     }
 
     protected function estados(): array

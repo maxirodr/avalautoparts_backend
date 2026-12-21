@@ -17,7 +17,7 @@ return [
         'password', 'password_confirmation', 'current_password', 'token', 'secret',
         'clave_fiscal', 'api_key', 'cuit', 'dni', 'documento', 'numero_documento',
         'domicilio', 'email', 'telefono', 'dominio', 'patente',
-        'numero_motor', 'numero_chasis', 'firma', 'buscar',
+        'numero_motor', 'numero_chasis', 'firma', 'buscar', 'oblea',
     ],
 
     // Límites del acceso (seguridad §6): por usuario + IP y por IP, en la ventana indicada.

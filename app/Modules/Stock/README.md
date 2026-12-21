@@ -25,4 +25,17 @@ Tests del módulo: `tests/Modules/Stock/{Unit,Feature}`, con nombres que digan l
 
 ## Reglas del módulo
 
-_Se completan con la primera historia del módulo, con su fuente en el documento._
+- **Una pieza sin documentación se identifica por el RP de su vehículo** (invariante 3), que se copia al darla de alta. La historia (`piezas_historial`) solo admite altas.
+- **Las piezas nacen al recibir el vehículo** (§6.2): las que eligió administración entran como sugeridas; las que el receptor vio, confirmadas; las que faltan o llegaron rotas, descartadas con su motivo. Un 08 no carga nada.
+- **Confirmar por tandas** (§10): solo cambia las sugeridas. Lo que otra persona ya revisó no se pisa.
+- **Estanterías**: nombre único por depósito, capacidad opcional que informa y no limita.
+
+### La consulta del mostrador (ADR-008)
+
+`mostrador_piezas` es una copia para mostrar; ninguna regla se decide con ella. `ProyectarPiezaEnMostrador` rehace la fila entera desde la fuente, así que repetirla no cambia nada. Se dispara por eventos, después del commit y en la cola `proyecciones` (`ActualizarMostrador`). **Quien cambie algo que el mostrador muestra tiene que publicar un evento y sumarlo ahí.**
+
+- `php artisan mostrador:reconstruir`: rehace todo (después de importar).
+- `php artisan mostrador:verificar`: cada noche; si corrige algo lo deja en el log, porque falta un evento.
+- `php scripts/medir-mostrador.php`: carga 175.000 piezas inventadas y mide; local y fuera de la suite. El 21-dic-2026, con 440 búsquedas de a una y sin concurrencia: p95 541 ms; la peor, solo por año (564 ms, recorre toda la tabla). Falta medir en staging.
+
+Todavía sin dato: la oblea y el paso del trámite (`Tramites\Contracts\ObleasDePiezas`, E1-TRA) y las fotos.

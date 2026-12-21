@@ -2,13 +2,13 @@
 
 > **Regla (Juani, 18-dic-2026): las dudas se resuelven en los documentos de Aval, no se preguntan.** Cada duda que levantó el equipo se buscó en `C:\NexoSmart\Projects\avalautoparts\` (documento v2.1, `decisiones.md`, `preguntas-abiertas.md`, transcripciones y minutas de `reuniones/`, `analisis-*.md` de `docs/referencias/`) y salió con su cita.
 >
-> **Resultado: 60 dudas, 2 abiertas (DH-23 y DH-24).**
+> **Resultado: 61 dudas, 2 abiertas (DH-23 y DH-24).**
 >
 > | Clasificación | Qué significa | Cantidad |
 > |---|---|---|
 > | RESUELTA | La respuesta está en el material; se cita | 32 |
 > | CONFIG | Valor inicial del panel de permisos (§5.2: lo propone NexoSmart con lo relevado, Aval lo corrige desde el panel) | 7 |
-> | §8 | El documento la deja para definir durante el desarrollo: no bloquea; arranca con un valor inicial configurable sacado de cómo trabajan hoy | 6 |
+> | §8 | El documento la deja para definir durante el desarrollo: no bloquea; arranca con un valor inicial configurable sacado de cómo trabajan hoy | 7 |
 > | MIGRACIÓN | Se confirma mirando los datos reales en la carga inicial (§10); el modelo ya lo soporta | 4 |
 > | TÉCNICA | No cambia lo que ve el cliente; la decide el equipo | 9 |
 > | ABIERTA | Se buscó y el material no la cierra; cambia lo que ve el cliente. Está construido un valor inicial y falta la confirmación de Aval | 2 |
@@ -140,6 +140,7 @@ Conteo: **RESUELTA 9 · §8 2 · TÉCNICA 6 · ABIERTA 0** (17 dudas; QA-05 y AR
 | DN-17 | FE-01: borradores en computadoras compartidas | **TÉCNICA** | La clave local (IndexedDB) del borrador y de la cola de envío lleva el **`user_id`**. Al cerrar sesión con envíos pendientes, se avisa y **nunca se mandan con la sesión de otro usuario**. Criterio: en las sucursales las PC se comparten, y un borrador o un envío pendiente no puede quedar a nombre de otra persona (también lo exige el registro de actividad, §5.2) | SDR:145 (quién hizo cada cosa); `adr/ADR-006-offline-y-borradores.md` §3 y línea 65 | `adr/ADR-006-offline-y-borradores.md` §3: namespace `outbox:{user_id}` y `borrador:{user_id}:{tipo}:{clave}`; regla de logout con outbox no vacío. Del lado del servidor ya está (`borradores.user_id`) |
 | DN-18 | E1-CAS-05: qué documentos se muestran como faltantes en cada tipo de caso | **TÉCNICA** | Valor inicial, editable en la lista de tipos de documento (`tipos_documento.requerido_para`): **título**, en todos; **formulario de baja firmado, certificado de baja y factura del proveedor**, en 04D, IPV, 04C y 04CAM; **planilla del ente**, solo en 04D e IPV, que son los que gestiona Aval. El 04C de una compañía que lo entrega sin costo no reclama factura. Es un aviso a la vista: no frena nada | sdr-final §6.1: nombra los cinco documentos y dice "El sistema muestra cuáles faltan", sin repartirlos por tipo; "en los 04C y los 04CAM la baja no se gestiona a nombre del desarmadero"; "según la compañía el vehículo llega sin costo o con costo" | `CasosMaestrosSeeder`, `DocumentosFaltantes` |
 | DN-19 | E1-CAS-02: la lista de colores del sistema actual no está en los documentos | **TÉCNICA** | Se arranca con 15 colores comunes. El sistema actual tiene 21, de los que solo consta la cantidad; los que falten se suman con la migración | `docs/referencias/2026-08-28-sistema-cero4d/estructura-sistema.md` §9: "Colores · 21 · Config estándar" (sin el detalle) | `CasosMaestrosSeeder::COLORES` |
+| DN-20 | E1-PRE-08: qué vehículos llevan pintado el RP y cuáles la patente | **§8** | La regla la define Aval (P-101). Valor inicial, sacado de cómo trabajan hoy: llevan la **patente** los que no tienen documentación, que son **04C y 04CAM**; el resto, el **RP**. Los quemados que también la llevan no tienen un tipo de caso que los distinga. Es una lista configurable, no código | `decisiones.md` D-071 (baja definitiva, alta motor y quemados) y D-161; `preguntas-abiertas.md` P-101 | `PredioParametro::TiposConPatentePintada` |
 
 ## Qué se buscó antes de descartar ABIERTAS
 No quedó ninguna. En las que el número no está escrito (DN-04, umbral de "por vencer"; DN-01, formato del listado), el propio documento difiere la definición (SDR:203, SDR:498). Las dos tienen valor inicial configurable y no frenan la construcción.

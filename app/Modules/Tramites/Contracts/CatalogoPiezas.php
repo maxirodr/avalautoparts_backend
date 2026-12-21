@@ -24,6 +24,12 @@ interface CatalogoPiezas
      */
     public function porUuids(array $uuids): array;
 
+    /**
+     * @param  list<int>  $ids
+     * @return array<int, PiezaCatalogoData> por id
+     */
+    public function porIds(array $ids): array;
+
     /** "Sin la traba", "sin punta y sin sistema de freno": lo que el desarmador tiene que ver en la orden. */
     public function condicionDeEntrega(int $piezaCatalogoId): ?string;
 }

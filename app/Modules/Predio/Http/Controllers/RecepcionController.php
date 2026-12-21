@@ -10,12 +10,15 @@ use App\Modules\Predio\Application\Actions\RecibirPorIdentificarAction;
 use App\Modules\Predio\Application\Actions\RecibirVehiculoAction;
 use App\Modules\Predio\Application\Queries\BuscarVehiculoQuery;
 use App\Modules\Predio\Application\Queries\PiezasEsperadasQuery;
+use App\Modules\Predio\Application\Queries\RecepcionesDelDiaQuery;
+use App\Modules\Predio\Application\Services\MarcaDelVehiculo;
 use App\Modules\Predio\Application\Services\VeredictoDeRecepcion;
 use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Predio\Domain\Models\Recepcion;
 use App\Modules\Predio\Http\Requests\BuscarVehiculoRequest;
 use App\Modules\Predio\Http\Requests\CambioDeUbicacionRequest;
 use App\Modules\Predio\Http\Requests\PorIdentificarRequest;
+use App\Modules\Predio\Http\Requests\RecepcionesDelDiaRequest;
 use App\Modules\Predio\Http\Requests\RecepcionRequest;
 use App\Shared\Auth\Actor;
 use App\Shared\Http\Responses\ApiResponse;
@@ -26,12 +29,12 @@ final readonly class RecepcionController
 {
     public function __construct(private UbicacionDeVehiculos $ubicaciones) {}
 
-    public function buscar(BuscarVehiculoRequest $request, BuscarVehiculoQuery $vehiculos, VeredictoDeRecepcion $veredicto): JsonResponse
+    public function buscar(BuscarVehiculoRequest $request, BuscarVehiculoQuery $vehiculos, VeredictoDeRecepcion $veredicto, MarcaDelVehiculo $marca): JsonResponse
     {
         $casos = $vehiculos->buscar($request->texto());
         $lugares = $this->ubicaciones->actuales(array_map(fn (CasoResumen $caso): int => $caso->id, $casos));
 
-        return ApiResponse::success(array_map(function (CasoResumen $caso) use ($veredicto, $lugares): array {
+        return ApiResponse::success(array_map(function (CasoResumen $caso) use ($veredicto, $marca, $lugares): array {
             $aptitud = $veredicto->de($caso);
 
             return [
@@ -44,11 +47,18 @@ final readonly class RecepcionController
                 'version' => $caso->submodelo,
                 'anio' => $caso->anio,
                 'numero_chasis' => $caso->numeroChasis,
+                'marca_fisica' => $marca->de($caso->tipoCaso)?->value,
                 'apto' => $aptitud->apto,
                 'motivo_no_apto' => $aptitud->motivo,
                 'ubicacion' => ($lugares[$caso->id] ?? null)?->etiqueta,
             ];
         }, $casos));
+    }
+
+    /** La lista que administración controla a diario (§6.2). */
+    public function delDia(RecepcionesDelDiaRequest $request, RecepcionesDelDiaQuery $recepciones): JsonResponse
+    {
+        return ApiResponse::paginated($recepciones->de($request->dia(), ApiResponse::perPage($request)));
     }
 
     public function recibir(RecepcionRequest $request, RecibirVehiculoAction $recibir): JsonResponse
