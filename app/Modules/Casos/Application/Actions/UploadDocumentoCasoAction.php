@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Modules\Casos\Application\Actions;
 
 use App\Modules\Casos\Application\Data\ArchivoSubido;
+use App\Modules\Casos\Domain\Enums\TipoCaso;
 use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Models\DocumentoCaso;
 use App\Modules\Casos\Domain\Models\TipoDocumento;
 use App\Modules\Casos\Domain\Rules\DocumentosFaltantes;
+use App\Modules\Casos\Events\DocumentoDelMotorCargado;
 use App\Shared\Archivos\AlmacenArchivos;
 use App\Shared\Archivos\ArchivoNuevo;
 use App\Shared\Auth\Actor;
 use App\Shared\Exceptions\ReglaDeNegocioException;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,7 +28,12 @@ final readonly class UploadDocumentoCasoAction
 
     public const string ARCHIVO_DOCUMENTO = 'documento_caso';
 
-    public function __construct(private AlmacenArchivos $archivos) {}
+    public const string FORMULARIO_DEL_MOTOR = 'formulario_motor';
+
+    public function __construct(
+        private AlmacenArchivos $archivos,
+        private Dispatcher $eventos,
+    ) {}
 
     public function execute(string $casoUuid, string $tipoCodigo, ArchivoSubido $subido, ?string $observacion, Actor $actor): DocumentoCaso
     {
@@ -43,6 +51,11 @@ final readonly class UploadDocumentoCasoAction
 
         return DB::transaction(function () use ($casoUuid, $tipo, $subido, $observacion, $actor): DocumentoCaso {
             $caso = Caso::query()->where('uuid', $casoUuid)->lockForUpdate()->firstOrFail();
+            $esDelMotor = $tipo->codigo === self::FORMULARIO_DEL_MOTOR;
+
+            if ($esDelMotor && $caso->tipo_caso !== TipoCaso::Baja04cam) {
+                throw new ReglaDeNegocioException('documento_no_corresponde', 'El formulario del motor solo lo lleva un 04CAM.');
+            }
 
             $archivo = $this->archivos->guardar(new ArchivoNuevo(
                 contenido: $subido->contenido,
@@ -57,7 +70,7 @@ final readonly class UploadDocumentoCasoAction
 
             $existente = DocumentoCaso::query()->where(['caso_id' => $caso->id, 'archivo_id' => $archivo->id])->first();
 
-            return $existente ?? DocumentoCaso::query()->create([
+            $documento = $existente ?? DocumentoCaso::query()->create([
                 'caso_id' => $caso->id,
                 'tipo_documento_id' => $tipo->id,
                 'archivo_id' => $archivo->id,
@@ -65,6 +78,12 @@ final readonly class UploadDocumentoCasoAction
                 'created_by' => $actor->userId(),
                 'updated_by' => $actor->userId(),
             ]);
+
+            if ($esDelMotor) {
+                $this->eventos->dispatch(new DocumentoDelMotorCargado($caso->id, $actor->userId()));
+            }
+
+            return $documento;
         });
     }
 }

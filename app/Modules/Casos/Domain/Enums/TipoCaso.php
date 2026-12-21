@@ -49,6 +49,12 @@ enum TipoCaso: string
         };
     }
 
+    /** En los 04C y los 04CAM las piezas que salen quedan sin documentación por su origen (§6.4). */
+    public function sinDocumentacionPorOrigen(): bool
+    {
+        return $this === self::Baja04c || $this === self::Baja04cam;
+    }
+
     public function es08(): bool
     {
         return $this === self::Formulario08;
