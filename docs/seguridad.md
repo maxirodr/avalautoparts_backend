@@ -36,6 +36,20 @@
 - **Ver precios es un permiso:** se filtra **en el API Resource**, no en el front. Quien no lo tiene no recibe la clave en el JSON.
 - **Autorizaciones de un superior** (señar sin trámite finalizado, compactar con lo señado, ajustes de stock, pasar el límite de "cliente esperando"): quien pide no puede autorizarse a sí mismo; la autorización queda con quién, cuándo y motivo.
 
+### 2.1 Sin permiso y frenado por una regla no son lo mismo
+
+- **Sin sesión → 401. Sin el permiso → 403.** El permiso se controla **antes** que la regla: quien no lo tiene nunca recibe el 422, que le contaría algo del dato.
+- **Con el permiso, pero lo frena una regla → 422**, con el código en `errors.regla` y un mensaje que diga qué hacer. No cambia nada.
+
+| Código | Cuándo |
+|---|---|
+| `credenciales_invalidas` | Entrar con un usuario que no existe, la contraseña mal o una persona desactivada: la respuesta es idéntica en los tres casos |
+| `sucursal_no_permitida` | Entrar o cambiarse a una sucursal que la persona no tiene asignada |
+| `enlace_invalido` | El enlace de la contraseña ya se usó o venció |
+| `sin_administrador_general` | El cambio dejaría el sistema sin ningún administrador general activo (baja, roles, ajuste personal o matriz) |
+| `rol_solo_lectura` | Darle a un rol de solo lectura un permiso que modifica |
+| `rol_fijo` | Borrar, renombrar o desactivar un rol fijo |
+
 ## 3. Alcance de los datos (IDOR)
 
 Tener el permiso no alcanza: **cada consulta se filtra por el alcance del usuario** en la capa de Application (query scope), y cada acceso por id verifica que el recurso esté dentro de ese alcance.

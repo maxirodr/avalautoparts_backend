@@ -87,7 +87,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Se espera 404 o 403 y que el aviso ajeno siga sin leer."
+      "nota": "El aviso ajeno tiene que seguir sin leer. seguridad.md §3 pide 404 para lo que está fuera de alcance y la puerta pide 401 o 403: si responde 404 se informa."
     },
     {
       "id": "avisos-leer-todos",

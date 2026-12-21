@@ -30,21 +30,22 @@
       "rutas": ["identidad.login"],
       "pantalla": false,
       "fuente": "seguridad.md §1 · sdr-final.md:621",
+      "regla": "credenciales_invalidas",
       "puede": {
-        "administracion": "no",
-        "predio": "no",
-        "buscador": "no",
-        "vendedor": "no",
-        "deposito": "no",
-        "facturacion": "no",
-        "supervision": "no",
-        "sistema": "no",
-        "solo-lectura": "no",
-        "multirol": "no",
-        "otra-sucursal": "no",
-        "fuera-de-horario": "no"
+        "administracion": "regla",
+        "predio": "regla",
+        "buscador": "regla",
+        "vendedor": "regla",
+        "deposito": "regla",
+        "facturacion": "regla",
+        "supervision": "regla",
+        "sistema": "regla",
+        "solo-lectura": "regla",
+        "multirol": "regla",
+        "otra-sucursal": "regla",
+        "fuera-de-horario": "regla"
       },
-      "nota": "La respuesta es la genérica, también para fuera-de-horario: no dice que está fuera de horario."
+      "nota": "La respuesta es la genérica, también para fuera-de-horario: no dice que está fuera de horario. Tiene que ser idéntica para los 12 y para un usuario que no existe."
     },
     {
       "id": "login-sucursal-no-asignada",
@@ -52,21 +53,22 @@
       "rutas": ["identidad.login"],
       "pantalla": false,
       "fuente": "sdr-final.md:851 (cada persona tiene su sucursal) y :126 · seguridad.md §3",
+      "regla": "sucursal_no_permitida",
       "puede": {
-        "administracion": "no",
-        "predio": "no",
-        "buscador": "no",
-        "vendedor": "no",
-        "deposito": "no",
-        "facturacion": "no",
-        "supervision": "no",
-        "sistema": "no",
-        "solo-lectura": "no",
-        "multirol": "no",
-        "otra-sucursal": "no",
-        "fuera-de-horario": "no"
+        "administracion": "regla",
+        "predio": "regla",
+        "buscador": "regla",
+        "vendedor": "regla",
+        "deposito": "regla",
+        "facturacion": "regla",
+        "supervision": "regla",
+        "sistema": "regla",
+        "solo-lectura": "regla",
+        "multirol": "regla",
+        "otra-sucursal": "regla",
+        "fuera-de-horario": "regla"
       },
-      "nota": "Precondición: una sucursal que esa persona no tenga asignada. Si las tiene todas, la celda queda sin probar."
+      "nota": "Precondición: una sucursal que esa persona no tenga asignada. Si las tiene todas, el dato se arma en la base e2e. La misma sucursal con la contraseña mal responde igual que login-contrasena-mal."
     },
     {
       "id": "sesion-pasada-la-franja",
@@ -204,19 +206,20 @@
       "rutas": ["identidad.contrasena.restablecer"],
       "pantalla": false,
       "fuente": "seguridad.md §1 (un solo uso, vencimiento corto)",
+      "regla": "enlace_invalido",
       "puede": {
-        "administracion": "no",
-        "predio": "no",
-        "buscador": "no",
-        "vendedor": "no",
-        "deposito": "no",
-        "facturacion": "no",
-        "supervision": "no",
-        "sistema": "no",
-        "solo-lectura": "no",
-        "multirol": "no",
-        "otra-sucursal": "no",
-        "fuera-de-horario": "no"
+        "administracion": "regla",
+        "predio": "regla",
+        "buscador": "regla",
+        "vendedor": "regla",
+        "deposito": "regla",
+        "facturacion": "regla",
+        "supervision": "regla",
+        "sistema": "regla",
+        "solo-lectura": "regla",
+        "multirol": "regla",
+        "otra-sucursal": "regla",
+        "fuera-de-horario": "regla"
       }
     },
     {
@@ -313,21 +316,22 @@
       "rutas": ["identidad.sucursal"],
       "pantalla": false,
       "fuente": "sdr-final.md:851 y :126 · seguridad.md §1 y §3",
+      "regla": "sucursal_no_permitida",
       "puede": {
-        "administracion": "no",
-        "predio": "no",
-        "buscador": "no",
-        "vendedor": "no",
-        "deposito": "no",
-        "facturacion": "no",
-        "supervision": "no",
-        "sistema": "no",
-        "solo-lectura": "no",
-        "multirol": "no",
-        "otra-sucursal": "no",
+        "administracion": "regla",
+        "predio": "regla",
+        "buscador": "regla",
+        "vendedor": "regla",
+        "deposito": "regla",
+        "facturacion": "regla",
+        "supervision": "regla",
+        "sistema": "regla",
+        "solo-lectura": "regla",
+        "multirol": "regla",
+        "otra-sucursal": "regla",
         "fuera-de-horario": "no"
       },
-      "nota": "Caso principal: otra-sucursal, asignada solo a Ruta. Si la persona tiene todas, la celda queda sin probar."
+      "nota": "Caso principal: otra-sucursal, asignada solo a Ruta. Si la persona tiene todas, el dato se arma en la base e2e. fuera-de-horario no llega a tener sesión."
     },
     {
       "id": "usuarios-listar",
@@ -508,6 +512,7 @@
       "rutas": ["identidad.usuarios.update"],
       "pantalla": false,
       "fuente": "seguridad.md §2 · ADR-004-permisos-matriz-editable.md §5",
+      "regla": "sin_administrador_general",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -516,13 +521,13 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
-        "sistema": "no",
+        "sistema": "regla",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "No lo puede hacer ni sistema: el sistema no puede quedar sin dueño. Precondición: que haya un solo administrador general activo."
+      "nota": "Precondición: que haya un solo administrador general activo. Quien no tiene el permiso recibe 403, no la regla."
     },
     {
       "id": "usuarios-roles-ultimo-admin",
@@ -530,6 +535,7 @@
       "rutas": ["identidad.usuarios.roles"],
       "pantalla": false,
       "fuente": "seguridad.md §2 · ADR-004-permisos-matriz-editable.md §5",
+      "regla": "sin_administrador_general",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -538,13 +544,13 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
-        "sistema": "no",
+        "sistema": "regla",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Precondición: que haya un solo administrador general activo."
+      "nota": "Precondición: que haya un solo administrador general activo. Quien no tiene el permiso recibe 403, no la regla."
     },
     {
       "id": "ajuste-poner",
@@ -659,6 +665,7 @@
       "rutas": ["identidad.usuarios.ajustes.update"],
       "pantalla": false,
       "fuente": "seguridad.md §2 · ADR-004-permisos-matriz-editable.md §5",
+      "regla": "sin_administrador_general",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -667,13 +674,13 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
-        "sistema": "no",
+        "sistema": "regla",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Precondición: que haya un solo administrador general activo."
+      "nota": "Precondición: que haya un solo administrador general activo. Quien no tiene el permiso recibe 403, no la regla."
     },
     {
       "id": "matriz-ver",
@@ -745,6 +752,7 @@
       "rutas": ["identidad.matriz.update"],
       "pantalla": false,
       "fuente": "sdr-final.md:127 · ADR-004-permisos-matriz-editable.md §3",
+      "regla": "rol_solo_lectura",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -753,13 +761,13 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
-        "sistema": "no",
+        "sistema": "regla",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "No lo puede hacer ni sistema."
+      "nota": "sistema tiene el permiso y lo frena la regla. Los demás reciben 403, no la regla."
     },
     {
       "id": "matriz-ultimo-admin",
@@ -767,6 +775,7 @@
       "rutas": ["identidad.matriz.update"],
       "pantalla": false,
       "fuente": "seguridad.md §2 · ADR-004-permisos-matriz-editable.md §5",
+      "regla": "sin_administrador_general",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -775,13 +784,13 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
-        "sistema": "no",
+        "sistema": "regla",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Precondición: que haya un solo administrador general activo."
+      "nota": "Precondición: que haya un solo administrador general activo. Quien no tiene el permiso recibe 403, no la regla."
     },
     {
       "id": "roles-crear",
@@ -831,6 +840,7 @@
       "rutas": ["identidad.roles.update"],
       "pantalla": false,
       "fuente": "ADR-004-permisos-matriz-editable.md §2 (fijo: no se borra ni se renombra)",
+      "regla": "rol_fijo",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -839,7 +849,7 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
-        "sistema": "no",
+        "sistema": "regla",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
@@ -875,6 +885,7 @@
       "rutas": ["identidad.roles.destroy"],
       "pantalla": true,
       "fuente": "sdr-final.md:138 · H-SIS-11",
+      "regla": "rol_fijo",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -883,13 +894,13 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
-        "sistema": "no",
+        "sistema": "regla",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "No lo puede hacer ni sistema."
+      "nota": "sistema tiene el permiso y lo frena la regla. Los demás reciben 403, no la regla."
     },
     {
       "id": "franjas-ver",
@@ -1072,7 +1083,7 @@
         "fuera-de-horario": "no",
         "administrador-de-area": "no"
       },
-      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. Se espera 404 o 403."
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. seguridad.md §3 pide 404 para lo que está fuera de alcance y la puerta pide 401 o 403: si responde 404 se informa."
     },
     {
       "id": "area-usuarios-alta-propia",
@@ -1644,17 +1655,17 @@
       "pantalla": true,
       "fuente": "sdr-final.md:127, :168 y :256 · backlog.md E1-IDE-08 · H-SUP-12 · matriz-roles-modulos.md § Catálogo de permisos, casos.autorizar_anulacion · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
       "puede": {
-        "administracion": "no",
-        "predio": "no",
-        "buscador": "no",
-        "vendedor": "no",
-        "deposito": "no",
-        "facturacion": "no",
+        "administracion": "vacio",
+        "predio": "vacio",
+        "buscador": "vacio",
+        "vendedor": "vacio",
+        "deposito": "vacio",
+        "facturacion": "vacio",
         "supervision": "si",
-        "sistema": "no",
+        "sistema": "vacio",
         "solo-lectura": "si",
-        "multirol": "no",
-        "otra-sucursal": "no",
+        "multirol": "vacio",
+        "otra-sucursal": "vacio",
         "fuera-de-horario": "no"
       },
       "nota": "Contradicción: el boceto del panel de permisos (98) también le tilda «Autorizar una excepción» al Administrador; el texto del SDR (:127) y el catálogo de la matriz se lo dan a Supervisión y dirección. Manda el texto."
