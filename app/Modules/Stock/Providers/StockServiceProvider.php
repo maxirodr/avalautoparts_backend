@@ -18,6 +18,9 @@ use App\Modules\Stock\Infrastructure\Console\VerificarMostradorCommand;
 use App\Modules\Stock\Infrastructure\Listeners\ActualizarMostrador;
 use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlIdentificar;
 use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlRecibir;
+use App\Modules\Stock\Infrastructure\Listeners\HabilitarPiezasAlFinalizar;
+use App\Modules\Tramites\Events\ObleaAsignada;
+use App\Modules\Tramites\Events\TramiteFinalizado;
 use App\Shared\Calendario\CalendarioHabil;
 use App\Shared\Modules\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
@@ -32,7 +35,9 @@ final class StockServiceProvider extends ModuleServiceProvider
         Event::listen(VehiculoRecibido::class, CargarPiezasAlRecibir::class);
         Event::listen(VehiculoIdentificado::class, CargarPiezasAlIdentificar::class);
 
-        foreach ([PiezaStockeada::class, PiezaConfirmada::class, VehiculoUbicado::class] as $evento) {
+        Event::listen(TramiteFinalizado::class, HabilitarPiezasAlFinalizar::class);
+
+        foreach ([PiezaStockeada::class, PiezaConfirmada::class, VehiculoUbicado::class, ObleaAsignada::class] as $evento) {
             Event::listen($evento, ActualizarMostrador::class);
         }
 

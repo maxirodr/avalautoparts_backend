@@ -8,6 +8,7 @@ use App\Modules\Casos\Contracts\CasoBloqueos;
 use App\Modules\Casos\Contracts\CasoLookup;
 use App\Modules\Casos\Contracts\DatosDeVehiculos;
 use App\Modules\Casos\Contracts\DirectorioTramitadores;
+use App\Modules\Casos\Contracts\NumerosDeFabrica;
 use App\Modules\Casos\Contracts\PiezasPedidasDelCaso;
 use App\Modules\Casos\Contracts\RegistrarCasoPorIdentificar;
 use App\Modules\Casos\Contracts\RegistroCompanias;
@@ -18,6 +19,7 @@ use App\Modules\Casos\Domain\Enums\EstadoPago;
 use App\Modules\Casos\Domain\Enums\TipoHito;
 use App\Modules\Casos\Infrastructure\Contracts\CasosPorEloquent;
 use App\Modules\Casos\Infrastructure\Contracts\DatosDeVehiculosPorEloquent;
+use App\Modules\Casos\Infrastructure\Contracts\NumerosDeFabricaPorEloquent;
 use App\Modules\Casos\Infrastructure\Contracts\RegistroDeCasoPorIdentificar;
 use App\Modules\Casos\Infrastructure\Contracts\RegistroDeMaestros;
 use App\Shared\Modules\ModuleServiceProvider;
@@ -38,6 +40,7 @@ final class CasosServiceProvider extends ModuleServiceProvider
 
         $this->app->bind(DatosDeVehiculos::class, DatosDeVehiculosPorEloquent::class);
         $this->app->bind(RegistrarCasoPorIdentificar::class, RegistroDeCasoPorIdentificar::class);
+        $this->app->bind(NumerosDeFabrica::class, NumerosDeFabricaPorEloquent::class);
     }
 
     protected function estados(): array
