@@ -18,7 +18,7 @@ final class ActualizarMostrador
     {
         if ($evento->casoId !== null) {
             dispatch(ProyectarMostradorJob::delVehiculo($evento->casoId));
-        } elseif ($evento instanceof PiezaStockeada || $evento instanceof PiezaConfirmada) {
+        } elseif (! $evento instanceof VehiculoUbicado) {
             dispatch(ProyectarMostradorJob::deLaPieza($evento->piezaId));
         }
     }
