@@ -1,6 +1,6 @@
 # Historias de usuario por rol — Aval Autopartes (NS-2026-039)
 
-Inventario para la **puerta de staging** (prompt de desarrollo §7) y el método de testeo de dirección (`avalautoparts/docs/plan-de-testing.md`): **una sesión de navegador por historia, entrando con el usuario de ese rol**.
+Inventario para la **puerta de staging** (prompt de desarrollo §7) y el método de testeo de dirección (`avalautoparts/docs/plan-de-testing.md`): **una sesión de navegador por historia, entrando con el usuario de ese rol**. Además, cada módulo que se termina se prueba con los 12 usuarios en todo lo que hace (`../qa/plan-de-pruebas.md` §4.11).
 
 - **Fuente de los pasos:** el pack "Cómo funciona el sistema, persona por persona" (v1.8, `generar.mjs` → `PAGINAS` y `MATRIZ`).
 - **Contrato:** documento v2.1 (`avalautoparts/docs/sdr/sdr-final.md`). Ante conflicto manda el v2.1; las diferencias están abajo.

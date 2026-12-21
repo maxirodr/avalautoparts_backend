@@ -37,6 +37,7 @@ php artisan test --testsuite=Architecture   # solo las reglas de arquitectura
 - Dos corridas de la suite a la vez comparten `avalautoparts_testing` y se pisan: una por vez (o `--parallel`, que crea copias `_test_N`).
 - En tests: cache/limiter/sesión `array`, cola `sync`, mail `array` → no dependen de Redis.
 - Una suite verde con **0 assertions** no prueba nada: mirá el conteo.
+- 🔴 **Módulo terminado = probado con los 12 usuarios**, uno por uno, en todo lo que hace: lo permitido se hace de verdad y lo prohibido no se ve ni lo acepta el backend. Desde el repo del front: `npm run puerta -- --modulo=<modulo>` (máximo 4 runners) → `docs/qa/puertas/<modulo>.md`. Lo esperado sale de los documentos, nunca del código ni de la base, y no se cambia para que pase; "sin probar" no es verde. Regla completa: `docs/qa/plan-de-pruebas.md` §4.11.
 - Los tests son la especificación: el nombre dice la regla (`it('no asigna una oblea ya asignada a otra pieza')`).
 
 ## Estructura

@@ -25,7 +25,7 @@ Un ítem entra a construcción cuando: tiene sección y pantalla · criterios de
 
 ### Definition of Done (resumen)
 
-Revisión del Tech Lead aprobada · tests de feature y E2E en verde contra la base de tests (nunca la de desarrollo) · lint y tipos limpios · matriz de trazabilidad actualizada · pantalla verificada contra su sección y su boceto, en computadora y celular si aplica · revisión de seguridad si toca permisos o datos · documentación al día · **un humano puede probarlo de punta a punta** · y, para subir a staging, la **puerta de roles en paralelo** del prompt §7.
+Revisión del Tech Lead aprobada · tests de feature y E2E en verde contra la base de tests (nunca la de desarrollo) · lint y tipos limpios · matriz de trazabilidad actualizada · pantalla verificada contra su sección y su boceto, en computadora y celular si aplica · revisión de seguridad si toca permisos o datos · documentación al día · **un humano puede probarlo de punta a punta** · y, para subir a staging, la **puerta de los 12 usuarios**: uno por uno, en todo lo que hace el módulo (`docs/qa/plan-de-pruebas.md` §4.11).
 
 ### Cómo leer cada ítem
 
