@@ -37,6 +37,8 @@ const RUTAS_DE_ADMINISTRACION_DE_PERSONAS = [
 const RUTAS_CON_PERMISO_SEGUN_EL_PEDIDO = [
     'identidad.autorizaciones.pendientes', 'identidad.autorizaciones.mias', 'identidad.autorizaciones.show',
     'identidad.autorizaciones.aprobar', 'identidad.autorizaciones.rechazar',
+    // Lo autoriza el módulo dueño del archivo (ADR-007 §2).
+    'archivos.show', 'archivos.thumb',
 ];
 
 /** @return list<Route> */

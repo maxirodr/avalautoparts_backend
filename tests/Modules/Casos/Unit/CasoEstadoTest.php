@@ -6,7 +6,7 @@ use App\Modules\Casos\Domain\Enums\CasoEstado;
 
 it('la tabla completa de transiciones del caso: solo las previstas se permiten', function (): void {
     $permitidas = [
-        'por_identificar>activo', 'por_identificar>anulado',
+        'por_identificar>activo',
         'activo>historico', 'activo>anulado',
     ];
 

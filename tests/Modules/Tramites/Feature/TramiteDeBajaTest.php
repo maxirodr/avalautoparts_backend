@@ -224,3 +224,11 @@ it('el vehículo está apto para desarmar recién con el trámite finalizado, y 
         ->and($aptitud(4)->apto)->toBeTrue()
         ->and($aptitud(5)->motivo)->toBe('El trámite de baja todavía no está cargado.');
 });
+
+it('el envío y la aprobación quedan una sola vez como movimientos del caso', function (): void {
+    Bajas::finalizada(1);
+    $tramite = Tramite::query()->sole();
+    event(new TramiteFinalizado(1, $tramite->uuid, null));
+
+    expect(casoConId(1)->hitos()->orderBy('id')->pluck('tipo')->map->value->all())->toBe(['envio_ente', 'aprobacion_ente']);
+});

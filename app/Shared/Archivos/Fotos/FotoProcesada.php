@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Casos\Domain\Ports;
+namespace App\Shared\Archivos\Fotos;
 
 final readonly class FotoProcesada
 {

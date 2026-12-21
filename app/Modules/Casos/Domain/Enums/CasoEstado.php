@@ -40,7 +40,8 @@ enum CasoEstado: string implements EstadoConEtiqueta
     public function puedePasarA(self $hacia): bool
     {
         return in_array($hacia, match ($this) {
-            self::PorIdentificar => [self::Activo, self::Anulado],
+            // No se anula sin RP: primero se completa el alta.
+            self::PorIdentificar => [self::Activo],
             self::Activo => [self::Historico, self::Anulado],
             self::Historico, self::Anulado => [],
         }, true);

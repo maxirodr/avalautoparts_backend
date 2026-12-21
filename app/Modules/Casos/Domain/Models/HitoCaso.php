@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Casos\Domain\Models;
 
+use App\Models\User;
 use App\Modules\Casos\Domain\Enums\TipoHito;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -21,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $archivo_id
  * @property int|null $created_by
  * @property Carbon $created_at
+ * @property-read User|null $registradoPor
  */
 final class HitoCaso extends Model
 {
@@ -39,5 +42,11 @@ final class HitoCaso extends Model
     protected function casts(): array
     {
         return ['tipo' => TipoHito::class, 'ocurrido_at' => 'datetime'];
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function registradoPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 }

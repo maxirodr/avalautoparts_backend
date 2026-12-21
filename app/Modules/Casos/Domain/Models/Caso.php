@@ -9,10 +9,13 @@ use App\Modules\Casos\Domain\Enums\EstadoPago;
 use App\Modules\Casos\Domain\Enums\TipoCaso;
 use App\Modules\Casos\Domain\Enums\Variante08;
 use App\Modules\Casos\Domain\Exceptions\CasoNoSeBorra;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
@@ -42,13 +45,11 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $complicado_at
  * @property int|null $complicado_por
  * @property string|null $complicado_motivo
- * @property Carbon|null $anulacion_pedida_at
- * @property int|null $anulacion_pedida_por
- * @property string|null $anulacion_pedida_motivo
  * @property Carbon|null $anulado_at
  * @property int|null $anulado_por
  * @property string|null $anulado_motivo
  * @property int|null $anulado_autorizado_por
+ * @property int|null $anulado_autorizacion_id
  * @property Carbon|null $historico_at
  * @property Carbon|null $vuelto_a_baja_at
  * @property int|null $updated_by
@@ -64,6 +65,12 @@ use Illuminate\Support\Carbon;
  * @property-read Vehiculo|null $vehiculo
  * @property-read Compania|null $compania
  * @property-read Tramitador|null $tramitador
+ * @property-read Provincia|null $retiroProvincia
+ * @property-read Collection<int, Traslado> $traslados
+ * @property-read Collection<int, TramoTraslado> $tramos
+ * @property-read Collection<int, FacturaProveedor> $facturas
+ * @property-read Collection<int, GastoCaso> $gastos
+ * @property-read CotizacionDolar|null $cotizacion
  */
 final class Caso extends Model
 {
@@ -94,7 +101,6 @@ final class Caso extends Model
             'estado_pago' => EstadoPago::class,
             'complicado' => 'boolean',
             'complicado_at' => 'datetime',
-            'anulacion_pedida_at' => 'datetime',
             'anulado_at' => 'datetime',
             'historico_at' => 'datetime',
             'vuelto_a_baja_at' => 'datetime',
@@ -124,6 +130,12 @@ final class Caso extends Model
     public function tramitador(): BelongsTo
     {
         return $this->belongsTo(Tramitador::class);
+    }
+
+    /** @return BelongsTo<Provincia, $this> */
+    public function retiroProvincia(): BelongsTo
+    {
+        return $this->belongsTo(Provincia::class, 'retiro_provincia_id');
     }
 
     /** @return HasMany<FormularioBaja, $this> */
@@ -160,5 +172,35 @@ final class Caso extends Model
     public function historialEstados(): HasMany
     {
         return $this->hasMany(CasoEstadoHistorial::class);
+    }
+
+    /** @return HasMany<Traslado, $this> */
+    public function traslados(): HasMany
+    {
+        return $this->hasMany(Traslado::class);
+    }
+
+    /** @return HasManyThrough<TramoTraslado, Traslado, $this> los vigentes, en orden */
+    public function tramos(): HasManyThrough
+    {
+        return $this->hasManyThrough(TramoTraslado::class, Traslado::class)->whereNull('tramos_traslado.cancelado_at')->orderBy('tramos_traslado.id');
+    }
+
+    /** @return BelongsToMany<FacturaProveedor, $this> */
+    public function facturas(): BelongsToMany
+    {
+        return $this->belongsToMany(FacturaProveedor::class, 'facturas_proveedor_casos', 'caso_id', 'factura_proveedor_id')->withPivot('importe_asignado');
+    }
+
+    /** @return HasMany<GastoCaso, $this> */
+    public function gastos(): HasMany
+    {
+        return $this->hasMany(GastoCaso::class);
+    }
+
+    /** @return BelongsTo<CotizacionDolar, $this> */
+    public function cotizacion(): BelongsTo
+    {
+        return $this->belongsTo(CotizacionDolar::class, 'cotizacion_id');
     }
 }

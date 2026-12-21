@@ -15,6 +15,7 @@ use App\Modules\Casos\Domain\Models\Tramitador;
 use App\Shared\Auth\Actor;
 use App\Shared\Auth\Origen;
 use App\Shared\Secuencias\Secuencias;
+use Illuminate\Http\UploadedFile;
 
 /*
 | Casos de prueba, siempre con datos inventados: dominios ZZ999ZZ, RP desde 900001 (plan de pruebas).
@@ -73,4 +74,13 @@ function tramitadorDePrueba(Compania $compania, string $email = 'tramitador@e2e.
 function actorDePrueba(): Actor
 {
     return new Actor(User::factory()->create(), Origen::sistema());
+}
+
+/** Archivo subido de verdad: el `UploadedFile::fake()` informa el tipo según el nombre y no prueba el contenido. */
+function archivoSubido(string $nombre, string $contenido): UploadedFile
+{
+    $ruta = (string) tempnam(sys_get_temp_dir(), 'e2e');
+    file_put_contents($ruta, $contenido);
+
+    return new UploadedFile($ruta, $nombre, null, null, true);
 }
