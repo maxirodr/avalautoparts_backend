@@ -13,5 +13,6 @@ pest()->extend(TestCase::class)
 pest()->extend(TestCase::class)->in('Unit');
 
 require_once __DIR__.'/Helpers/identidad.php';
+require_once __DIR__.'/Helpers/predio.php';
 require_once __DIR__.'/Helpers/casos.php';
 require_once __DIR__.'/Helpers/fotos.php';

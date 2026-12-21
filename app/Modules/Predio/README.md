@@ -25,4 +25,16 @@ Tests del módulo: `tests/Modules/Predio/{Unit,Feature}`, con nombres que digan 
 
 ## Reglas del módulo
 
-_Se completan con la primera historia del módulo, con su fuente en el documento._
+- **El tope manda en dos niveles** (§6.2): un sector o una zona llenos no se pueden elegir. `UbicarVehiculoAction` cuenta con candado, así que dos celulares a la vez no pasan el tope. Solo la importación puede excederlo, y avisa.
+- **El lugar se libera al compactar, no al marcar**: mientras la ubicación siga vigente, ocupa.
+- **Apto o no apto lo dice el sistema** (`VeredictoDeRecepcion`), nunca el receptor: sin identificar, Caso Complicado, 08 y, por último, el trámite. El no apto se recibe y se ubica igual.
+- **Reenviar no duplica**: el celular genera el uuid de cada envío (ADR-006). La recepción y el cambio de lugar lo usan como clave.
+- **Por identificar**: entra sin RP, avisa a quien puede cargar casos y, cuando administración completa los datos, publica `VehiculoIdentificado` y Stock carga sus piezas.
+- **Lista del día** (`GET predio/recepciones?dia=`): el día es el de Argentina.
+- **RP o patente pintada**: `PredioParametro::TiposConPatentePintada`; la regla final es de Aval (DN-20).
+
+Pendiente: las fotos de la recepción entran al caso por `Casos\Contracts\FotosDelCaso`.
+
+### Lo que ofrece a otros módulos
+
+`UbicacionDeVehiculos` (dónde está cada vehículo), `Ubicaciones` (predios, depósitos y sucursales) y los eventos `VehiculoRecibido`, `VehiculoUbicado` y `VehiculoIdentificado`.

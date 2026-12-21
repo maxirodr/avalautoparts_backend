@@ -132,7 +132,7 @@ final readonly class RecorridoDelCaso
         ));
     }
 
-    public function registrarLlegada(TramoTraslado $tramo, CarbonImmutable $cuando, int $actorId): void
+    public function registrarLlegada(TramoTraslado $tramo, CarbonImmutable $cuando, ?int $actorId): void
     {
         if ($tramo->llegada_at !== null) {
             return;
@@ -156,6 +156,23 @@ final readonly class RecorridoDelCaso
         $this->eventos->dispatch(new TramoTerminado(
             $traslado->caso_id, $traslado->caso->uuid, $tramo->uuid, $tramo->destino_ubicacion_uuid, $cuando, $actorId,
         ));
+    }
+
+    /** Lo recibieron en el predio: si venía en viaje, ese tramo terminó. La batea termina cuando llegaron todos. */
+    public function terminarElTramoEnViaje(Caso $caso, CarbonImmutable $cuando, ?int $actorId): void
+    {
+        $traslado = $this->abierto($caso);
+        $tramo = $traslado === null ? null : $this->ultimoTramo($traslado);
+
+        if ($tramo === null || $tramo->salida_at === null || $tramo->llegada_at !== null) {
+            return;
+        }
+
+        $this->registrarLlegada($tramo, $cuando, $actorId);
+
+        if ($tramo->batea_id !== null && ! TramoTraslado::query()->where('batea_id', $tramo->batea_id)->whereNull('llegada_at')->exists()) {
+            Batea::query()->whereKey($tramo->batea_id)->update(['llegada_at' => $cuando, 'updated_by' => $actorId]);
+        }
     }
 
     /** Solo lo que todavía no salió. Si era el único tramo, se cancela el traslado; el número de orden no se reutiliza. */

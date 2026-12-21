@@ -37,6 +37,28 @@ final class EloquentCatalogoPiezas implements CatalogoPiezas
         return $pieza === null ? null : self::aData($pieza);
     }
 
+    public function porUuids(array $uuids): array
+    {
+        if ($uuids === []) {
+            return [];
+        }
+
+        return PiezaCatalogo::query()->whereIn('uuid', $uuids)->get()
+            ->mapWithKeys(fn (PiezaCatalogo $pieza): array => [$pieza->uuid => self::aData($pieza)])
+            ->all();
+    }
+
+    public function porIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return PiezaCatalogo::query()->whereKey($ids)->get()
+            ->mapWithKeys(fn (PiezaCatalogo $pieza): array => [$pieza->id => self::aData($pieza)])
+            ->all();
+    }
+
     public function condicionDeEntrega(int $piezaCatalogoId): ?string
     {
         return $this->porId($piezaCatalogoId)?->condicionEntrega;

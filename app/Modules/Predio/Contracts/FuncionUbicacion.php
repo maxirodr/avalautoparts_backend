@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Predio\Domain\Enums;
+namespace App\Modules\Predio\Contracts;
 
 /** Funciones editables de cada ubicación (§6.4, glosario `FuncionUbicacion`). */
 enum FuncionUbicacion: string

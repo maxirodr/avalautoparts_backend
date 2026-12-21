@@ -8,8 +8,10 @@ use App\Modules\Casos\Domain\Models\Traslado;
 use App\Modules\Casos\Events\TramoIniciado;
 use App\Modules\Casos\Events\TramoTerminado;
 use App\Modules\Predio\Domain\Models\Ubicacion;
+use App\Modules\Predio\Events\VehiculoRecibido;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 
 beforeEach(function (): void {
     sembrarBase();
@@ -172,4 +174,18 @@ it('sin permiso no se traslada; supervisión mira los traslados sin el costo', f
     actingAsRolInicial('Predio');
     $this->getJson('/api/v1/casos/traslados')->assertForbidden();
     $this->postJson("/api/v1/casos/{$caso->uuid}/traslados", trasladoDePrueba())->assertForbidden();
+});
+
+it('cuando el predio lo recibe, termina el viaje y queda que llegó', function (): void {
+    $casos = [casoDePrueba(), casoDePrueba(dominio: 'ZZ888ZZ')];
+    actingAsRolInicial('Administración');
+    $batea = $this->postJson('/api/v1/casos/bateas', bateaDePrueba($casos))->json('data.uuid');
+    $this->postJson("/api/v1/casos/bateas/{$batea}/salida")->assertOk();
+    $estado = fn (): string => $this->getJson("/api/v1/casos/bateas/{$batea}")->json('data.estado');
+
+    event(new VehiculoRecibido($casos[0]->id, (string) Str::uuid(), false, null));
+    expect($casos[0]->refresh()->ultimo_hito)->toBe('llegada')->and($estado())->toBe('en_viaje');
+
+    event(new VehiculoRecibido($casos[1]->id, (string) Str::uuid(), false, null));
+    expect($estado())->toBe('terminada')->and(Traslado::query()->where('estado', 'completado')->count())->toBe(2);
 });

@@ -37,7 +37,7 @@ final class RecuperarContrasenaMail extends QueuedMailable
             ? [
                 '<p>Te dieron de alta en el sistema de Aval. Para entrar, elegí tu contraseña con este enlace:</p>',
                 $enlace,
-                "<p>El enlace sirve una sola vez y vence en {$minutos} minutos. Si venció, en la pantalla de entrar tocá «¿Te olvidaste la contraseña?» y te llega otro.</p>",
+                "<p>El enlace sirve una sola vez y vence en {$minutos} minutos. Si venció, en la pantalla de entrar tocá «Olvidé mi contraseña» y te llega otro.</p>",
             ]
             : [
                 '<p>Pediste elegir una contraseña nueva para entrar al sistema. Hacé clic en el enlace:</p>',

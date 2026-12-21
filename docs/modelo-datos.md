@@ -1065,6 +1065,7 @@ UK `(tramite_id, pieza_catalogo_id)`. **CHECK** `exige_numero_grabado = 0 OR rec
 | `recibida_at` | DATETIME | NO | |
 | `apto` | TINYINT(1) | NO | Veredicto al recibir |
 | `motivo_no_apto` | VARCHAR(255) | SÍ | **CHECK** `apto = 1 OR motivo_no_apto IS NOT NULL` |
+| `por_identificar`, `identificada_at` | TINYINT(1), DATETIME | NO, SÍ | Llegó sin caso; cuándo administración completó sus datos |
 | `caso_sin_fotos` | TINYINT(1) | NO | "si el caso no tiene fotos, marca todo lo roto" |
 | `comentario` | TEXT | SÍ | |
 | `estado` | VARCHAR(10) | NO | `borrador`, `cerrada` |
@@ -1074,7 +1075,7 @@ UK `(tramite_id, pieza_catalogo_id)`. **CHECK** `exige_numero_grabado = 0 OR rec
 Índices `(caso_id)`, `(recibida_at)` (recibidos en el día, panel de ocupación).
 
 #### `recepciones_diferencias` — solo lo que falta o está roto (§6.2)
-`id`, `recepcion_id` FK, `pieza_catalogo_id` FK, `pieza_id` FK NULL (Stock), `tipo` VARCHAR(6) (`falta`/`rota`), `cantidad` TINYINT (las cubiertas: "dos y no cinco"), `comentario` NULL, `archivo_id` NULL, `created_at`. UK `(recepcion_id, pieza_catalogo_id, tipo)`.
+`id`, `recepcion_id` FK, `pieza_catalogo_id` FK, `pieza_id` FK NULL (Stock), `tipo` VARCHAR(6) (`falta`/`rota`), `cantidad` TINYINT (las cubiertas: "dos y no cinco"), `quedan` TINYINT (cuántas llegaron bien; 0 = se descarta la pieza), `comentario` NULL, `archivo_id` NULL, `created_at`. UK `(recepcion_id, pieza_catalogo_id, tipo)`.
 
 #### `ubicaciones_vehiculo` — dónde está cada vehículo o estructura, y desde cuándo (§6.1, §6.2, §6.4) — detalle en §8
 | Columna | Tipo | Null | Nota |

@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Stock\Application\Queries;
+
+use App\Models\User;
+use App\Modules\Casos\Contracts\DatosDeVehiculos;
+use App\Modules\Stock\Application\Services\FilasDelMostrador;
+use App\Modules\Stock\Domain\Models\Pieza;
+use App\Modules\Stock\Domain\Models\PiezaHistorial;
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * La ficha de la pieza (§6.4, C.4): de qué vehículo salió, su oblea, dónde está exactamente y todo lo que le pasó.
+ * Lee de la fuente, no del mostrador: una pieza descartada o entregada también tiene su ficha.
+ */
+final readonly class FichaDePiezaQuery
+{
+    public function __construct(
+        private FilasDelMostrador $filas,
+        private DatosDeVehiculos $vehiculos,
+    ) {}
+
+    /** @return array<string, mixed> */
+    public function de(Pieza $pieza): array
+    {
+        $fila = $this->filas->todas(new Collection([$pieza]))[$pieza->id];
+        $vehiculo = $pieza->caso_id === null ? null : ($this->vehiculos->de([$pieza->caso_id])[$pieza->caso_id] ?? null);
+
+        return [
+            'uuid' => $pieza->uuid,
+            'nombre' => $fila['nombre_pieza'],
+            'rp' => $pieza->rp,
+            'oblea' => $fila['oblea_numero'],
+            'codigo_historico' => $pieza->codigo_interno_legado,
+            'vehiculo' => $vehiculo === null ? null : [
+                'uuid' => $vehiculo->casoUuid,
+                'dominio' => $vehiculo->dominio,
+                'marca' => $vehiculo->marca,
+                'modelo' => $vehiculo->modelo,
+                'version' => $vehiculo->version,
+                'anio' => $vehiculo->anio,
+                'combustible' => $vehiculo->combustible,
+            ],
+            'donde' => $fila['donde'],
+            'ubicacion' => $pieza->situacion->visibleEnMostrador() ? $fila['etiqueta_ubicacion'] : null,
+            'situacion' => $pieza->situacion->value,
+            'confirmacion' => $pieza->confirmacion->value,
+            'con_documentacion' => $pieza->con_documentacion,
+            'tiene_documento_propio' => $pieza->documento_caso_id !== null,
+            'habilitacion' => $pieza->habilitacion->value,
+            'estado_conservacion' => $pieza->estado_conservacion?->value,
+            'observacion' => $pieza->observacion,
+            'historia' => $this->historia($pieza),
+        ];
+    }
+
+    /** @return list<array<string, mixed>> de lo último a lo primero */
+    private function historia(Pieza $pieza): array
+    {
+        $renglones = $pieza->historial()->orderByDesc('id')->get();
+        $personas = User::query()->whereKey($renglones->pluck('created_by')->filter()->unique()->all())->pluck('name', 'id');
+
+        return array_values($renglones->map(fn (PiezaHistorial $renglon): array => [
+            'que' => $renglon->maquina->value,
+            'desde' => $renglon->desde,
+            'hacia' => $renglon->hacia,
+            'motivo' => $renglon->motivo,
+            'cuando' => $renglon->created_at->toIso8601String(),
+            'quien' => $personas[$renglon->created_by] ?? null,
+        ])->all());
+    }
+}

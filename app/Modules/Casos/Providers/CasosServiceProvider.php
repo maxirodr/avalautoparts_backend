@@ -7,6 +7,7 @@ namespace App\Modules\Casos\Providers;
 use App\Modules\Casos\Application\Services\PapelesDelCaso;
 use App\Modules\Casos\Contracts\CasoBloqueos;
 use App\Modules\Casos\Contracts\CasoLookup;
+use App\Modules\Casos\Contracts\DatosDeVehiculos;
 use App\Modules\Casos\Contracts\DirectorioTramitadores;
 use App\Modules\Casos\Contracts\FotosDelCaso;
 use App\Modules\Casos\Contracts\PiezasPedidasDelCaso;
@@ -27,13 +28,16 @@ use App\Modules\Casos\Infrastructure\Console\CotizarPendientesCommand;
 use App\Modules\Casos\Infrastructure\Console\PurgarFotosOriginalesCommand;
 use App\Modules\Casos\Infrastructure\Console\ReclamarFacturasCommand;
 use App\Modules\Casos\Infrastructure\Contracts\CasosPorEloquent;
+use App\Modules\Casos\Infrastructure\Contracts\DatosDeVehiculosPorEloquent;
 use App\Modules\Casos\Infrastructure\Contracts\FotosDeRecepcion;
 use App\Modules\Casos\Infrastructure\Contracts\RegistroDeCasoPorIdentificar;
 use App\Modules\Casos\Infrastructure\Contracts\RegistroDeMaestros;
 use App\Modules\Casos\Infrastructure\Cotizacion\BancoNacionPorArgentinaDatos;
 use App\Modules\Casos\Infrastructure\Listeners\AvisarMovimientoAlTramitador;
 use App\Modules\Casos\Infrastructure\Listeners\AvisarOrdenDePago;
+use App\Modules\Casos\Infrastructure\Listeners\RegistrarLlegadaAlPredio;
 use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
+use App\Modules\Predio\Events\VehiculoRecibido;
 use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Calendario\CalendarioHabil;
 use App\Shared\Modules\ModuleServiceProvider;
@@ -54,6 +58,7 @@ final class CasosServiceProvider extends ModuleServiceProvider
             $this->app->bind($maestros, RegistroDeMaestros::class);
         }
 
+        $this->app->bind(DatosDeVehiculos::class, DatosDeVehiculosPorEloquent::class);
         $this->app->bind(RegistrarCasoPorIdentificar::class, RegistroDeCasoPorIdentificar::class);
         $this->app->bind(FotosDelCaso::class, FotosDeRecepcion::class);
         $this->app->bind(FuenteDeCotizacion::class, BancoNacionPorArgentinaDatos::class);
@@ -68,6 +73,7 @@ final class CasosServiceProvider extends ModuleServiceProvider
 
         $this->app->make(AutorizadoresDeArchivos::class)->registrar('casos', AutorizadorDeArchivosDeCasos::class);
         Event::listen(HitoRegistrado::class, AvisarMovimientoAlTramitador::class);
+        Event::listen(VehiculoRecibido::class, RegistrarLlegadaAlPredio::class);
         Event::listen(OrdenDePagoConfirmada::class, AvisarOrdenDePago::class);
         $this->commands([PurgarFotosOriginalesCommand::class, CotizarPendientesCommand::class, ReclamarFacturasCommand::class]);
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {

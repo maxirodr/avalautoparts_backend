@@ -31,6 +31,11 @@ final readonly class ActividadController
         return ApiResponse::success($this->actividad->acciones());
     }
 
+    public function personas(): JsonResponse
+    {
+        return ApiResponse::success($this->actividad->personas());
+    }
+
     public function exportar(FiltrosDeActividadRequest $request, Planilla $planilla): StreamedResponse
     {
         $filtros = $request->filtros();

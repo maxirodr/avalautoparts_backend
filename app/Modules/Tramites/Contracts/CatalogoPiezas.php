@@ -18,6 +18,18 @@ interface CatalogoPiezas
     /** Cualquier pieza, activa o no: lo ya stockeado bajo una pieza desactivada se sigue viendo. */
     public function porId(int $piezaCatalogoId): ?PiezaCatalogoData;
 
+    /**
+     * @param  list<string>  $uuids
+     * @return array<string, PiezaCatalogoData> por uuid; las que no existen no vienen
+     */
+    public function porUuids(array $uuids): array;
+
+    /**
+     * @param  list<int>  $ids
+     * @return array<int, PiezaCatalogoData> por id
+     */
+    public function porIds(array $ids): array;
+
     /** "Sin la traba", "sin punta y sin sistema de freno": lo que el desarmador tiene que ver en la orden. */
     public function condicionDeEntrega(int $piezaCatalogoId): ?string;
 }

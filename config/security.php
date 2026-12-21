@@ -17,7 +17,7 @@ return [
         'password', 'password_confirmation', 'current_password', 'token', 'secret',
         'clave_fiscal', 'api_key', 'cuit', 'dni', 'documento', 'numero_documento',
         'domicilio', 'email', 'telefono', 'dominio', 'patente',
-        'numero_motor', 'numero_chasis', 'firma',
+        'numero_motor', 'numero_chasis', 'firma', 'buscar', 'oblea',
         'emails', 'direccion', 'numero_siniestro', 'numero_formulario', 'numero_control',
         'numero_certificado_baja', 'numero_tramite', 'datos_retiro',
     ],

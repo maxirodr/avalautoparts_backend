@@ -4,9 +4,16 @@ declare(strict_types=1);
 
 namespace App\Modules\Predio\Providers;
 
+use App\Modules\Casos\Events\CasoRegistrado;
+use App\Modules\Predio\Contracts\CargaDeUbicaciones;
+use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Predio\Contracts\Ubicaciones;
+use App\Modules\Predio\Infrastructure\CargaDeUbicacionesEloquent;
+use App\Modules\Predio\Infrastructure\Listeners\MarcarVehiculoIdentificado;
+use App\Modules\Predio\Infrastructure\UbicacionDeVehiculosEloquent;
 use App\Modules\Predio\Infrastructure\UbicacionesEloquent;
 use App\Shared\Modules\ModuleServiceProvider;
+use Illuminate\Support\Facades\Event;
 
 final class PredioServiceProvider extends ModuleServiceProvider
 {
@@ -15,5 +22,14 @@ final class PredioServiceProvider extends ModuleServiceProvider
         parent::register();
 
         $this->app->bind(Ubicaciones::class, UbicacionesEloquent::class);
+        $this->app->bind(UbicacionDeVehiculos::class, UbicacionDeVehiculosEloquent::class);
+        $this->app->bind(CargaDeUbicaciones::class, CargaDeUbicacionesEloquent::class);
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        Event::listen(CasoRegistrado::class, MarcarVehiculoIdentificado::class);
     }
 }
