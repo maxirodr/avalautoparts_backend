@@ -48,6 +48,12 @@ it('cada rol de arranque abre donde fija el documento', function (string $rol, ?
     ['Facturación', null],
 ]);
 
+it('el receptor, el vendedor y quien planifica ya abren en su pantalla', function (string $rol, string $abre): void {
+    actingAsRolInicial($rol);
+
+    $this->getJson('/api/v1/identidad/inicio')->assertOk()->assertJsonPath('data.abre.clave', $abre);
+})->with([['Predio', 'recepcion'], ['Supervisión y dirección', 'ocupacion'], ['Vendedor', 'consulta_stock'], ['Buscador', 'consulta_stock']]);
+
 it('los accesos salen de los permisos de la persona, no de su rol', function (): void {
     catalogoDeLaPrimeraEntrega();
     actingAsWithPermissions(['stock.confirmar_pieza', 'identidad.roles']);
