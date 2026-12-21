@@ -18,6 +18,7 @@
 5. 🔴 **Fixtures que no reflejan el material real no prueban nada.** Los juegos de datos (§5) son ficticios **en los valores** pero copian **la forma** del material real: 41 piezas en una planilla de varias hojas, 32 líneas por remito, grafías desparejas, piezas sin precio. Los lectores de archivos (planilla del ente, libros, listado de ventas de la convivencia) se prueban además contra **copias locales del material real, fuera del repo** (§2.6).
 6. 🔴 **Datos ficticios y que se vean ficticios** (§5.1). Nunca CUIT, DNI, dominios, motores, chasis ni obleas reales en el repo, en logs, en capturas ni en reportes.
 7. **Nada se marca terminado sin evidencia**: salida de la suite, curl con código y payload, captura o trace.
+8. 🔴 **Cada vez que se termina un módulo se prueba con los 12 usuarios, uno por uno, en todo lo que el módulo hace.** No alcanza con los roles que lo usan. El detalle está en §4.11.
 
 ---
 
@@ -30,6 +31,7 @@
 | Arquitectura | deptrac o `arch()` de Pest | Capas, límites de módulo, prohibiciones (§2.3) | Sin base | Cada PR (CI) |
 | Front: componentes | Vitest + Testing Library + MSW | Guards por permiso, los cuatro estados de cada pantalla, formularios | jsdom | Cada PR (CI) |
 | Front: flujos | Playwright | Camino feliz por feature, celular incluido | Backend e2e propio | Cada PR del front |
+| Los 12 usuarios por módulo | `npm run puerta -- --modulo=<modulo>` en el repo del front (§4.11) | Cada acción del módulo con cada usuario: lo permitido se hace, lo prohibido no se ve y el backend lo rechaza | Hasta 4 runners | Cada vez que se termina un módulo |
 | Historias por rol | Playwright + runner por rol (§4) | Cada historia del pack, con el usuario de su rol | Una instancia por rol | Puerta de staging y cierre de entrega |
 | Material real local | PHPUnit, grupo `material-real` | Lectores de PDF/Excel contra copias reales | Local, fuera de CI | Antes de subir Importación y Trámites |
 | QC | Humano + agente, sin mirar código | El producto contra el documento, regla por regla | Staging | Cierre de cada entrega |
@@ -194,14 +196,14 @@ Se corre **antes de cada historia**: cada historia arranca del mismo estado cono
 ### 4.4 Ciclo de una corrida
 
 1. **Candidato.** El commit del módulo, con su CI en verde. DevOps lo levanta en la máquina de QA o en el host de staging (lo fija `docs/deploy.md`); el protocolo es el mismo.
-2. **Qué roles.** QA lee `docs/qa/matriz-roles-modulos.md`: los roles del módulo **más los que el módulo modificó sin ser suyos** (un cambio de permisos, de la ficha del caso o de avisos toca a todos los que los usan). Si la matriz no los dice, la corrida no arranca.
-3. **Qué historias.** Las `H-<ROL>-NN` de esos roles que tocan el módulo (columna "módulos que toca" de cada historia) y las que ya pasaron en puertas anteriores y dependen de él (regresión).
-4. **Levantar.** `scripts/e2e/up -Roles adm,pre,ven` → por rol: genera el `.env`, crea la base, levanta `php artisan serve` (con `PHP_CLI_SERVER_WORKERS=4`), `queue:work` y `vite preview`. Verifica `/health` de cada uno.
-5. **Oleadas.** En cada oleada, **una historia por rol, todos los roles a la vez**. La sesión principal (QA) lanza **en un solo mensaje** un subagente `general-purpose` por rol, cada uno con el prompt único (§4.5) y los datos de **su** historia. Cuando terminan todos, la siguiente oleada. Un rol con más historias tiene más oleadas; los otros quedan libres. *Así se cumple literal "una sesión por historia, con el mismo prompt": cada subagente arranca sin contexto previo, con su base recién sembrada y su navegador nuevo; y dos historias del mismo rol nunca corren a la vez porque comparten instancia.*
+2. **Qué usuarios.** Los 12, siempre, sobre todas las acciones del módulo (§4.11). Va primero: si falla, no se sigue con las historias.
+3. **Qué historias.** Todas las `H-<ROL>-NN` que tocan el módulo, sean del rol que sean (`docs/qa/matriz-roles-modulos.md`), según la columna "módulos que toca" de cada historia, y las que ya pasaron en puertas anteriores y dependen de él (regresión).
+4. **Levantar.** `scripts/e2e/up -Roles adm,pre,ven,log` (hasta 4 a la vez) → por rol: genera el `.env`, crea la base, levanta `php artisan serve` (con `PHP_CLI_SERVER_WORKERS=4`), `queue:work` y `vite preview`. Verifica `/health` de cada uno.
+5. **Oleadas.** En cada oleada, **una historia por rol, hasta 4 roles a la vez**. La sesión principal (QA) lanza **en un solo mensaje** un subagente `general-purpose` por rol, cada uno con el prompt único (§4.5) y los datos de **su** historia. Cuando terminan todos, la siguiente oleada. Un rol con más historias tiene más oleadas; los otros quedan libres. *Así se cumple literal "una sesión por historia, con el mismo prompt": cada subagente arranca sin contexto previo, con su base recién sembrada y su navegador nuevo; y dos historias del mismo rol nunca corren a la vez porque comparten instancia.*
 6. **Juntar.** Cada subagente devuelve un bloque JSON (§4.5). QA los junta en `docs/qa/corridas/<fecha>-<modulo>.md` (§4.9).
 7. **Bajar.** `scripts/e2e/down` detiene los procesos. **Las bases quedan** (no se borran): la próxima corrida las trunca y resiembra.
 
-**Workflow:** el fan-out con la herramienta Workflow **solo si Juani lo autoriza**. Mientras tanto, subagentes `general-purpose` en una sola tanda por oleada, que alcanza para 8 roles.
+**Workflow:** el fan-out con la herramienta Workflow **solo si Juani lo autoriza**. Mientras tanto, subagentes `general-purpose`, en tandas de hasta 4 por oleada.
 
 ### 4.5 El prompt único
 
@@ -278,7 +280,7 @@ DEVOLVÉ (y nada más) este bloque:
 
 ### 4.8 Recursos: lo que requiere OK de Juani
 
-Por runner, aproximado: backend con 4 workers + worker de colas ≈ 300 MB, `vite preview` ≈ 80 MB, Chromium headless ≈ 400 MB → **~0,8 GB por rol**; con los 8 roles **~7 GB más MySQL y Redis**. Decisión: la puerta corre en la **máquina de QA** con **tope de paralelo configurable `E2E_MAX_PARALELO`, 4 por defecto** (las oleadas se reparten en dos tandas cuando el módulo toca más de 4 roles). **8 en paralelo, o usar el host de staging, solo con el OK de Juani** (y en una máquina con 16 GB libres): no se toman recursos compartidos sin autorización.
+Por runner, aproximado: backend con 4 workers + worker de colas ≈ 300 MB, `vite preview` ≈ 80 MB, Chromium headless ≈ 400 MB → **~0,8 GB por rol**; con 4 a la vez **~3,2 GB más MySQL y Redis**. Decisión: la puerta corre en la **máquina de QA** con **4 runners a la vez como máximo** (`E2E_MAX_PARALELO`): los 12 usuarios y las historias se reparten en tandas. Usar el host de staging, solo con el OK de Juani: no se toman recursos compartidos sin autorización.
 
 ### 4.9 Formato de `docs/qa/corridas/<fecha>-<modulo>.md`
 
@@ -287,7 +289,8 @@ Por runner, aproximado: backend con 4 workers + worker de colas ≈ 300 MB, `vit
 
 - **Commit candidato:** <sha> (rama <rama>) · CI: <link o "verde, run N">
 - **Dónde:** <máquina de QA | host de staging> · paralelo: <n> · oleadas: <n>
-- **Roles corridos:** <adm, pre, ven> (de la matriz) + <sup> (modificado sin ser suyo: <por qué>)
+- **Los 12 usuarios:** `docs/qa/puertas/<modulo>.md` — <n> celdas, <n> bien, <n> mal, <n> sin probar, <n> sin definir
+- **Historias corridas:** <n>, de los roles <adm, pre, ven, sup>
 - **Resultado:** 🟢 SUBE | 🔴 NO SUBE — <n> historias, <n> pasaron, <n> fallaron, <n> bloqueadas
 
 | Rol | Historia | Sección | Resultado | Evidencia |
@@ -314,16 +317,29 @@ Por runner, aproximado: backend con 4 workers + worker de colas ≈ 300 MB, `vit
 Un módulo **no sube a staging** hasta que:
 
 - [ ] Los tests de feature y E2E del módulo están en verde contra `avalautoparts_testing`, sin tests sin assertions.
-- [ ] **Todos los roles de `matriz-roles-modulos.md` para ese módulo corrieron y pasaron**, cada uno con su usuario y su base.
-- [ ] Los roles que el módulo **modificó sin ser suyos** también corrieron (una regla nueva de permisos toca a todos).
+- [ ] **Los 12 usuarios corrieron sobre todas las acciones del módulo y dieron lo esperado** (§4.11): `docs/qa/puertas/<modulo>.md` sin celdas mal, sin probar ni sin definir.
+- [ ] Las historias del módulo (`matriz-roles-modulos.md`) corrieron y pasaron, cada una con el usuario de su rol y su base.
 - [ ] Lint y tipos limpios (backend y front, `tsc --noEmit` y `vite build`).
 - [ ] Si el módulo toca lectores de archivos: el grupo `material-real` corrió local y dio las cuentas esperadas.
 - [ ] La evidencia quedó en `docs/qa/corridas/<fecha>-<modulo>.md`.
 - [ ] DevOps firmó el deploy y existe el rollback.
 
-🔴 **Si un rol falla, el módulo no sube.** No se sube "con un rol en rojo para no frenar". QA avisa a Juani con el detalle (historia, criterio textual, paso, evidencia) y, si no se arregla en el día, queda escrito en la corrida. Una historia **BLOQUEADA** tampoco cuenta como verde.
+🔴 **Si un usuario falla, el módulo no sube.** No se sube "con un usuario en rojo para no frenar". QA avisa a Juani con el detalle (historia, criterio textual, paso, evidencia) y, si no se arregla en el día, queda escrito en la corrida. Una historia **BLOQUEADA** tampoco cuenta como verde.
 
-**Al cierre de cada entrega:** la corrida **completa** de las historias de los 8 roles (no solo las del último módulo), el QC firmado (§6), las notas de la entrega y la demo grabable.
+**Al cierre de cada entrega:** los 12 usuarios sobre **todos** los módulos de la entrega y la corrida **completa** de las historias de los 8 roles (no solo las del último módulo), el QC firmado (§6), las notas de la entrega y la demo grabable.
+
+### 4.11 🔴 Los 12 usuarios en cada módulo
+
+Regla pedida por Juani el 2026-12-21. **Cada vez que se termina un módulo se prueba con los 12 usuarios, uno por uno, en todo lo que el módulo hace**: los 8 roles de arranque (§4.2) más `solo-lectura`, `multirol`, `otra-sucursal` y `fuera-de-horario` (§4.6).
+
+1. **Lo permitido se hace de verdad.** El usuario ejecuta la acción y se verifica el resultado, no solo que el botón esté o que la respuesta sea 200.
+2. **Lo prohibido no se ve y no se puede.** El botón o la pantalla no aparece, y el backend rechaza el pedido (401 o 403) aunque se lo llame directo. Sobre algo de otra persona, área o sucursal también vale el 404 de `docs/seguridad.md` §3. En los dos casos, el dato queda como estaba.
+3. **La lista de acciones sale de las rutas registradas**, no de la memoria de nadie. Una acción nueva sin su fila hace fallar la puerta.
+4. **Lo esperado sale de la matriz y de las historias** (y, si se contradicen, del documento del sistema). Nunca de la base ni del código de permisos: si saliera de ahí, la prueba estaría de acuerdo consigo misma. Está en `docs/qa/puertas/esperado/<modulo>.json`, con la fuente de cada fila, y lo escribe alguien que no miró el código.
+5. **Una contradicción se informa.** Si el sistema hace otra cosa que lo esperado, se avisa y se decide; no se cambia lo esperado para que pase.
+6. **"Sin probar" nunca cuenta como verde.** Tampoco "sin definir", que es lo que los documentos no contestan: va a `docs/dudas.md` y lo resuelve quien dirige.
+
+**Cómo se corre**, desde el repo del front: `npm run puerta -- --modulo=<modulo>`. El resultado queda en `docs/qa/puertas/<modulo>.md`. **Como máximo 4 runners a la vez** (§4.8).
 
 ---
 
@@ -428,7 +444,7 @@ Formato de `docs/qc/entrega-N.md`:
 | # | Impide operar / Ajuste | Regla | Qué pasa | Evidencia |
 
 ## Firma
-QC: <fecha> · Corrida completa de los 8 roles: `qa/corridas/<fecha>-entrega-N.md`
+QC: <fecha> · Los 12 usuarios en cada módulo: `qa/puertas/<modulo>.md` · Historias de los 8 roles: `qa/corridas/<fecha>-entrega-N.md`
 ```
 
 Los hallazgos se separan como el §11 del documento: lo que **impide operar** frena la entrega; los **ajustes** van a la iteración siguiente.

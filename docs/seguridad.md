@@ -142,7 +142,7 @@ Se completa en `docs/qc/entrega-N.md` (sección Seguridad) o en un `docs/segurid
 
 - [ ] `/security-review` corrido sobre el diff de la entrega; hallazgos resueltos o justificados.
 - [ ] Test de cobertura de autorización en verde: **ninguna ruta nueva sin permiso**.
-- [ ] Permitido / denegado / IDOR en verde para **cada endpoint nuevo**; corrida de roles en paralelo con el usuario de cada rol (incluido `otra-sucursal@e2e.test`).
+- [ ] Permitido / denegado / IDOR en verde para **cada endpoint nuevo**; los 12 usuarios corridos en cada módulo de la entrega (`docs/qa/plan-de-pruebas.md` §4.11).
 - [ ] Solo lectura: ninguna ruta de escritura nueva le da 2xx.
 - [ ] Ver precios: ningún payload nuevo filtra precios sin el permiso.
 - [ ] Archivos nuevos: privados, por endpoint autorizado, tipo real validado, EXIF borrado.
