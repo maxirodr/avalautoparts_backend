@@ -2,7 +2,7 @@
 
 > **Regla (Juani, 18-dic-2026): las dudas se resuelven en los documentos de Aval, no se preguntan.** Cada duda que levantó el equipo se buscó en `C:\NexoSmart\Projects\avalautoparts\` (documento v2.1, `decisiones.md`, `preguntas-abiertas.md`, transcripciones y minutas de `reuniones/`, `analisis-*.md` de `docs/referencias/`) y salió con su cita.
 >
-> **Resultado: 58 dudas, 0 abiertas.**
+> **Resultado: 60 dudas, 2 abiertas (DH-23 y DH-24).**
 >
 > | Clasificación | Qué significa | Cantidad |
 > |---|---|---|
@@ -11,6 +11,7 @@
 > | §8 | El documento la deja para definir durante el desarrollo: no bloquea; arranca con un valor inicial configurable sacado de cómo trabajan hoy | 6 |
 > | MIGRACIÓN | Se confirma mirando los datos reales en la carga inicial (§10); el modelo ya lo soporta | 4 |
 > | TÉCNICA | No cambia lo que ve el cliente; la decide el equipo | 9 |
+> | ABIERTA | Se buscó y el material no la cierra; cambia lo que ve el cliente. Está construido un valor inicial y falta la confirmación de Aval | 2 |
 >
 > **Cómo agregar una duda nueva:** primero buscarla en el material (y en esta tabla). Solo si no está en ningún lado **y** cambia lo que ve el cliente, se escala a Juani con lo que se buscó. Ids: `DH-` historias/permisos, `DM-` modelo de datos, `DN-` negocio/QA/arquitectura — siempre incrementales.
 >
@@ -49,6 +50,8 @@ Criterio común para CONFIG: §5.2 (sdr-final.md:142) — "Nosotros proponemos l
 | DH-20 | "Teléfono para avisos" en Mi cuenta: el boceto 04 lo muestra, pero los avisos por WhatsApp no están en esta etapa | RESUELTA | No se construye. En esta etapa los avisos llegan **dentro del sistema** y, para quien lo elija, **por correo**; la conexión con WhatsApp quedó para una etapa futura por escrito. Un teléfono "para avisos" no tendría ningún uso. El campo del boceto no es una promesa: el texto de C.0 describe Mi cuenta como "lo que cada uno puede cambiar de su propio acceso". Mi cuenta de la E1 queda así: nombre, usuario, sucursal, cambiar la contraseña, cerrar sesión en otros equipos, los roles y el correo opcional de los avisos (DH-18) | sdr-final.md:106 "la conexión con WhatsApp queda para una etapa futura… reciben los avisos en su pantalla de trabajo… también por correo electrónico (configurable por usuario)"; sdr-final.md:467 (fuera de alcance: "avisos por WhatsApp"); sdr-final.md:637 (Mi cuenta); boceto `mockups/modulos/00-acceso.mjs:169` | Ninguno. El front no muestra el campo |
 | DH-21 | El boceto del login en el celular (01) no tiene el campo Sucursal, pero entrar la pide | RESUELTA | Es **el mismo acceso**: usuario, contraseña y sucursal. El boceto del celular **no muestra el campo porque el celular ya la tiene**: la sucursal aparece arriba, en la barra (PARQUE INDUSTRIAL), y "el celular queda recordado por turno". Cada celular del predio recuerda su sucursal y la manda sola. Se elige o se cambia solo la primera vez, o cuando el celular cambia de predio. En la computadora el campo se ve siempre (boceto 00) | sdr-final.md:621 "Usuario, contraseña y la sucursal en la que se está trabajando"; sdr-final.md:625 "**El mismo acceso**, pensado para usarse con guantes… y el celular queda recordado por turno"; `mockups/modulos/00-acceso.mjs:47` (barra con `PARQUE INDUSTRIAL`) y `:55-68` (solo usuario y contraseña) | Front: en el celular, si hay una sucursal recordada, mostrarla arriba como en el boceto, con la opción de cambiarla, en lugar del selector. Backend sin cambio |
 | DH-22 | `turno_vence_at` (fin del turno): ¿se le muestra a la persona? | RESUELTA | No se muestra. El documento promete que el celular "queda recordado por turno", es decir que no se vuelve a entrar durante el turno. No promete mostrar cuándo vence, y ningún boceto lo muestra (00, 01, 04). La duración es el parámetro `identidad.sesion.horas_turno` (12), editable. Al vencer, la próxima acción pide entrar de nuevo y el borrador queda guardado (C.0) | sdr-final.md:625; sdr-final.md:637 "Lo que quedó a medio cargar se guarda como borrador y aparece al volver a entrar"; bocetos `00-login.png`, `01-login-celular.png`, `04-mi-cuenta.png` (sin fin de turno) | Ninguno. El front guarda el dato y no lo muestra |
+| DH-23 | Primera contraseña de una persona nueva: ¿la pone quien la da de alta o la elige la persona? | ABIERTA | Lo que se buscó no lo cierra: hoy Franco **crea él** la contraseña y la pasa por privado; el 16-oct se acordó "contraseña de autogestión" hablando de **recuperarla** por correo, y el documento solo describe la recuperación. **Valor inicial construido:** al dar de alta sale un correo con un enlace para que la persona elija su contraseña; nadie más la conoce. **Falta que Aval confirme** si le sirve o si quiere poder cargarla en el alta | 2026-08-27-demo-sistema-transcripcion.md:73 "La contraseña no se la crean ellos, se la creo yo y se la paso por privado"; 2026-10-16-revision-pantallas-1-transcripcion.md:37; D-240; sdr-final.md:101 y :621 | Ninguno hasta la respuesta. Si la quieren cargar en el alta: campo nuevo en Usuarios |
+| DH-24 | Horario de acceso en un feriado: ¿rige la franja del día de la semana o la del domingo? | ABIERTA | El material no dice nada de los feriados en el horario de acceso (los nombra solo para los días hábiles). **Valor inicial construido:** el feriado cuenta como domingo, así que quien tiene franja de lunes a viernes no entra ese día y se avisa el intento. No afecta a nadie mientras no se cargue una franja: todos los roles arrancan en "cualquier horario". **Falta que Aval confirme** antes de cargar la primera | sdr-final.md:146 "si entra en cualquier horario o dentro de una franja… Las franjas y a quién se avisa los definen ustedes"; sdr-final.md:414 (§8) | Según la respuesta: ADR-004 §7 y `HorarioDeAcceso` |
 
 ## Conteo
 
@@ -58,7 +61,7 @@ Criterio común para CONFIG: §5.2 (sdr-final.md:142) — "Nosotros proponemos l
 | CONFIG | 7 | DH-01, DH-03, DH-04, DH-05, DH-07, DH-08, DH-12 |
 | §8 | 2 | DH-16, DH-19 |
 | TÉCNICA | 0 (aparecen como decisión asociada en DH-04, DH-16 y DH-19) | — |
-| ABIERTA | 0 | — |
+| ABIERTA | 2 | DH-23, DH-24 |
 
 ## Cambios de matriz que salen de este lote (resumen para `qa/matriz-roles-modulos.md`)
 

@@ -22,8 +22,8 @@
   - Se evalúa **en el login y en cada request** (un middleware), no solo al entrar: una sesión abierta a las 17:25 no sigue viva a las 23:00.
   - La franja se calcula en hora de Argentina (`America/Argentina/Buenos_Aires`), en el servidor. Nunca con la hora que manda el navegador.
   - Con varios roles, rige la franja más amplia de sus perfiles (los permisos se suman); un ajuste personal puede restringirla.
-  - **Fuera de franja: no deja entrar** (respuesta genérica, sin decir si la contraseña era correcta) **y avisa el intento** a quienes se eligió en el panel, dentro del sistema (y por correo si esa persona lo tiene activado). **Solo se avisa cuando se rompe la restricción**; el resto queda en el registro de actividad.
-  - Los avisos de intento fuera de horario se **agrupan** (uno por usuario por franja), para no inundar a nadie.
+  - **Fuera de franja: no deja entrar** (se le dice que está fuera de su horario solo si el usuario y la contraseña eran correctos; con la contraseña mal, la respuesta genérica de siempre) **y avisa el intento** a quienes se eligió en el panel, dentro del sistema (y por correo si esa persona lo tiene activado). **Solo se avisa cuando se rompe la restricción**; el resto queda en el registro de actividad.
+  - Los avisos de intento fuera de horario se **agrupan** (uno por persona por día; todos los intentos quedan en el registro), para no inundar a nadie.
 
 ## 2. Autorización: la matriz editable
 

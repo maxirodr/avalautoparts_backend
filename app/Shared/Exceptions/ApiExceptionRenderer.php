@@ -55,6 +55,11 @@ final class ApiExceptionRenderer
                 Response::HTTP_CONFLICT,
                 ['conflicto' => 'version', 'version' => $exception->versionVigente],
             ),
+            $exception instanceof RequiereConfirmacion => ApiResponse::error(
+                $exception->getMessage(),
+                Response::HTTP_CONFLICT,
+                ['confirmacion' => ['tipo' => $exception->tipo, 'detalle' => $exception->getMessage()]],
+            ),
             $exception instanceof AuthenticationException => ApiResponse::error(
                 'No autenticado.',
                 Response::HTTP_UNAUTHORIZED,

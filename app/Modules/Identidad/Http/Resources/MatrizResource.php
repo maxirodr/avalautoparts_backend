@@ -40,6 +40,7 @@ final readonly class MatrizResource
                 'externo' => $rol->externo,
                 'activo' => $rol->activo,
                 'personas' => (int) $rol->getAttribute('usuarios_count'),
+                'franjas' => $rol->franja_acceso,
                 'permisos' => $rol->permisos->pluck('clave')->sort()->values()->all(),
             ])->values()->all(),
             'permisos' => $this->permisos->map(fn (Permiso $permiso): array => [

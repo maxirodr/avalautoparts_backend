@@ -279,3 +279,11 @@ it('sin el casillero de valores configurables no se cambia qué pide autorizaci�
 it('pedir un tipo que ningún módulo registró es un error de programación', function (): void {
     pedirAutorizacion($this->sujeto, $this->pide, 'no_existe');
 })->throws(LogicException::class, 'Ningún módulo registró');
+
+it('el inicio de quien autoriza cuenta los pedidos que esperan su respuesta; a quien no autoriza nada no le aparece', function (): void {
+    pedirAutorizacion($this->sujeto, $this->pide);
+
+    $this->actingAs($this->superior)->getJson('/api/v1/identidad/inicio')->assertOk()
+        ->assertJsonPath('data.numeros.0.clave', 'autorizaciones_pendientes')->assertJsonPath('data.numeros.0.valor', 1);
+    $this->actingAs($this->pide)->getJson('/api/v1/identidad/inicio')->assertOk()->assertJsonPath('data.numeros', []);
+});
