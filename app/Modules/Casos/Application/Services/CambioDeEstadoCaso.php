@@ -19,7 +19,7 @@ final readonly class CambioDeEstadoCaso
 {
     public function __construct(private Dispatcher $eventos) {}
 
-    public function aplicar(Caso $caso, CasoEstado $hacia, ?int $actorId, ?string $motivo = null): void
+    public function aplicar(Caso $caso, CasoEstado $hacia, ?int $actorId, ?string $motivo = null, ?int $autorizacionId = null): void
     {
         $desde = $caso->estado;
 
@@ -40,6 +40,7 @@ final readonly class CambioDeEstadoCaso
             'estado_desde' => $desde,
             'estado_hacia' => $hacia,
             'motivo' => $motivo,
+            'autorizacion_id' => $autorizacionId,
             'created_by' => $actorId,
         ]);
 

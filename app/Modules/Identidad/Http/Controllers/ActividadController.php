@@ -6,10 +6,10 @@ namespace App\Modules\Identidad\Http\Controllers;
 
 use App\Modules\Identidad\Application\Queries\ActividadQuery;
 use App\Modules\Identidad\Domain\Models\RegistroActividad;
-use App\Modules\Identidad\Domain\Ports\Planilla;
 use App\Modules\Identidad\Http\Requests\FiltrosDeActividadRequest;
 use App\Shared\Calendario\CalendarioHabil;
 use App\Shared\Http\Responses\ApiResponse;
+use App\Shared\Planillas\Planilla;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;

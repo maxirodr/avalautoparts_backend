@@ -8,6 +8,7 @@ use App\Modules\Casos\Application\Data\ArchivoSubido;
 use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Models\DocumentoCaso;
 use App\Modules\Casos\Domain\Models\TipoDocumento;
+use App\Modules\Casos\Domain\Rules\DocumentosFaltantes;
 use App\Shared\Archivos\AlmacenArchivos;
 use App\Shared\Archivos\ArchivoNuevo;
 use App\Shared\Auth\Actor;
@@ -22,12 +23,19 @@ final readonly class UploadDocumentoCasoAction
 {
     public const array MIMES = ['application/pdf', 'image/jpeg', 'image/png'];
 
+    public const string ARCHIVO_DOCUMENTO = 'documento_caso';
+
     public function __construct(private AlmacenArchivos $archivos) {}
 
     public function execute(string $casoUuid, string $tipoCodigo, ArchivoSubido $subido, ?string $observacion, Actor $actor): DocumentoCaso
     {
         if (! in_array($subido->mime, self::MIMES, true)) {
             throw new ReglaDeNegocioException('documento_formato', 'El documento tiene que ser un PDF o una imagen JPG o PNG.');
+        }
+
+        // La factura del proveedor lleva número, fecha e importe, y puede cubrir varios vehículos.
+        if ($tipoCodigo === DocumentosFaltantes::FACTURA_PROVEEDOR) {
+            throw new ReglaDeNegocioException('documento_es_factura', 'La factura del proveedor se carga en los pagos del vehículo.');
         }
 
         $tipo = TipoDocumento::query()->where('codigo', $tipoCodigo)->where('activo', true)->first()
@@ -39,7 +47,7 @@ final readonly class UploadDocumentoCasoAction
             $archivo = $this->archivos->guardar(new ArchivoNuevo(
                 contenido: $subido->contenido,
                 mime: $subido->mime,
-                tipo: 'documento_caso',
+                tipo: self::ARCHIVO_DOCUMENTO,
                 propietarioModulo: 'casos',
                 propietarioTipo: 'caso',
                 propietarioUuid: $caso->uuid,

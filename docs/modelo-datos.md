@@ -748,7 +748,6 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 | `complicado_motivo` | VARCHAR(255) | SÍ | |
 | `anulado_at`, `anulado_por` | DATETIME, BIGINT | SÍ | |
 | `anulado_motivo` | VARCHAR(500) | SÍ | |
-| `anulacion_pedida_at` / `anulacion_pedida_por` / `anulacion_pedida_motivo` | DATETIME / FK `users` / VARCHAR(500) | SÍ | La baja va en dos pasos: administración la pide con su motivo y un superior la autoriza (§6.1, E1-IDE-08). Hasta que se autoriza, el caso sigue en curso |
 | `vuelto_a_baja_at` | DATETIME | SÍ | El 08 antieconómico que vuelve al circuito de baja (§6.11): desde ahí se puede desarmar y compactar |
 | `anulado_autorizacion_id` | BIGINT UNSIGNED | SÍ | FK `autorizaciones` |
 | `historico_at` | DATETIME | SÍ | Pasó al histórico (constancia de compactación y nada abierto) |
@@ -854,7 +853,7 @@ UK `(caso_id, parte)`; UK `(tipo, numero_formulario)` (NULLs no chocan).
 Índice `(caso_id, orden)`.
 
 #### `traslados` — el viaje del vehículo con su orden impresa (§6.1)
-`[E]`, `caso_id` FK, `numero_orden` INT UNSIGNED **UK** (secuencia `orden_traslado`), `estado` VARCHAR(12) (`pedido`, `en_curso`, `completado`, `cancelado`), `origen_ubicacion_id` / `destino_ubicacion_id` FK `ubicaciones` (un depósito de terceros es una ubicación), `emitida_at`, `comentario`. Índices `(caso_id)`, `(estado)`.
+`[E]`, `caso_id` FK, `numero_orden` INT UNSIGNED **UK** (secuencia `orden_traslado`), `estado` VARCHAR(12) (`pedido`, `en_curso`, `completado`, `cancelado`), `origen_ubicacion_uuid` / `destino_ubicacion_uuid` FK `ubicaciones.uuid` (un depósito de terceros es una ubicación; por uuid porque Predio depende de Casos y Casos no puede pedirle el id), `emitida_at`, `comentario`. Índices `(caso_id)`, `(estado)`.
 
 #### `tramos_traslado` — tramo por tramo (§6.1)
 | Columna | Tipo | Null | Nota |
@@ -863,18 +862,18 @@ UK `(caso_id, parte)`; UK `(tipo, numero_formulario)` (NULLs no chocan).
 | `traslado_id` | BIGINT UNSIGNED | NO | FK |
 | `orden` | TINYINT UNSIGNED | NO | UK `(traslado_id, orden)` |
 | `batea_id` | BIGINT UNSIGNED | SÍ | FK `bateas` |
-| `origen_ubicacion_id`, `destino_ubicacion_id` | BIGINT UNSIGNED | NO | FK `ubicaciones` |
+| `origen_ubicacion_uuid`, `destino_ubicacion_uuid` | CHAR(36) | NO | FK `ubicaciones.uuid` |
 | `transporte_id` | BIGINT UNSIGNED | SÍ | FK |
 | `grua_propia` | TINYINT(1) | NO | |
 | `chofer` | VARCHAR(80) | SÍ | |
 | `costo` | BIGINT | SÍ | Centavos. En batea = prorrateo de `bateas.costo_total` |
 | `comentario` | VARCHAR(255) | SÍ | |
-| `salida_at`, `llegada_at` | DATETIME | SÍ | |
+| `salida_at`, `llegada_at`, `cancelado_at` | DATETIME | SÍ | Solo se cancela lo que no salió |
 
 Índice `(batea_id)`.
 
 #### `bateas` — varios vehículos movidos juntos, costo en partes iguales (§6.1)
-`[E]`, `numero` INT UNSIGNED UK (secuencia `batea`), `transporte_id` FK, `chofer`, `costo_total` BIGINT, `unidades` SMALLINT UNSIGNED, `origen_ubicacion_id`, `destino_ubicacion_id`, `salida_at`, `remito_talonario` VARCHAR(30) NULL (el número del talonario legal que usan hoy), `cot` VARCHAR(40) NULL. Regla de prorrateo: `floor(costo_total / unidades)` a cada tramo y el resto de centavos al primero — la suma siempre cierra (regla pura `ProrrateoBatea`).
+`[E]`, `numero` INT UNSIGNED UK (secuencia `batea`), `transporte_id` FK, `chofer`, `costo_total` BIGINT, `unidades` SMALLINT UNSIGNED, `origen_ubicacion_uuid`, `destino_ubicacion_uuid`, `salida_at`, `llegada_at`, `cancelado_at`, `comentario`, `remito_talonario` VARCHAR(30) NULL (el número del talonario legal que usan hoy), `cot` VARCHAR(40) NULL. Regla de prorrateo: `floor(costo_total / unidades)` a cada tramo y el resto de centavos al primero — la suma siempre cierra (regla pura `ProrrateoBatea`).
 
 #### `facturas_proveedor` — puede cubrir varios vehículos (§6.1)
 | Columna | Tipo | Null | Nota |
@@ -1527,6 +1526,7 @@ Ninguno hardcodeado. Tabla `parametros` (valor vigente) + `parametros_historial`
 | `predio.zona.tope_inicial` | entero | a definir (si no se carga, la suma de los topes de sus sectores) | `zonas.tope` al crear | 6.2 |
 | `stock.fotos_pieza.max` | entero | 3 | (el `CHECK` de `fotos_pieza` lo fija en 3; si cambia, migración) | 6.4 |
 | `stock.oblea_perdida.permite_estanteria` | booleano | no (D-108) | — | 6.3, §8 |
+| `casos.reclamo_factura.dias` | dias | a definir (sin valor no se reclama) | — | 6.9 |
 | `fotos.original_dias` | dias | 30 (luego se purga la original; queda la 3×2) | — | 6.1 |
 | `facturacion.medios_documentados` | lista | transferencia, tarjetas, cheques, Mercado Pago | `comprobantes.importe_documentado_minimo` | 6.7 |
 | `casos08.espera.dias` | dias | a definir (30/60/90) | `casos_08.espera_vence_at` | 6.11 |

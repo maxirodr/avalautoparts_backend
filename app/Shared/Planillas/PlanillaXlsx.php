@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Identidad\Infrastructure;
+namespace App\Shared\Planillas;
 
-use App\Modules\Identidad\Domain\Ports\Planilla;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;

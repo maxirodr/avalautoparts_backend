@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Shared\Http\Controllers\ArchivosController;
 use App\Shared\Http\Controllers\BorradoresController;
 use App\Shared\Http\Controllers\EtiquetasEstadoController;
 use App\Shared\Http\Controllers\ParametrosController;
@@ -24,6 +25,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::put('etiquetas-estado/{etiqueta}', [EtiquetasEstadoController::class, 'update'])
             ->whereNumber('etiqueta')->name('etiquetas-estado.update');
     });
+
+    // Cada archivo lo autoriza el módulo dueño, con su permiso (ADR-007 §2): no hay un permiso único para todos.
+    Route::get('archivos/{archivo}', [ArchivosController::class, 'show'])->whereUuid('archivo')->name('archivos.show');
+    Route::get('archivos/{archivo}/thumb', [ArchivosController::class, 'thumb'])->whereUuid('archivo')->name('archivos.thumb');
 
     // Los borradores son de cada persona: con sesión alcanza, nunca se ven los de otro.
     Route::get('borradores', [BorradoresController::class, 'index'])->name('borradores.index');

@@ -39,7 +39,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
-          extensions: mbstring, pdo_mysql, intl, bcmath
+          extensions: mbstring, pdo_mysql, intl, bcmath, imagick
           coverage: none
 
       - name: Cache Composer
@@ -50,6 +50,11 @@ jobs:
 
       - name: Install poppler-utils (lectura de la planilla del ente, ADR-009)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends poppler-utils
+
+      - name: Install HEIC support for Imagick (fotos de iPhone, ADR-007)
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends libheif-plugin-libde265 libheif-plugin-x265
+          php -r 'exit(extension_loaded("imagick") && Imagick::queryFormats("HEIC") !== [] ? 0 : 1);'
 
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist

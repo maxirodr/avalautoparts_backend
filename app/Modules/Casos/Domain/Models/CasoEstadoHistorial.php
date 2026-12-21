@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Casos\Domain\Models;
 
+use App\Models\User;
 use App\Modules\Casos\Domain\Enums\CasoEstado;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -18,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $motivo
  * @property Carbon $created_at
  * @property int|null $created_by
+ * @property-read User|null $registradoPor
  */
 final class CasoEstadoHistorial extends Model
 {
@@ -30,5 +33,11 @@ final class CasoEstadoHistorial extends Model
     protected function casts(): array
     {
         return ['estado_desde' => CasoEstado::class, 'estado_hacia' => CasoEstado::class, 'created_at' => 'datetime'];
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function registradoPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 }

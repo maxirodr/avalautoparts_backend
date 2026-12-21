@@ -42,6 +42,17 @@ enum CasosPermiso: string implements PermisoDelModulo
 
     case LevantarComplicado = 'casos.levantar_complicado';
 
+    /**
+     * Con cuáles se abre la ficha: quien autoriza una anulación o marca un caso complicado tiene que ver el caso
+     * sobre el que decide, aunque su rol no tenga el casillero de ver casos.
+     *
+     * @return list<self>
+     */
+    public static function queAbrenLaFicha(): array
+    {
+        return [self::Ver, self::AutorizarAnulacion, self::MarcarComplicado, self::LevantarComplicado];
+    }
+
     public function definicion(): PermisoDeclarado
     {
         return match ($this) {

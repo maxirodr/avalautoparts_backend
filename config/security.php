@@ -18,6 +18,8 @@ return [
         'clave_fiscal', 'api_key', 'cuit', 'dni', 'documento', 'numero_documento',
         'domicilio', 'email', 'telefono', 'dominio', 'patente',
         'numero_motor', 'numero_chasis', 'firma', 'buscar', 'oblea',
+        'emails', 'direccion', 'numero_siniestro', 'numero_formulario', 'numero_control',
+        'numero_certificado_baja', 'numero_tramite', 'datos_retiro',
     ],
 
     // Límites del acceso (seguridad §6): por usuario + IP y por IP, en la ventana indicada.

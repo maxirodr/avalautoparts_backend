@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Casos\Domain\Rules;
+namespace App\Shared\Archivos\Fotos;
 
 /**
  * La foto del vehículo en relación 3×2 (§6.1): si no la tiene, se centra sobre fondo blanco completando el lado que
