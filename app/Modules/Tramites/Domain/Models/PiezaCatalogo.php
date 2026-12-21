@@ -61,6 +61,12 @@ final class PiezaCatalogo extends Model
         return $this->hasMany(PiezaCatalogoAlias::class);
     }
 
+    /** De qué lugar de la ficha sale su número grabado: del chasis o, si no, del motor (§6.3). */
+    public function esDelChasis(): bool
+    {
+        return str_contains(mb_strtoupper($this->descripcion), 'CHASIS');
+    }
+
     protected static function newFactory(): PiezaCatalogoFactory
     {
         return PiezaCatalogoFactory::new();

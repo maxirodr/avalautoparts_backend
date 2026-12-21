@@ -42,6 +42,7 @@ La plantilla completa es `.env.example` (valores de producción, sin secretos). 
 | `SUPERVISOR_PHP_BINARY` | PHP 8.3 del servidor | p. ej. `/usr/bin/php8.3`. |
 | `ERRORS_TOKEN` | Token de `/errors` | Lo instala `/bug-report setup` (tarea del líder). |
 | `POPPLER_BIN_DIR` | Carpeta de `pdftotext` y `pdfinfo` (ADR-009) | **Vacía** en Linux: `apt-get install poppler-utils` los deja en el PATH. Solo se define en Windows (carpeta `Library\bin` de un poppler portable, fuera del repo). |
+| `TRAMITES_CODIGO_INSCRIPCION` | Código de inscripción de Aval, va al pie de la declaración de piezas (§6.3) | Lo da el cliente (DN-27). Dato real: solo en el `.env` del servidor. |
 
 🔴 Los secretos (`APP_KEY`, `DB_PASSWORD`, `REDIS_PASSWORD`, `RESEND_API_KEY`, `ERRORS_TOKEN`) viven solo en el `.env` del servidor y en el gestor de secretos de NexoSmart. Nunca en el repo, en issues, en logs ni en mensajes.
 

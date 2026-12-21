@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Tramites\Contracts\TramitesPermiso;
+use App\Modules\Tramites\Http\Controllers\TramitesController;
+use App\Shared\Permisos\Permiso;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Trámite de baja y obleas (§6.3, C.2). Todo con sesión y con su permiso de la matriz.
+*/
+
+Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(function (): void {
+    // Supervisión mira en qué paso va cada baja; administración la trabaja.
+    Route::middleware(Permiso::requiere(TramitesPermiso::Gestionar, TramitesPermiso::Finalizar, TramitesPermiso::Importar, TramitesPermiso::AutorizarExcepcion))->group(function (): void {
+        Route::get('casos/{caso}', [TramitesController::class, 'delCaso'])->whereUuid('caso')->name('del-caso');
+        Route::get('{tramite:uuid}', [TramitesController::class, 'show'])->whereUuid('tramite')->name('show');
+    });
+
+    Route::middleware(Permiso::requiere(TramitesPermiso::Gestionar))->group(function (): void {
+        Route::get('{tramite:uuid}/piezas-posibles', [TramitesController::class, 'piezasPosibles'])->whereUuid('tramite')->name('piezas-posibles');
+        Route::put('{tramite}/piezas', [TramitesController::class, 'guardarLista'])->whereUuid('tramite')->name('piezas.update');
+        Route::put('{tramite}/circuito', [TramitesController::class, 'cambiarCircuito'])->whereUuid('tramite')->name('circuito.update');
+        Route::post('{tramite}/documentacion-en-bahia', [TramitesController::class, 'documentacionEnBahia'])->whereUuid('tramite')->name('documentacion');
+        Route::post('{tramite}/congelar-lista', [TramitesController::class, 'congelarLista'])->whereUuid('tramite')->name('congelar');
+        Route::post('{tramite}/enviar', [TramitesController::class, 'enviar'])->whereUuid('tramite')->name('enviar');
+        Route::post('{tramite}/rehacer', [TramitesController::class, 'rehacer'])->whereUuid('tramite')->name('rehacer');
+    });
+
+    Route::middleware(Permiso::requiere(TramitesPermiso::Finalizar))->group(function (): void {
+        Route::post('{tramite}/finalizar', [TramitesController::class, 'finalizar'])->whereUuid('tramite')->name('finalizar');
+        Route::post('{tramite}/rechazar', [TramitesController::class, 'rechazar'])->whereUuid('tramite')->name('rechazar');
+    });
+});

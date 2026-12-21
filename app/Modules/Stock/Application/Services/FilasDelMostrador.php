@@ -9,7 +9,6 @@ use App\Modules\Predio\Contracts\UbicacionActual;
 use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Predio\Contracts\Ubicaciones;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
-use App\Modules\Stock\Domain\Enums\HabilitacionPieza;
 use App\Modules\Stock\Domain\Enums\SituacionPieza;
 use App\Modules\Stock\Domain\Models\Estanteria;
 use App\Modules\Stock\Domain\Models\Pieza;
@@ -89,7 +88,7 @@ final class FilasDelMostrador
                 'con_documentacion' => $pieza->con_documentacion,
                 'estado_pieza' => $pieza->situacion->value,
                 'conservacion' => $pieza->estado_conservacion?->value,
-                'habilitada' => $pieza->habilitacion !== HabilitacionPieza::Pendiente,
+                'habilitada' => $pieza->habilitacion->dejaVender(),
                 ...$this->donde($pieza, $pieza->caso_id === null ? null : ($lugares[$pieza->caso_id] ?? null)),
             ];
             $filas[$pieza->id] = $fila + ['version_fuente' => crc32((string) json_encode($fila))];

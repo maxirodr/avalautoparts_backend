@@ -25,6 +25,28 @@ Tests del módulo: `tests/Modules/Tramites/{Unit,Feature}`, con nombres que diga
 
 ## Reglas del módulo
 
+### La baja ante el ente (E1-TRA-02 y 04, §6.3)
+
+- **Un trámite por caso 04D o IPV**: nace solo con el alta (`CasoRegistrado`, sync), en rojo y con las piezas recuperables que se pidieron. El 04C, el 04CAM y el 08 no llevan.
+- **Recorrido** (`TramiteEstado`): armando → lista congelada → enviado → finalizado, o rechazado → armando otra vez, con lo ya cargado. El semáforo (rojo, blanco, azul) es una columna generada. Cada paso queda en `tramites_estados_historial`.
+- **No se envía sin la documentación en Bahía Blanca.** Enviar presenta la lista si todavía se estaba armando.
+- **La lista es una declaración jurada**: queda quién la presentó y cuándo, y congelada no se toca. Solo entran piezas que se piden hoy y que le corresponden al tipo de vehículo. Sin el número grabado no se avanza (también lo impide la base).
+- **`TramiteDeCaso::aptitud`**: apto = finalizado (DN-25).
+- Eventos (después del commit): `TramiteEnviado`, `TramiteFinalizado` (Stock habilita las piezas autorizadas; Casos anota el movimiento), `TramiteRechazado`, `ObleaAsignada` (mostrador).
+
+### Obleas (§6.3; modelo de datos §7.2 y §9)
+
+- **Una oblea es de una sola pieza para siempre.** Lo sostiene la base: UNIQUE sobre el número sin ceros, una vigente por pieza, y triggers que impiden cambiarle la pieza o borrarla. No hay ningún caso de uso para reasignar.
+- Todo alta y movimiento pasa por `MovimientosDeObleas`, que deja la historia. Las lee el resto por `Contracts\ObleasDePiezas`.
+
+| Método y ruta (`/api/v1/tramites`) | Permiso | Qué hace |
+|---|---|---|
+| `GET {uuid}` · `GET casos/{caso_uuid}` | gestionar, finalizar, importar o autorizar_excepcion | El trámite completo |
+| `GET {uuid}/piezas-posibles` · `PUT {uuid}/piezas` `{ piezas: [{ pieza_uuid, numero_grabado? }] }` | gestionar | La lista, entera |
+| `PUT {uuid}/circuito` `{ circuito }` | gestionar | `fisica_04d` o `digital_ipv`, antes de presentar |
+| `POST {uuid}/documentacion-en-bahia` · `congelar-lista` · `enviar` · `rehacer` | gestionar | Los pasos |
+| `POST {uuid}/finalizar` `{ aprobado_el? }` · `rechazar` `{ motivo }` | finalizar | Lo que contestó el ente |
+
 ### Catálogo de piezas (E1-TRA-01, §6.3)
 
 - `piezas_catalogo` + `pieza_catalogo_alias`. Lo carga `PiezasCatalogoSeeder` (idempotente, se corre en cada deploy: `docs/deploy.md` paso 4b) desde `Database/Seeders/data/piezas_catalogo_oficial.php`: 188 códigos del reverso del F04D, del Anexo 04D y del listado oficial IPV, con clase APC / C, asterisco (requiere constancia del ingeniero) y condición de entrega. Donde las fuentes no coinciden en la clase (1320, 1330) queda `null`.
