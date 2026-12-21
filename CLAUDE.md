@@ -28,6 +28,7 @@ composer lint       # Pint --test (estilo + declare(strict_types=1))
 composer lint:fix   # Pint arreglando
 composer analyse    # Larastan nivel 8
 composer test       # Pest (= php artisan test)
+composer test:grupos  # la suite entera en 3 grupos a la vez, cada uno con su base; otra línea: TEST_GRUPOS_PREFIJO=b composer test:grupos
 php artisan test --testsuite=Architecture   # solo las reglas de arquitectura
 ```
 

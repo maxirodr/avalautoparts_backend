@@ -112,3 +112,12 @@ it('quien deja de administrar el área pierde el acceso a la pantalla en la requ
 
     $this->actingAs($admin)->getJson('/api/v1/identidad/usuarios')->assertForbidden();
 });
+
+it('el perfil dice si la persona administra personas, también al administrador de un área', function (Closure $persona, bool $administra): void {
+    $this->actingAs($persona())->getJson('/api/v1/identidad/me', ['Origin' => ORIGEN_SPA, 'Referer' => ORIGEN_SPA])
+        ->assertOk()->assertJsonPath('data.administra_personas', $administra);
+})->with([
+    'administrador general' => [fn (): User => usuarioConRolInicial('Administrador'), true],
+    'administrador de un área' => [fn (): User => administradorDeArea('Ventas'), true],
+    'persona común' => [fn (): User => usuarioConRolInicial('Vendedor'), false],
+]);

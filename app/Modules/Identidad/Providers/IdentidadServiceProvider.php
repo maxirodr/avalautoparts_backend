@@ -5,15 +5,24 @@ declare(strict_types=1);
 namespace App\Modules\Identidad\Providers;
 
 use App\Modules\Identidad\Application\Services\RegistroDeActividad;
+use App\Modules\Identidad\Application\Services\TiposDeAutorizacion;
+use App\Modules\Identidad\Contracts\Autorizaciones;
+use App\Modules\Identidad\Contracts\DirectorioDePersonas;
+use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
 use App\Modules\Identidad\Contracts\PermisoResolver;
 use App\Modules\Identidad\Contracts\RegistradorDeActividad;
 use App\Modules\Identidad\Contracts\SucursalDeSesion;
 use App\Modules\Identidad\Domain\Ports\Planilla;
+use App\Modules\Identidad\Events\AutorizacionFueResuelta;
+use App\Modules\Identidad\Events\AutorizacionSolicitada;
 use App\Modules\Identidad\Events\PermisosCambiados;
 use App\Modules\Identidad\Http\Middleware\AdministraPersonas;
 use App\Modules\Identidad\Http\Middleware\CerrarSesionAlTerminarElTurno;
 use App\Modules\Identidad\Http\Middleware\RegistrarActividadDeLaRuta;
 use App\Modules\Identidad\Http\Middleware\RequierePermiso;
+use App\Modules\Identidad\Infrastructure\AutorizacionesLocal;
+use App\Modules\Identidad\Infrastructure\DirectorioDePersonasLocal;
+use App\Modules\Identidad\Infrastructure\Listeners\AvisarAutorizaciones;
 use App\Modules\Identidad\Infrastructure\Listeners\InvalidarCacheDePermisos;
 use App\Modules\Identidad\Infrastructure\PermisoResolverCacheado;
 use App\Modules\Identidad\Infrastructure\PlanillaXlsx;
@@ -24,6 +33,7 @@ use App\Shared\Permisos\CatalogoPermisos;
 use App\Shared\Permisos\Permiso;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -39,6 +49,12 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
         $this->app->scoped(RegistroDeActividad::class);
         $this->app->bind(RegistradorDeActividad::class, RegistradorDeActividadLocal::class);
         $this->app->bind(Planilla::class, PlanillaXlsx::class);
+        $this->app->bind(DirectorioDePersonas::class, DirectorioDePersonasLocal::class);
+        $this->app->bind(Autorizaciones::class, AutorizacionesLocal::class);
+        $this->app->scoped(TiposDeAutorizacion::class, fn (Application $app): TiposDeAutorizacion => new TiposDeAutorizacion(
+            $app->tagged(ManejadorDeAutorizacion::TAG),
+            $app->make(PermisoResolver::class),
+        ));
     }
 
     public function boot(): void
@@ -62,6 +78,8 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
         });
 
         Event::listen(PermisosCambiados::class, InvalidarCacheDePermisos::class);
+        Event::listen(AutorizacionSolicitada::class, [AvisarAutorizaciones::class, 'alPedirse']);
+        Event::listen(AutorizacionFueResuelta::class, [AvisarAutorizaciones::class, 'alResolverse']);
 
         parent::boot();
     }
