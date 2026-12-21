@@ -7,6 +7,7 @@ namespace App\Modules\Tramites\Application\Services;
 use App\Modules\Tramites\Domain\Enums\TramiteEstado;
 use App\Modules\Tramites\Domain\Models\Tramite;
 use App\Modules\Tramites\Domain\Models\TramiteEstadoHistorial;
+use App\Modules\Tramites\Events\TramiteCambioDePaso;
 use App\Shared\Exceptions\ReglaDeNegocioException;
 use Carbon\CarbonImmutable;
 
@@ -43,6 +44,7 @@ final class CambioDeEstadoTramite
             'motivo' => $motivo,
             'created_by' => $actorId,
         ]);
+        event(new TramiteCambioDePaso($tramite->caso_id));
     }
 
     private function porQueNo(TramiteEstado $desde): string

@@ -978,10 +978,15 @@ UK `(tramite_id, pieza_catalogo_id)`. **CHECK** `exige_numero_grabado = 0 OR rec
 `[E]`, `tramite_id` FK, `numero` TINYINT, `motivo` VARCHAR(12) (`sin_avanzar`, `rechazo`, `manual`), `detectado_at`, `confirmado_por` FK NULL, `confirmado_at`, `enviado_at`, `documento_caso_id` FK NULL (planilla reemplazada). UK `(tramite_id, numero)`. La "pantalla propia" de reenviados es un listado sobre esta tabla.
 
 #### `constancias_ingeniero` (§6.3)
+> **No se creó** (E1): la emisión del anexo son dos columnas de `tramites` (`anexo_ingeniero_emitido_at/por`) y los firmados son `documentos_caso`.
+
 `[E]`, `tramite_id` **UK** FK, `anexo_emitido_at`, `anexo_documento_id`, `informe_documento_id`, `constancia_documento_id` (FKs `documentos_caso`, NULL), `recibida_at`. **CHECK** `recibida_at IS NULL OR (informe_documento_id IS NOT NULL AND constancia_documento_id IS NOT NULL)` — vuelven **dos archivos**.
 
 #### `pedidos_urgentes_tramite` (§6.3)
 `[E]`, `tramite_id` FK, `pedido_por` FK users, `motivo` VARCHAR(255), `resuelto_at`, `resuelto_por`. Índice `(resuelto_at, tramite_id)`.
+
+#### `bajas_por_definir` — el 08 que vuelve a la baja (§6.11)
+`[E]` sin uuid, `caso_id` **UK** FK, `tramite_id` FK NULL (null = administración todavía no eligió 04D o IPV; al elegir nace el trámite).
 
 #### `compras_obleas` — "cuántas se compran y cuántas llegan" (§6.3)
 `[E]`, `tipo` VARCHAR(12) (`historica`, `provisoria`, `definitiva`), `cantidad_comprada` INT UNSIGNED, `comprada_el` DATE, `cantidad_llegada` INT UNSIGNED NULL, `llegada_el` DATE NULL, `archivo_id` NULL, `observacion`.

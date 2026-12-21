@@ -7,8 +7,10 @@ namespace App\Modules\Stock\Application\Queries;
 use App\Models\User;
 use App\Modules\Casos\Contracts\DatosDeVehiculos;
 use App\Modules\Stock\Application\Services\FilasDelMostrador;
+use App\Modules\Stock\Domain\Enums\HabilitacionPieza;
 use App\Modules\Stock\Domain\Models\Pieza;
 use App\Modules\Stock\Domain\Models\PiezaHistorial;
+use App\Modules\Tramites\Contracts\ObleasDePiezas;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -20,6 +22,7 @@ final readonly class FichaDePiezaQuery
     public function __construct(
         private FilasDelMostrador $filas,
         private DatosDeVehiculos $vehiculos,
+        private ObleasDePiezas $obleas,
     ) {}
 
     /** @return array<string, mixed> */
@@ -27,6 +30,8 @@ final readonly class FichaDePiezaQuery
     {
         $fila = $this->filas->todas(new Collection([$pieza]))[$pieza->id];
         $vehiculo = $pieza->caso_id === null ? null : ($this->vehiculos->de([$pieza->caso_id])[$pieza->caso_id] ?? null);
+
+        $oblea = $this->obleas->deLaPieza($pieza->id);
 
         return [
             'uuid' => $pieza->uuid,
@@ -50,6 +55,15 @@ final readonly class FichaDePiezaQuery
             'con_documentacion' => $pieza->con_documentacion,
             'tiene_documento_propio' => $pieza->documento_caso_id !== null,
             'habilitacion' => $pieza->habilitacion->value,
+            'paso_del_tramite' => $fila['paso_tramite'],
+            // Los tres momentos de una pieza con documentación (§6.3).
+            'momentos' => ! $pieza->con_documentacion ? null : [
+                'en_el_certificado' => in_array($pieza->habilitacion, [HabilitacionPieza::Autorizada, HabilitacionPieza::Habilitada], true),
+                'oblea_pegada' => $oblea !== null && $oblea->pegada,
+                'habilitada' => $pieza->habilitacion === HabilitacionPieza::Habilitada,
+            ],
+            'oblea_se_puede_pegar' => $oblea !== null && $oblea->sePuedePegar,
+            'solo_venta_directa' => $pieza->solo_venta_directa,
             'estado_conservacion' => $pieza->estado_conservacion?->value,
             'observacion' => $pieza->observacion,
             'historia' => $this->historia($pieza),

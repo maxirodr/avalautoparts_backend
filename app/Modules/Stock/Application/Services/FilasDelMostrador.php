@@ -15,6 +15,7 @@ use App\Modules\Stock\Domain\Models\Estanteria;
 use App\Modules\Stock\Domain\Models\Pieza;
 use App\Modules\Tramites\Contracts\CatalogoPiezas;
 use App\Modules\Tramites\Contracts\ObleasDePiezas;
+use App\Modules\Tramites\Contracts\TramiteDeCaso;
 use App\Shared\Obleas\NumeroOblea;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -36,6 +37,7 @@ final class FilasDelMostrador
         private readonly Ubicaciones $ubicaciones,
         private readonly CatalogoPiezas $catalogo,
         private readonly ObleasDePiezas $obleas,
+        private readonly TramiteDeCaso $tramites,
     ) {}
 
     /**
@@ -68,6 +70,8 @@ final class FilasDelMostrador
         $catalogo = $this->catalogo->porIds(array_values($piezas->pluck('pieza_catalogo_id')->unique()->all()));
         $obleas = $this->obleas->numeros(array_values($piezas->pluck('id')->all()));
 
+        $pasos = $this->tramites->pasos($casoIds);
+
         $filas = [];
         foreach ($piezas as $pieza) {
             $vehiculo = $pieza->caso_id === null ? null : ($vehiculos[$pieza->caso_id] ?? null);
@@ -98,6 +102,8 @@ final class FilasDelMostrador
                 'estado_pieza' => $pieza->situacion->value,
                 'conservacion' => $pieza->estado_conservacion?->value,
                 'habilitada' => $pieza->habilitacion->dejaVender(),
+                // Solo mientras falta: en la habilitada ya no hay nada que esperar (§6.3).
+                'paso_tramite' => $pieza->habilitacion->dejaVender() ? null : ($pasos[$pieza->caso_id] ?? null),
                 ...$this->donde($pieza, $pieza->caso_id === null ? null : ($lugares[$pieza->caso_id] ?? null)),
             ];
             $filas[$pieza->id] = $fila + ['version_fuente' => crc32((string) json_encode($fila))];
