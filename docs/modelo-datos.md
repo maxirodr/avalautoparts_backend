@@ -853,7 +853,7 @@ UK `(caso_id, parte)`; UK `(tipo, numero_formulario)` (NULLs no chocan).
 Índice `(caso_id, orden)`.
 
 #### `traslados` — el viaje del vehículo con su orden impresa (§6.1)
-`[E]`, `caso_id` FK, `numero_orden` INT UNSIGNED **UK** (secuencia `orden_traslado`), `estado` VARCHAR(12) (`pedido`, `en_curso`, `completado`, `cancelado`), `origen_ubicacion_id` / `destino_ubicacion_id` FK `ubicaciones` (un depósito de terceros es una ubicación), `emitida_at`, `comentario`. Índices `(caso_id)`, `(estado)`.
+`[E]`, `caso_id` FK, `numero_orden` INT UNSIGNED **UK** (secuencia `orden_traslado`), `estado` VARCHAR(12) (`pedido`, `en_curso`, `completado`, `cancelado`), `origen_ubicacion_uuid` / `destino_ubicacion_uuid` FK `ubicaciones.uuid` (un depósito de terceros es una ubicación; por uuid porque Predio depende de Casos y Casos no puede pedirle el id), `emitida_at`, `comentario`. Índices `(caso_id)`, `(estado)`.
 
 #### `tramos_traslado` — tramo por tramo (§6.1)
 | Columna | Tipo | Null | Nota |
@@ -862,18 +862,18 @@ UK `(caso_id, parte)`; UK `(tipo, numero_formulario)` (NULLs no chocan).
 | `traslado_id` | BIGINT UNSIGNED | NO | FK |
 | `orden` | TINYINT UNSIGNED | NO | UK `(traslado_id, orden)` |
 | `batea_id` | BIGINT UNSIGNED | SÍ | FK `bateas` |
-| `origen_ubicacion_id`, `destino_ubicacion_id` | BIGINT UNSIGNED | NO | FK `ubicaciones` |
+| `origen_ubicacion_uuid`, `destino_ubicacion_uuid` | CHAR(36) | NO | FK `ubicaciones.uuid` |
 | `transporte_id` | BIGINT UNSIGNED | SÍ | FK |
 | `grua_propia` | TINYINT(1) | NO | |
 | `chofer` | VARCHAR(80) | SÍ | |
 | `costo` | BIGINT | SÍ | Centavos. En batea = prorrateo de `bateas.costo_total` |
 | `comentario` | VARCHAR(255) | SÍ | |
-| `salida_at`, `llegada_at` | DATETIME | SÍ | |
+| `salida_at`, `llegada_at`, `cancelado_at` | DATETIME | SÍ | Solo se cancela lo que no salió |
 
 Índice `(batea_id)`.
 
 #### `bateas` — varios vehículos movidos juntos, costo en partes iguales (§6.1)
-`[E]`, `numero` INT UNSIGNED UK (secuencia `batea`), `transporte_id` FK, `chofer`, `costo_total` BIGINT, `unidades` SMALLINT UNSIGNED, `origen_ubicacion_id`, `destino_ubicacion_id`, `salida_at`, `remito_talonario` VARCHAR(30) NULL (el número del talonario legal que usan hoy), `cot` VARCHAR(40) NULL. Regla de prorrateo: `floor(costo_total / unidades)` a cada tramo y el resto de centavos al primero — la suma siempre cierra (regla pura `ProrrateoBatea`).
+`[E]`, `numero` INT UNSIGNED UK (secuencia `batea`), `transporte_id` FK, `chofer`, `costo_total` BIGINT, `unidades` SMALLINT UNSIGNED, `origen_ubicacion_uuid`, `destino_ubicacion_uuid`, `salida_at`, `llegada_at`, `cancelado_at`, `comentario`, `remito_talonario` VARCHAR(30) NULL (el número del talonario legal que usan hoy), `cot` VARCHAR(40) NULL. Regla de prorrateo: `floor(costo_total / unidades)` a cada tramo y el resto de centavos al primero — la suma siempre cierra (regla pura `ProrrateoBatea`).
 
 #### `facturas_proveedor` — puede cubrir varios vehículos (§6.1)
 | Columna | Tipo | Null | Nota |

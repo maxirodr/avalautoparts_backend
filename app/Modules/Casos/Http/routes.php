@@ -3,12 +3,14 @@
 declare(strict_types=1);
 
 use App\Modules\Casos\Contracts\CasosPermiso;
+use App\Modules\Casos\Http\Controllers\BateasController;
 use App\Modules\Casos\Http\Controllers\CasosController;
 use App\Modules\Casos\Http\Controllers\CompaniasController;
 use App\Modules\Casos\Http\Controllers\ExcepcionesDelCasoController;
 use App\Modules\Casos\Http\Controllers\OpcionesController;
 use App\Modules\Casos\Http\Controllers\PapelesDelCasoController;
 use App\Modules\Casos\Http\Controllers\TransportesController;
+use App\Modules\Casos\Http\Controllers\TrasladosController;
 use App\Shared\Permisos\Permiso;
 use Illuminate\Support\Facades\Route;
 
@@ -17,13 +19,16 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::prefix('casos')->name('casos.')->middleware('auth:sanctum')->group(function (): void {
+    Route::get('transportes', [TransportesController::class, 'index'])->name('transportes.index')->middleware(Permiso::requiere(
+        CasosPermiso::Ver, CasosPermiso::Crear, CasosPermiso::Companias, CasosPermiso::Trasladar, CasosPermiso::Logistica,
+    ));
+
     // Las listas las necesita quien mira la bandeja, quien da de alta y quien administra los maestros.
     Route::middleware(Permiso::requiere(CasosPermiso::Ver, CasosPermiso::Crear, CasosPermiso::Companias))->group(function (): void {
         Route::get('opciones', [OpcionesController::class, 'index'])->name('opciones');
         Route::get('marcas/{marca}/modelos', [OpcionesController::class, 'modelos'])->whereNumber('marca')->name('modelos');
         Route::get('companias', [CompaniasController::class, 'index'])->name('companias.index');
         Route::get('companias/{compania}', [CompaniasController::class, 'show'])->whereUuid('compania')->name('companias.show');
-        Route::get('transportes', [TransportesController::class, 'index'])->name('transportes.index');
     });
 
     Route::middleware(Permiso::requiere(CasosPermiso::Companias))->group(function (): void {
@@ -47,6 +52,29 @@ Route::prefix('casos')->name('casos.')->middleware('auth:sanctum')->group(functi
         Route::get('resumen', [CasosController::class, 'resumen'])->name('resumen');
         Route::get('{caso}', [CasosController::class, 'show'])->whereUuid('caso')->name('show');
         Route::get('{caso}/avisos', [ExcepcionesDelCasoController::class, 'avisos'])->whereUuid('caso')->name('avisos');
+    });
+
+    // Traslados, bateas y dónde está cada vehículo (§6.1): administración y logística registran; supervisión mira.
+    Route::middleware(Permiso::requiere(CasosPermiso::Trasladar, CasosPermiso::Logistica, ...CasosPermiso::queAbrenLaFicha()))->group(function (): void {
+        Route::get('logistica/vehiculos', [TrasladosController::class, 'vehiculos'])->name('logistica.vehiculos');
+        Route::get('traslados', [TrasladosController::class, 'index'])->name('traslados.index');
+        Route::get('traslados/{traslado}', [TrasladosController::class, 'show'])->whereUuid('traslado')->name('traslados.show');
+        Route::get('bateas', [BateasController::class, 'index'])->name('bateas.index');
+        Route::get('bateas/{batea}', [BateasController::class, 'show'])->whereUuid('batea')->name('bateas.show');
+    });
+
+    Route::middleware(Permiso::requiere(CasosPermiso::Trasladar, CasosPermiso::Logistica))->group(function (): void {
+        Route::post('{caso}/traslados', [TrasladosController::class, 'store'])->whereUuid('caso')->name('traslados.store');
+        Route::post('traslados/{traslado}/tramos', [TrasladosController::class, 'agregarTramo'])->whereUuid('traslado')->name('traslados.tramos.store');
+        Route::put('tramos/{tramo}', [TrasladosController::class, 'corregirTramo'])->whereUuid('tramo')->name('tramos.update');
+        Route::post('tramos/{tramo}/salida', [TrasladosController::class, 'salida'])->whereUuid('tramo')->name('tramos.salida');
+        Route::post('tramos/{tramo}/llegada', [TrasladosController::class, 'llegada'])->whereUuid('tramo')->name('tramos.llegada');
+        Route::post('tramos/{tramo}/cancelar', [TrasladosController::class, 'cancelar'])->whereUuid('tramo')->name('tramos.cancelar');
+        Route::post('bateas', [BateasController::class, 'store'])->name('bateas.store');
+        Route::put('bateas/{batea}', [BateasController::class, 'update'])->whereUuid('batea')->name('bateas.update');
+        Route::post('bateas/{batea}/salida', [BateasController::class, 'salida'])->whereUuid('batea')->name('bateas.salida');
+        Route::post('bateas/{batea}/llegada', [BateasController::class, 'llegada'])->whereUuid('batea')->name('bateas.llegada');
+        Route::post('bateas/{batea}/cancelar', [BateasController::class, 'cancelar'])->whereUuid('batea')->name('bateas.cancelar');
     });
 
     Route::middleware(Permiso::requiere(CasosPermiso::Editar))->group(function (): void {

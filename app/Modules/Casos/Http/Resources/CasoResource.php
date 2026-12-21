@@ -6,6 +6,7 @@ namespace App\Modules\Casos\Http\Resources;
 
 use App\Modules\Casos\Application\Actions\PedirAnulacionAction;
 use App\Modules\Casos\Application\Services\PapelesDelCaso;
+use App\Modules\Casos\Application\Services\PosicionDelCaso;
 use App\Modules\Casos\Contracts\CasosPermiso;
 use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Models\CasoEstadoHistorial;
@@ -69,6 +70,8 @@ final class CasoResource extends JsonResource
             'documentos_faltantes' => app(PapelesDelCaso::class)->faltantes($this->resource),
             'fotos' => FotoResource::collection($this->fotos)->resolve($request),
             'movimientos' => HitoResource::collection($this->hitos)->resolve($request),
+            'posicion' => PosicionDelCaso::de($this->resource),
+            'traslados' => TrasladoResource::collection($this->traslados)->resolve($request),
             'historial_estados' => $this->historialEstados->map(static fn (CasoEstadoHistorial $h): array => [
                 'estado' => $etiquetas->de($h->estado_hacia),
                 'motivo' => $h->motivo,

@@ -9,10 +9,12 @@ use App\Modules\Casos\Domain\Enums\EstadoPago;
 use App\Modules\Casos\Domain\Enums\TipoCaso;
 use App\Modules\Casos\Domain\Enums\Variante08;
 use App\Modules\Casos\Domain\Exceptions\CasoNoSeBorra;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
@@ -63,6 +65,8 @@ use Illuminate\Support\Carbon;
  * @property-read Compania|null $compania
  * @property-read Tramitador|null $tramitador
  * @property-read Provincia|null $retiroProvincia
+ * @property-read Collection<int, Traslado> $traslados
+ * @property-read Collection<int, TramoTraslado> $tramos
  */
 final class Caso extends Model
 {
@@ -164,5 +168,17 @@ final class Caso extends Model
     public function historialEstados(): HasMany
     {
         return $this->hasMany(CasoEstadoHistorial::class);
+    }
+
+    /** @return HasMany<Traslado, $this> */
+    public function traslados(): HasMany
+    {
+        return $this->hasMany(Traslado::class);
+    }
+
+    /** @return HasManyThrough<TramoTraslado, Traslado, $this> los vigentes, en orden */
+    public function tramos(): HasManyThrough
+    {
+        return $this->hasManyThrough(TramoTraslado::class, Traslado::class)->whereNull('tramos_traslado.cancelado_at')->orderBy('tramos_traslado.id');
     }
 }

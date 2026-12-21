@@ -16,6 +16,7 @@ use App\Modules\Casos\Contracts\RegistroMarcasModelos;
 use App\Modules\Casos\Contracts\RegistroTransportes;
 use App\Modules\Casos\Domain\Enums\CasoEstado;
 use App\Modules\Casos\Domain\Enums\EstadoPago;
+use App\Modules\Casos\Domain\Enums\EstadoTraslado;
 use App\Modules\Casos\Domain\Enums\TipoHito;
 use App\Modules\Casos\Events\HitoRegistrado;
 use App\Modules\Casos\Infrastructure\Archivos\AutorizadorDeArchivosDeCasos;
@@ -67,6 +68,6 @@ final class CasosServiceProvider extends ModuleServiceProvider
 
     protected function estados(): array
     {
-        return [CasoEstado::class, EstadoPago::class, TipoHito::class];
+        return [CasoEstado::class, EstadoPago::class, EstadoTraslado::class, TipoHito::class];
     }
 }

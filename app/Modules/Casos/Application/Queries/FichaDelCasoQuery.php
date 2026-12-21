@@ -23,6 +23,8 @@ final class FichaDelCasoQuery
             'fotos' => static fn (HasMany $q): HasMany => $q->orderBy('orden')->with(['archivo', 'archivoOriginal']),
             'hitos' => static fn (HasMany $q): HasMany => $q->orderByDesc('ocurrido_at')->orderByDesc('id')->with('registradoPor'),
             'historialEstados' => static fn (HasMany $q): HasMany => $q->orderBy('id')->with('registradoPor'),
+            'traslados' => static fn (HasMany $q): HasMany => $q->orderByDesc('id')->with(['tramos.transporte', 'tramos.batea', 'responsable']),
+            'tramos',
         ])->firstOrFail();
     }
 }
