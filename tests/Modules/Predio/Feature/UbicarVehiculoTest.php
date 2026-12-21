@@ -98,6 +98,7 @@ it('un sector desactivado no se puede elegir', function (): void {
 it('la importación avisa que se pasó el tope y ubica igual', function (): void {
     $sector = sectorDePrueba(letra: 'C', numero: 3, tope: 1);
     ubicarVehiculo(1, $sector);
+    casoConId(2);
     $actor = usuarioConRolInicial('Administrador')->id;
 
     $resultado = app(CargaDeUbicaciones::class)->ubicar(new VehiculoImportado(2, 'La Loma', 'c', 3), $actor);

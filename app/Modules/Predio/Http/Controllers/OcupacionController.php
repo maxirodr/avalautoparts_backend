@@ -47,6 +47,8 @@ final readonly class OcupacionController
                 'ocupados' => $ocupados,
                 'libres' => max($tope - $ocupados, 0),
                 'porcentaje_ocupado' => $tope === 0 ? 0 : (int) round($ocupados * 100 / $tope),
+                'recibidos_hoy' => $this->ocupacion->recibidosHoy(),
+                'sin_identificar' => $this->ocupacion->sinIdentificar(),
             ],
             'predios' => array_map(fn (array $predio): array => $predio + [
                 'porcentaje_ocupado' => $predio['tope'] === 0 ? 0 : (int) round($predio['ocupados'] * 100 / $predio['tope']),

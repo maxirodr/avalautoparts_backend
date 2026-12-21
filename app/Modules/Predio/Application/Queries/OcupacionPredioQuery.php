@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Predio\Application\Queries;
 
+use App\Modules\Predio\Domain\Models\Recepcion;
 use App\Modules\Predio\Domain\Models\Sector;
 use App\Modules\Predio\Domain\Models\Ubicacion;
 use App\Modules\Predio\Domain\Models\UbicacionVehiculo;
 use App\Modules\Predio\Domain\Models\Zona;
 use App\Modules\Predio\Domain\Rules\TopeDeLugar;
+use App\Shared\Calendario\CalendarioHabil;
+use Carbon\CarbonImmutable;
 
 /**
  * Cómo está ocupado el predio (§6.2, C.3; modelo de datos §15.2): un agregado sobre las ubicaciones vigentes,
@@ -114,6 +117,23 @@ final class OcupacionPredioQuery
             'libres' => $libres,
             'lleno' => $libres === 0 || ! $sector->activo,
         ];
+    }
+
+    /** Recibidos en el día, con el día de la Argentina. */
+    public function recibidosHoy(): int
+    {
+        $hoy = CarbonImmutable::now(CalendarioHabil::ZONA_HORARIA)->startOfDay();
+
+        return Recepcion::query()
+            ->where('recibida_at', '>=', $hoy->utc())
+            ->where('recibida_at', '<', $hoy->addDay()->utc())
+            ->count();
+    }
+
+    /** Llegaron sin estar cargados y administración todavía no los completó (§6.2). */
+    public function sinIdentificar(): int
+    {
+        return Recepcion::query()->where('por_identificar', true)->whereNull('identificada_at')->count();
     }
 
     /** @return array<int, int> sector_id → vehículos parados hoy */

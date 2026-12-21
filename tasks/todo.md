@@ -54,7 +54,7 @@ Objetivo: dejar todo listo para que Juani apruebe arquitectura y modelo de datos
 
 ## Plan (orden de backlog §4.1)
 - [x] T1 · PRE-01 zonas y sectores con tope propio, funciones editables, depósitos de terceros · STK-01 modelo de pieza (+ estanterías STK-05, proyección del mostrador)
-- [ ] T2 · PRE-02 recepción: buscar el caso, apto / no apto, ubicar (provisoria incluida), tope que no deja elegir un sector o zona llenos · PRE-09 base fuera de línea (uuid del celular = reenvío sin duplicar)
+- [x] T2 · PRE-02 recepción: buscar el caso, apto / no apto, ubicar (provisoria incluida), tope que no deja elegir un sector o zona llenos · PRE-09 base fuera de línea (uuid del celular = reenvío sin duplicar)
 - [ ] T3 · PRE-03 piezas sugeridas al recibir (08 sin piezas) · PRE-05 por identificar · PRE-06 cambio de ubicación · PRE-07 ocupación celular / computadora · PRE-04 fotos y cierre
 - [ ] T4 · STK-02 consulta del mostrador (+ medición p95 con volumen) · STK-03 ficha · STK-04 confirmar por tandas · STK-05 estanterías · PRE-08 · PRE-10
 - Contracts que consume y todavía no existen: Casos (`CasoLookup`, `RegistrarCasoPorIdentificar`) y Tramites (`PiezasEsperadasDelCaso`, `AptitudDelCaso`, `ObleasDePieza`): interfaz + doble en los tests.

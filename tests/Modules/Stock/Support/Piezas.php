@@ -28,6 +28,8 @@ final class Piezas
         ?int $catalogoId = null,
         ?int $estanteriaId = null,
     ): Pieza {
+        casoConId($casoId, $rp);
+
         return app(RegisterPiezaAction::class)->execute(new NuevaPieza(
             casoId: $casoId,
             rp: $rp,

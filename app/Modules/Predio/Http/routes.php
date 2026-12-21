@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Predio\Contracts\PredioPermiso;
 use App\Modules\Predio\Http\Controllers\ConfiguracionPredioController;
 use App\Modules\Predio\Http\Controllers\OcupacionController;
+use App\Modules\Predio\Http\Controllers\RecepcionController;
 use App\Shared\Permisos\Permiso;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,25 @@ Route::prefix('predio')->name('predio.')->middleware('auth:sanctum')->group(func
         Route::post('zonas/{zona:uuid}/sectores', [ConfiguracionPredioController::class, 'crearSector'])->name('sectores.store');
         Route::put('sectores/{sector:uuid}', [ConfiguracionPredioController::class, 'editarSector'])->name('sectores.update');
     });
+
+    // Celular: lo que reenvía la cola sin señal lleva el uuid generado en el celular y no se duplica (ADR-006).
+    Route::get('vehiculos', [RecepcionController::class, 'buscar'])
+        ->middleware(Permiso::requiere(PredioPermiso::Recibir, PredioPermiso::CambiarUbicacion))
+        ->name('vehiculos.index');
+    Route::post('recepciones', [RecepcionController::class, 'recibir'])
+        ->middleware([Permiso::requiere(PredioPermiso::Recibir), Permiso::requiere(PredioPermiso::Ubicar)])
+        ->name('recepciones.store');
+    Route::post('vehiculos-por-identificar', [RecepcionController::class, 'recibirPorIdentificar'])
+        ->middleware([Permiso::requiere(PredioPermiso::Recibir), Permiso::requiere(PredioPermiso::Ubicar)])
+        ->name('vehiculos.por-identificar');
+    Route::get('vehiculos/{caso}/piezas', [RecepcionController::class, 'piezasEsperadas'])
+        ->whereUuid('caso')
+        ->middleware(Permiso::requiere(PredioPermiso::Recibir))
+        ->name('vehiculos.piezas');
+    Route::post('vehiculos/{caso}/ubicacion', [RecepcionController::class, 'cambiarUbicacion'])
+        ->whereUuid('caso')
+        ->middleware(Permiso::requiere(PredioPermiso::CambiarUbicacion))
+        ->name('vehiculos.ubicacion');
 
     Route::get('lugares-libres', [OcupacionController::class, 'lugaresLibres'])
         ->middleware(Permiso::requiere(PredioPermiso::Recibir, PredioPermiso::Ubicar, PredioPermiso::CambiarUbicacion, PredioPermiso::Planificar))

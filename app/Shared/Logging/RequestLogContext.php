@@ -26,7 +26,7 @@ final class RequestLogContext
         return [
             'action' => $route !== null ? $route->getActionName() : 'unknown',
             'method' => $request->method(),
-            'url' => $request->fullUrlWithoutQuery(['token']),
+            'url' => $request->fullUrlWithoutQuery(self::queryRedactada($request)),
             'route_name' => $route?->getName(),
             'user_id' => $user?->getAuthIdentifier(),
             'ip' => $request->ip(),
@@ -47,6 +47,21 @@ final class RequestLogContext
             'file' => $exception->getFile().':'.$exception->getLine(),
             'trace_short' => self::shortTrace($exception),
         ];
+    }
+
+    /**
+     * Una búsqueda por GET lleva el dato en la URL (una patente): lo sensible se saca también de ahí.
+     *
+     * @return list<string>
+     */
+    private static function queryRedactada(Request $request): array
+    {
+        $redactados = self::redact($request->query->all());
+
+        return ['token', ...array_map(strval(...), array_keys(array_filter(
+            $redactados,
+            static fn (mixed $valor): bool => $valor === self::REDACTED,
+        )))];
     }
 
     /**

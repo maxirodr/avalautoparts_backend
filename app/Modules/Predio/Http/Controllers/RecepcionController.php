@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Predio\Http\Controllers;
+
+use App\Modules\Casos\Contracts\CasoResumen;
+use App\Modules\Predio\Application\Actions\CambiarUbicacionAction;
+use App\Modules\Predio\Application\Actions\RecibirPorIdentificarAction;
+use App\Modules\Predio\Application\Actions\RecibirVehiculoAction;
+use App\Modules\Predio\Application\Queries\BuscarVehiculoQuery;
+use App\Modules\Predio\Application\Queries\PiezasEsperadasQuery;
+use App\Modules\Predio\Application\Services\VeredictoDeRecepcion;
+use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
+use App\Modules\Predio\Domain\Models\Recepcion;
+use App\Modules\Predio\Http\Requests\BuscarVehiculoRequest;
+use App\Modules\Predio\Http\Requests\CambioDeUbicacionRequest;
+use App\Modules\Predio\Http\Requests\PorIdentificarRequest;
+use App\Modules\Predio\Http\Requests\RecepcionRequest;
+use App\Shared\Auth\Actor;
+use App\Shared\Http\Responses\ApiResponse;
+use Illuminate\Http\JsonResponse;
+
+/** La pantalla del receptor en el celular (§6.2, C.3): qué vehículo es, si está apto y dónde queda. */
+final readonly class RecepcionController
+{
+    public function __construct(private UbicacionDeVehiculos $ubicaciones) {}
+
+    public function buscar(BuscarVehiculoRequest $request, BuscarVehiculoQuery $vehiculos, VeredictoDeRecepcion $veredicto): JsonResponse
+    {
+        $casos = $vehiculos->buscar($request->texto());
+        $lugares = $this->ubicaciones->actuales(array_map(fn (CasoResumen $caso): int => $caso->id, $casos));
+
+        return ApiResponse::success(array_map(function (CasoResumen $caso) use ($veredicto, $lugares): array {
+            $aptitud = $veredicto->de($caso);
+
+            return [
+                'uuid' => $caso->uuid,
+                'rp' => $caso->rp,
+                'tipo_caso' => $caso->tipoCaso,
+                'dominio' => $caso->dominio,
+                'marca' => $caso->marca,
+                'modelo' => $caso->modelo,
+                'version' => $caso->submodelo,
+                'anio' => $caso->anio,
+                'numero_chasis' => $caso->numeroChasis,
+                'apto' => $aptitud->apto,
+                'motivo_no_apto' => $aptitud->motivo,
+                'ubicacion' => ($lugares[$caso->id] ?? null)?->etiqueta,
+            ];
+        }, $casos));
+    }
+
+    public function recibir(RecepcionRequest $request, RecibirVehiculoAction $recibir): JsonResponse
+    {
+        $registrada = $recibir->execute($request->toData(), Actor::desde($request)->userId());
+        $datos = $this->resumen($registrada->recepcion);
+
+        return $registrada->nueva
+            ? ApiResponse::created($datos, 'Vehículo recibido.')
+            : ApiResponse::success($datos, 'Ese vehículo ya estaba recibido.');
+    }
+
+    /** Las piezas que la pantalla da por presentes: el receptor marca solo las diferencias. */
+    public function piezasEsperadas(string $caso, PiezasEsperadasQuery $piezas): JsonResponse
+    {
+        return ApiResponse::success($piezas->de($caso));
+    }
+
+    public function recibirPorIdentificar(PorIdentificarRequest $request, RecibirPorIdentificarAction $recibir): JsonResponse
+    {
+        $registrada = $recibir->execute($request->toData(), Actor::desde($request)->userId());
+        $datos = $this->resumen($registrada->recepcion);
+
+        return $registrada->nueva
+            ? ApiResponse::created($datos, 'Vehículo registrado. Le avisamos a administración para que complete sus datos.')
+            : ApiResponse::success($datos, 'Ese vehículo ya estaba registrado.');
+    }
+
+    public function cambiarUbicacion(CambioDeUbicacionRequest $request, string $caso, CambiarUbicacionAction $cambiar): JsonResponse
+    {
+        $lugar = $cambiar->execute($request->uuidDelCelular(), $caso, $request->sectorUuid(), Actor::desde($request)->userId());
+
+        return ApiResponse::success([
+            'ubicacion' => $this->ubicaciones->actual($lugar->ubicacion->caso_id)?->etiqueta,
+        ], 'Ubicación cambiada.');
+    }
+
+    /** @return array<string, mixed> */
+    private function resumen(Recepcion $recepcion): array
+    {
+        return [
+            'uuid' => $recepcion->uuid,
+            'recibida_at' => $recepcion->recibida_at->toIso8601String(),
+            'apto' => $recepcion->apto,
+            'motivo_no_apto' => $recepcion->motivo_no_apto,
+            'por_identificar' => $recepcion->por_identificar,
+            'comentario' => $recepcion->comentario,
+            'ubicacion' => $this->ubicaciones->actual($recepcion->caso_id)?->etiqueta,
+        ];
+    }
+}

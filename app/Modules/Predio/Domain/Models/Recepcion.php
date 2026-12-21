@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $motivo_no_apto
  * @property bool $caso_sin_fotos
  * @property bool $por_identificar
+ * @property CarbonImmutable|null $identificada_at
  * @property string|null $comentario
  * @property EstadoRecepcion $estado
  * @property CarbonImmutable|null $cerrada_at
@@ -65,6 +66,7 @@ final class Recepcion extends Model
             'estado' => EstadoRecepcion::class,
             'recibida_at' => 'immutable_datetime',
             'cerrada_at' => 'immutable_datetime',
+            'identificada_at' => 'immutable_datetime',
         ];
     }
 }
