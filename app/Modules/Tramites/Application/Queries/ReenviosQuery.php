@@ -6,8 +6,8 @@ namespace App\Modules\Tramites\Application\Queries;
 
 use App\Modules\Tramites\Domain\Models\ReenvioTramite;
 use App\Modules\Tramites\Domain\Models\Tramite;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * La pantalla propia de los reiterativos (§6.3): primero los que esperan que alguien confirme, después lo que ya se

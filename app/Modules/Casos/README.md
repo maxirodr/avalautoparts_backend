@@ -31,6 +31,9 @@ Tests del módulo: `tests/Modules/Casos/{Unit,Feature}`, con nombres que digan l
 - **El 08** (§6.1, §6.11): no se desarma ni se compacta, salvo que se decida que vuelve al circuito de baja.
 - **Piezas pedidas** (§6.2): se guardan por el uuid del catálogo, porque Casos no puede depender de Tramites.
 - **Orden de traslado y carátula del legajo** (§6.1): el servidor entrega los datos y las imprime el navegador.
+- **04C y 04CAM** (§6.1, §6.4): el circuito es el del caso. Sus piezas quedan sin documentación por su origen, aunque se pidan como recuperables. El motor del 04CAM entra al stock al cargar el caso, con su propio formulario.
+- **Costo en dólares** (§6.1): se convierte con la cotización del Banco Nación del día del pago; si no hay (feriado, fin de semana), la del último día hábil anterior. Sin cotización queda pendiente y `casos:cotizar-pendientes` la busca cada hora. También se puede cargar a mano.
+- **Orden de pago** (§6.9): paga varias facturas y varios vehículos; al tramitador le llega un solo aviso por orden.
 
 ## Qué ofrece a los demás módulos
 
@@ -40,4 +43,7 @@ Tests del módulo: `tests/Modules/Casos/{Unit,Feature}`, con nombres que digan l
 | `RegistrarCasoPorIdentificar` | Registrar el vehículo que llegó sin caso cargado. Idempotente por uuid |
 | `CasoBloqueos` | Si está complicado, anulado o si se puede desarmar. Lanza si el caso no existe |
 | `PiezasPedidasDelCaso` | Qué piezas eligió administración en el alta |
+| `DocumentoDelMotor` | El formulario propio del motor de un 04CAM |
+| `FotosDelCaso` | Sumar al caso las fotos que saca el receptor |
+| `CircuitoDel08` | Cerrar un 08 o devolverlo al circuito de baja (solo Casos08) |
 | `DirectorioTramitadores`, `RegistroCompanias`, `RegistroTransportes`, `RegistroMarcasModelos` | Avisos y la migración |

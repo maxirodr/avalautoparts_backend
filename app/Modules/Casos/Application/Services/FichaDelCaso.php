@@ -179,7 +179,7 @@ final class FichaDelCaso
             $filas[$pieza->piezaCatalogoUuid] = [
                 'caso_id' => $caso->id,
                 'pieza_catalogo_uuid' => $pieza->piezaCatalogoUuid,
-                'recuperable' => $pieza->recuperable,
+                'recuperable' => $pieza->recuperable && ! $data->tipoCaso->sinDocumentacionPorOrigen(),
                 'created_at' => now(),
                 'created_by' => $actorId,
             ];

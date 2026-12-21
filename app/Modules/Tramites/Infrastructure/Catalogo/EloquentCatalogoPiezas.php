@@ -37,6 +37,13 @@ final class EloquentCatalogoPiezas implements CatalogoPiezas
         return $pieza === null ? null : self::aData($pieza);
     }
 
+    public function porCodigoOficial(string $codigo): ?PiezaCatalogoData
+    {
+        $pieza = PiezaCatalogo::query()->where('codigo_oficial', $codigo)->first();
+
+        return $pieza === null ? null : self::aData($pieza);
+    }
+
     public function porUuids(array $uuids): array
     {
         if ($uuids === []) {

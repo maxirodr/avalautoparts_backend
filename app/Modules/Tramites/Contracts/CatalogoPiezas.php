@@ -30,6 +30,9 @@ interface CatalogoPiezas
      */
     public function porIds(array $ids): array;
 
+    /** Una pieza por su código del catálogo oficial del ente, activa o no. */
+    public function porCodigoOficial(string $codigo): ?PiezaCatalogoData;
+
     /** "Sin la traba", "sin punta y sin sistema de freno": lo que el desarmador tiene que ver en la orden. */
     public function condicionDeEntrega(int $piezaCatalogoId): ?string;
 }

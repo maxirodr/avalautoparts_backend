@@ -14,8 +14,8 @@ use App\Modules\Tramites\Domain\Enums\TramiteEstado;
 use App\Modules\Tramites\Domain\Models\Tramite;
 use App\Shared\Parametros\Parametros;
 use Carbon\CarbonImmutable;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * La bandeja del trámite (§6.3, C.2): en qué paso está cada baja y cuánto hace. Un trámite por vencer está en esa

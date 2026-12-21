@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Stock\Providers;
 
+use App\Modules\Casos\Events\CasoRegistrado;
+use App\Modules\Casos\Events\DocumentoDelMotorCargado;
 use App\Modules\Predio\Events\VehiculoIdentificado;
 use App\Modules\Predio\Events\VehiculoRecibido;
 use App\Modules\Predio\Events\VehiculoUbicado;
@@ -17,6 +19,7 @@ use App\Modules\Stock\Infrastructure\Console\ReconstruirMostradorCommand;
 use App\Modules\Stock\Infrastructure\Console\VerificarMostradorCommand;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasDelEntePorEloquent;
 use App\Modules\Stock\Infrastructure\Listeners\ActualizarMostrador;
+use App\Modules\Stock\Infrastructure\Listeners\CargarMotorDel04cam;
 use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlIdentificar;
 use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlRecibir;
 use App\Modules\Stock\Infrastructure\Listeners\HabilitarPiezasAlFinalizar;
@@ -44,6 +47,7 @@ final class StockServiceProvider extends ModuleServiceProvider
         Event::listen(VehiculoRecibido::class, CargarPiezasAlRecibir::class);
         Event::listen(VehiculoIdentificado::class, CargarPiezasAlIdentificar::class);
 
+        Event::listen([CasoRegistrado::class, DocumentoDelMotorCargado::class], CargarMotorDel04cam::class);
         Event::listen(TramiteFinalizado::class, HabilitarPiezasAlFinalizar::class);
 
         foreach ([PiezaStockeada::class, PiezaConfirmada::class, VehiculoUbicado::class, ObleaAsignada::class] as $evento) {
