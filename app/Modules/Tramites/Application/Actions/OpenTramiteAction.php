@@ -29,10 +29,13 @@ final readonly class OpenTramiteAction
     public function execute(int $casoId, ?string $tipoCaso, array $pedidas, ?int $actorId): ?Tramite
     {
         $circuito = CircuitoBaja::delTipoDeCaso($tipoCaso);
-        if ($circuito === null) {
-            return null;
-        }
 
+        return $circuito === null ? null : $this->conCircuito($casoId, $circuito, $pedidas, $actorId);
+    }
+
+    /** @param  list<PiezaPedidaData>  $pedidas */
+    public function conCircuito(int $casoId, CircuitoBaja $circuito, array $pedidas, ?int $actorId): Tramite
+    {
         return DB::transaction(function () use ($casoId, $circuito, $pedidas, $actorId): Tramite {
             $existente = Tramite::query()->where('caso_id', $casoId)->lockForUpdate()->first();
             if ($existente !== null) {

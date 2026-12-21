@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tramites\Application\Actions;
 
 use App\Modules\Tramites\Application\Services\CambioDeEstadoTramite;
+use App\Modules\Tramites\Application\Services\ConstanciaDelIngeniero;
 use App\Modules\Tramites\Application\Services\ListaDePiezas;
 use App\Modules\Tramites\Application\Services\TramiteBloqueado;
 use App\Modules\Tramites\Domain\Enums\TramiteEstado;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Presentar la lista de recuperables (§6.3): es la declaración jurada, así que queda quién la armó y cuándo y no se
  * toca más. No se avanza si a una pieza con número grabado le falta su número: el ente la anularía.
+ * Si falta el anexo del ingeniero, avisa y sigue solo con `sinAnexo`.
  */
 final readonly class FreezeListaPiezasAction
 {
@@ -25,11 +27,12 @@ final readonly class FreezeListaPiezasAction
         private TramiteBloqueado $tramites,
         private ListaDePiezas $lista,
         private CambioDeEstadoTramite $estados,
+        private ConstanciaDelIngeniero $constancia,
     ) {}
 
-    public function execute(string $tramiteUuid, Actor $actor): Tramite
+    public function execute(string $tramiteUuid, bool $sinAnexo, Actor $actor): Tramite
     {
-        return DB::transaction(function () use ($tramiteUuid, $actor): Tramite {
+        return DB::transaction(function () use ($tramiteUuid, $sinAnexo, $actor): Tramite {
             $tramite = $this->tramites->porUuid($tramiteUuid);
             if ($tramite->estado === TramiteEstado::ListaCongelada) {
                 return $tramite;
@@ -44,6 +47,7 @@ final readonly class FreezeListaPiezasAction
                 );
             }
 
+            $this->constancia->avisarSiFalta($tramite, $sinAnexo);
             $this->estados->aplicar($tramite, TramiteEstado::ListaCongelada, $actor->userId());
             $tramite->piezas()->update(['congelada' => true]);
             $tramite->forceFill(['lista_congelada_at' => CarbonImmutable::now(), 'lista_congelada_por' => $actor->userId()])->save();

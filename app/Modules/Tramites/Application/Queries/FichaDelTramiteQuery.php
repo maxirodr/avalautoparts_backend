@@ -6,6 +6,9 @@ namespace App\Modules\Tramites\Application\Queries;
 
 use App\Models\User;
 use App\Modules\Casos\Contracts\CasoLookup;
+use App\Modules\Casos\Contracts\PapelDelCaso;
+use App\Modules\Tramites\Application\Services\ConstanciaDelIngeniero;
+use App\Modules\Tramites\Domain\Enums\TramiteEstado;
 use App\Modules\Tramites\Domain\Models\Tramite;
 use App\Modules\Tramites\Domain\Models\TramiteEstadoHistorial;
 use App\Modules\Tramites\Domain\Models\TramitePieza;
@@ -13,7 +16,10 @@ use App\Modules\Tramites\Domain\Models\TramitePieza;
 /** El trámite de un vehículo completo (§6.3): en qué paso está, su lista de piezas, qué le falta y su historia. */
 final readonly class FichaDelTramiteQuery
 {
-    public function __construct(private CasoLookup $casos) {}
+    public function __construct(
+        private CasoLookup $casos,
+        private ConstanciaDelIngeniero $constancia,
+    ) {}
 
     public function porCaso(string $casoUuid): ?Tramite
     {
@@ -49,6 +55,11 @@ final readonly class FichaDelTramiteQuery
             'enviado_at' => $tramite->enviado_at?->toIso8601String(),
             'finalizado_at' => $tramite->finalizado_at?->toIso8601String(),
             'rechazo_motivo' => $tramite->rechazo_motivo,
+            'fecha_fin_tramite' => $tramite->fecha_fin_tramite?->toDateString(),
+            'dias_para_vencer' => $tramite->diasParaVencer(),
+            'reenvio_propuesto' => $tramite->estado === TramiteEstado::Enviado && $tramite->reenvioPropuesto() !== null,
+            'reenvios' => $tramite->reenvios,
+            'ingeniero' => $this->ingeniero($tramite),
             'lista' => [
                 'congelada_at' => $tramite->lista_congelada_at?->toIso8601String(),
                 'armada_por' => $personas[$tramite->lista_congelada_por] ?? null,
@@ -71,6 +82,23 @@ final readonly class FichaDelTramiteQuery
                 'cuando' => $paso->created_at->toIso8601String(),
                 'quien' => $personas[$paso->created_by] ?? null,
             ])->all()),
+        ];
+    }
+
+    /** @return array<string, mixed> qué falta de la constancia del ingeniero (§6.3) */
+    private function ingeniero(Tramite $tramite): array
+    {
+        $haceFalta = $this->constancia->haceFalta($tramite);
+        $emitido = $tramite->anexo_ingeniero_emitido_at;
+        $papeles = $this->constancia->papeles($tramite);
+
+        return [
+            'hace_falta' => $haceFalta,
+            'anexo_emitido_at' => $emitido?->toIso8601String(),
+            // La lista cambió después de emitirlo: el ingeniero firmaría un anexo al que le falta una pieza.
+            'anexo_desactualizado' => $haceFalta && $emitido !== null && $tramite->piezas()->where('requiere_ingeniero', true)->where('created_at', '>', $emitido)->exists(),
+            'papeles' => array_map(static fn (PapelDelCaso $p): array => ['archivo_uuid' => $p->archivoUuid, 'nombre' => $p->nombre, 'subido_at' => $p->subidoAt], $papeles),
+            'completa' => isset($papeles[ConstanciaDelIngeniero::INFORME], $papeles[ConstanciaDelIngeniero::CONSTANCIA]),
         ];
     }
 }

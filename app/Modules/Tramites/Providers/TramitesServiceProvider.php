@@ -4,22 +4,43 @@ declare(strict_types=1);
 
 namespace App\Modules\Tramites\Providers;
 
+use App\Modules\Casos\Events\CasoEstadoCambiado;
 use App\Modules\Casos\Events\CasoRegistrado;
+use App\Modules\Casos\Events\CasoVolvioALaBaja;
+use App\Modules\Casos\Events\TramoIniciado;
+use App\Modules\Predio\Events\VehiculoIdentificado;
+use App\Modules\Predio\Events\VehiculoRecibido;
 use App\Modules\Tramites\Contracts\CatalogoPiezas;
 use App\Modules\Tramites\Contracts\ObleasDePiezas;
 use App\Modules\Tramites\Contracts\TramiteDeCaso;
 use App\Modules\Tramites\Domain\Enums\SemaforoTramite;
 use App\Modules\Tramites\Domain\Enums\TramiteEstado;
+use App\Modules\Tramites\Domain\Planillas\Listado\LectorDeListado;
 use App\Modules\Tramites\Domain\Planillas\Parsers\ParserPlanilla04d;
 use App\Modules\Tramites\Domain\Planillas\Parsers\ParserPlanillaIpv;
 use App\Modules\Tramites\Domain\Planillas\Pdf\LectorPdf;
 use App\Modules\Tramites\Domain\Planillas\SelectorParserPlanilla;
+use App\Modules\Tramites\Events\TramiteFinalizado;
+use App\Modules\Tramites\Events\TramitePorVencer;
+use App\Modules\Tramites\Events\TramiteRechazado;
+use App\Modules\Tramites\Events\TramiteSinAvanzar;
+use App\Modules\Tramites\Events\TramiteUrgentePedido;
 use App\Modules\Tramites\Infrastructure\Catalogo\EloquentCatalogoPiezas;
+use App\Modules\Tramites\Infrastructure\Console\AvisarVencimientosCommand;
+use App\Modules\Tramites\Infrastructure\Console\DetectarReiterativosCommand;
 use App\Modules\Tramites\Infrastructure\Contracts\ObleasDePiezasPorEloquent;
 use App\Modules\Tramites\Infrastructure\Contracts\TramiteDeCasoPorEloquent;
+use App\Modules\Tramites\Infrastructure\Excel\OpenSpoutLectorDeListado;
 use App\Modules\Tramites\Infrastructure\Listeners\AbrirTramiteDelCaso;
+use App\Modules\Tramites\Infrastructure\Listeners\AnotarBajaPorDefinir;
+use App\Modules\Tramites\Infrastructure\Listeners\AvisarBajaPorDefinir;
+use App\Modules\Tramites\Infrastructure\Listeners\AvisarDelTramite;
+use App\Modules\Tramites\Infrastructure\Listeners\ResponderPedidosUrgentes;
+use App\Modules\Tramites\Infrastructure\Listeners\SeguirAlVehiculo;
 use App\Modules\Tramites\Infrastructure\Pdf\PopplerLectorPdf;
+use App\Shared\Calendario\CalendarioHabil;
 use App\Shared\Modules\ModuleServiceProvider;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 
 final class TramitesServiceProvider extends ModuleServiceProvider
@@ -35,6 +56,7 @@ final class TramitesServiceProvider extends ModuleServiceProvider
         $this->app->bind(TramiteDeCaso::class, TramiteDeCasoPorEloquent::class);
         $this->app->bind(ObleasDePiezas::class, ObleasDePiezasPorEloquent::class);
 
+        $this->app->bind(LectorDeListado::class, OpenSpoutLectorDeListado::class);
         $this->app->bind(LectorPdf::class, static fn (): PopplerLectorPdf => new PopplerLectorPdf(
             directorioBinarios: (string) config('tramites.planilla_ente.poppler_bin_dir'),
             timeoutSegundos: (int) config('tramites.planilla_ente.timeout_segundos'),
@@ -54,6 +76,17 @@ final class TramitesServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Event::listen(CasoRegistrado::class, AbrirTramiteDelCaso::class);
+        Event::listen(CasoVolvioALaBaja::class, AnotarBajaPorDefinir::class);
+        Event::listen(CasoVolvioALaBaja::class, AvisarBajaPorDefinir::class);
+        Event::listen([TramoIniciado::class, VehiculoRecibido::class, VehiculoIdentificado::class, CasoEstadoCambiado::class], SeguirAlVehiculo::class);
+        Event::listen([TramiteSinAvanzar::class, TramitePorVencer::class, TramiteUrgentePedido::class], AvisarDelTramite::class);
+        Event::listen([TramiteFinalizado::class, TramiteRechazado::class], ResponderPedidosUrgentes::class);
+
+        $this->commands([AvisarVencimientosCommand::class, DetectarReiterativosCommand::class]);
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command(DetectarReiterativosCommand::class)->weekdays()->dailyAt('08:00')->timezone(CalendarioHabil::ZONA_HORARIA)->withoutOverlapping()->onOneServer();
+            $schedule->command(AvisarVencimientosCommand::class)->dailyAt('08:10')->timezone(CalendarioHabil::ZONA_HORARIA)->withoutOverlapping()->onOneServer();
+        });
     }
 
     protected function estados(): array

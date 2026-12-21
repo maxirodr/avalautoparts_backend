@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tramites\Application\Actions;
 
 use App\Modules\Tramites\Application\Services\CambioDeEstadoTramite;
+use App\Modules\Tramites\Application\Services\ConstanciaDelIngeniero;
 use App\Modules\Tramites\Application\Services\TramiteBloqueado;
 use App\Modules\Tramites\Domain\Enums\TramiteEstado;
 use App\Modules\Tramites\Domain\Models\Tramite;
@@ -25,11 +26,12 @@ final readonly class SendTramiteAction
         private TramiteBloqueado $tramites,
         private FreezeListaPiezasAction $congelar,
         private CambioDeEstadoTramite $estados,
+        private ConstanciaDelIngeniero $constancia,
     ) {}
 
-    public function execute(string $tramiteUuid, Actor $actor): Tramite
+    public function execute(string $tramiteUuid, bool $sinAnexo, Actor $actor): Tramite
     {
-        return DB::transaction(function () use ($tramiteUuid, $actor): Tramite {
+        return DB::transaction(function () use ($tramiteUuid, $sinAnexo, $actor): Tramite {
             $tramite = $this->tramites->porUuid($tramiteUuid);
 
             if ($tramite->documentacion_en_bahia_at === null) {
@@ -37,7 +39,9 @@ final readonly class SendTramiteAction
             }
 
             if ($tramite->estado === TramiteEstado::Armando) {
-                $tramite = $this->congelar->execute($tramiteUuid, $actor);
+                $tramite = $this->congelar->execute($tramiteUuid, $sinAnexo, $actor);
+            } else {
+                $this->constancia->avisarSiFalta($tramite, $sinAnexo);
             }
 
             $this->estados->aplicar($tramite, TramiteEstado::Enviado, $actor->userId());
