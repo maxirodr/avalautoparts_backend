@@ -56,6 +56,14 @@ Tests del módulo: `tests/Modules/Tramites/{Unit,Feature}`, con nombres que diga
 | `POST {uuid}/documentacion-en-bahia` · `congelar-lista` · `enviar` · `rehacer` | gestionar | Los pasos |
 | `POST {uuid}/finalizar` `{ aprobado_el? }` · `rechazar` `{ motivo }` | finalizar | Lo que contestó el ente |
 
+#### El stock (E1-TRA-11 y 15)
+
+- **Compra → llegadas**: la compra dice cuántas; cada llegada trae los números, uno por uno o la primera y la última de la serie. Entran todas o ninguna, y quedan disponibles.
+- **Resumen** (`GET obleas/resumen`): compradas, llegadas, asignadas, bajas y disponibles por tipo. El nivel de reposición sale de los trámites y las piezas pedidas de los últimos meses (`tramites.obleas.meses_promedio_reposicion`); `tramites:controlar-obleas` avisa una vez por semana.
+- **Perdida o dañada**: antes de asignar sale del stock y después se le adjunta la denuncia; ya asignada sigue siendo de su pieza y Stock la marca solo para venta directa (`ObleaPerdida`).
+- **No hay rutas para reasignar, duplicar, editar ni borrar**: hay un test que lo controla.
+- **Para pegar** (`GET obleas/para-pegar`): en el 04D con la aprobación; en el IPV desde que se asigna. Registrar el pegado es de la Entrega 2.
+
 ### La planilla del ente (E1-TRA-05 y 06; ADR-009)
 
 1. **Subir**: se lee en el momento, se controla que sea de este dominio y de este circuito (si no, se rechaza y no se guarda) y queda entre los papeles del caso (`planilla_ente`), lista para imprimir por `GET /archivos/{archivo_uuid}`. La abre también quien pega las obleas.
@@ -74,6 +82,7 @@ Tramites no depende de Stock: le pide las piezas por `Contracts\PiezasDelEnte`, 
 
 ### Catálogo de piezas (E1-TRA-01, §6.3)
 
+- **Qué se pide, con fecha** (`GET catalogo`, `PUT catalogo/pedidas`): cada cambio es un período en `piezas_catalogo_vigencias` y rige de hoy en adelante; `activo` es la foto de hoy y `tramites:aplicar-catalogo` pone en marcha los programados. No toca listas armadas ni stock.
 - `piezas_catalogo` + `pieza_catalogo_alias`. Lo carga `PiezasCatalogoSeeder` (idempotente, se corre en cada deploy: `docs/deploy.md` paso 4b) desde `Database/Seeders/data/piezas_catalogo_oficial.php`: 188 códigos del reverso del F04D, del Anexo 04D y del listado oficial IPV, con clase APC / C, asterisco (requiere constancia del ingeniero) y condición de entrega. Donde las fuentes no coinciden en la clase (1320, 1330) queda `null`.
 - El seeder **nunca toca `activo`**: qué piezas pide Aval (hoy 111) lo administra Aval. Todas nacen inactivas.
 - Lectura desde otros módulos: `Contracts\CatalogoPiezas` (`paraTipoVehiculo`, `porId`, `condicionDeEntrega`).

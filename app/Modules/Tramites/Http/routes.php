@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Modules\Casos\Contracts\CasosPermiso;
 use App\Modules\Tramites\Contracts\TramitesPermiso;
+use App\Modules\Tramites\Http\Controllers\CatalogoController;
+use App\Modules\Tramites\Http\Controllers\ObleasController;
 use App\Modules\Tramites\Http\Controllers\PiezasQueSePidenController;
 use App\Modules\Tramites\Http\Controllers\PlanillasEnteController;
 use App\Modules\Tramites\Http\Controllers\SeguimientoController;
@@ -48,6 +50,30 @@ Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(
     Route::middleware(Permiso::requiere(TramitesPermiso::Finalizar))->group(function (): void {
         Route::post('{tramite}/finalizar', [TramitesController::class, 'finalizar'])->whereUuid('tramite')->name('finalizar');
         Route::post('{tramite}/rechazar', [TramitesController::class, 'rechazar'])->whereUuid('tramite')->name('rechazar');
+    });
+
+    // El stock de obleas: supervisión lo mira. No hay, a propósito, una ruta para reasignar ni duplicar una oblea.
+    Route::prefix('obleas')->name('obleas.')->group(function (): void {
+        Route::get('para-pegar', [ObleasController::class, 'paraPegar'])->name('para-pegar')
+            ->middleware(Permiso::requiere(TramitesPermiso::Gestionar, TramitesPermiso::Obleas, 'stock.pegar_oblea'));
+
+        Route::middleware(Permiso::requiere(TramitesPermiso::Obleas, TramitesPermiso::AutorizarExcepcion))->group(function (): void {
+            Route::get('/', [ObleasController::class, 'index'])->name('index');
+            Route::get('resumen', [ObleasController::class, 'resumen'])->name('resumen');
+            Route::get('compras', [ObleasController::class, 'compras'])->name('compras.index');
+        });
+
+        Route::middleware(Permiso::requiere(TramitesPermiso::Obleas))->group(function (): void {
+            Route::post('compras', [ObleasController::class, 'comprar'])->name('compras.store');
+            Route::post('compras/{compra}/llegadas', [ObleasController::class, 'llegaron'])->whereUuid('compra')->name('compras.llegadas');
+            Route::post('{oblea}/perdida', [ObleasController::class, 'perdida'])->whereUuid('oblea')->name('perdida');
+            Route::post('{oblea}/denuncia', [ObleasController::class, 'denunciar'])->whereUuid('oblea')->name('denuncia');
+        });
+    });
+
+    Route::middleware(Permiso::requiere(TramitesPermiso::Catalogo))->group(function (): void {
+        Route::get('catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
+        Route::put('catalogo/pedidas', [CatalogoController::class, 'pedidas'])->name('catalogo.pedidas');
     });
 
     Route::post('pedidos-urgentes', [SeguimientoController::class, 'pedirUrgente'])->name('pedidos-urgentes.store')

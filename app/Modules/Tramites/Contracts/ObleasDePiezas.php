@@ -12,4 +12,6 @@ interface ObleasDePiezas
      * @return array<int, string> pieza_id → número tal como lo imprime el ente; las que no tienen no vienen
      */
     public function numeros(array $piezaIds): array;
+
+    public function deLaPieza(int $piezaId): ?ObleaDePieza;
 }

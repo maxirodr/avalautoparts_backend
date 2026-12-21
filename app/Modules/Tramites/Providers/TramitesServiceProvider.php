@@ -11,6 +11,7 @@ use App\Modules\Casos\Events\CasoVolvioALaBaja;
 use App\Modules\Casos\Events\TramoIniciado;
 use App\Modules\Predio\Events\VehiculoIdentificado;
 use App\Modules\Predio\Events\VehiculoRecibido;
+use App\Modules\Tramites\Application\Services\PapelesDeObleas;
 use App\Modules\Tramites\Contracts\CatalogoPiezas;
 use App\Modules\Tramites\Contracts\ObleasDePiezas;
 use App\Modules\Tramites\Contracts\TramiteDeCaso;
@@ -21,13 +22,17 @@ use App\Modules\Tramites\Domain\Planillas\Parsers\ParserPlanilla04d;
 use App\Modules\Tramites\Domain\Planillas\Parsers\ParserPlanillaIpv;
 use App\Modules\Tramites\Domain\Planillas\Pdf\LectorPdf;
 use App\Modules\Tramites\Domain\Planillas\SelectorParserPlanilla;
+use App\Modules\Tramites\Events\StockDeObleasBajo;
 use App\Modules\Tramites\Events\TramiteFinalizado;
 use App\Modules\Tramites\Events\TramitePorVencer;
 use App\Modules\Tramites\Events\TramiteRechazado;
 use App\Modules\Tramites\Events\TramiteSinAvanzar;
 use App\Modules\Tramites\Events\TramiteUrgentePedido;
+use App\Modules\Tramites\Infrastructure\Archivos\AutorizadorDeArchivosDeTramites;
 use App\Modules\Tramites\Infrastructure\Catalogo\EloquentCatalogoPiezas;
+use App\Modules\Tramites\Infrastructure\Console\AplicarCatalogoCommand;
 use App\Modules\Tramites\Infrastructure\Console\AvisarVencimientosCommand;
+use App\Modules\Tramites\Infrastructure\Console\ControlarObleasCommand;
 use App\Modules\Tramites\Infrastructure\Console\DetectarReiterativosCommand;
 use App\Modules\Tramites\Infrastructure\Contracts\ObleasDePiezasPorEloquent;
 use App\Modules\Tramites\Infrastructure\Contracts\SemaforosDeLaBandeja;
@@ -37,9 +42,11 @@ use App\Modules\Tramites\Infrastructure\Listeners\AbrirTramiteDelCaso;
 use App\Modules\Tramites\Infrastructure\Listeners\AnotarBajaPorDefinir;
 use App\Modules\Tramites\Infrastructure\Listeners\AvisarBajaPorDefinir;
 use App\Modules\Tramites\Infrastructure\Listeners\AvisarDelTramite;
+use App\Modules\Tramites\Infrastructure\Listeners\AvisarStockDeObleas;
 use App\Modules\Tramites\Infrastructure\Listeners\ResponderPedidosUrgentes;
 use App\Modules\Tramites\Infrastructure\Listeners\SeguirAlVehiculo;
 use App\Modules\Tramites\Infrastructure\Pdf\PopplerLectorPdf;
+use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Calendario\CalendarioHabil;
 use App\Shared\Modules\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
@@ -85,9 +92,14 @@ final class TramitesServiceProvider extends ModuleServiceProvider
         Event::listen([TramiteSinAvanzar::class, TramitePorVencer::class, TramiteUrgentePedido::class], AvisarDelTramite::class);
         Event::listen([TramiteFinalizado::class, TramiteRechazado::class], ResponderPedidosUrgentes::class);
 
-        $this->commands([AvisarVencimientosCommand::class, DetectarReiterativosCommand::class]);
+        Event::listen(StockDeObleasBajo::class, AvisarStockDeObleas::class);
+        $this->app->make(AutorizadoresDeArchivos::class)->registrar(PapelesDeObleas::MODULO, AutorizadorDeArchivosDeTramites::class);
+
+        $this->commands([AvisarVencimientosCommand::class, DetectarReiterativosCommand::class, ControlarObleasCommand::class, AplicarCatalogoCommand::class]);
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command(DetectarReiterativosCommand::class)->weekdays()->dailyAt('08:00')->timezone(CalendarioHabil::ZONA_HORARIA)->withoutOverlapping()->onOneServer();
+            $schedule->command(AplicarCatalogoCommand::class)->dailyAt('00:05')->timezone(CalendarioHabil::ZONA_HORARIA)->withoutOverlapping()->onOneServer();
+            $schedule->command(ControlarObleasCommand::class)->dailyAt('08:20')->timezone(CalendarioHabil::ZONA_HORARIA)->withoutOverlapping()->onOneServer();
             $schedule->command(AvisarVencimientosCommand::class)->dailyAt('08:10')->timezone(CalendarioHabil::ZONA_HORARIA)->withoutOverlapping()->onOneServer();
         });
     }
