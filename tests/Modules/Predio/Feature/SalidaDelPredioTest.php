@@ -49,6 +49,8 @@ it('al llegar a otro predio se lo vuelve a recibir y mientras tanto figura entre
     actingAsRolInicial('Predio');
 
     $this->getJson('/api/v1/predio/vehiculos-esperados')->assertOk()->assertJsonPath('data.0.uuid', $this->caso->uuid);
+    $this->getJson('/api/v1/predio/vehiculos?buscar=99001')->assertOk()
+        ->assertJsonPath('data.0.en_predio', false)->assertJsonPath('data.0.ubicacion', 'Viajando');
     $recibir = fn () => $this->postJson('/api/v1/predio/recepciones', [
         'uuid' => Str::uuid7()->toString(), 'caso_uuid' => $this->caso->uuid, 'sector_uuid' => $nuevo->uuid,
     ]);
@@ -56,6 +58,7 @@ it('al llegar a otro predio se lo vuelve a recibir y mientras tanto figura entre
     $recibir()->assertUnprocessable()->assertJsonPath('errors.regla', 'vehiculo_ya_recibido');
 
     expect(UbicacionVehiculo::query()->vigentes()->where('caso_id', 1)->sole()->sector_id)->toBe($nuevo->id);
+    $this->getJson('/api/v1/predio/vehiculos?buscar=99001')->assertOk()->assertJsonPath('data.0.en_predio', true);
     $this->getJson('/api/v1/predio/vehiculos-esperados')->assertOk()->assertJsonCount(0, 'data');
 });
 

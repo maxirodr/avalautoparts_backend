@@ -48,7 +48,7 @@ La plantilla completa es `.env.example` (valores de producción, sin secretos). 
 
 ## 3. Requisitos del servidor
 
-- PHP **8.3** (CLI + FPM) con `pdo_mysql`, `mbstring`, `intl`, `bcmath`, `redis` (phpredis), `openssl`, `fileinfo`, `gd` o `imagick` (ADR-007), `poppler-utils` (ADR-009).
+- PHP **8.3** (CLI + FPM) con `pdo_mysql`, `mbstring`, `intl`, `bcmath`, `redis` (phpredis), `openssl`, `fileinfo`, `imagick` con HEIC (ADR-007: sin él las fotos se rechazan), `poppler-utils` (ADR-009).
 - Composer 2.
 - MySQL 8, `utf8mb4` / `utf8mb4_unicode_ci`, zona horaria del servidor UTC.
 - Redis 7 con contraseña, escuchando solo en la red privada.
