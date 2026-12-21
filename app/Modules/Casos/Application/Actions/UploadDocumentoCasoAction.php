@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Casos\Application\Actions;
+
+use App\Modules\Casos\Application\Data\ArchivoSubido;
+use App\Modules\Casos\Domain\Models\Caso;
+use App\Modules\Casos\Domain\Models\DocumentoCaso;
+use App\Modules\Casos\Domain\Models\TipoDocumento;
+use App\Shared\Archivos\AlmacenArchivos;
+use App\Shared\Archivos\ArchivoNuevo;
+use App\Shared\Auth\Actor;
+use App\Shared\Exceptions\ReglaDeNegocioException;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Sube un documento del caso (§6.1): título, formulario firmado, certificado de baja, planilla del ente, factura del
+ * proveedor… Queda quién lo subió y cuándo. Subir el mismo archivo dos veces no lo duplica.
+ */
+final readonly class UploadDocumentoCasoAction
+{
+    public const array MIMES = ['application/pdf', 'image/jpeg', 'image/png'];
+
+    public function __construct(private AlmacenArchivos $archivos) {}
+
+    public function execute(string $casoUuid, string $tipoCodigo, ArchivoSubido $subido, ?string $observacion, Actor $actor): DocumentoCaso
+    {
+        if (! in_array($subido->mime, self::MIMES, true)) {
+            throw new ReglaDeNegocioException('documento_formato', 'El documento tiene que ser un PDF o una imagen JPG o PNG.');
+        }
+
+        $tipo = TipoDocumento::query()->where('codigo', $tipoCodigo)->where('activo', true)->first()
+            ?? throw new ReglaDeNegocioException('documento_tipo_invalido', 'Ese tipo de documento no existe.');
+
+        return DB::transaction(function () use ($casoUuid, $tipo, $subido, $observacion, $actor): DocumentoCaso {
+            $caso = Caso::query()->where('uuid', $casoUuid)->lockForUpdate()->firstOrFail();
+
+            $archivo = $this->archivos->guardar(new ArchivoNuevo(
+                contenido: $subido->contenido,
+                mime: $subido->mime,
+                tipo: 'documento_caso',
+                propietarioModulo: 'casos',
+                propietarioTipo: 'caso',
+                propietarioUuid: $caso->uuid,
+                nombreOriginal: $subido->nombreOriginal,
+                subidoPor: $actor->userId(),
+            ));
+
+            $existente = DocumentoCaso::query()->where(['caso_id' => $caso->id, 'archivo_id' => $archivo->id])->first();
+
+            return $existente ?? DocumentoCaso::query()->create([
+                'caso_id' => $caso->id,
+                'tipo_documento_id' => $tipo->id,
+                'archivo_id' => $archivo->id,
+                'observacion' => $observacion,
+                'created_by' => $actor->userId(),
+                'updated_by' => $actor->userId(),
+            ]);
+        });
+    }
+}

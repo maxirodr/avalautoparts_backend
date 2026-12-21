@@ -25,4 +25,19 @@ Tests del módulo: `tests/Modules/Casos/{Unit,Feature}`, con nombres que digan l
 
 ## Reglas del módulo
 
-_Se completan con la primera historia del módulo, con su fuente en el documento._
+- **El RP** (§6.1): correlativo, único de por vida, sin reinicio, y nunca se reutiliza ni si el caso se anula. Sale de la secuencia `rp` dentro de la transacción del alta. La base impide repetirlo, cambiarlo y borrar un caso.
+- **Por identificar** (§6.2): el vehículo que llegó sin caso cargado no tiene RP; lo recibe cuando administración completa el alta.
+- **04CAM** (§6.1): un solo caso y un solo RP, con dos formularios 04 (chasis y motor).
+- **El 08** (§6.1, §6.11): no se desarma ni se compacta, salvo que se decida que vuelve al circuito de baja.
+- **Piezas pedidas** (§6.2): se guardan por el uuid del catálogo, porque Casos no puede depender de Tramites.
+- **Orden de traslado y carátula del legajo** (§6.1): el servidor entrega los datos y las imprime el navegador.
+
+## Qué ofrece a los demás módulos
+
+| Contract | Para qué |
+|---|---|
+| `CasoLookup` | Buscar el caso por id, uuid, RP, dominio o chasis |
+| `RegistrarCasoPorIdentificar` | Registrar el vehículo que llegó sin caso cargado. Idempotente por uuid |
+| `CasoBloqueos` | Si está complicado, anulado o si se puede desarmar. Lanza si el caso no existe |
+| `PiezasPedidasDelCaso` | Qué piezas eligió administración en el alta |
+| `DirectorioTramitadores`, `RegistroCompanias`, `RegistroTransportes`, `RegistroMarcasModelos` | Avisos y la migración |

@@ -748,6 +748,8 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 | `complicado_motivo` | VARCHAR(255) | SÍ | |
 | `anulado_at`, `anulado_por` | DATETIME, BIGINT | SÍ | |
 | `anulado_motivo` | VARCHAR(500) | SÍ | |
+| `anulacion_pedida_at` / `anulacion_pedida_por` / `anulacion_pedida_motivo` | DATETIME / FK `users` / VARCHAR(500) | SÍ | La baja va en dos pasos: administración la pide con su motivo y un superior la autoriza (§6.1, E1-IDE-08). Hasta que se autoriza, el caso sigue en curso |
+| `vuelto_a_baja_at` | DATETIME | SÍ | El 08 antieconómico que vuelve al circuito de baja (§6.11): desde ahí se puede desarmar y compactar |
 | `anulado_autorizacion_id` | BIGINT UNSIGNED | SÍ | FK `autorizaciones` |
 | `historico_at` | DATETIME | SÍ | Pasó al histórico (constancia de compactación y nada abierto) |
 | `ultimo_hito` | VARCHAR(32) | SÍ | Desnormalizado de `hitos_caso` para la bandeja diaria (§6.1 "filtra por estado todos los días") |
@@ -816,6 +818,15 @@ UK `(caso_id, parte)`; UK `(tipo, numero_formulario)` (NULLs no chocan).
 
 #### `tipos_documento`
 `[E]` sin uuid, `codigo` VARCHAR(40) UK (`titulo`, `formulario_baja_firmado`, `certificado_baja`, `planilla_ente`, `copia_aprobada`, `factura_proveedor`, `informe_ingeniero`, `constancia_ingeniero`, `anexo_ingeniero`, `constancia_compactacion`), `nombre`, `requerido_para` JSON (lista de `tipo_caso`: "el sistema muestra cuáles faltan", §6.1), `activo`.
+
+#### `casos_piezas_pedidas` — qué piezas se esperan, elegidas en el alta (§6.2)
+
+| Columna | Tipo | NULL | Notas |
+|---|---|---|---|
+| `caso_id` | BIGINT UNSIGNED | NO | FK `casos`. PK con `pieza_catalogo_uuid` |
+| `pieza_catalogo_uuid` | CHAR(36) | NO | FK `piezas_catalogo.uuid`. Se guarda el uuid y no el id: el catálogo es de Tramites, que depende de Casos, así que Casos no puede leerlo (ADR-002) |
+| `recuperable` | BOOLEAN | NO | Las recuperables que se piden y las no recuperables que igual conviene stockear |
+| `created_at` / `created_by` | | | |
 
 #### `documentos_caso` (§6.1, §6.3)
 | Columna | Tipo | Null | Nota |

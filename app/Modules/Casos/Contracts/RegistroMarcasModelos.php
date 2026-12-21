@@ -6,10 +6,6 @@ namespace App\Modules\Casos\Contracts;
 
 /**
  * Alta de marcas y modelos desde la migración del sistema actual (E1-IMP-01). Lo usa Importacion.
- *
- * TODO(Línea B — Casos): implementar en Casos\Infrastructure y bindear en CasosServiceProvider
- * cuando existan `marcas` / `modelos` (modelo-datos §4.4). Hasta entonces la importación real de
- * marcas responde "destino no disponible"; el ensayo funciona igual.
  */
 interface RegistroMarcasModelos
 {
