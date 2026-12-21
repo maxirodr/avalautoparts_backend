@@ -8,6 +8,7 @@ use App\Modules\Identidad\Http\Controllers\AreasController;
 use App\Modules\Identidad\Http\Controllers\AutorizacionesController;
 use App\Modules\Identidad\Http\Controllers\ContrasenaController;
 use App\Modules\Identidad\Http\Controllers\FranjasController;
+use App\Modules\Identidad\Http\Controllers\InicioController;
 use App\Modules\Identidad\Http\Controllers\MatrizController;
 use App\Modules\Identidad\Http\Controllers\MiCuentaController;
 use App\Modules\Identidad\Http\Controllers\PersonasController;
@@ -30,6 +31,7 @@ Route::prefix('identidad')->name('identidad.')->group(function (): void {
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('me', [SesionController::class, 'me'])->name('me');
+        Route::get('inicio', InicioController::class)->name('inicio');
         Route::post('logout', [SesionController::class, 'logout'])->name('logout');
         Route::put('sucursal', [SesionController::class, 'cambiarSucursal'])->name('sucursal');
         Route::put('mi-cuenta/contrasena', [MiCuentaController::class, 'cambiarContrasena'])->name('mi-cuenta.contrasena');

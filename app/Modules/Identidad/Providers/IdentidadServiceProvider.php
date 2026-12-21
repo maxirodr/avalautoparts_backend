@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identidad\Providers;
 
+use App\Modules\Identidad\Application\Queries\InicioQuery;
 use App\Modules\Identidad\Application\Services\RegistroDeActividad;
 use App\Modules\Identidad\Application\Services\TiposDeAutorizacion;
 use App\Modules\Identidad\Contracts\Autorizaciones;
@@ -29,10 +30,12 @@ use App\Modules\Identidad\Infrastructure\FranjasDeAccesoCacheadas;
 use App\Modules\Identidad\Infrastructure\Listeners\AvisarAutorizaciones;
 use App\Modules\Identidad\Infrastructure\Listeners\AvisarIntentoFueraDeHorario;
 use App\Modules\Identidad\Infrastructure\Listeners\InvalidarCacheDePermisos;
+use App\Modules\Identidad\Infrastructure\NumerosDeAutorizaciones;
 use App\Modules\Identidad\Infrastructure\PermisoResolverCacheado;
 use App\Modules\Identidad\Infrastructure\PlanillaXlsx;
 use App\Modules\Identidad\Infrastructure\RegistradorDeActividadLocal;
 use App\Modules\Identidad\Infrastructure\SucursalDeSesionHttp;
+use App\Shared\Inicio\NumerosDeInicio;
 use App\Shared\Modules\ModuleServiceProvider;
 use App\Shared\Permisos\CatalogoPermisos;
 use App\Shared\Permisos\Permiso;
@@ -61,6 +64,8 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
             $app->make(PermisoResolver::class),
         ));
         $this->app->bind(FranjasDeAcceso::class, FranjasDeAccesoCacheadas::class);
+        $this->app->tag([NumerosDeAutorizaciones::class], NumerosDeInicio::TAG);
+        $this->app->when(InicioQuery::class)->needs('$numeros')->giveTagged(NumerosDeInicio::TAG);
     }
 
     public function boot(): void
