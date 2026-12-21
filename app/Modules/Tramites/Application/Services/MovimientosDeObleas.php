@@ -10,11 +10,13 @@ use App\Modules\Tramites\Domain\Enums\TipoOblea;
 use App\Modules\Tramites\Domain\Models\Oblea;
 use App\Modules\Tramites\Domain\Models\ObleaHistorial;
 use App\Modules\Tramites\Events\ObleaAsignada;
+use App\Modules\Tramites\Events\ObleaPerdida;
 use App\Shared\Exceptions\ReglaDeNegocioException;
 use App\Shared\Obleas\NumeroOblea;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Str;
 
 /**
  * Lo único que da de alta y mueve una oblea, siempre dentro de la transacción de quien llama. Asignarla a una pieza
@@ -100,6 +102,108 @@ final readonly class MovimientosDeObleas
         $oblea->refresh();
         $this->anotar($oblea, $desde, $actorId);
         $this->eventos->dispatch(new ObleaAsignada($piezaId, $casoId, $oblea->uuid, $actorId));
+    }
+
+    /**
+     * Ninguna puede estar ya en el sistema, escrita con más o con menos ceros.
+     *
+     * @param  list<NumeroOblea>  $numeros
+     */
+    public function controlarQueSeanNuevas(array $numeros): void
+    {
+        $repetidas = [];
+        foreach (array_chunk($numeros, 1000) as $tanda) {
+            $repetidas = [...$repetidas, ...Oblea::query()
+                ->whereIn('numero_sin_ceros', array_map(static fn (NumeroOblea $n): string => $n->identidad(), $tanda))->pluck('numero')->all()];
+        }
+
+        if ($repetidas !== []) {
+            $algunas = implode(', ', array_slice($repetidas, 0, 5));
+            $mas = count($repetidas) > 5 ? ' y '.(count($repetidas) - 5).' más' : '';
+            throw new ReglaDeNegocioException('oblea_ya_existe', "Ya están cargadas: {$algunas}{$mas}.");
+        }
+    }
+
+    /**
+     * El alta de una compra que llegó: pueden ser miles, así que entran de a tandas.
+     *
+     * @param  list<NumeroOblea>  $numeros
+     */
+    public function entraronAlStock(array $numeros, TipoOblea $tipo, int $compraId, int $actorId): void
+    {
+        $ahora = CarbonImmutable::now();
+
+        foreach (array_chunk($numeros, 500) as $tanda) {
+            try {
+                Oblea::query()->insert(array_map(static fn (NumeroOblea $n): array => [
+                    'uuid' => Str::uuid7()->toString(),
+                    'numero' => $n->valor(),
+                    'numero_leido' => mb_substr($n->leido(), 0, 40),
+                    'formato' => $n->formato()->clave(),
+                    'tipo' => $tipo->value,
+                    'origen' => OrigenOblea::StockPropio->value,
+                    'estado' => ObleaEstado::Disponible->value,
+                    'compra_obleas_id' => $compraId,
+                    'created_at' => $ahora,
+                    'updated_at' => $ahora,
+                    'created_by' => $actorId,
+                    'updated_by' => $actorId,
+                ], $tanda));
+            } catch (UniqueConstraintViolationException) {
+                throw new ReglaDeNegocioException('oblea_ya_existe', 'Alguna de esas obleas la acaba de cargar otra persona.');
+            }
+
+            $ids = Oblea::query()->whereIn('numero_sin_ceros', array_map(static fn (NumeroOblea $n): string => $n->identidad(), $tanda))->pluck('id')->all();
+            ObleaHistorial::query()->insert(array_map(static fn (mixed $id): array => [
+                'uuid' => Str::uuid7()->toString(),
+                'oblea_id' => $id,
+                'estado_hacia' => ObleaEstado::Disponible->value,
+                'created_at' => $ahora,
+                'created_by' => $actorId,
+            ], $ids));
+        }
+    }
+
+    /** Se perdió o se dañó antes de usarla: sale del stock. */
+    public function darDeBaja(Oblea $oblea, string $motivo, int $actorId): void
+    {
+        $this->pasar($oblea, ObleaEstado::DadaDeBaja, ['baja_motivo' => $motivo], $actorId, $motivo);
+    }
+
+    public function denunciar(Oblea $oblea, int $archivoId, int $actorId): void
+    {
+        $this->pasar($oblea, ObleaEstado::Denunciada, ['denuncia_archivo_id' => $archivoId], $actorId, null, $archivoId);
+    }
+
+    /** Se perdió ya asignada: sigue siendo de su pieza, que queda solo para venta directa. */
+    public function marcarPerdida(Oblea $oblea, string $motivo, int $actorId): void
+    {
+        if ($oblea->perdida_at !== null) {
+            return;
+        }
+
+        $piezaId = $oblea->pieza_id;
+        if ($oblea->estado !== ObleaEstado::Asignada || $piezaId === null) {
+            throw new ReglaDeNegocioException('oblea_no_disponible', "La oblea {$oblea->numero} no es la vigente de ninguna pieza.");
+        }
+
+        $oblea->update(['perdida_at' => CarbonImmutable::now(), 'baja_motivo' => $motivo, 'updated_by' => $actorId]);
+        $this->anotar($oblea, $oblea->estado, $actorId, $motivo);
+        $this->eventos->dispatch(new ObleaPerdida($piezaId, $oblea->uuid, $actorId));
+    }
+
+    /** @param  array<string, mixed>  $datos */
+    private function pasar(Oblea $oblea, ObleaEstado $hacia, array $datos, int $actorId, ?string $motivo, ?int $archivoId = null): void
+    {
+        $desde = $oblea->estado;
+        if (! $desde->puedePasarA($hacia)) {
+            throw new ReglaDeNegocioException('oblea_no_disponible', $hacia === ObleaEstado::Denunciada
+                ? 'La denuncia se adjunta a una oblea dada de baja del stock.'
+                : "La oblea {$oblea->numero} no está disponible.");
+        }
+
+        $oblea->update([...$datos, 'estado' => $hacia, 'updated_by' => $actorId]);
+        $this->anotar($oblea, $desde, $actorId, $motivo, $archivoId);
     }
 
     private function anotar(Oblea $oblea, ?ObleaEstado $desde, ?int $actorId, ?string $motivo = null, ?int $archivoId = null): void

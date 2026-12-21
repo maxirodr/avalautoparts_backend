@@ -133,7 +133,7 @@ it('toma el número grabado de la ficha, también si se cargó después, y no pi
     $chasis = PiezaCatalogo::factory()->create(['descripcion' => 'TRAMO DE CHASIS DE PRUEBA', 'tiene_numero_grabado' => true]);
     casoConId(1, chasis: 'CHASIS-FICTICIO-1');
     $tramite = Bajas::armando(piezas: [$this->motor, $chasis]);
-    $numeros = fn (): array => $tramite->piezas()->pluck('numero_grabado', 'pieza_catalogo_id')->all();
+    $numeros = fn (): array => $tramite->piezas()->reorder('pieza_catalogo_id')->pluck('numero_grabado', 'pieza_catalogo_id')->all();
     expect($numeros())->toBe([$this->motor->id => null, $chasis->id => 'CHASIS-FICTICIO-1']);
 
     casoConId(1)->vehiculo()->update(['numero_motor' => 'MOTOR-FICTICIO-1']);

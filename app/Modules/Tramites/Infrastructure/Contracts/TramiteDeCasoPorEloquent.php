@@ -39,4 +39,10 @@ final readonly class TramiteDeCasoPorEloquent implements TramiteDeCaso
                 : 'El trámite de baja todavía no se envió al ente.'),
         };
     }
+
+    public function pasos(array $casoIds): array
+    {
+        return $casoIds === [] ? [] : Tramite::query()->whereIn('caso_id', $casoIds)->get(['caso_id', 'estado'])
+            ->mapWithKeys(static fn (Tramite $t): array => [$t->caso_id => $t->estado->value])->all();
+    }
 }

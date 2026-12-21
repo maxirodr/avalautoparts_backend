@@ -11,11 +11,12 @@ use App\Modules\Stock\Events\PiezaConfirmada;
 use App\Modules\Stock\Events\PiezaStockeada;
 use App\Modules\Stock\Infrastructure\Jobs\ProyectarMostradorJob;
 use App\Modules\Tramites\Events\ObleaAsignada;
+use App\Modules\Tramites\Events\TramiteCambioDePaso;
 
 /** Lo que cambia algo visible en el mostrador lo hace reproyectar, después del commit (ADR-008 §2). */
 final class ActualizarMostrador
 {
-    public function handle(PiezaStockeada|PiezaConfirmada|VehiculoUbicado|ObleaAsignada|FotosDelCasoCambiadas|DatosDelVehiculoCambiados $evento): void
+    public function handle(PiezaStockeada|PiezaConfirmada|VehiculoUbicado|ObleaAsignada|FotosDelCasoCambiadas|DatosDelVehiculoCambiados|TramiteCambioDePaso $evento): void
     {
         if ($evento->casoId !== null) {
             dispatch(ProyectarMostradorJob::delVehiculo($evento->casoId));

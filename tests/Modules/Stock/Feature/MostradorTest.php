@@ -12,6 +12,7 @@ use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
 use App\Modules\Stock\Domain\Enums\OrigenPieza;
 use App\Modules\Stock\Domain\Models\Estanteria;
 use App\Modules\Stock\Domain\Models\MostradorPieza;
+use App\Modules\Tramites\Contracts\ObleaDePieza;
 use App\Modules\Tramites\Contracts\ObleasDePiezas;
 use App\Modules\Tramites\Domain\Models\PiezaCatalogo;
 use Tests\Modules\Stock\Support\Piezas;
@@ -114,6 +115,11 @@ it('encuentra la oblea aunque se escriba sin los ceros', function (): void {
         public function numeros(array $piezaIds): array
         {
             return [$this->piezaId => '0000123456'];
+        }
+
+        public function deLaPieza(int $piezaId): ?ObleaDePieza
+        {
+            return null;
         }
     });
     $this->artisan('mostrador:reconstruir')->assertSuccessful();

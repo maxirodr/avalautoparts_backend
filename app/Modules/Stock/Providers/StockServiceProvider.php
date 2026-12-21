@@ -25,8 +25,11 @@ use App\Modules\Stock\Infrastructure\Listeners\CargarMotorDel04cam;
 use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlIdentificar;
 use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlRecibir;
 use App\Modules\Stock\Infrastructure\Listeners\HabilitarPiezasAlFinalizar;
+use App\Modules\Stock\Infrastructure\Listeners\MarcarPiezaSinOblea;
 use App\Modules\Tramites\Contracts\PiezasDelEnte;
 use App\Modules\Tramites\Events\ObleaAsignada;
+use App\Modules\Tramites\Events\ObleaPerdida;
+use App\Modules\Tramites\Events\TramiteCambioDePaso;
 use App\Modules\Tramites\Events\TramiteFinalizado;
 use App\Shared\Calendario\CalendarioHabil;
 use App\Shared\Modules\ModuleServiceProvider;
@@ -50,9 +53,10 @@ final class StockServiceProvider extends ModuleServiceProvider
         Event::listen(VehiculoIdentificado::class, CargarPiezasAlIdentificar::class);
 
         Event::listen([CasoRegistrado::class, DocumentoDelMotorCargado::class], CargarMotorDel04cam::class);
+        Event::listen(ObleaPerdida::class, MarcarPiezaSinOblea::class);
         Event::listen(TramiteFinalizado::class, HabilitarPiezasAlFinalizar::class);
 
-        foreach ([PiezaStockeada::class, PiezaConfirmada::class, VehiculoUbicado::class, ObleaAsignada::class, FotosDelCasoCambiadas::class, DatosDelVehiculoCambiados::class] as $evento) {
+        foreach ([PiezaStockeada::class, PiezaConfirmada::class, VehiculoUbicado::class, ObleaAsignada::class, FotosDelCasoCambiadas::class, DatosDelVehiculoCambiados::class, TramiteCambioDePaso::class] as $evento) {
             Event::listen($evento, ActualizarMostrador::class);
         }
 
