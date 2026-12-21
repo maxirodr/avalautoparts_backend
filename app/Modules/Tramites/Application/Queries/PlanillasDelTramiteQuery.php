@@ -7,6 +7,7 @@ namespace App\Modules\Tramites\Application\Queries;
 use App\Models\User;
 use App\Modules\Casos\Contracts\CompletarFicha;
 use App\Modules\Casos\Contracts\DiferenciaConLaFicha;
+use App\Modules\Tramites\Application\Services\ConstanciaDelIngeniero;
 use App\Modules\Tramites\Application\Services\EncabezadoDeLaPlanilla;
 use App\Modules\Tramites\Application\Services\RevisionDePlanilla;
 use App\Modules\Tramites\Domain\Catalogo\DescripcionPieza;
@@ -26,6 +27,7 @@ final readonly class PlanillasDelTramiteQuery
         private RevisionDePlanilla $revision,
         private CompletarFicha $ficha,
         private IndiceCatalogoQuery $catalogo,
+        private ConstanciaDelIngeniero $constancia,
     ) {}
 
     /** @return list<array<string, mixed>> la última primero */
@@ -51,6 +53,7 @@ final readonly class PlanillasDelTramiteQuery
             ...$this->resumen($planilla, User::query()->whereKey($planilla->created_by)->value('name')),
             'tramite_uuid' => $tramite->uuid,
             'se_puede_cargar' => $tramite->estado->yaSeEnvio(),
+            'falta_constancia_ingeniero' => $this->faltaLaConstancia($planilla, $tramite),
             'encabezado' => $planilla->encabezado,
             'diferencias_con_la_ficha' => array_map(static fn (DiferenciaConLaFicha $d): array => [
                 'campo' => $d->campo,
@@ -78,6 +81,17 @@ final readonly class PlanillasDelTramiteQuery
                 ->whereNotIn('pieza_catalogo_id', $planilla->filas->pluck('pieza_catalogo_id')->filter()->all())->get()
                 ->map(static fn (TramitePieza $p): array => self::pieza($p->piezaCatalogo))->all()),
         ];
+    }
+
+    /** Aviso, no freno (ADR-009 §4): vino una pieza con asterisco y todavía no están los dos papeles del ingeniero. */
+    private function faltaLaConstancia(PlanillaEnte $planilla, Tramite $tramite): bool
+    {
+        if (! $planilla->filas->contains(static fn (PlanillaEnteFila $f): bool => $f->piezaCatalogo?->requiere_ingeniero === true)) {
+            return false;
+        }
+        $papeles = $this->constancia->papeles($tramite);
+
+        return ! isset($papeles[ConstanciaDelIngeniero::INFORME], $papeles[ConstanciaDelIngeniero::CONSTANCIA]);
     }
 
     /**

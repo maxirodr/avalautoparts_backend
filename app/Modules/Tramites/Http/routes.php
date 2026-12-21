@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Tramites\Contracts\TramitesPermiso;
 use App\Modules\Tramites\Http\Controllers\PlanillasEnteController;
+use App\Modules\Tramites\Http\Controllers\SeguimientoController;
 use App\Modules\Tramites\Http\Controllers\TramitesController;
 use App\Shared\Permisos\Permiso;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,9 @@ Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(
     // Supervisión mira en qué paso va cada baja; administración la trabaja.
     Route::middleware(Permiso::requiere(TramitesPermiso::Gestionar, TramitesPermiso::Finalizar, TramitesPermiso::Importar, TramitesPermiso::AutorizarExcepcion))->group(function (): void {
         Route::get('casos/{caso}', [TramitesController::class, 'delCaso'])->whereUuid('caso')->name('del-caso');
+        Route::get('bandeja', [SeguimientoController::class, 'bandeja'])->name('bandeja');
+        Route::get('bandeja/totales', [SeguimientoController::class, 'totales'])->name('bandeja.totales');
+        Route::get('reenvios', [SeguimientoController::class, 'reenvios'])->name('reenvios');
         Route::get('{tramite:uuid}', [TramitesController::class, 'show'])->whereUuid('tramite')->name('show');
     });
 
@@ -26,6 +30,10 @@ Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(
         Route::post('{tramite}/documentacion-en-bahia', [TramitesController::class, 'documentacionEnBahia'])->whereUuid('tramite')->name('documentacion');
         Route::post('{tramite}/congelar-lista', [TramitesController::class, 'congelarLista'])->whereUuid('tramite')->name('congelar');
         Route::post('{tramite}/enviar', [TramitesController::class, 'enviar'])->whereUuid('tramite')->name('enviar');
+        Route::post('{tramite}/anexo-ingeniero', [TramitesController::class, 'emitirAnexo'])->whereUuid('tramite')->name('anexo-ingeniero');
+        Route::post('{tramite}/reenviar', [TramitesController::class, 'reenviar'])->whereUuid('tramite')->name('reenviar');
+        Route::put('{tramite}/fecha-fin', [TramitesController::class, 'fechaFin'])->whereUuid('tramite')->name('fecha-fin');
+        Route::post('fechas-fin', [SeguimientoController::class, 'listadoDelDia'])->name('fechas-fin');
         Route::post('{tramite}/rehacer', [TramitesController::class, 'rehacer'])->whereUuid('tramite')->name('rehacer');
     });
 
@@ -33,6 +41,9 @@ Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(
         Route::post('{tramite}/finalizar', [TramitesController::class, 'finalizar'])->whereUuid('tramite')->name('finalizar');
         Route::post('{tramite}/rechazar', [TramitesController::class, 'rechazar'])->whereUuid('tramite')->name('rechazar');
     });
+
+    Route::post('pedidos-urgentes', [SeguimientoController::class, 'pedirUrgente'])->name('pedidos-urgentes.store')
+        ->middleware(Permiso::requiere(TramitesPermiso::PedirUrgente));
 
     // La planilla se lista y se imprime también desde el depósito, que es quien pega las obleas (§6.3).
     Route::get('{tramite:uuid}/planillas', [PlanillasEnteController::class, 'index'])->whereUuid('tramite')->name('planillas.index')

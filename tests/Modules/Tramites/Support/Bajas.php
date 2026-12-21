@@ -39,7 +39,7 @@ final class Bajas
         $tramite = self::armando($casoId, $tipoCaso, $piezas);
         app(RegisterDocumentacionEnBahiaAction::class)->execute($tramite->uuid, actorDePrueba());
 
-        return app(SendTramiteAction::class)->execute($tramite->uuid, actorDePrueba());
+        return app(SendTramiteAction::class)->execute($tramite->uuid, true, actorDePrueba());
     }
 
     /** @param  list<PiezaCatalogo>  $piezas */
