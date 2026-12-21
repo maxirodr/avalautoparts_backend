@@ -647,6 +647,8 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 | `estado` | VARCHAR(12) | NO | `pendiente`, `aprobada`, `rechazada`, `consumida`, `vencida` |
 | `sujeto_tipo` | VARCHAR(40) | NO | Polimórfica a propósito (transversal); quien la consume guarda la FK hacia acá |
 | `sujeto_id` | BIGINT UNSIGNED | NO | |
+| `sujeto_uuid` | CHAR(36) | NO | Para el enlace desde el aviso y la bandeja |
+| `resumen` | VARCHAR(255) | NO | Lo que lee quien autoriza ("Anular el caso RP 1234") |
 | `solicitada_por` | BIGINT UNSIGNED | NO | FK `users` |
 | `motivo_solicitud` | VARCHAR(500) | NO | |
 | `datos` | JSON | NO | Instantánea de lo que se autoriza (cuántas piezas señadas, importe…) |
@@ -654,7 +656,10 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 | `resuelta_at`, `consumida_at` | DATETIME | SÍ | |
 | `motivo_resolucion` | VARCHAR(500) | SÍ | |
 
-Índices `(estado, tipo, created_at)`, `(sujeto_tipo, sujeto_id)`. **CHECK** `estado = 'pendiente' OR resuelta_por IS NOT NULL`. Una autorización se **consume una vez** (`consumida_at`): no sirve para dos operaciones.
+Índices `(estado, tipo, created_at)`, `(sujeto_tipo, sujeto_id)`. **CHECK** `estado = 'pendiente' OR resuelta_por IS NOT NULL`. Una autorización se **consume una vez** (`consumida_at`): no sirve para dos operaciones. **CHECK** `resuelta_por <> solicitada_por`: nadie autoriza su propio pedido. **UNIQUE** `pendiente_clave` (columna generada `tipo:sujeto_tipo:sujeto_id`, NULL si ya no está pendiente): un solo pedido pendiente por tipo y sujeto. Sin `created_by`/`updated_by`: son `solicitada_por` y `resuelta_por`. `vencida` está reservada: el documento no fija vencimiento.
+
+#### `autorizaciones_config` — qué acciones piden autorización (§6.4)
+`tipo` VARCHAR(48) PK, `requiere` BOOL, `updated_at`, `updated_by` FK `users`. Sin fila, la acción pide autorización. El cambio queda en `registro_actividad`.
 
 ### 4.3 Avisos (dueño: Avisos) — §4, §6.1
 
@@ -1724,7 +1729,7 @@ Todas resueltas: ver `docs/dudas.md` (DM-01…DM-22 y DN-01…DN-17, con su fuen
 | Entrega | Módulo | Tablas | Cantidad |
 |---|---|---|---|
 | **E1** | Shared | `secuencias`, `parametros`, `parametros_historial`, `feriados`, `etiquetas_estado`, `archivos`, `idempotency_keys`, `eventos_procesados`, `borradores` | 9 |
-| **E1** | Identidad | `users`, `areas`, `permisos`, `roles`, `rol_permiso`, `rol_user`, `user_permiso_ajuste`, `user_area_admin`, `user_ubicacion`, `registro_actividad`, `autorizaciones` | 11 |
+| **E1** | Identidad | `users`, `areas`, `permisos`, `roles`, `rol_permiso`, `rol_user`, `user_permiso_ajuste`, `user_area_admin`, `user_ubicacion`, `registro_actividad`, `autorizaciones`, `autorizaciones_config` | 12 |
 | **E1** | Avisos | `avisos`, `avisos_destinatarios`, `avisos_suscripciones`, `avisos_preferencias`, `avisos_tramitadores`, `plantillas_aviso` | 6 |
 | **E1** | Casos | `companias`, `tramitadores`, `transportes`, `marcas`, `modelos`, `combustibles`, `colores`, `provincias`, `cotizaciones_dolar`, `casos`, `vehiculos`, `casos_estados_historial`, `hitos_caso`, `formularios_baja`, `tipos_documento`, `documentos_caso`, `fotos_caso`, `traslados`, `tramos_traslado`, `bateas`, `facturas_proveedor`, `facturas_proveedor_casos`, `ordenes_pago`, `ordenes_pago_facturas`, `gastos_caso` | 25 |
 | **E1** | Tramites | `piezas_catalogo`, `piezas_catalogo_vigencias`, `pieza_catalogo_alias`, `tramites`, `tramites_estados_historial`, `tramite_piezas`, `planillas_ente`, `planillas_ente_filas`, `reenvios_tramite`, `constancias_ingeniero`, `pedidos_urgentes_tramite`, `compras_obleas`, `obleas`, `obleas_historial` | 14 |
