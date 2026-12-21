@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $created_by
  * @property Carbon $created_at
  * @property-read Archivo $archivo
+ * @property-read Archivo|null $archivoOriginal
  */
 final class FotoCaso extends Model
 {
@@ -48,5 +49,11 @@ final class FotoCaso extends Model
     public function archivo(): BelongsTo
     {
         return $this->belongsTo(Archivo::class);
+    }
+
+    /** @return BelongsTo<Archivo, $this> */
+    public function archivoOriginal(): BelongsTo
+    {
+        return $this->belongsTo(Archivo::class, 'archivo_original_id');
     }
 }

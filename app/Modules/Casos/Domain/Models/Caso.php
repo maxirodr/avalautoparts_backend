@@ -64,6 +64,7 @@ use Illuminate\Support\Carbon;
  * @property-read Vehiculo|null $vehiculo
  * @property-read Compania|null $compania
  * @property-read Tramitador|null $tramitador
+ * @property-read Provincia|null $retiroProvincia
  */
 final class Caso extends Model
 {
@@ -124,6 +125,12 @@ final class Caso extends Model
     public function tramitador(): BelongsTo
     {
         return $this->belongsTo(Tramitador::class);
+    }
+
+    /** @return BelongsTo<Provincia, $this> */
+    public function retiroProvincia(): BelongsTo
+    {
+        return $this->belongsTo(Provincia::class, 'retiro_provincia_id');
     }
 
     /** @return HasMany<FormularioBaja, $this> */
