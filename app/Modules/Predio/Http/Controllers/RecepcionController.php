@@ -23,11 +23,11 @@ use App\Modules\Predio\Domain\Enums\SituacionVehiculo;
 use App\Modules\Predio\Domain\Models\Recepcion;
 use App\Modules\Predio\Http\Requests\BuscarVehiculoRequest;
 use App\Modules\Predio\Http\Requests\CambioDeUbicacionRequest;
-use App\Modules\Predio\Http\Requests\FotoDeRecepcionRequest;
 use App\Modules\Predio\Http\Requests\PorIdentificarRequest;
 use App\Modules\Predio\Http\Requests\RecepcionesDelDiaRequest;
 use App\Modules\Predio\Http\Requests\RecepcionRequest;
 use App\Shared\Auth\Actor;
+use App\Shared\Http\Requests\FotoSubidaRequest;
 use App\Shared\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 
@@ -89,7 +89,7 @@ final readonly class RecepcionController
     }
 
     /** Se pueden seguir sumando después de recibido (§6.2). La misma foto dos veces no se duplica. */
-    public function sumarFoto(FotoDeRecepcionRequest $request, Recepcion $recepcion): JsonResponse
+    public function sumarFoto(FotoSubidaRequest $request, Recepcion $recepcion): JsonResponse
     {
         $foto = $request->foto();
         $uuid = $this->fotos->agregarDeRecepcion(

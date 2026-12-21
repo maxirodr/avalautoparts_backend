@@ -10,6 +10,7 @@ use App\Modules\Casos\Contracts\FotoDelVehiculo;
 use App\Modules\Casos\Contracts\FotosDelCaso;
 use App\Modules\Stock\Application\Services\FilasDelMostrador;
 use App\Modules\Stock\Domain\Enums\HabilitacionPieza;
+use App\Modules\Stock\Domain\Models\FotoPieza;
 use App\Modules\Stock\Domain\Models\Pieza;
 use App\Modules\Stock\Domain\Models\PiezaHistorial;
 use App\Modules\Tramites\Contracts\ObleasDePiezas;
@@ -69,7 +70,12 @@ final readonly class FichaDePiezaQuery
             'solo_venta_directa' => $pieza->solo_venta_directa,
             'estado_conservacion' => $pieza->estado_conservacion?->value,
             'observacion' => $pieza->observacion,
-            // Todavía no hay fotos propias de la pieza: se ven las del vehículo (C.4).
+            'fotos' => array_values($pieza->fotos->map(static fn (FotoPieza $foto): array => [
+                'uuid' => $foto->uuid,
+                'url' => route('archivos.show', $foto->archivo->uuid, absolute: false),
+                'url_miniatura' => route('archivos.thumb', $foto->archivo->uuid, absolute: false),
+            ])->all()),
+            // Si no tiene fotos propias, se ven las del vehículo (C.4).
             'fotos_del_vehiculo' => array_map(
                 fn (FotoDelVehiculo $foto): array => $foto->paraMostrar(),
                 $pieza->caso_id === null ? [] : ($this->fotos->de([$pieza->caso_id])[$pieza->caso_id] ?? []),

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Predio\Http\Requests;
+namespace App\Shared\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 
-/** Una foto que sacó el receptor. Se valida por contenido y con HEIC, las del iPhone (ADR-007 §4). */
-final class FotoDeRecepcionRequest extends FormRequest
+/** Una foto sacada con el celular. Se valida por contenido y con HEIC, las del iPhone (ADR-007 §4). */
+final class FotoSubidaRequest extends FormRequest
 {
     private const int MAXIMO_KB = 15 * 1024;
 

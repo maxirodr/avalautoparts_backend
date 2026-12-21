@@ -83,6 +83,12 @@ final class Pieza extends Model
         return $this->belongsTo(Estanteria::class);
     }
 
+    /** @return HasMany<FotoPieza, $this> */
+    public function fotos(): HasMany
+    {
+        return $this->hasMany(FotoPieza::class)->orderBy('orden');
+    }
+
     /** @return HasMany<PiezaHistorial, $this> */
     public function historial(): HasMany
     {

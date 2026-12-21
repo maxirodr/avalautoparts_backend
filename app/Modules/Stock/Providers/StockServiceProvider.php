@@ -15,8 +15,10 @@ use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
 use App\Modules\Stock\Domain\Enums\EstadoConservacion;
 use App\Modules\Stock\Domain\Enums\HabilitacionPieza;
 use App\Modules\Stock\Domain\Enums\SituacionPieza;
+use App\Modules\Stock\Events\FotoDePiezaAgregada;
 use App\Modules\Stock\Events\PiezaConfirmada;
 use App\Modules\Stock\Events\PiezaStockeada;
+use App\Modules\Stock\Infrastructure\Archivos\AutorizadorDeArchivosDeStock;
 use App\Modules\Stock\Infrastructure\Console\ReconstruirMostradorCommand;
 use App\Modules\Stock\Infrastructure\Console\VerificarMostradorCommand;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasDelEntePorEloquent;
@@ -31,6 +33,7 @@ use App\Modules\Tramites\Events\ObleaAsignada;
 use App\Modules\Tramites\Events\ObleaPerdida;
 use App\Modules\Tramites\Events\TramiteCambioDePaso;
 use App\Modules\Tramites\Events\TramiteFinalizado;
+use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Calendario\CalendarioHabil;
 use App\Shared\Modules\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
@@ -49,6 +52,8 @@ final class StockServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
+        $this->app->make(AutorizadoresDeArchivos::class)->registrar('stock', AutorizadorDeArchivosDeStock::class);
+
         Event::listen(VehiculoRecibido::class, CargarPiezasAlRecibir::class);
         Event::listen(VehiculoIdentificado::class, CargarPiezasAlIdentificar::class);
 
@@ -56,7 +61,7 @@ final class StockServiceProvider extends ModuleServiceProvider
         Event::listen(ObleaPerdida::class, MarcarPiezaSinOblea::class);
         Event::listen(TramiteFinalizado::class, HabilitarPiezasAlFinalizar::class);
 
-        foreach ([PiezaStockeada::class, PiezaConfirmada::class, VehiculoUbicado::class, ObleaAsignada::class, FotosDelCasoCambiadas::class, DatosDelVehiculoCambiados::class, TramiteCambioDePaso::class] as $evento) {
+        foreach ([PiezaStockeada::class, PiezaConfirmada::class, FotoDePiezaAgregada::class, VehiculoUbicado::class, ObleaAsignada::class, FotosDelCasoCambiadas::class, DatosDelVehiculoCambiados::class, TramiteCambioDePaso::class] as $evento) {
             Event::listen($evento, ActualizarMostrador::class);
         }
 
