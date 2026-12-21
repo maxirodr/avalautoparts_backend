@@ -49,6 +49,7 @@
 | `sin_administrador_general` | El cambio dejaría el sistema sin ningún administrador general activo (baja, roles, ajuste personal o matriz) |
 | `rol_solo_lectura` | Darle a un rol de solo lectura un permiso que modifica |
 | `rol_fijo` | Borrar, renombrar o desactivar un rol fijo |
+| `autorizacion_obligatoria` | Apagar la autorización de una acción que siempre la pide (anular un caso) |
 
 ## 3. Alcance de los datos (IDOR)
 
