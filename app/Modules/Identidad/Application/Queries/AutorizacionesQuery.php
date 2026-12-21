@@ -7,6 +7,7 @@ namespace App\Modules\Identidad\Application\Queries;
 use App\Modules\Identidad\Application\Services\TiposDeAutorizacion;
 use App\Modules\Identidad\Contracts\EstadoAutorizacion;
 use App\Modules\Identidad\Domain\Models\Autorizacion;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /** Los pedidos que espera cada superior (los más viejos primero) y los que hizo cada persona. */
@@ -17,13 +18,18 @@ final readonly class AutorizacionesQuery
     /** @return LengthAwarePaginator<int, array<string, mixed>> */
     public function pendientes(int $userId, int $porPagina): LengthAwarePaginator
     {
-        return Autorizacion::query()->with(['solicitante', 'superior'])
-            ->where('estado', EstadoAutorizacion::Pendiente)
-            ->whereIn('tipo', $this->tipos->queAutoriza($userId))
-            ->where('solicitada_por', '!=', $userId)
+        return $this->esperanA($userId, $this->tipos->queAutoriza($userId))->with(['solicitante', 'superior'])
             ->orderBy('created_at')->orderBy('id')
             ->paginate($porPagina)
             ->through(fn (Autorizacion $a): array => $this->renglon($a, $userId));
+    }
+
+    /** Cuántos pedidos esperan su respuesta; null si no autoriza nada. */
+    public function cuantasEsperan(int $userId): ?int
+    {
+        $tipos = $this->tipos->queAutoriza($userId);
+
+        return $tipos === [] ? null : $this->esperanA($userId, $tipos)->count();
     }
 
     /** @return LengthAwarePaginator<int, array<string, mixed>> */
@@ -78,5 +84,16 @@ final readonly class AutorizacionesQuery
         }
 
         return $tipos;
+    }
+
+    /**
+     * @param  list<string>  $tipos
+     * @return Builder<Autorizacion>
+     */
+    private function esperanA(int $userId, array $tipos): Builder
+    {
+        return Autorizacion::query()->where('estado', EstadoAutorizacion::Pendiente)
+            ->whereIn('tipo', $tipos)
+            ->where('solicitada_por', '!=', $userId);
     }
 }

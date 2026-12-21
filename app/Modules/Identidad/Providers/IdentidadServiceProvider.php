@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identidad\Providers;
 
+use App\Modules\Identidad\Application\Queries\InicioQuery;
 use App\Modules\Identidad\Application\Services\RegistroDeActividad;
 use App\Modules\Identidad\Application\Services\TiposDeAutorizacion;
 use App\Modules\Identidad\Contracts\Autorizaciones;
@@ -12,22 +13,29 @@ use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
 use App\Modules\Identidad\Contracts\PermisoResolver;
 use App\Modules\Identidad\Contracts\RegistradorDeActividad;
 use App\Modules\Identidad\Contracts\SucursalDeSesion;
+use App\Modules\Identidad\Domain\Ports\FranjasDeAcceso;
 use App\Modules\Identidad\Domain\Ports\Planilla;
 use App\Modules\Identidad\Events\AutorizacionFueResuelta;
 use App\Modules\Identidad\Events\AutorizacionSolicitada;
+use App\Modules\Identidad\Events\IntentoFueraDeHorario;
 use App\Modules\Identidad\Events\PermisosCambiados;
 use App\Modules\Identidad\Http\Middleware\AdministraPersonas;
 use App\Modules\Identidad\Http\Middleware\CerrarSesionAlTerminarElTurno;
+use App\Modules\Identidad\Http\Middleware\CerrarSesionFueraDeHorario;
 use App\Modules\Identidad\Http\Middleware\RegistrarActividadDeLaRuta;
 use App\Modules\Identidad\Http\Middleware\RequierePermiso;
 use App\Modules\Identidad\Infrastructure\AutorizacionesLocal;
 use App\Modules\Identidad\Infrastructure\DirectorioDePersonasLocal;
+use App\Modules\Identidad\Infrastructure\FranjasDeAccesoCacheadas;
 use App\Modules\Identidad\Infrastructure\Listeners\AvisarAutorizaciones;
+use App\Modules\Identidad\Infrastructure\Listeners\AvisarIntentoFueraDeHorario;
 use App\Modules\Identidad\Infrastructure\Listeners\InvalidarCacheDePermisos;
+use App\Modules\Identidad\Infrastructure\NumerosDeAutorizaciones;
 use App\Modules\Identidad\Infrastructure\PermisoResolverCacheado;
 use App\Modules\Identidad\Infrastructure\PlanillaXlsx;
 use App\Modules\Identidad\Infrastructure\RegistradorDeActividadLocal;
 use App\Modules\Identidad\Infrastructure\SucursalDeSesionHttp;
+use App\Shared\Inicio\NumerosDeInicio;
 use App\Shared\Modules\ModuleServiceProvider;
 use App\Shared\Permisos\CatalogoPermisos;
 use App\Shared\Permisos\Permiso;
@@ -55,6 +63,9 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
             $app->tagged(ManejadorDeAutorizacion::TAG),
             $app->make(PermisoResolver::class),
         ));
+        $this->app->bind(FranjasDeAcceso::class, FranjasDeAccesoCacheadas::class);
+        $this->app->tag([NumerosDeAutorizaciones::class], NumerosDeInicio::TAG);
+        $this->app->when(InicioQuery::class)->needs('$numeros')->giveTagged(NumerosDeInicio::TAG);
     }
 
     public function boot(): void
@@ -63,9 +74,11 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
         $router->aliasMiddleware(Permiso::MIDDLEWARE, RequierePermiso::class);
         $router->aliasMiddleware(AdministraPersonas::ALIAS, AdministraPersonas::class);
         $router->pushMiddlewareToGroup('api', CerrarSesionAlTerminarElTurno::class);
+        $router->pushMiddlewareToGroup('api', CerrarSesionFueraDeHorario::class);
         $router->pushMiddlewareToGroup('api', RegistrarActividadDeLaRuta::class);
         // Tiene que correr antes de autenticar (y del throttle, que también resuelve al usuario).
         $this->antesDeAutenticar($router, CerrarSesionAlTerminarElTurno::class);
+        $this->antesDeAutenticar($router, CerrarSesionFueraDeHorario::class);
 
         // $user->can('casos.crear') y Gate::authorize('casos.crear') leen la matriz (ADR-004 §8).
         // Las habilidades que no son un permiso del catálogo (las de las Policies: 'ver', 'mover') siguen su curso.
@@ -80,6 +93,7 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
         Event::listen(PermisosCambiados::class, InvalidarCacheDePermisos::class);
         Event::listen(AutorizacionSolicitada::class, [AvisarAutorizaciones::class, 'alPedirse']);
         Event::listen(AutorizacionFueResuelta::class, [AvisarAutorizaciones::class, 'alResolverse']);
+        Event::listen(IntentoFueraDeHorario::class, AvisarIntentoFueraDeHorario::class);
 
         parent::boot();
     }

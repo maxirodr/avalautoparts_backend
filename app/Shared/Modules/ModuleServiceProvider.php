@@ -6,6 +6,8 @@ namespace App\Shared\Modules;
 
 use App\Shared\Etiquetas\CatalogoEtiquetas;
 use App\Shared\Etiquetas\EstadoConEtiqueta;
+use App\Shared\Inicio\CatalogoDeInicio;
+use App\Shared\Inicio\InicioDelModulo;
 use App\Shared\Parametros\CatalogoParametros;
 use App\Shared\Parametros\ParametroDelModulo;
 use App\Shared\Permisos\CatalogoPermisos;
@@ -21,6 +23,7 @@ use ReflectionClass;
  *  - Database/Migrations/              → migraciones propias del módulo
  *  - Contracts/{Modulo}Permiso.php     → enum PermisoDelModulo: sus casilleros de la matriz (ADR-004)
  *  - Contracts/{Modulo}Parametro.php   → enum ParametroDelModulo: sus valores configurables (§12)
+ *  - Contracts/{Modulo}Inicio.php      → enum InicioDelModulo: sus pantallas en el inicio de cada persona (C.0)
  *  - estados()                         → enums EstadoConEtiqueta: palabras editables de sus estados
  * Bindings de Contracts, listeners y tareas del scheduler los agrega cada módulo en register()/boot().
  */
@@ -35,6 +38,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $this->app->singletonIf(CatalogoPermisos::class);
         $this->app->singletonIf(CatalogoParametros::class);
         $this->app->singletonIf(CatalogoEtiquetas::class);
+        $this->app->singletonIf(CatalogoDeInicio::class);
 
         $this->registerDeclarations();
     }
@@ -82,6 +86,11 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $parametros = $contracts.'Parametro';
         if (enum_exists($parametros) && is_subclass_of($parametros, ParametroDelModulo::class)) {
             $this->app->make(CatalogoParametros::class)->registrarEnum($parametros);
+        }
+
+        $inicio = $contracts.'Inicio';
+        if (enum_exists($inicio) && is_subclass_of($inicio, InicioDelModulo::class)) {
+            $this->app->make(CatalogoDeInicio::class)->registrarEnum($inicio);
         }
 
         foreach ($this->estados() as $estado) {

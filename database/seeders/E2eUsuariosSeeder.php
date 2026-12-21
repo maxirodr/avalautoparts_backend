@@ -19,6 +19,8 @@ use RuntimeException;
  */
 final class E2eUsuariosSeeder extends Seeder
 {
+    public const string ROL_SIN_HORARIO = 'Sin horario (prueba)';
+
     /** @var array<string, array{nombre: string, roles: list<string>, sucursales: list<string>}> */
     private const array USUARIOS = [
         'administracion' => ['nombre' => 'Administración de Prueba', 'roles' => ['Administración'], 'sucursales' => ['Centro']],
@@ -31,8 +33,8 @@ final class E2eUsuariosSeeder extends Seeder
         'sistema' => ['nombre' => 'Sistema de Prueba', 'roles' => ['Administrador'], 'sucursales' => []],
         'solo-lectura' => ['nombre' => 'Solo Lectura de Prueba', 'roles' => [MatrizInicialSeeder::SOLO_LECTURA], 'sucursales' => []],
         'multirol' => ['nombre' => 'Multirol de Prueba', 'roles' => ['Buscador', 'Predio'], 'sucursales' => ['Parque Industrial']],
-        // La franja que lo deja afuera se le pone con el horario de acceso por perfil.
-        'fuera-de-horario' => ['nombre' => 'Fuera de Horario de Prueba', 'roles' => ['Vendedor'], 'sucursales' => ['Centro']],
+        // Siempre afuera: su único rol no tiene ninguna franja, así que no depende de la hora en que corra la prueba.
+        'fuera-de-horario' => ['nombre' => 'Fuera de Horario de Prueba', 'roles' => [self::ROL_SIN_HORARIO], 'sucursales' => ['Centro']],
         'otra-sucursal' => ['nombre' => 'Otra Sucursal de Prueba', 'roles' => ['Facturación'], 'sucursales' => ['Ruta']],
     ];
 
@@ -48,6 +50,8 @@ final class E2eUsuariosSeeder extends Seeder
         }
 
         $hash = Hash::make($password);
+
+        Rol::query()->updateOrCreate(['nombre' => self::ROL_SIN_HORARIO], ['activo' => true, 'franja_acceso' => []]);
 
         foreach (self::USUARIOS as $usuario => $datos) {
             $user = User::query()->updateOrCreate(

@@ -100,7 +100,9 @@ Los IDs públicos son UUIDv7 (no adivinables), pero **la seguridad no depende de
 - `roles.franja_acceso`: `null` = cualquier horario, o una lista de franjas por día de semana (`lun-vie 08:00–18:00`), en `America/Argentina/Buenos_Aires`, contemplando `feriados`.
 - **Con varios roles se toma la unión** (si alguno de sus roles lo deja entrar ahora, entra). Está cerrado por el documento: con varios roles "los permisos se suman: lo que un rol no le permite y el otro sí, queda permitido" y "los roles no se pisan entre sí" (§5.2, D-136); el horario es un atributo más del perfil. Las franjas concretas de cada rol son §8.
 - Se chequea **al iniciar sesión** y **en cada request** (middleware `franja.acceso`, contra la cache). Fuera de franja: login rechazado (403 `fuera_de_horario`) o, si la sesión ya estaba abierta, se cierra en la próxima request.
-- **Se avisa solo cuando se rompe la restricción** (§5.2): evento `IntentoFueraDeHorario` → Avisos, a los destinatarios configurados, **uno por persona por franja** (dedupe), para no llenar de avisos. Todo lo demás queda en el registro de actividad.
+- **Se avisa solo cuando se rompe la restricción** (§5.2): evento `IntentoFueraDeHorario` → Avisos, a los destinatarios configurados, **uno por persona por día** (dedupe), para no llenar de avisos. Mientras el cliente no elija a quién, le llega a los administradores generales. Todo lo demás queda en el registro de actividad.
+- Un feriado cuenta como domingo (valor inicial, DH-24). Una franja que cruza la medianoche se carga en dos.
+- **No dejar afuera al administrador general sin que se note:** si con el cambio ningún administrador general queda pudiendo entrar a cualquier hora, el sistema pide confirmarlo (409 `confirmacion`). Es decisión del cliente, no se impide.
 
 ### 8. Cómo se conecta con Laravel
 

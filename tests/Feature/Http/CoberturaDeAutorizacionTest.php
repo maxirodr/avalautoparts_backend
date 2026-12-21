@@ -17,7 +17,7 @@ const RUTAS_PUBLICAS = [
 
 /** Con sesión y sin permiso de la matriz: lo que es de la propia persona. */
 const RUTAS_DE_LA_PROPIA_PERSONA = [
-    'identidad.me', 'identidad.logout', 'identidad.sucursal', 'identidad.mi-cuenta.contrasena',
+    'identidad.me', 'identidad.inicio', 'identidad.logout', 'identidad.sucursal', 'identidad.mi-cuenta.contrasena',
     'identidad.mi-cuenta.cerrar-otras-sesiones',
     'borradores.index', 'borradores.show', 'borradores.update', 'borradores.destroy',
     'avisos.index', 'avisos.resumen', 'avisos.leer', 'avisos.leer-todos', 'avisos.mi-correo.show', 'avisos.mi-correo.update',

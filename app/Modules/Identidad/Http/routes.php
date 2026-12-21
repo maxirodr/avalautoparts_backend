@@ -7,6 +7,8 @@ use App\Modules\Identidad\Http\Controllers\ActividadController;
 use App\Modules\Identidad\Http\Controllers\AreasController;
 use App\Modules\Identidad\Http\Controllers\AutorizacionesController;
 use App\Modules\Identidad\Http\Controllers\ContrasenaController;
+use App\Modules\Identidad\Http\Controllers\FranjasController;
+use App\Modules\Identidad\Http\Controllers\InicioController;
 use App\Modules\Identidad\Http\Controllers\MatrizController;
 use App\Modules\Identidad\Http\Controllers\MiCuentaController;
 use App\Modules\Identidad\Http\Controllers\PersonasController;
@@ -29,6 +31,7 @@ Route::prefix('identidad')->name('identidad.')->group(function (): void {
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('me', [SesionController::class, 'me'])->name('me');
+        Route::get('inicio', InicioController::class)->name('inicio');
         Route::post('logout', [SesionController::class, 'logout'])->name('logout');
         Route::put('sucursal', [SesionController::class, 'cambiarSucursal'])->name('sucursal');
         Route::put('mi-cuenta/contrasena', [MiCuentaController::class, 'cambiarContrasena'])->name('mi-cuenta.contrasena');
@@ -66,6 +69,11 @@ Route::prefix('identidad')->name('identidad.')->group(function (): void {
             Route::get('{autorizacion:uuid}', [AutorizacionesController::class, 'show'])->name('show');
             Route::post('{autorizacion:uuid}/aprobar', [AutorizacionesController::class, 'aprobar'])->name('aprobar');
             Route::post('{autorizacion:uuid}/rechazar', [AutorizacionesController::class, 'rechazar'])->name('rechazar');
+        });
+
+        Route::middleware(Permiso::requiere(IdentidadPermiso::Franjas))->group(function (): void {
+            Route::get('franjas', [FranjasController::class, 'index'])->name('franjas.index');
+            Route::put('roles/{rol:uuid}/franja', [FranjasController::class, 'update'])->name('roles.franja');
         });
 
         Route::middleware(Permiso::requiere(IdentidadPermiso::VerActividad))->group(function (): void {
