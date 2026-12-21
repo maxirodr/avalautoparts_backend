@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Identidad\Contracts\IdentidadPermiso;
 use App\Modules\Identidad\Http\Controllers\ActividadController;
 use App\Modules\Identidad\Http\Controllers\AreasController;
+use App\Modules\Identidad\Http\Controllers\AutorizacionesController;
 use App\Modules\Identidad\Http\Controllers\ContrasenaController;
 use App\Modules\Identidad\Http\Controllers\MatrizController;
 use App\Modules\Identidad\Http\Controllers\MiCuentaController;
@@ -52,6 +53,19 @@ Route::prefix('identidad')->name('identidad.')->group(function (): void {
             Route::put('{persona:uuid}/roles', [PersonasController::class, 'roles'])->name('roles');
             Route::put('{persona:uuid}/ajustes/{clave}', [PersonasController::class, 'ajustar'])->where('clave', '[a-z0-9_.]+')->name('ajustes.update');
             Route::delete('{persona:uuid}/ajustes/{clave}', [PersonasController::class, 'quitarAjuste'])->where('clave', '[a-z0-9_.]+')->name('ajustes.destroy');
+        });
+
+        // Quién puede resolver depende del tipo de cada pedido: lo verifica la Action (y las listas ya filtran).
+        Route::prefix('autorizaciones')->name('autorizaciones.')->group(function (): void {
+            Route::middleware(Permiso::requiere(IdentidadPermiso::Parametros))->group(function (): void {
+                Route::get('tipos', [AutorizacionesController::class, 'tipos'])->name('tipos.index');
+                Route::put('tipos/{tipo}', [AutorizacionesController::class, 'configurar'])->where('tipo', '[a-z0-9_]+')->name('tipos.update');
+            });
+            Route::get('pendientes', [AutorizacionesController::class, 'pendientes'])->name('pendientes');
+            Route::get('mias', [AutorizacionesController::class, 'mias'])->name('mias');
+            Route::get('{autorizacion:uuid}', [AutorizacionesController::class, 'show'])->name('show');
+            Route::post('{autorizacion:uuid}/aprobar', [AutorizacionesController::class, 'aprobar'])->name('aprobar');
+            Route::post('{autorizacion:uuid}/rechazar', [AutorizacionesController::class, 'rechazar'])->name('rechazar');
         });
 
         Route::middleware(Permiso::requiere(IdentidadPermiso::VerActividad))->group(function (): void {

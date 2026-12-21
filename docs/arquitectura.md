@@ -164,8 +164,8 @@ Formato de cada ficha: **Responsabilidad** · **Interfaz pública** (`app/Module
 
 ### Identidad — §5
 - **Responsabilidad:** usuarios, login y recuperación por correo, **matriz de permisos editable** (ADR-004), roles, ajustes por persona, administradores por área, horario de acceso, **registro de actividad**, y el mecanismo transversal de **autorización de un superior** (`Autorizacion`, §6.5 "las excepciones siempre dejan huella").
-- **Interfaz pública:** `PermisoResolver` (`tiene(user, permiso)`), `Autorizaciones` (`exigir(tipo, sujeto, actor)`, `consumir(autorizacionId)`), `DestinatariosPorPermiso` (la usa Avisos).
-- **Publica:** `PermisosCambiados`, `IntentoFueraDeHorario`, `AutorizacionSolicitada`, `AutorizacionResuelta`.
+- **Interfaz pública:** `PermisoResolver` (`tiene(user, permiso)`), `Autorizaciones` (`solicitar(SolicitudDeAutorizacion)`, `pendienteDe(tipo, sujeto)`; la acción la aplica el `ManejadorDeAutorizacion` que registra el módulo dueño, en la misma transacción que la aprobación), `DirectorioDePersonas` (personas por rol o permiso, la usa Avisos).
+- **Publica:** `PermisosCambiados`, `IntentoFueraDeHorario`, `AutorizacionSolicitada`, `AutorizacionFueResuelta`.
 - **Consume:** nada.
 
 ### Avisos — transversal (§4)
@@ -214,7 +214,7 @@ Todos extienden `App\Shared\Domain\EventoDominio` (id UUIDv7, `ocurrido_at`, `ac
 | `EntregaRegistrada` | Facturacion | Stock (sync), Posventa (async) | la pieza sale; arranca la garantía |
 | `NotaCreditoEmitida` | Facturacion | Stock (sync) | la pieza vuelve con su oblea y su historia |
 | `CompactacionRegistrada` | Stock | Casos (async), Predio (async) | histórico; el lugar se libera al retirarse |
-| `AutorizacionSolicitada` / `Resuelta` | Identidad | Avisos (async) | pedido al superior y respuesta |
+| `AutorizacionSolicitada` / `AutorizacionFueResuelta` | Identidad | Avisos (async) | pedido al superior y respuesta |
 | `IntentoFueraDeHorario` | Identidad | Avisos (async) | aviso a quienes el cliente elija |
 
 Regla para crecer: **se extiende agregando un listener, no un `if`** en la acción que publica.

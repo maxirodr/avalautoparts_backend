@@ -33,6 +33,12 @@ const RUTAS_DE_ADMINISTRACION_DE_PERSONAS = [
     'identidad.usuarios.ajustes.update', 'identidad.usuarios.ajustes.destroy',
 ];
 
+/** Autorizaciones de un superior: el permiso depende del tipo de cada pedido; lo verifica la Action y las listas filtran. */
+const RUTAS_CON_PERMISO_SEGUN_EL_PEDIDO = [
+    'identidad.autorizaciones.pendientes', 'identidad.autorizaciones.mias', 'identidad.autorizaciones.show',
+    'identidad.autorizaciones.aprobar', 'identidad.autorizaciones.rechazar',
+];
+
 /** @return list<Route> */
 function rutasDeLaApi(): array
 {
@@ -65,7 +71,7 @@ it('toda ruta de la API exige sesión y un permiso de la matriz, salvo las lista
             $conPermiso = in_array('administra_personas', $middleware, true);
         }
 
-        if (! $conSesion || (! $conPermiso && ! in_array($nombre, RUTAS_DE_LA_PROPIA_PERSONA, true))) {
+        if (! $conSesion || (! $conPermiso && ! in_array($nombre, [...RUTAS_DE_LA_PROPIA_PERSONA, ...RUTAS_CON_PERMISO_SEGUN_EL_PEDIDO], true))) {
             $faltan[] = $nombre;
         }
     }

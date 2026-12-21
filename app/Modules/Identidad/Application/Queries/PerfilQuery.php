@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Identidad\Application\Queries;
 
 use App\Models\User;
+use App\Modules\Identidad\Application\Services\AdministracionDePersonas;
 use App\Modules\Identidad\Contracts\PermisoResolver;
 use App\Modules\Identidad\Domain\Models\Rol;
 use App\Modules\Predio\Contracts\Ubicaciones;
@@ -19,6 +20,7 @@ final readonly class PerfilQuery
 {
     public function __construct(
         private PermisoResolver $permisos,
+        private AdministracionDePersonas $administracion,
         private SucursalesPermitidas $sucursales,
         private Ubicaciones $ubicaciones,
     ) {}
@@ -36,6 +38,8 @@ final readonly class PerfilQuery
             'roles' => $user->roles()->where('activo', true)->orderBy('nombre')->get()
                 ->map(fn (Rol $rol): array => ['uuid' => $rol->uuid, 'nombre' => $rol->nombre])->values()->all(),
             'permisos' => $this->permisos->efectivos($user->id),
+            // Incluye al administrador de un área, que no tiene casillero (§5.2): abre la pantalla de Usuarios.
+            'administra_personas' => $this->administracion->alcanceDe($user->id)->administraPersonas(),
             'sucursal' => $sucursal === null ? null : $this->sucursal($sucursal),
             'sucursales' => array_map($this->sucursal(...), $this->sucursales->de($user->id)),
             'turno_vence_at' => $turnoVenceAt === null ? null : CarbonImmutable::createFromTimestamp($turnoVenceAt)->toIso8601String(),

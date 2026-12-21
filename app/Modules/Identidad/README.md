@@ -46,3 +46,49 @@ Route::middleware(['auth:sanctum', Permiso::requiere(StockPermiso::Mover)])   //
 ```
 
 Toda ruta de `/api/v1` sin `permiso:` rompe `tests/Feature/Http/CoberturaDeAutorizacionTest.php` (salvo las listadas ahí). En los tests: `actingAsWithPermissions(['stock.mover'])` o `actingAsRolInicial('Vendedor')` (helpers en `tests/Helpers/identidad.php`, después de `sembrarBase()`).
+
+## Cómo pide otra línea la autorización de un superior
+
+La acción queda esperando hasta que alguien con el permiso del tipo la aprueba; recién ahí se aplica (§6.5). Identidad pone la bandeja, los avisos, la huella en el registro y el "se aplica una sola vez". El módulo dueño pone qué se hace. Ejemplo para anular un caso:
+
+```php
+// 1. El tipo, en el módulo dueño (Casos\Infrastructure\Autorizaciones\AnulacionDeCaso).
+final readonly class AnulacionDeCaso implements ManejadorDeAutorizacion
+{
+    public function __construct(private AnularCasoAction $anular) {}
+
+    public function tipo(): string { return 'anular_caso'; }
+    public function nombre(): string { return 'Anular un caso'; }
+    public function permisoQueAutoriza(): CasosPermiso { return CasosPermiso::AutorizarAnulacion; }
+    public function sePuedeDesactivar(): bool { return false; }
+
+    // Corre dentro de la transacción de la aprobación. Volver a validar el estado del caso:
+    // si lanza ReglaDeNegocioException, el pedido sigue pendiente y quien autoriza ve el mensaje.
+    public function alAprobar(AutorizacionResuelta $a): void
+    {
+        $this->anular->execute($a->sujeto->id, $a->motivoSolicitud, autorizacionId: $a->id, actor: $a->actor);
+    }
+
+    public function alRechazar(AutorizacionResuelta $a): void {}
+}
+
+// 2. En CasosServiceProvider::register().
+$this->app->tag([AnulacionDeCaso::class], ManejadorDeAutorizacion::TAG);
+
+// 3. En la Action que atiende el botón (su ruta exige el permiso para pedir: casos.anular).
+$resultado = $this->autorizaciones->solicitar(new SolicitudDeAutorizacion(
+    tipo: 'anular_caso',
+    sujeto: new SujetoDeAutorizacion('caso', $caso->id, $caso->uuid),
+    resumen: "Anular el caso {$caso->rp}",
+    motivo: $motivo,
+    actor: $actor,
+));
+// $resultado->aplicada: ya se hizo (el cliente configuró que no pide autorización).
+// $resultado->autorizacionUuid: quedó esperando. pendienteDe('anular_caso', 'caso', $caso->id) lo recupera en la ficha.
+```
+
+- Nadie autoriza su propio pedido, aunque tenga el permiso (seguridad §2).
+- Un solo pedido pendiente por tipo y sujeto: pedirlo de nuevo devuelve el que está esperando.
+- `AutorizacionResuelta::$id` es la FK a `autorizaciones` que guarda la fila que la usó; es null si no hizo falta autorización.
+- `alAprobar` no manda correos ni llama servicios externos: si hace falta, eventos después del commit.
+- Qué acciones piden autorización lo cambia quien tiene `parametros.editar`, salvo las que declaran `sePuedeDesactivar() = false`.
