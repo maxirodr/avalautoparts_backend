@@ -31,9 +31,12 @@ Fuente: §5.1, §5.2, C.0, C.11 y ADR-004.
 - **Los roles son datos**, nunca código. La matriz de arranque (`MatrizInicialSeeder`) corre una sola vez; a partir de ahí es del cliente.
 - **Permisos protegidos** (caso complicado): solo los toca el administrador general (`identidad.administrar_todo`). Nunca queda el sistema sin administrador general.
 - **Rol fijo**: no se borra ni se renombra; solo el administrador general marca un rol como fijo. No se borra un rol con personas.
+- **Usuarios**: el correo es obligatorio y único. Al dar de alta sale un correo con el enlace para que la persona elija su contraseña (valor inicial, DH-23 abierta). Desactivar no borra: pierde el acceso y se le cierran las sesiones. Cada ajuste personal guarda motivo y quién lo hizo.
+- **Administradores por área**: los nombra quien tiene `identidad.delegar`. Ven y tocan solo a la gente de su área, dan solo permisos y roles de su área, y no se tocan a sí mismos ni a otro administrador. No tienen casillero en la matriz: la pantalla la protege `administra_personas`, y el perfil lo dice en `administra_personas`.
 - **Entrar**: usuario (o correo) + contraseña + sucursal. Mismo mensaje con usuario inexistente, contraseña mala o persona desactivada. Límite: 5 intentos por usuario+IP y 20 por IP por minuto. La sesión dura hasta el fin del turno (parámetro `identidad.sesion.horas_turno`). La sucursal se cambia sin volver a entrar; si la persona tiene sucursales asignadas, solo esas.
 - **Recuperación**: solo por correo, por la cola `mail`; la respuesta es la misma exista o no el correo.
 - **Registro de actividad**: entradas, salidas y cambios de la matriz (con lo agregado y lo quitado). Nunca la contraseña.
+  Otro módulo registra lo suyo con `RegistradorDeActividad::registrar(new HechoDeActividad(...))`; con `excepcion: true` aparece en el filtro de excepciones. Toda ruta con permiso que modifica queda registrada aunque el módulo no haga nada.
 
 ## Cómo protege una ruta otra línea
 

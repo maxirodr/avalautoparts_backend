@@ -18,7 +18,7 @@ return new class extends Migration
             $table->id();
             $table->uuid()->unique();
             $table->string('tipo', 40);
-            // TODO(Línea A, ADR-007): FK a `archivos` cuando exista la tabla; hoy la corrida guarda solo el nombre y el hash.
+            // FK a `archivos` (ADR-007) en una migración posterior: esa tabla se crea después. Hoy la corrida guarda el nombre y el hash.
             $table->unsignedBigInteger('archivo_id')->nullable();
             $table->string('archivo_nombre', 255);
             $table->char('archivo_sha256', 64);
