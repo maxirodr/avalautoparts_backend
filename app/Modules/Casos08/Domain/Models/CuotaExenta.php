@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace App\Modules\Casos08\Domain\Models;
 
+use App\Modules\Casos08\Domain\Enums\TipoExencion;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Cuánto impactó la exención en cada cuota (§6.11).
+ * Cómo impactó la exención en cada cuota (§6.11).
  *
  * @property int $id
  * @property int $exencion_id
  * @property string $cuota
- * @property int $importe_exento
+ * @property int $centesimas
+ * @property TipoExencion $tipo
  */
 final class CuotaExenta extends Model
 {
@@ -25,7 +27,8 @@ final class CuotaExenta extends Model
     protected function casts(): array
     {
         return [
-            'importe_exento' => 'integer',
+            'centesimas' => 'integer',
+            'tipo' => TipoExencion::class,
         ];
     }
 }

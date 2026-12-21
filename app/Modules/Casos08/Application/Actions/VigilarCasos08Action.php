@@ -134,7 +134,7 @@ final readonly class VigilarCasos08Action
             }
 
             if ($x->cierra === false) {
-                $avisos[] = [$e->caso_id, 'casos08_exencion_no_cierra', 'La exención de patentes no suma lo esperado', 'lo exento en las cuotas es menos de lo que tenía que dar.', $x->suma_otorgada.'/'.$x->suma_esperada];
+                $avisos[] = [$e->caso_id, 'casos08_exencion_no_cierra', 'La exención de patentes no suma lo esperado', 'las cuotas exentas suman '.self::enCuotas($x->suma_centesimas).': puede estar mal otorgada.', (string) $x->suma_centesimas];
             }
         }
 
@@ -161,6 +161,11 @@ final readonly class VigilarCasos08Action
         }
 
         return $avisos;
+    }
+
+    private static function enCuotas(int $centesimas): string
+    {
+        return rtrim(rtrim(number_format($centesimas / 100, 2, ',', '.'), '0'), ',');
     }
 
     private static function nombre(CasoResumen $caso): string

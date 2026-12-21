@@ -29,7 +29,7 @@ Tests del módulo: `tests/Modules/Casos08/{Unit,Feature}`, con nombres que digan
 - **Si lleva factura y si eso está determinado son dos datos.** El recupero de robo va siempre por el camino largo; el pago por diferencia, según si el vendedor factura. Sin factura, espera `casos08.espera.dias`; vencida, queda para transferir a nombre de Aval y autofacturar.
 - **Cada fecha lleva su comprobante**: lo exigen el request y la base (NOT NULL o CHECK).
 - **Trámites impositivos**: el sistema los propone comparando la provincia de la radicación anterior con la nueva. Entrada: cambio, o baja y alta. Salida: cambio o baja. Administración puede corregir el tipo al cargar la gestión.
-- **Exención**: solo del ente provincial. Lo que tenía que sumar lo carga administración; sin ese dato no se dice que cierra ni que no.
+- **Exención**: solo del ente provincial. Se cuentan cuotas (completa 1, media ½, parcial lo que registre administración) y avisa si suman `casos08.exencion.avisa_hasta_cuotas` o menos. Cada vehículo puede llevar un valor propio.
 - **Mantenimiento**: corre mientras está a nombre de Aval y se corta con la transferencia al cliente. Lo cargado antes de vender es de la empresa; después, del cliente.
 - **Se cierra** (y el caso pasa al histórico) cuando el título pasó al comprador y no queda trámite ni cuota sin hacer.
 - **Vuelve a la baja** solo con `casos08.decidir_desarme`. El sistema no calcula si conviene: guarda la decisión, quién la tomó y cuándo.

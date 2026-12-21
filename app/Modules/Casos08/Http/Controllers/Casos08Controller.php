@@ -10,6 +10,7 @@ use App\Modules\Casos08\Application\Actions\ExencionDePatentesAction;
 use App\Modules\Casos08\Application\Actions\MantenimientoDel08Action;
 use App\Modules\Casos08\Application\Actions\RecorridoDel08Action;
 use App\Modules\Casos08\Application\Actions\VolverALaBajaAction;
+use App\Modules\Casos08\Application\Data\CuotaExentaData;
 use App\Modules\Casos08\Application\Data\PasoDeExencion;
 use App\Modules\Casos08\Application\Data\Radicacion;
 use App\Modules\Casos08\Application\Queries\Casos08Query;
@@ -18,6 +19,7 @@ use App\Modules\Casos08\Domain\Enums\EntePatente;
 use App\Modules\Casos08\Domain\Enums\EstadoExencion;
 use App\Modules\Casos08\Domain\Enums\Pendiente;
 use App\Modules\Casos08\Domain\Enums\TipoCompra;
+use App\Modules\Casos08\Domain\Enums\TipoExencion;
 use App\Modules\Casos08\Domain\Enums\TipoImpositivo;
 use App\Modules\Casos08\Domain\Enums\TipoTenencia;
 use App\Modules\Casos08\Domain\Enums\TipoTransferencia;
@@ -174,16 +176,17 @@ final readonly class Casos08Controller
     public function controlarExencion(Request $request, string $caso, ExencionDePatentesAction $accion): JsonResponse
     {
         $datos = $request->validate([
-            'suma_esperada' => ['nullable', 'integer', 'min:0', 'max:99999999999'],
+            'avisa_hasta_centesimas' => ['nullable', 'integer', 'min:0', 'max:1200'],
             'cuotas' => ['present', 'array', 'max:24'],
             'cuotas.*.cuota' => ['required', 'string', 'max:20', 'distinct'],
-            'cuotas.*.importe' => ['required', 'integer', 'min:0', 'max:99999999999'],
-        ]);
-        $cuotas = [];
-        foreach ($datos['cuotas'] as $cuota) {
-            $cuotas[(string) $cuota['cuota']] = (int) $cuota['importe'];
-        }
-        $accion->controlarCuotas($caso, $cuotas, isset($datos['suma_esperada']) ? (int) $datos['suma_esperada'] : null, Actor::desde($request)->userId());
+            'cuotas.*.tipo' => ['required', Rule::enum(TipoExencion::class)],
+            'cuotas.*.centesimas' => ['nullable', 'required_if:cuotas.*.tipo,parcial', 'integer', 'min:1', 'max:99'],
+        ], ['cuotas.*.centesimas.required_if' => 'Cargá qué parte de la cuota quedó exenta.']);
+        $cuotas = array_map(static fn (array $c): CuotaExentaData => new CuotaExentaData(
+            trim((string) $c['cuota']), TipoExencion::from($c['tipo']), (int) ($c['centesimas'] ?? 0),
+        ), array_values($datos['cuotas']));
+        $avisaHasta = isset($datos['avisa_hasta_centesimas']) ? (int) $datos['avisa_hasta_centesimas'] : null;
+        $accion->controlarCuotas($caso, $cuotas, $avisaHasta, Actor::desde($request)->userId());
 
         return $this->ficha($caso, 'El control de la exención quedó guardado.');
     }

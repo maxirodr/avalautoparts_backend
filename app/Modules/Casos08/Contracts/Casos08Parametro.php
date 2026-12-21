@@ -23,6 +23,8 @@ enum Casos08Parametro: string implements ParametroDelModulo
 
     case ExencionDias = 'casos08.exencion.dias';
 
+    case ExencionAvisaHastaCuotas = 'casos08.exencion.avisa_hasta_cuotas';
+
     case CuotaPatenteAvisoDiasAntes = 'casos08.cuota_patente.aviso_dias_antes';
 
     case DenunciaVentaObligatoria = 'casos08.denuncia_venta.obligatoria';
@@ -30,12 +32,13 @@ enum Casos08Parametro: string implements ParametroDelModulo
     public function definicion(): ParametroDeclarado
     {
         return match ($this) {
-            self::EsperaDias => new ParametroDeclarado($this->value, TipoParametro::Dias, null, 'Días de espera de un 08 antes de decidir'),
-            self::DemoraAvalVentaDias => new ParametroDeclarado($this->value, TipoParametro::Dias, null, 'Días de demora entre la compra y la venta de un 08'),
-            self::DemoraVentaTransferenciaDias => new ParametroDeclarado($this->value, TipoParametro::Dias, null, 'Días de demora entre la venta y la transferencia de un 08'),
+            self::EsperaDias => new ParametroDeclarado($this->value, TipoParametro::Dias, null, 'Días de espera de un 08 antes de decidir', 'La espera de los 08 no se vence: ninguno pasa solo a autofacturar.'),
+            self::DemoraAvalVentaDias => new ParametroDeclarado($this->value, TipoParametro::Dias, null, 'Días de demora entre la compra y la venta de un 08', 'No avisa si un 08 a nombre de Aval tarda en venderse.'),
+            self::DemoraVentaTransferenciaDias => new ParametroDeclarado($this->value, TipoParametro::Dias, null, 'Días de demora entre la venta y la transferencia de un 08', 'No avisa si el comprador de un 08 tarda en transferirlo.'),
             self::ExencionDias => new ParametroDeclarado($this->value, TipoParametro::Dias, 90, 'Días de la exención de patentes'),
-            self::CuotaPatenteAvisoDiasAntes => new ParametroDeclarado($this->value, TipoParametro::Dias, null, 'Días antes del vencimiento de la cuota de patente para avisar'),
-            self::DenunciaVentaObligatoria => new ParametroDeclarado($this->value, TipoParametro::Booleano, null, 'La denuncia de venta es obligatoria'),
+            self::ExencionAvisaHastaCuotas => new ParametroDeclarado($this->value, TipoParametro::Entero, 2, 'Exención de patentes: avisa si las cuotas exentas suman esta cantidad o menos'),
+            self::CuotaPatenteAvisoDiasAntes => new ParametroDeclarado($this->value, TipoParametro::Dias, null, 'Días antes del vencimiento de la cuota de patente para avisar', 'No avisa cuando está por vencer una cuota de patente.'),
+            self::DenunciaVentaObligatoria => new ParametroDeclarado($this->value, TipoParametro::Booleano, null, 'La denuncia de venta es obligatoria', 'La denuncia de venta se pide caso por caso.'),
         };
     }
 }
