@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Predio\Domain\Models\Recepcion;
 use App\Modules\Predio\Domain\Models\UbicacionVehiculo;
 use App\Modules\Predio\Events\VehiculoRecibido;
+use App\Modules\Tramites\Domain\Models\PiezaCatalogo;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
@@ -62,6 +63,23 @@ it('un Caso Complicado y un 08 no están aptos para desarmar aunque el trámite 
     'complicado' => [['complicado' => true], 'Caso Complicado'],
     '08' => [['tipoCaso' => 'formulario_08'], 'se vende entero'],
 ]);
+
+it('el celular se guarda los que todavía no llegaron, con su veredicto y sus piezas', function (): void {
+    $capot = PiezaCatalogo::factory()->create(['descripcion' => 'CAPOT DE PRUEBA']);
+    pedirPieza(1, $capot->uuid);
+    casoConId(2, rp: 99002, estado: 'anulado');
+    casoConId(3, rp: 99003);
+    ubicarVehiculo(3, $this->sector);
+    actingAsRolInicial('Predio');
+
+    $this->getJson('/api/v1/predio/vehiculos-esperados')->assertOk()
+        ->assertJsonPath('data.*.rp', [99001])
+        ->assertJsonPath('data.0.apto', true)
+        ->assertJsonPath('data.0.piezas', [['uuid' => $capot->uuid, 'descripcion' => 'CAPOT DE PRUEBA', 'con_documentacion' => true]]);
+
+    actingAsRolInicial('Vendedor');
+    $this->getJson('/api/v1/predio/vehiculos-esperados')->assertForbidden();
+});
 
 it('puede dejarlo primero en la ubicación provisoria', function (): void {
     $descarga = sectorDePrueba(numero: null, tope: null, provisorio: true);

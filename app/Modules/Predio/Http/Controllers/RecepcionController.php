@@ -11,6 +11,7 @@ use App\Modules\Predio\Application\Actions\RecibirVehiculoAction;
 use App\Modules\Predio\Application\Queries\BuscarVehiculoQuery;
 use App\Modules\Predio\Application\Queries\PiezasEsperadasQuery;
 use App\Modules\Predio\Application\Queries\RecepcionesDelDiaQuery;
+use App\Modules\Predio\Application\Queries\VehiculosEsperadosQuery;
 use App\Modules\Predio\Application\Services\MarcaDelVehiculo;
 use App\Modules\Predio\Application\Services\VeredictoDeRecepcion;
 use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
@@ -27,32 +28,30 @@ use Illuminate\Http\JsonResponse;
 /** La pantalla del receptor en el celular (§6.2, C.3): qué vehículo es, si está apto y dónde queda. */
 final readonly class RecepcionController
 {
-    public function __construct(private UbicacionDeVehiculos $ubicaciones) {}
+    public function __construct(
+        private UbicacionDeVehiculos $ubicaciones,
+        private VeredictoDeRecepcion $veredicto,
+        private MarcaDelVehiculo $marca,
+    ) {}
 
-    public function buscar(BuscarVehiculoRequest $request, BuscarVehiculoQuery $vehiculos, VeredictoDeRecepcion $veredicto, MarcaDelVehiculo $marca): JsonResponse
+    public function buscar(BuscarVehiculoRequest $request, BuscarVehiculoQuery $vehiculos): JsonResponse
     {
         $casos = $vehiculos->buscar($request->texto());
         $lugares = $this->ubicaciones->actuales(array_map(fn (CasoResumen $caso): int => $caso->id, $casos));
 
-        return ApiResponse::success(array_map(function (CasoResumen $caso) use ($veredicto, $marca, $lugares): array {
-            $aptitud = $veredicto->de($caso);
+        return ApiResponse::success(array_map(
+            fn (CasoResumen $caso): array => $this->vehiculo($caso, ($lugares[$caso->id] ?? null)?->etiqueta),
+            $casos,
+        ));
+    }
 
-            return [
-                'uuid' => $caso->uuid,
-                'rp' => $caso->rp,
-                'tipo_caso' => $caso->tipoCaso,
-                'dominio' => $caso->dominio,
-                'marca' => $caso->marca,
-                'modelo' => $caso->modelo,
-                'version' => $caso->submodelo,
-                'anio' => $caso->anio,
-                'numero_chasis' => $caso->numeroChasis,
-                'marca_fisica' => $marca->de($caso->tipoCaso)?->value,
-                'apto' => $aptitud->apto,
-                'motivo_no_apto' => $aptitud->motivo,
-                'ubicacion' => ($lugares[$caso->id] ?? null)?->etiqueta,
-            ];
-        }, $casos));
+    /** Los que el celular se guarda para poder recibir sin señal (§4): cada uno ya con sus piezas. */
+    public function esperados(VehiculosEsperadosQuery $esperados, PiezasEsperadasQuery $piezas): JsonResponse
+    {
+        return ApiResponse::success(array_map(
+            fn (CasoResumen $caso): array => $this->vehiculo($caso, null) + ['piezas' => $piezas->de($caso->uuid)],
+            $esperados->todos(),
+        ));
     }
 
     /** La lista que administración controla a diario (§6.2). */
@@ -94,6 +93,28 @@ final readonly class RecepcionController
         return ApiResponse::success([
             'ubicacion' => $this->ubicaciones->actual($lugar->ubicacion->caso_id)?->etiqueta,
         ], 'Ubicación cambiada.');
+    }
+
+    /** @return array<string, mixed> */
+    private function vehiculo(CasoResumen $caso, ?string $ubicacion): array
+    {
+        $aptitud = $this->veredicto->de($caso);
+
+        return [
+            'uuid' => $caso->uuid,
+            'rp' => $caso->rp,
+            'tipo_caso' => $caso->tipoCaso,
+            'dominio' => $caso->dominio,
+            'marca' => $caso->marca,
+            'modelo' => $caso->modelo,
+            'version' => $caso->submodelo,
+            'anio' => $caso->anio,
+            'numero_chasis' => $caso->numeroChasis,
+            'marca_fisica' => $this->marca->de($caso->tipoCaso)?->value,
+            'apto' => $aptitud->apto,
+            'motivo_no_apto' => $aptitud->motivo,
+            'ubicacion' => $ubicacion,
+        ];
     }
 
     /** @return array<string, mixed> */

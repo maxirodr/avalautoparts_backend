@@ -33,6 +33,9 @@ Route::prefix('predio')->name('predio.')->middleware('auth:sanctum')->group(func
     Route::get('vehiculos', [RecepcionController::class, 'buscar'])
         ->middleware(Permiso::requiere(PredioPermiso::Recibir, PredioPermiso::CambiarUbicacion))
         ->name('vehiculos.index');
+    Route::get('vehiculos-esperados', [RecepcionController::class, 'esperados'])
+        ->middleware(Permiso::requiere(PredioPermiso::Recibir))
+        ->name('vehiculos.esperados');
     Route::get('recepciones', [RecepcionController::class, 'delDia'])
         ->middleware(Permiso::requiere(CasosPermiso::Crear, PredioPermiso::Planificar))
         ->name('recepciones.index');
