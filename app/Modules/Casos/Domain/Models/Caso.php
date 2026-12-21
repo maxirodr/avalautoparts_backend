@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -67,6 +68,9 @@ use Illuminate\Support\Carbon;
  * @property-read Provincia|null $retiroProvincia
  * @property-read Collection<int, Traslado> $traslados
  * @property-read Collection<int, TramoTraslado> $tramos
+ * @property-read Collection<int, FacturaProveedor> $facturas
+ * @property-read Collection<int, GastoCaso> $gastos
+ * @property-read CotizacionDolar|null $cotizacion
  */
 final class Caso extends Model
 {
@@ -180,5 +184,23 @@ final class Caso extends Model
     public function tramos(): HasManyThrough
     {
         return $this->hasManyThrough(TramoTraslado::class, Traslado::class)->whereNull('tramos_traslado.cancelado_at')->orderBy('tramos_traslado.id');
+    }
+
+    /** @return BelongsToMany<FacturaProveedor, $this> */
+    public function facturas(): BelongsToMany
+    {
+        return $this->belongsToMany(FacturaProveedor::class, 'facturas_proveedor_casos', 'caso_id', 'factura_proveedor_id')->withPivot('importe_asignado');
+    }
+
+    /** @return HasMany<GastoCaso, $this> */
+    public function gastos(): HasMany
+    {
+        return $this->hasMany(GastoCaso::class);
+    }
+
+    /** @return BelongsTo<CotizacionDolar, $this> */
+    public function cotizacion(): BelongsTo
+    {
+        return $this->belongsTo(CotizacionDolar::class, 'cotizacion_id');
     }
 }

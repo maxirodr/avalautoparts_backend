@@ -18,17 +18,24 @@ use App\Modules\Casos\Domain\Enums\CasoEstado;
 use App\Modules\Casos\Domain\Enums\EstadoPago;
 use App\Modules\Casos\Domain\Enums\EstadoTraslado;
 use App\Modules\Casos\Domain\Enums\TipoHito;
+use App\Modules\Casos\Domain\Ports\FuenteDeCotizacion;
 use App\Modules\Casos\Events\HitoRegistrado;
+use App\Modules\Casos\Events\OrdenDePagoConfirmada;
 use App\Modules\Casos\Infrastructure\Archivos\AutorizadorDeArchivosDeCasos;
 use App\Modules\Casos\Infrastructure\Autorizaciones\AnulacionDeCaso;
+use App\Modules\Casos\Infrastructure\Console\CotizarPendientesCommand;
 use App\Modules\Casos\Infrastructure\Console\PurgarFotosOriginalesCommand;
+use App\Modules\Casos\Infrastructure\Console\ReclamarFacturasCommand;
 use App\Modules\Casos\Infrastructure\Contracts\CasosPorEloquent;
 use App\Modules\Casos\Infrastructure\Contracts\FotosDeRecepcion;
 use App\Modules\Casos\Infrastructure\Contracts\RegistroDeCasoPorIdentificar;
 use App\Modules\Casos\Infrastructure\Contracts\RegistroDeMaestros;
+use App\Modules\Casos\Infrastructure\Cotizacion\BancoNacionPorArgentinaDatos;
 use App\Modules\Casos\Infrastructure\Listeners\AvisarMovimientoAlTramitador;
+use App\Modules\Casos\Infrastructure\Listeners\AvisarOrdenDePago;
 use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
 use App\Shared\Archivos\AutorizadoresDeArchivos;
+use App\Shared\Calendario\CalendarioHabil;
 use App\Shared\Modules\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
@@ -49,6 +56,7 @@ final class CasosServiceProvider extends ModuleServiceProvider
 
         $this->app->bind(RegistrarCasoPorIdentificar::class, RegistroDeCasoPorIdentificar::class);
         $this->app->bind(FotosDelCaso::class, FotosDeRecepcion::class);
+        $this->app->bind(FuenteDeCotizacion::class, BancoNacionPorArgentinaDatos::class);
         $this->app->tag([AnulacionDeCaso::class], ManejadorDeAutorizacion::TAG);
         // Una lectura de la lista de documentos por request, no una por caso de la bandeja.
         $this->app->scoped(PapelesDelCaso::class);
@@ -60,9 +68,12 @@ final class CasosServiceProvider extends ModuleServiceProvider
 
         $this->app->make(AutorizadoresDeArchivos::class)->registrar('casos', AutorizadorDeArchivosDeCasos::class);
         Event::listen(HitoRegistrado::class, AvisarMovimientoAlTramitador::class);
-        $this->commands([PurgarFotosOriginalesCommand::class]);
+        Event::listen(OrdenDePagoConfirmada::class, AvisarOrdenDePago::class);
+        $this->commands([PurgarFotosOriginalesCommand::class, CotizarPendientesCommand::class, ReclamarFacturasCommand::class]);
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command(PurgarFotosOriginalesCommand::class)->dailyAt('06:30')->withoutOverlapping();
+            $schedule->command(CotizarPendientesCommand::class)->hourly()->withoutOverlapping();
+            $schedule->command(ReclamarFacturasCommand::class)->weekdays()->dailyAt('09:00')->timezone(CalendarioHabil::ZONA_HORARIA)->withoutOverlapping();
         });
     }
 

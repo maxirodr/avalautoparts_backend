@@ -27,7 +27,10 @@ final class PapelesDelCaso
             array_map(static fn (TipoDocumento $t): array => $t->requerido_para, $tipos),
             $caso->tipo_caso,
             $caso->compania?->costo_04c,
-            array_values($caso->documentos->map(static fn (DocumentoCaso $d): string => $d->tipoDocumento->codigo)->all()),
+            [
+                ...array_values($caso->documentos->map(static fn (DocumentoCaso $d): string => $d->tipoDocumento->codigo)->all()),
+                ...($caso->facturas->isEmpty() ? [] : [DocumentosFaltantes::FACTURA_PROVEEDOR]),
+            ],
         );
 
         return array_map(static fn (string $codigo): array => ['codigo' => $codigo, 'nombre' => $tipos[$codigo]->nombre], $faltan);

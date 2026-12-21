@@ -20,7 +20,7 @@ final readonly class HitosDelCaso
 {
     public function __construct(private Dispatcher $eventos) {}
 
-    public function registrar(Caso $caso, TipoHito $tipo, ?CarbonImmutable $ocurridoAt, ?string $comentario, ?int $actorId, ?int $archivoId = null): HitoCaso
+    public function registrar(Caso $caso, TipoHito $tipo, ?CarbonImmutable $ocurridoAt, ?string $comentario, ?int $actorId, ?int $archivoId = null, bool $avisar = true): HitoCaso
     {
         if (! $caso->estado->esDeTrabajo() && $tipo !== TipoHito::Anulacion) {
             throw new ReglaDeNegocioException('caso_cerrado', 'El caso ya no está en curso: no se le registran movimientos.');
@@ -45,7 +45,7 @@ final readonly class HitosDelCaso
             $caso->save();
         }
 
-        $this->eventos->dispatch(new HitoRegistrado($caso->id, $caso->uuid, $hito->uuid, $tipo->value, $actorId));
+        $this->eventos->dispatch(new HitoRegistrado($caso->id, $caso->uuid, $hito->uuid, $tipo->value, $actorId, $avisar));
 
         return $hito;
     }

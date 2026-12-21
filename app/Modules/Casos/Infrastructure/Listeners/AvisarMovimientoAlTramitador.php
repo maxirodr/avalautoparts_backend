@@ -21,7 +21,7 @@ final class AvisarMovimientoAlTramitador implements ShouldQueue
 
     public function handle(HitoRegistrado $evento): void
     {
-        $tipoAviso = TipoHito::from($evento->tipo)->tipoDeAviso();
+        $tipoAviso = $evento->avisar ? TipoHito::from($evento->tipo)->tipoDeAviso() : null;
         $caso = Caso::query()->with(['vehiculo' => ['marca', 'modelo']])->find($evento->casoId);
 
         if ($tipoAviso === null || $caso === null || $caso->compania_id === null) {

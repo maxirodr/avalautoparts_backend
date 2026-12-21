@@ -18,5 +18,6 @@ final readonly class HitoRegistrado implements ShouldDispatchAfterCommit
         public string $hitoUuid,
         public string $tipo,
         public ?int $actorId,
+        public bool $avisar = true,
     ) {}
 }

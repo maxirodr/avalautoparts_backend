@@ -23,8 +23,6 @@ final readonly class UploadDocumentoCasoAction
 {
     public const array MIMES = ['application/pdf', 'image/jpeg', 'image/png'];
 
-    public const string ARCHIVO_FACTURA = 'factura_proveedor';
-
     public const string ARCHIVO_DOCUMENTO = 'documento_caso';
 
     public function __construct(private AlmacenArchivos $archivos) {}
@@ -33,6 +31,11 @@ final readonly class UploadDocumentoCasoAction
     {
         if (! in_array($subido->mime, self::MIMES, true)) {
             throw new ReglaDeNegocioException('documento_formato', 'El documento tiene que ser un PDF o una imagen JPG o PNG.');
+        }
+
+        // La factura del proveedor lleva número, fecha e importe, y puede cubrir varios vehículos.
+        if ($tipoCodigo === DocumentosFaltantes::FACTURA_PROVEEDOR) {
+            throw new ReglaDeNegocioException('documento_es_factura', 'La factura del proveedor se carga en los pagos del vehículo.');
         }
 
         $tipo = TipoDocumento::query()->where('codigo', $tipoCodigo)->where('activo', true)->first()
@@ -44,8 +47,7 @@ final readonly class UploadDocumentoCasoAction
             $archivo = $this->archivos->guardar(new ArchivoNuevo(
                 contenido: $subido->contenido,
                 mime: $subido->mime,
-                // La factura dice cuánto costó: se guarda aparte porque la ve solo quien puede ver el costo.
-                tipo: $tipo->codigo === DocumentosFaltantes::FACTURA_PROVEEDOR ? self::ARCHIVO_FACTURA : self::ARCHIVO_DOCUMENTO,
+                tipo: self::ARCHIVO_DOCUMENTO,
                 propietarioModulo: 'casos',
                 propietarioTipo: 'caso',
                 propietarioUuid: $caso->uuid,

@@ -11,10 +11,10 @@ use App\Modules\Casos\Contracts\CasosPermiso;
 use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Models\CasoEstadoHistorial;
 use App\Modules\Casos\Domain\Models\FormularioBaja;
+use App\Modules\Casos\Domain\Models\GastoCaso;
 use App\Modules\Casos\Domain\Models\PiezaPedida;
 use App\Modules\Identidad\Contracts\Autorizaciones;
 use App\Shared\Etiquetas\EtiquetasEstado;
-use App\Shared\Http\Resources\CamposConPermiso;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -78,8 +78,7 @@ final class CasoResource extends JsonResource
                 'fecha' => $h->created_at->toIso8601String(),
                 'por' => $h->registradoPor?->name,
             ])->all(),
-            'costo' => CamposConPermiso::siPuede($request, CasosPermiso::VerCostos, fn (): ?int => $this->costo),
-            'estado_pago' => CamposConPermiso::siPuede($request, CasosPermiso::VerCostos, fn (): array => $etiquetas->de($this->estado_pago)),
+            ...($request->user()?->can(CasosPermiso::VerCostos->value) === true ? $this->plata($request, $etiquetas) : []),
         ];
     }
 
@@ -97,6 +96,39 @@ final class CasoResource extends JsonResource
         $pedido = app(Autorizaciones::class)->pendienteDe(PedirAnulacionAction::TIPO, PedirAnulacionAction::SUJETO, $this->id);
 
         return $pedido === null ? null : ['pedido' => $pedido, 'motivo' => null, 'anulado_at' => null];
+    }
+
+    /**
+     * Solo para quien puede ver el costo. Importes en centavos; los gastos suman lo que costaron los traslados.
+     *
+     * @return array<string, mixed>
+     */
+    private function plata(Request $request, EtiquetasEstado $etiquetas): array
+    {
+        return [
+            'costo' => $this->costo,
+            'costo_usd' => $this->costo_usd,
+            'fecha_pago' => $this->fecha_pago_unidad?->toDateString(),
+            'cotizacion' => $this->cotizacion === null ? null : [
+                'fecha' => $this->cotizacion->fecha->toDateString(),
+                'compra' => $this->cotizacion->compra,
+                'venta' => $this->cotizacion->venta,
+                'promedio' => $this->cotizacion->promedio,
+                'origen' => $this->cotizacion_origen,
+            ],
+            'cotizacion_pendiente' => $this->costo_usd !== null && $this->cotizacion_id === null,
+            'estado_pago' => $etiquetas->de($this->estado_pago),
+            'facturas' => FacturaResource::collection($this->facturas)->resolve($request),
+            'gastos' => $this->gastos->map(static fn (GastoCaso $g): array => [
+                'uuid' => $g->uuid,
+                'tipo' => ['valor' => $g->tipo->value, 'etiqueta' => $g->tipo->etiqueta()],
+                'concepto' => $g->concepto,
+                'importe' => $g->importe,
+                'fecha' => $g->fecha->toDateString(),
+                'url' => $g->archivo === null ? null : route('archivos.show', $g->archivo->uuid, false),
+            ])->all(),
+            'gastos_total' => (int) $this->gastos->sum('importe') + (int) $this->tramos->sum('costo'),
+        ];
     }
 
     /** @return array<string, mixed>|null */

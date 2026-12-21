@@ -14,7 +14,6 @@ use App\Modules\Identidad\Contracts\PermisoResolver;
 use App\Modules\Identidad\Contracts\RegistradorDeActividad;
 use App\Modules\Identidad\Contracts\SucursalDeSesion;
 use App\Modules\Identidad\Domain\Ports\FranjasDeAcceso;
-use App\Modules\Identidad\Domain\Ports\Planilla;
 use App\Modules\Identidad\Events\AutorizacionFueResuelta;
 use App\Modules\Identidad\Events\AutorizacionSolicitada;
 use App\Modules\Identidad\Events\IntentoFueraDeHorario;
@@ -32,7 +31,6 @@ use App\Modules\Identidad\Infrastructure\Listeners\AvisarIntentoFueraDeHorario;
 use App\Modules\Identidad\Infrastructure\Listeners\InvalidarCacheDePermisos;
 use App\Modules\Identidad\Infrastructure\NumerosDeAutorizaciones;
 use App\Modules\Identidad\Infrastructure\PermisoResolverCacheado;
-use App\Modules\Identidad\Infrastructure\PlanillaXlsx;
 use App\Modules\Identidad\Infrastructure\RegistradorDeActividadLocal;
 use App\Modules\Identidad\Infrastructure\SucursalDeSesionHttp;
 use App\Shared\Inicio\NumerosDeInicio;
@@ -56,7 +54,6 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
         $this->app->bind(SucursalDeSesion::class, SucursalDeSesionHttp::class);
         $this->app->scoped(RegistroDeActividad::class);
         $this->app->bind(RegistradorDeActividad::class, RegistradorDeActividadLocal::class);
-        $this->app->bind(Planilla::class, PlanillaXlsx::class);
         $this->app->bind(DirectorioDePersonas::class, DirectorioDePersonasLocal::class);
         $this->app->bind(Autorizaciones::class, AutorizacionesLocal::class);
         $this->app->scoped(TiposDeAutorizacion::class, fn (Application $app): TiposDeAutorizacion => new TiposDeAutorizacion(

@@ -89,15 +89,12 @@ it('el documento se descarga con sesión y permiso, nunca público', function ()
     $this->getJson($url)->assertUnauthorized();
 });
 
-it('la factura del proveedor dice cuánto costó: no la abre quien no puede ver el costo', function (): void {
+it('la factura del proveedor no entra como un documento más: se carga con su número y su importe', function (): void {
     $caso = casoDePrueba();
     actingAsRolInicial('Administración');
-    $url = $this->post("/api/v1/casos/{$caso->uuid}/documentos", ['tipo' => 'factura_proveedor', 'archivo' => pdfDePrueba()], ['Accept' => 'application/json'])->json('data.url');
 
-    actingAsWithPermissions(['casos.ver']);
-    $this->getJson($url)->assertForbidden();
-    actingAsWithPermissions(['casos.ver_costos']);
-    $this->get($url)->assertOk();
+    $this->post("/api/v1/casos/{$caso->uuid}/documentos", ['tipo' => 'factura_proveedor', 'archivo' => pdfDePrueba()], ['Accept' => 'application/json'])
+        ->assertUnprocessable()->assertJsonPath('errors.regla', 'documento_es_factura');
 });
 
 it('sin el permiso de documentos no se sube nada', function (): void {

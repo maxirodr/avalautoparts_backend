@@ -8,6 +8,8 @@ use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Archivos\Fotos\ProcesadorFotos;
 use App\Shared\Archivos\Fotos\ProcesadorFotosImagick;
 use App\Shared\Modules\ModuleDiscovery;
+use App\Shared\Planillas\Planilla;
+use App\Shared\Planillas\PlanillaXlsx;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
@@ -21,6 +23,7 @@ final class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(AutorizadoresDeArchivos::class);
         $this->app->bind(ProcesadorFotos::class, ProcesadorFotosImagick::class);
+        $this->app->bind(Planilla::class, PlanillaXlsx::class);
 
         foreach (ModuleDiscovery::providers(app_path('Modules')) as $provider) {
             $this->app->register($provider);

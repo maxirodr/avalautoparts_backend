@@ -1525,6 +1525,7 @@ Ninguno hardcodeado. Tabla `parametros` (valor vigente) + `parametros_historial`
 | `predio.zona.tope_inicial` | entero | a definir (si no se carga, la suma de los topes de sus sectores) | `zonas.tope` al crear | 6.2 |
 | `stock.fotos_pieza.max` | entero | 3 | (el `CHECK` de `fotos_pieza` lo fija en 3; si cambia, migración) | 6.4 |
 | `stock.oblea_perdida.permite_estanteria` | booleano | no (D-108) | — | 6.3, §8 |
+| `casos.reclamo_factura.dias` | dias | a definir (sin valor no se reclama) | — | 6.9 |
 | `fotos.original_dias` | dias | 30 (luego se purga la original; queda la 3×2) | — | 6.1 |
 | `facturacion.medios_documentados` | lista | transferencia, tarjetas, cheques, Mercado Pago | `comprobantes.importe_documentado_minimo` | 6.7 |
 | `casos08.espera.dias` | dias | a definir (30/60/90) | `casos_08.espera_vence_at` | 6.11 |

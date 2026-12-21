@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
  * Los 08 salen en la misma lista (§6.11). Sin filtro de estado muestra los que están en curso; los anulados e
  * históricos se piden.
  *
- * @phpstan-type Filtros array{estado?: list<string>, movimiento?: list<string>, tipo_caso?: list<string>, estado_pago?: list<string>, compania?: string|null, complicado?: bool|null, buscar?: string|null}
+ * @phpstan-type Filtros array{estado?: list<string>, movimiento?: list<string>, tipo_caso?: list<string>, estado_pago?: list<string>, compania?: string|null, complicado?: bool|null, sin_factura?: bool, buscar?: string|null}
  */
 final class BandejaDeCasosQuery
 {
@@ -25,7 +25,7 @@ final class BandejaDeCasosQuery
     public function consulta(array $filtros): Builder
     {
         return $this->filtrada($filtros, $filtros['estado'] ?? [])
-            ->with(['vehiculo.marca', 'vehiculo.modelo', 'compania', 'tramitador', 'documentos.tipoDocumento'])
+            ->with(['vehiculo.marca', 'vehiculo.modelo', 'compania', 'tramitador', 'documentos.tipoDocumento', 'facturas'])
             // Lo que llegó sin estar cargado espera primero; después, lo último que entró.
             ->orderByRaw('estado = ? DESC', [CasoEstado::PorIdentificar->value])
             ->orderByDesc('rp')
@@ -76,6 +76,10 @@ final class BandejaDeCasosQuery
 
         if (($filtros['complicado'] ?? null) !== null) {
             $query->where('complicado', $filtros['complicado']);
+        }
+
+        if ($filtros['sin_factura'] ?? false) {
+            PagosQuery::sinFactura($query);
         }
 
         $buscar = trim((string) ($filtros['buscar'] ?? ''));

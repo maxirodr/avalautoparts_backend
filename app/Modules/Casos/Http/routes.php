@@ -7,7 +7,9 @@ use App\Modules\Casos\Http\Controllers\BateasController;
 use App\Modules\Casos\Http\Controllers\CasosController;
 use App\Modules\Casos\Http\Controllers\CompaniasController;
 use App\Modules\Casos\Http\Controllers\ExcepcionesDelCasoController;
+use App\Modules\Casos\Http\Controllers\ExportarCasosController;
 use App\Modules\Casos\Http\Controllers\OpcionesController;
+use App\Modules\Casos\Http\Controllers\PagosController;
 use App\Modules\Casos\Http\Controllers\PapelesDelCasoController;
 use App\Modules\Casos\Http\Controllers\TransportesController;
 use App\Modules\Casos\Http\Controllers\TrasladosController;
@@ -75,6 +77,22 @@ Route::prefix('casos')->name('casos.')->middleware('auth:sanctum')->group(functi
         Route::post('bateas/{batea}/salida', [BateasController::class, 'salida'])->whereUuid('batea')->name('bateas.salida');
         Route::post('bateas/{batea}/llegada', [BateasController::class, 'llegada'])->whereUuid('batea')->name('bateas.llegada');
         Route::post('bateas/{batea}/cancelar', [BateasController::class, 'cancelar'])->whereUuid('batea')->name('bateas.cancelar');
+    });
+
+    // La plata del vehículo (§6.1).
+    Route::middleware(Permiso::requiere(CasosPermiso::VerCostos))->group(function (): void {
+        Route::get('exportar', ExportarCasosController::class)->name('exportar');
+        Route::get('facturas', [PagosController::class, 'facturas'])->name('facturas.index');
+        Route::get('ordenes-pago', [PagosController::class, 'ordenes'])->name('ordenes-pago.index');
+    });
+
+    Route::middleware(Permiso::requiere(CasosPermiso::Pagos))->group(function (): void {
+        Route::put('{caso}/costo', [PagosController::class, 'guardarCosto'])->whereUuid('caso')->name('costo.update');
+        Route::post('{caso}/gastos', [PagosController::class, 'agregarGasto'])->whereUuid('caso')->name('gastos.store');
+        Route::delete('{caso}/gastos/{gasto}', [PagosController::class, 'quitarGasto'])->whereUuid(['caso', 'gasto'])->name('gastos.destroy');
+        Route::post('facturas', [PagosController::class, 'crearFactura'])->name('facturas.store');
+        Route::put('facturas/{factura}', [PagosController::class, 'editarFactura'])->whereUuid('factura')->name('facturas.update');
+        Route::post('ordenes-pago', [PagosController::class, 'confirmarOrden'])->name('ordenes-pago.store');
     });
 
     Route::middleware(Permiso::requiere(CasosPermiso::Editar))->group(function (): void {
