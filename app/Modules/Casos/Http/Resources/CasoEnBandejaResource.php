@@ -43,7 +43,6 @@ final class CasoEnBandejaResource extends JsonResource
             'compania' => $this->compania === null ? null : ['uuid' => $this->compania->uuid, 'razon_social' => $this->compania->razon_social],
             'tramitador' => $this->tramitador === null ? null : ['uuid' => $this->tramitador->uuid, 'nombre' => $this->tramitador->nombre],
             'complicado' => $this->complicado,
-            'anulacion_pedida' => $this->anulacion_pedida_at !== null && $this->anulado_at === null,
             'documentos_faltantes' => app(PapelesDelCaso::class)->faltantes($this->resource),
             'estado_pago' => CamposConPermiso::siPuede($request, CasosPermiso::VerCostos, fn (): array => $etiquetas->de($this->estado_pago)),
         ];

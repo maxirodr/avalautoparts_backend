@@ -20,8 +20,13 @@ final class AutorizadorDeArchivosDeCasos implements AutorizadorDeArchivos
     {
         return match ($archivo->tipo) {
             UploadDocumentoCasoAction::ARCHIVO_FACTURA => $persona->can(CasosPermiso::VerCostos->value),
-            UploadDocumentoCasoAction::ARCHIVO_DOCUMENTO => $persona->can(CasosPermiso::Ver->value) || $persona->can(CasosPermiso::Documentos->value),
-            default => $persona->can(CasosPermiso::Ver->value),
+            UploadDocumentoCasoAction::ARCHIVO_DOCUMENTO => $this->abreLaFicha($persona) || $persona->can(CasosPermiso::Documentos->value),
+            default => $this->abreLaFicha($persona),
         };
+    }
+
+    private function abreLaFicha(User $persona): bool
+    {
+        return $persona->canAny(array_map(static fn (CasosPermiso $p): string => $p->value, CasosPermiso::queAbrenLaFicha()));
     }
 }

@@ -42,13 +42,11 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $complicado_at
  * @property int|null $complicado_por
  * @property string|null $complicado_motivo
- * @property Carbon|null $anulacion_pedida_at
- * @property int|null $anulacion_pedida_por
- * @property string|null $anulacion_pedida_motivo
  * @property Carbon|null $anulado_at
  * @property int|null $anulado_por
  * @property string|null $anulado_motivo
  * @property int|null $anulado_autorizado_por
+ * @property int|null $anulado_autorizacion_id
  * @property Carbon|null $historico_at
  * @property Carbon|null $vuelto_a_baja_at
  * @property int|null $updated_by
@@ -95,7 +93,6 @@ final class Caso extends Model
             'estado_pago' => EstadoPago::class,
             'complicado' => 'boolean',
             'complicado_at' => 'datetime',
-            'anulacion_pedida_at' => 'datetime',
             'anulado_at' => 'datetime',
             'historico_at' => 'datetime',
             'vuelto_a_baja_at' => 'datetime',

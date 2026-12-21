@@ -52,6 +52,27 @@ enum TipoHito: string implements EstadoConEtiqueta
     }
 
     /**
+     * El texto de Avisos que le corresponde (`plantillas_aviso.tipo_aviso`, migrados del sistema actual, DN-05);
+     * null si el movimiento no se avisa.
+     */
+    public function tipoDeAviso(): ?string
+    {
+        return match ($this) {
+            self::DocumentacionRecibida => 'documentacion_recibida',
+            self::Retiro => 'vehiculo_retirado',
+            self::Traslado => 'vehiculo_en_traslado',
+            self::Llegada => 'vehiculo_en_predio',
+            self::Pago => 'unidad_pagada',
+            self::EnvioEnte => 'enviado_al_ente',
+            self::AprobacionEnte => 'aprobado_por_el_ente',
+            self::Recupero => 'recupero',
+            self::Compactacion => 'vehiculo_compactado',
+            self::Anulacion => 'caso_anulado',
+            self::Legado => null,
+        };
+    }
+
+    /**
      * Los que registra administración a mano desde la ficha; el resto lo registra el sistema al pasar.
      *
      * @return list<self>

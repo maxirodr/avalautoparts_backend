@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Casos\Http\Resources;
 
+use App\Modules\Casos\Application\Actions\PedirAnulacionAction;
 use App\Modules\Casos\Application\Services\PapelesDelCaso;
 use App\Modules\Casos\Contracts\CasosPermiso;
 use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Models\CasoEstadoHistorial;
 use App\Modules\Casos\Domain\Models\FormularioBaja;
 use App\Modules\Casos\Domain\Models\PiezaPedida;
+use App\Modules\Identidad\Contracts\Autorizaciones;
 use App\Shared\Etiquetas\EtiquetasEstado;
 use App\Shared\Http\Resources\CamposConPermiso;
 use Illuminate\Http\Request;
@@ -62,11 +64,7 @@ final class CasoResource extends JsonResource
             'comentario' => $this->comentario,
             'complicado' => $this->complicado,
             'complicado_motivo' => $this->complicado ? $this->complicado_motivo : null,
-            'anulacion' => $this->anulacion_pedida_at === null && $this->anulado_at === null ? null : [
-                'pedida_at' => $this->anulacion_pedida_at?->toIso8601String(),
-                'motivo' => $this->anulado_motivo ?? $this->anulacion_pedida_motivo,
-                'anulado_at' => $this->anulado_at?->toIso8601String(),
-            ],
+            'anulacion' => $this->anulacion(),
             'documentos' => DocumentoResource::collection($this->documentos)->resolve($request),
             'documentos_faltantes' => app(PapelesDelCaso::class)->faltantes($this->resource),
             'fotos' => FotoResource::collection($this->fotos)->resolve($request),
@@ -80,6 +78,22 @@ final class CasoResource extends JsonResource
             'costo' => CamposConPermiso::siPuede($request, CasosPermiso::VerCostos, fn (): ?int => $this->costo),
             'estado_pago' => CamposConPermiso::siPuede($request, CasosPermiso::VerCostos, fn (): array => $etiquetas->de($this->estado_pago)),
         ];
+    }
+
+    /**
+     * `pedido`: el uuid de la autorización que espera a un superior; se resuelve en Identidad.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function anulacion(): ?array
+    {
+        if ($this->anulado_at !== null) {
+            return ['pedido' => null, 'motivo' => $this->anulado_motivo, 'anulado_at' => $this->anulado_at->toIso8601String()];
+        }
+
+        $pedido = app(Autorizaciones::class)->pendienteDe(PedirAnulacionAction::TIPO, PedirAnulacionAction::SUJETO, $this->id);
+
+        return $pedido === null ? null : ['pedido' => $pedido, 'motivo' => null, 'anulado_at' => null];
     }
 
     /** @return array<string, mixed>|null */

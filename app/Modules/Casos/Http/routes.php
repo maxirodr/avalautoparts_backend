@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Casos\Contracts\CasosPermiso;
 use App\Modules\Casos\Http\Controllers\CasosController;
 use App\Modules\Casos\Http\Controllers\CompaniasController;
+use App\Modules\Casos\Http\Controllers\ExcepcionesDelCasoController;
 use App\Modules\Casos\Http\Controllers\OpcionesController;
 use App\Modules\Casos\Http\Controllers\PapelesDelCasoController;
 use App\Modules\Casos\Http\Controllers\TransportesController;
@@ -41,10 +42,11 @@ Route::prefix('casos')->name('casos.')->middleware('auth:sanctum')->group(functi
         Route::post('{caso}/completar', [CasosController::class, 'completar'])->whereUuid('caso')->name('completar');
     });
 
-    Route::middleware(Permiso::requiere(CasosPermiso::Ver))->group(function (): void {
+    Route::middleware(Permiso::requiere(...CasosPermiso::queAbrenLaFicha()))->group(function (): void {
         Route::get('/', [CasosController::class, 'index'])->name('index');
         Route::get('resumen', [CasosController::class, 'resumen'])->name('resumen');
         Route::get('{caso}', [CasosController::class, 'show'])->whereUuid('caso')->name('show');
+        Route::get('{caso}/avisos', [ExcepcionesDelCasoController::class, 'avisos'])->whereUuid('caso')->name('avisos');
     });
 
     Route::middleware(Permiso::requiere(CasosPermiso::Editar))->group(function (): void {
@@ -53,6 +55,14 @@ Route::prefix('casos')->name('casos.')->middleware('auth:sanctum')->group(functi
         Route::post('{caso}/fotos', [PapelesDelCasoController::class, 'subirFoto'])->whereUuid('caso')->name('fotos.store');
         Route::put('{caso}/fotos/{foto}/encuadre', [PapelesDelCasoController::class, 'encuadrar'])->whereUuid(['caso', 'foto'])->name('fotos.encuadre');
     });
+
+    // La anulación la autoriza un superior en `identidad/autorizaciones` (E1-IDE-08).
+    Route::post('{caso}/anulacion', [ExcepcionesDelCasoController::class, 'pedirAnulacion'])->whereUuid('caso')
+        ->middleware(Permiso::requiere(CasosPermiso::Anular))->name('anulacion.store');
+    Route::post('{caso}/complicado', [ExcepcionesDelCasoController::class, 'marcarComplicado'])->whereUuid('caso')
+        ->middleware(Permiso::requiere(CasosPermiso::MarcarComplicado))->name('complicado.store');
+    Route::delete('{caso}/complicado', [ExcepcionesDelCasoController::class, 'levantarComplicado'])->whereUuid('caso')
+        ->middleware(Permiso::requiere(CasosPermiso::LevantarComplicado))->name('complicado.destroy');
 
     Route::post('{caso}/documentos', [PapelesDelCasoController::class, 'subirDocumento'])->whereUuid('caso')
         ->middleware(Permiso::requiere(CasosPermiso::Documentos))->name('documentos.store');

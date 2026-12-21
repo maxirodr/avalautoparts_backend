@@ -17,15 +17,20 @@ use App\Modules\Casos\Contracts\RegistroTransportes;
 use App\Modules\Casos\Domain\Enums\CasoEstado;
 use App\Modules\Casos\Domain\Enums\EstadoPago;
 use App\Modules\Casos\Domain\Enums\TipoHito;
+use App\Modules\Casos\Events\HitoRegistrado;
 use App\Modules\Casos\Infrastructure\Archivos\AutorizadorDeArchivosDeCasos;
+use App\Modules\Casos\Infrastructure\Autorizaciones\AnulacionDeCaso;
 use App\Modules\Casos\Infrastructure\Console\PurgarFotosOriginalesCommand;
 use App\Modules\Casos\Infrastructure\Contracts\CasosPorEloquent;
 use App\Modules\Casos\Infrastructure\Contracts\FotosDeRecepcion;
 use App\Modules\Casos\Infrastructure\Contracts\RegistroDeCasoPorIdentificar;
 use App\Modules\Casos\Infrastructure\Contracts\RegistroDeMaestros;
+use App\Modules\Casos\Infrastructure\Listeners\AvisarMovimientoAlTramitador;
+use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
 use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Modules\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Event;
 
 final class CasosServiceProvider extends ModuleServiceProvider
 {
@@ -43,6 +48,7 @@ final class CasosServiceProvider extends ModuleServiceProvider
 
         $this->app->bind(RegistrarCasoPorIdentificar::class, RegistroDeCasoPorIdentificar::class);
         $this->app->bind(FotosDelCaso::class, FotosDeRecepcion::class);
+        $this->app->tag([AnulacionDeCaso::class], ManejadorDeAutorizacion::TAG);
         // Una lectura de la lista de documentos por request, no una por caso de la bandeja.
         $this->app->scoped(PapelesDelCaso::class);
     }
@@ -52,6 +58,7 @@ final class CasosServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         $this->app->make(AutorizadoresDeArchivos::class)->registrar('casos', AutorizadorDeArchivosDeCasos::class);
+        Event::listen(HitoRegistrado::class, AvisarMovimientoAlTramitador::class);
         $this->commands([PurgarFotosOriginalesCommand::class]);
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command(PurgarFotosOriginalesCommand::class)->dailyAt('06:30')->withoutOverlapping();

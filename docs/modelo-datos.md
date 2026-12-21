@@ -748,7 +748,6 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 | `complicado_motivo` | VARCHAR(255) | SÍ | |
 | `anulado_at`, `anulado_por` | DATETIME, BIGINT | SÍ | |
 | `anulado_motivo` | VARCHAR(500) | SÍ | |
-| `anulacion_pedida_at` / `anulacion_pedida_por` / `anulacion_pedida_motivo` | DATETIME / FK `users` / VARCHAR(500) | SÍ | La baja va en dos pasos: administración la pide con su motivo y un superior la autoriza (§6.1, E1-IDE-08). Hasta que se autoriza, el caso sigue en curso |
 | `vuelto_a_baja_at` | DATETIME | SÍ | El 08 antieconómico que vuelve al circuito de baja (§6.11): desde ahí se puede desarmar y compactar |
 | `anulado_autorizacion_id` | BIGINT UNSIGNED | SÍ | FK `autorizaciones` |
 | `historico_at` | DATETIME | SÍ | Pasó al histórico (constancia de compactación y nada abierto) |
