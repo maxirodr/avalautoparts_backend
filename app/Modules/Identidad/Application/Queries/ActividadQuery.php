@@ -79,6 +79,17 @@ final class ActividadQuery
         return $this->consulta($filtros)->paginate($porPagina)->through($this->renglon(...));
     }
 
+    /**
+     * Las personas que se pueden elegir en el filtro: todas, también las que ya no tienen acceso (su historia sigue).
+     *
+     * @return list<array{uuid: string, nombre: string}>
+     */
+    public function personas(): array
+    {
+        return array_values(User::query()->orderBy('name')->get(['uuid', 'name'])
+            ->map(static fn (User $u): array => ['uuid' => $u->uuid, 'nombre' => $u->name])->all());
+    }
+
     /** @return array<string, mixed> */
     public function renglon(RegistroActividad $registro): array
     {

@@ -111,3 +111,15 @@ it('sin el permiso de ver la actividad no se consulta ni se exporta', function (
     $this->getJson('/api/v1/identidad/actividad')->assertForbidden();
     $this->get('/api/v1/identidad/actividad/exportar')->assertForbidden();
 });
+
+it('ofrece en el filtro a todas las personas, también a quien ya no tiene acceso, solo con el permiso de ver la actividad', function (): void {
+    $sinAcceso = usuarioConRolInicial('Vendedor', ['name' => 'Aaa Sin Acceso', 'activo' => false]);
+
+    actingAsWithPermissions(['identidad.ver_actividad']);
+    $this->getJson('/api/v1/identidad/actividad/personas')
+        ->assertOk()
+        ->assertJsonPath('data.0', ['uuid' => $sinAcceso->uuid, 'nombre' => 'Aaa Sin Acceso']);
+
+    actingAsWithPermissions(['stock.consultar']);
+    $this->getJson('/api/v1/identidad/actividad/personas')->assertForbidden();
+});

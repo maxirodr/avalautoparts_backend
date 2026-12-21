@@ -79,6 +79,7 @@ Route::prefix('identidad')->name('identidad.')->group(function (): void {
         Route::middleware(Permiso::requiere(IdentidadPermiso::VerActividad))->group(function (): void {
             Route::get('actividad', [ActividadController::class, 'index'])->name('actividad.index');
             Route::get('actividad/acciones', [ActividadController::class, 'acciones'])->name('actividad.acciones');
+            Route::get('actividad/personas', [ActividadController::class, 'personas'])->name('actividad.personas');
             Route::get('actividad/exportar', [ActividadController::class, 'exportar'])->name('actividad.exportar');
         });
 

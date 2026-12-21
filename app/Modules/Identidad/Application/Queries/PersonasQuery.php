@@ -57,14 +57,14 @@ final readonly class PersonasQuery
     }
 
     /**
-     * Los números del costado: con acceso, sin acceso, todas y por sucursal.
+     * Los números del costado: con acceso, sin acceso, todas y por sucursal (todas las asignadas, igual que el filtro).
      *
      * @return array<string, mixed>
      */
     public function resumen(AlcanceDeAdministracion $alcance): array
     {
         $ids = $this->alcance($alcance)->pluck('activo', 'id');
-        $porSucursal = DB::table('user_ubicacion')->whereIn('user_id', $ids->keys())->where('principal', true)
+        $porSucursal = DB::table('user_ubicacion')->whereIn('user_id', $ids->keys())
             ->selectRaw('ubicacion_id, count(*) as personas')->groupBy('ubicacion_id')->pluck('personas', 'ubicacion_id');
 
         return [
