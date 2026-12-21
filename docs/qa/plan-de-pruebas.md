@@ -347,6 +347,7 @@ Regla pedida por Juani el 2026-12-21. **Cada vez que se termina un módulo se pr
 | `no` | 401 o 403, sin excepciones, y no la ve en pantalla. Un 422 acá es FALLA: el permiso va antes que la regla |
 | `regla` | Tiene el permiso y lo frena una regla: 422 con el código exacto de `"regla"` en la fila (`docs/seguridad.md` §2.1), y nada cambió en la base. Una celda `regla` sin código en la fila hace fallar la puerta |
 | `vacio` | 200 con la lista vacía, sin ningún dato ajeno, y la entrada no aparece en pantalla |
+| `propio` | El pedido actúa solo sobre lo de quien lo hace. Se siembra el de otra persona con la misma clave: no se devuelve nada de él y queda idéntico en la base. Las respuestas válidas van en `"respuestas"` |
 | `sin definir` | Los documentos no lo contestan: no es verde |
 
 Si a un usuario le falta la condición para probar un caso (por ejemplo, tiene todas las sucursales), se arma el dato en la base e2e: no queda "sin probar".
