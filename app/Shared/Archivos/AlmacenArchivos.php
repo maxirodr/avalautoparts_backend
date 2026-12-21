@@ -67,22 +67,36 @@ final readonly class AlmacenArchivos
      * La respuesta que lo entrega, ya autorizado por el módulo dueño (ADR-007 §2): privado en caché,
      * sin adivinar el tipo, y como descarga todo lo que no sea imagen.
      */
-    public function respuesta(Archivo $archivo): StreamedResponse
+    public function respuesta(Archivo $archivo, bool $miniatura = false): StreamedResponse
     {
+        // Hasta que la cola genera la miniatura, se entrega la foto entera (ADR-007 §4).
+        $chica = $miniatura && $archivo->thumbnail_ruta !== null;
+        $ruta = $chica ? $archivo->thumbnail_ruta : $archivo->ruta;
         $nombre = $archivo->nombre_original ?? ($archivo->uuid.($archivo->esImagen() ? '.jpg' : ''));
 
-        return $this->discos->disk($archivo->disco)->response($archivo->ruta, $nombre, [
-            'Content-Type' => $archivo->mime,
+        return $this->discos->disk($archivo->disco)->response($ruta, $nombre, [
+            'Content-Type' => $chica ? 'image/jpeg' : $archivo->mime,
             'Cache-Control' => 'private, max-age=3600',
-            'ETag' => '"'.$archivo->sha256.'"',
+            'ETag' => '"'.$archivo->sha256.($chica ? '-mini' : '').'"',
             'X-Content-Type-Options' => 'nosniff',
         ], $archivo->esImagen() ? 'inline' : 'attachment');
     }
 
-    /** Borra el contenido físico (la foto original pasada su plazo, ADR-007 §4). La fila queda como historia. */
-    public function purgarContenido(Archivo $archivo): void
+    public function guardarMiniatura(Archivo $archivo, string $jpeg): void
     {
-        $this->discos->disk($archivo->disco)->delete($archivo->ruta);
+        $ruta = $archivo->ruta.'-mini';
+
+        if (! $this->discos->disk($archivo->disco)->put($ruta, $jpeg)) {
+            throw new RuntimeException('No se pudo guardar la miniatura.');
+        }
+
+        $archivo->update(['thumbnail_ruta' => $ruta]);
+    }
+
+    /** Borra el contenido físico de un archivo que ya no está en la base (la foto original pasada su plazo). */
+    public function borrarContenido(Archivo $archivo): void
+    {
+        $this->discos->disk($archivo->disco)->delete(array_filter([$archivo->ruta, $archivo->thumbnail_ruta]));
     }
 
     private function disco(): string

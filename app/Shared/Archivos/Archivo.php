@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property string $propietario_uuid
  * @property int|null $subido_por
  * @property int|null $derivado_de_id
+ * @property string|null $thumbnail_ruta
  * @property Carbon $created_at
  */
 final class Archivo extends Model
