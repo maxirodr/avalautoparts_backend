@@ -13,7 +13,8 @@ use App\Modules\Predio\Domain\Rules\TopeDeLugar;
 /**
  * Cómo está ocupado el predio (§6.2, C.3; modelo de datos §15.2): un agregado sobre las ubicaciones vigentes,
  * sin materializar. Un vehículo marcado para compactar sigue contando hasta que se lo llevan (invariante 5):
- * acá solo cuenta `retirado_at IS NULL`.
+ * acá solo cuenta `retirado_at IS NULL`. Una zona o un sector desactivado se sigue viendo mientras tenga
+ * vehículos adentro (ninguno desaparece de la vista), pero ya no se puede elegir.
  */
 final class OcupacionPredioQuery
 {
@@ -25,13 +26,16 @@ final class OcupacionPredioQuery
     public function porPredio(?int $ubicacionId = null): array
     {
         $ocupados = $this->ocupadosPorSector();
+        $sectoresConAutos = array_keys($ocupados);
+        $zonasConAutos = Sector::query()->whereKey($sectoresConAutos)->distinct()->pluck('zona_id')->all();
+        $zonasALaVista = fn ($q) => $q->where(fn ($q) => $q->where('activo', true)->orWhereIn('id', $zonasConAutos));
 
         $ubicaciones = Ubicacion::query()
             ->where('activo', true)
             ->when($ubicacionId !== null, fn ($q) => $q->whereKey($ubicacionId))
-            ->whereHas('zonas', fn ($q) => $q->where('activo', true))
-            ->with(['zonas' => fn ($q) => $q->where('activo', true)->orderBy('orden')->orderBy('letra')->with([
-                'sectores' => fn ($q) => $q->where('activo', true)->orderByDesc('es_provisorio')->orderBy('numero'),
+            ->whereHas('zonas', $zonasALaVista)
+            ->with(['zonas' => fn ($q) => $zonasALaVista($q)->orderBy('orden')->orderBy('letra')->with([
+                'sectores' => fn ($q) => $q->where(fn ($q) => $q->where('activo', true)->orWhereIn('id', $sectoresConAutos))->orderByDesc('es_provisorio')->orderBy('numero'),
             ])])
             ->orderBy('orden')
             ->get();
@@ -81,7 +85,7 @@ final class OcupacionPredioQuery
 
         $zonaLlena = $ocupadosZona >= $zona->tope;
         foreach ($sectores as $i => $sector) {
-            $sectores[$i]['lleno'] = $sector['lleno'] || ($zonaLlena && ! $sector['es_provisorio']);
+            $sectores[$i]['lleno'] = $sector['lleno'] || ! $zona->activo || ($zonaLlena && ! $sector['es_provisorio']);
         }
 
         return [
@@ -108,7 +112,7 @@ final class OcupacionPredioQuery
             'tope' => $sector->tope,
             'ocupados' => $ocupados,
             'libres' => $libres,
-            'lleno' => $libres === 0,
+            'lleno' => $libres === 0 || ! $sector->activo,
         ];
     }
 

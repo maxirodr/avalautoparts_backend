@@ -22,7 +22,8 @@ use Illuminate\Support\Facades\DB;
  * o al cambiarlo de lugar. Cierra la ubicación anterior (eso libera el lugar) y abre la nueva.
  *
  * Tope bajo concurrencia (modelo de datos §8): bloquea zona → sector (siempre en ese orden), cuenta las
- * vigentes y rechaza con `sector_lleno` / `zona_llena`. La importación pasa `respetarTope: false`:
+ * vigentes con lectura bloqueante (una común vería la foto de antes de esperar el lock) y rechaza con
+ * `sector_lleno` / `zona_llena`. La importación pasa `respetarTope: false`:
  * se ubica igual y vuelve el aviso (el tope nunca frena la carga, D-277).
  * Idempotente por el uuid del celular: un reenvío devuelve la misma ubicación.
  */
@@ -38,16 +39,16 @@ final class UbicarVehiculoAction
         ?CarbonImmutable $desde = null,
     ): LugarElegido {
         return DB::transaction(function () use ($casoId, $sectorId, $motivo, $actorId, $uuid, $respetarTope, $desde): LugarElegido {
+            $zonaId = Sector::query()->whereKey($sectorId)->value('zona_id');
+            $zona = Zona::query()->whereKey($zonaId)->lockForUpdate()->first();
+            $sector = Sector::query()->whereKey($sectorId)->lockForUpdate()->first();
+
             if ($uuid !== null) {
-                $reenvio = UbicacionVehiculo::query()->where('uuid', $uuid)->first();
+                $reenvio = UbicacionVehiculo::query()->where('uuid', $uuid)->lockForUpdate()->first();
                 if ($reenvio !== null) {
                     return new LugarElegido($reenvio, nueva: false);
                 }
             }
-
-            $zonaId = Sector::query()->whereKey($sectorId)->value('zona_id');
-            $zona = Zona::query()->whereKey($zonaId)->lockForUpdate()->first();
-            $sector = Sector::query()->whereKey($sectorId)->lockForUpdate()->first();
 
             if ($zona === null || $sector === null || ! $zona->activo || ! $sector->activo) {
                 throw new ReglaDeNegocioException('sector_no_disponible', 'Ese sector ya no está disponible. Elegí otro.');
@@ -105,12 +106,12 @@ final class UbicarVehiculoAction
             };
 
             return new LugarElegido($nueva, nueva: true, avisoTope: $aviso);
-        });
+        }, attempts: 3);
     }
 
     private function ocupadosEnSector(int $sectorId): int
     {
-        return UbicacionVehiculo::query()->vigentes()->where('sector_id', $sectorId)->count();
+        return UbicacionVehiculo::query()->vigentes()->where('sector_id', $sectorId)->sharedLock()->count();
     }
 
     /** La provisoria es un lugar de paso: no cuenta para el tope de la zona. */
@@ -118,6 +119,6 @@ final class UbicarVehiculoAction
     {
         return UbicacionVehiculo::query()->vigentes()
             ->whereIn('sector_id', Sector::query()->select('id')->where('zona_id', $zonaId)->where('es_provisorio', false))
-            ->count();
+            ->sharedLock()->count();
     }
 }

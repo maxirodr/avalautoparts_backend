@@ -25,6 +25,8 @@ final readonly class GuardarEstanteriaAction
             throw new ReglaDeNegocioException('no_es_deposito', 'Esa ubicación no está marcada como depósito de autopartes.');
         }
 
+        $this->verificarNombreLibre($ubicacionId, $nombre);
+
         return Estanteria::query()->create([
             'ubicacion_id' => $ubicacionId,
             'nombre' => trim($nombre),
@@ -38,6 +40,8 @@ final readonly class GuardarEstanteriaAction
 
     public function editar(Estanteria $estanteria, string $nombre, ?int $capacidad, bool $activo, Actor $actor): Estanteria
     {
+        $this->verificarNombreLibre($estanteria->ubicacion_id, $nombre, $estanteria->id);
+
         $estanteria->forceFill([
             'nombre' => trim($nombre),
             'capacidad' => $capacidad,
@@ -46,5 +50,18 @@ final readonly class GuardarEstanteriaAction
         ])->save();
 
         return $estanteria;
+    }
+
+    private function verificarNombreLibre(int $ubicacionId, string $nombre, ?int $salvoId = null): void
+    {
+        $repetida = Estanteria::query()
+            ->where('ubicacion_id', $ubicacionId)
+            ->where('nombre', trim($nombre))
+            ->when($salvoId !== null, fn ($q) => $q->whereKeyNot($salvoId))
+            ->exists();
+
+        if ($repetida) {
+            throw new ReglaDeNegocioException('estanteria_repetida', 'Ese depósito ya tiene una estantería con ese nombre.');
+        }
     }
 }
