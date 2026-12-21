@@ -12,6 +12,7 @@ use App\Modules\Predio\Domain\Models\Recepcion;
 use App\Shared\Calendario\CalendarioHabil;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * La lista de recepciones que administración controla a diario (§6.2): qué entró ese día, quién lo recibió, dónde quedó,
@@ -28,10 +29,29 @@ final readonly class RecepcionesDelDiaQuery
     public function de(CarbonImmutable $dia, int $porPagina): LengthAwarePaginator
     {
         $desde = $dia->shiftTimezone(CalendarioHabil::ZONA_HORARIA)->startOfDay();
-        $pagina = Recepcion::query()
-            ->withCount('diferencias')
+
+        return $this->pagina(Recepcion::query()
             ->where('recibida_at', '>=', $desde->utc())
-            ->where('recibida_at', '<', $desde->addDay()->utc())
+            ->where('recibida_at', '<', $desde->addDay()->utc()), $porPagina);
+    }
+
+    /**
+     * Los que llegaron sin estar cargados y siguen así, para que no quede ninguno olvidado (§6.2).
+     *
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    public function sinIdentificar(int $porPagina): LengthAwarePaginator
+    {
+        return $this->pagina(Recepcion::query()->where('por_identificar', true)->whereNull('identificada_at'), $porPagina);
+    }
+
+    /**
+     * @param  Builder<Recepcion>  $recepciones
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    private function pagina(Builder $recepciones, int $porPagina): LengthAwarePaginator
+    {
+        $pagina = $recepciones->withCount('diferencias')
             ->orderByDesc('recibida_at')->orderByDesc('id')
             ->paginate($porPagina);
 

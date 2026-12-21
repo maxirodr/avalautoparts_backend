@@ -18,6 +18,7 @@ use App\Modules\Predio\Application\Queries\VehiculosEsperadosQuery;
 use App\Modules\Predio\Application\Services\MarcaDelVehiculo;
 use App\Modules\Predio\Application\Services\VeredictoDeRecepcion;
 use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
+use App\Modules\Predio\Domain\Enums\SituacionVehiculo;
 use App\Modules\Predio\Domain\Models\Recepcion;
 use App\Modules\Predio\Http\Requests\BuscarVehiculoRequest;
 use App\Modules\Predio\Http\Requests\CambioDeUbicacionRequest;
@@ -49,7 +50,8 @@ final readonly class RecepcionController
 
         return ApiResponse::success(array_map(
             fn (CasoResumen $caso): array => $this->vehiculo($caso, ($lugares[$caso->id] ?? null)?->etiqueta, $fotos[$caso->id] ?? [])
-                + ['recepcion_uuid' => $recibidos[$caso->id] ?? null],
+                // Solo la del que está en el predio: el que viaja se puede volver a recibir.
+                + ['recepcion_uuid' => ($lugares[$caso->id] ?? null)?->situacion === SituacionVehiculo::EnPredio->value ? ($recibidos[$caso->id] ?? null) : null],
             $casos,
         ));
     }
@@ -69,7 +71,11 @@ final readonly class RecepcionController
     /** La lista que administración controla a diario (§6.2). */
     public function delDia(RecepcionesDelDiaRequest $request, RecepcionesDelDiaQuery $recepciones): JsonResponse
     {
-        return ApiResponse::paginated($recepciones->de($request->dia(), ApiResponse::perPage($request)));
+        $porPagina = ApiResponse::perPage($request);
+
+        return ApiResponse::paginated($request->boolean('sin_identificar')
+            ? $recepciones->sinIdentificar($porPagina)
+            : $recepciones->de($request->dia(), $porPagina));
     }
 
     public function recibir(RecepcionRequest $request, RecibirVehiculoAction $recibir): JsonResponse

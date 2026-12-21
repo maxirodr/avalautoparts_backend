@@ -31,7 +31,7 @@ Route::prefix('predio')->name('predio.')->middleware('auth:sanctum')->group(func
 
     // Celular: lo que reenvía la cola sin señal lleva el uuid generado en el celular y no se duplica (ADR-006).
     Route::get('vehiculos', [RecepcionController::class, 'buscar'])
-        ->middleware(Permiso::requiere(PredioPermiso::Recibir, PredioPermiso::CambiarUbicacion))
+        ->middleware(Permiso::requiere(PredioPermiso::Recibir, PredioPermiso::CambiarUbicacion, PredioPermiso::Planificar))
         ->name('vehiculos.index');
     Route::get('vehiculos-esperados', [RecepcionController::class, 'esperados'])
         ->middleware(Permiso::requiere(PredioPermiso::Recibir))
@@ -63,4 +63,7 @@ Route::prefix('predio')->name('predio.')->middleware('auth:sanctum')->group(func
     Route::get('ocupacion', [OcupacionController::class, 'planificacion'])
         ->middleware(Permiso::requiere(PredioPermiso::Planificar))
         ->name('ocupacion');
+    Route::get('sectores/{sector:uuid}/vehiculos', [OcupacionController::class, 'vehiculosDelSector'])
+        ->middleware(Permiso::requiere(PredioPermiso::Planificar))
+        ->name('sectores.vehiculos');
 });

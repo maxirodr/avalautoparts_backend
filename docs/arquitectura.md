@@ -187,8 +187,14 @@ Todos extienden `App\Shared\Domain\EventoDominio` (id UUIDv7, `ocurrido_at`, `ac
 
 | Evento | Publica | Consumidores (modo) | Para qué |
 |---|---|---|---|
-| `CasoRegistrado` | Casos | Tramites (sync), Casos08 (sync), Avisos (async) | crea el trámite según el tipo; aviso al tramitador |
-| `CasoEstadoCambiado` | Casos | Avisos (async) | correo al tramitador según la configuración de la compañía |
+| `CasoRegistrado` | Casos | Tramites (sync), Casos08 (sync), **Stock (sync)**, Avisos (async) | crea el trámite según el tipo; abre el expediente del 08; el motor del 04CAM entra al stock; aviso al tramitador |
+| `CasoEstadoCambiado` | Casos | Casos08 (después del commit), Avisos (async) | cierra el expediente del 08 anulado o histórico; correo al tramitador según la configuración de la compañía |
+| `TramoIniciado` | Casos | Predio (sync), Tramites (async) | el vehículo salió: libera su zona y sector; bandeja "en camino" |
+| `TramoTerminado` | Casos | Predio (sync) | llegó a ese destino del recorrido (al predio lo hace entrar la recepción) |
+| `DatosDelVehiculoCambiados`, `FotosDelCasoCambiadas` | Casos | Stock proyección (async) | la consulta del mostrador muestra lo corregido en la ficha |
+| `OrdenDePagoConfirmada` | Casos | Casos (después del commit) | un solo aviso al tramitador por orden |
+| `DocumentoDelMotorCargado` | Casos | **Stock (sync)** | ata el formulario del motor del 04CAM a su pieza |
+| `CasoVolvioALaBaja` | Casos | Tramites (sync) | el 08 que se decide desarmar abre su trámite de baja |
 | `VehiculoRecibido` | Predio | **Stock (sync)**, Casos (sync), Tramites (async), Ordenes (async), Avisos (async) | **carga las piezas que le corresponden como sugeridas** (no en los 08); "por identificar" avisa a administración y supervisión |
 | `VehiculoMovido` | Predio | Ordenes (async), Stock (async, proyección) | la orden sigue al auto |
 | `PiezaStockeada` | Stock | **Stock (sync)**, Stock proyección (async) | **genera el remito interno solo**; actualiza el mostrador |

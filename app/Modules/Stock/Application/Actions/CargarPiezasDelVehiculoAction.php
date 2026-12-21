@@ -10,6 +10,7 @@ use App\Modules\Casos\Contracts\PiezaPedidaData;
 use App\Modules\Casos\Contracts\PiezasPedidasDelCaso;
 use App\Modules\Predio\Contracts\DiferenciaDeRecepcion;
 use App\Modules\Stock\Application\Data\NuevaPieza;
+use App\Modules\Stock\Application\Data\RevisionDePieza;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
 use App\Modules\Stock\Domain\Enums\OrigenPieza;
 use App\Modules\Stock\Domain\Models\Pieza;
@@ -29,6 +30,7 @@ final readonly class CargarPiezasDelVehiculoAction
         private PiezasPedidasDelCaso $pedidas,
         private CatalogoPiezas $catalogo,
         private RegisterPiezaAction $registrar,
+        private ConfirmarPiezasAction $revisar,
     ) {}
 
     /**
@@ -46,6 +48,7 @@ final readonly class CargarPiezasDelVehiculoAction
         $catalogo = $this->catalogo->porUuids(array_map(fn (PiezaPedidaData $p): string => $p->piezaCatalogoUuid, $pedidas));
         $yaCargadas = Pieza::query()->where('caso_id', $casoId)->distinct()->pluck('pieza_catalogo_id')->all();
         $marcadas = $this->porPieza($diferencias);
+        $this->revisarLasQueYaEstaban($casoId, $marcadas, $confirmadas, $actorId);
 
         foreach ($pedidas as $pedida) {
             $pieza = $catalogo[$pedida->piezaCatalogoUuid] ?? null;
@@ -73,6 +76,42 @@ final readonly class CargarPiezasDelVehiculoAction
                     motivo: $diferencia === null ? null : $this->motivo($diferencia),
                 ), $actorId);
             }
+        }
+    }
+
+    /**
+     * El motor del 04CAM entra al stock con el caso, antes de que llegue el vehículo: lo que marca el receptor también
+     * vale para él. Lo que alguien ya revisó no se toca.
+     *
+     * @param  array<string, DiferenciaDeRecepcion>  $marcadas
+     * @param  list<string>  $confirmadas
+     */
+    private function revisarLasQueYaEstaban(int $casoId, array $marcadas, array $confirmadas, ?int $actorId): void
+    {
+        $sugeridas = Pieza::query()->where(['caso_id' => $casoId, 'confirmacion' => ConfirmacionPieza::Sugerida])
+            ->orderBy('id')->lockForUpdate()->get();
+        $catalogo = $this->catalogo->porIds(array_values($sugeridas->pluck('pieza_catalogo_id')->unique()->all()));
+
+        $revisiones = [];
+        foreach ($sugeridas->groupBy('pieza_catalogo_id') as $catalogoId => $iguales) {
+            $uuid = ($catalogo[$catalogoId] ?? null)?->uuid;
+            $diferencia = $marcadas[$uuid] ?? null;
+            if ($diferencia === null && ! in_array($uuid, $confirmadas, true)) {
+                continue;
+            }
+
+            foreach ($iguales->values() as $orden => $pieza) {
+                $esta = $diferencia === null || $orden < $diferencia->quedan;
+                $revisiones[] = new RevisionDePieza(
+                    $pieza->uuid,
+                    $esta ? ConfirmacionPieza::Confirmada : ConfirmacionPieza::Descartada,
+                    observacion: $diferencia === null ? null : $this->motivo($diferencia),
+                );
+            }
+        }
+
+        if ($revisiones !== []) {
+            $this->revisar->execute($casoId, $revisiones, $actorId);
         }
     }
 

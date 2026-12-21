@@ -65,6 +65,7 @@ final class CasosMaestrosSeeder extends Seeder
         return [
             'titulo' => ['Título de propiedad', TipoCaso::cases()],
             'formulario_baja_firmado' => ['Formulario de baja firmado', $bajas],
+            'formulario_motor' => ['Formulario del motor', [TipoCaso::Baja04cam]],
             'certificado_baja' => ['Certificado de baja', $bajas],
             'planilla_ente' => ['Planilla del ente', [TipoCaso::Baja04d, TipoCaso::Ipv]],
             'factura_proveedor' => ['Factura del proveedor', $bajas],

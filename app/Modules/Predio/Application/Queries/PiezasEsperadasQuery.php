@@ -39,10 +39,12 @@ final readonly class PiezasEsperadasQuery
         $pedidas = $this->pedidas->de($caso->id);
         $catalogo = $this->catalogo->porUuids(array_map(fn (PiezaPedidaData $p): string => $p->piezaCatalogoUuid, $pedidas));
 
-        $piezas = [];
+        // El motor del 04CAM ya está en el stock desde que se cargó el caso: también se marca si falta (§6.1).
+        $motor = $caso->tipoCaso === CatalogoPiezas::TIPO_DE_CASO_CON_MOTOR_PROPIO ? $this->catalogo->porCodigoOficial(CatalogoPiezas::CODIGO_MOTOR) : null;
+        $piezas = $motor === null ? [] : [['uuid' => $motor->uuid, 'descripcion' => $motor->descripcion, 'con_documentacion' => true]];
         foreach ($pedidas as $pedida) {
             $pieza = $catalogo[$pedida->piezaCatalogoUuid] ?? null;
-            if ($pieza !== null) {
+            if ($pieza !== null && $pieza->uuid !== $motor?->uuid) {
                 $piezas[] = ['uuid' => $pieza->uuid, 'descripcion' => $pieza->descripcion, 'con_documentacion' => $pedida->recuperable];
             }
         }

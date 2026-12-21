@@ -15,6 +15,7 @@ use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Models\PiezaPedida;
 use App\Modules\Casos\Domain\ValueObjects\Dominio;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /** Lectura del caso para los demás módulos. Un id que no existe es un error de quien llama: lanza. */
 final class CasosPorEloquent implements CasoBloqueos, CasoLookup, PiezasPedidasDelCaso
@@ -22,6 +23,21 @@ final class CasosPorEloquent implements CasoBloqueos, CasoLookup, PiezasPedidasD
     public function porId(int $casoId): ?CasoResumen
     {
         return $this->primero(Caso::query()->whereKey($casoId));
+    }
+
+    /**
+     * @param  list<int>  $casoIds
+     * @return array<int, CasoResumen> en el orden pedido
+     */
+    public function porIds(array $casoIds): array
+    {
+        $casos = Caso::query()->whereKey($casoIds)->with(['vehiculo.marca', 'vehiculo.modelo'])->get()->keyBy('id');
+        $resumenes = [];
+        foreach ($casoIds as $id) {
+            $resumenes[$id] = $this->resumen($casos->get($id) ?? throw (new ModelNotFoundException)->setModel(Caso::class, [$id]));
+        }
+
+        return $resumenes;
     }
 
     public function porUuid(string $uuid): ?CasoResumen

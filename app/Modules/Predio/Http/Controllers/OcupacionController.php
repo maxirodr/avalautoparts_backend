@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Predio\Http\Controllers;
 
 use App\Modules\Predio\Application\Queries\OcupacionPredioQuery;
+use App\Modules\Predio\Application\Queries\VehiculosDelSectorQuery;
+use App\Modules\Predio\Domain\Models\Sector;
 use App\Shared\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 
@@ -32,6 +34,12 @@ final readonly class OcupacionController
         ], $this->ocupacion->porPredio());
 
         return ApiResponse::success($predios);
+    }
+
+    /** Al abrir un sector: qué vehículos hay parados ahí. */
+    public function vehiculosDelSector(Sector $sector, VehiculosDelSectorQuery $vehiculos): JsonResponse
+    {
+        return ApiResponse::success($vehiculos->de($sector));
     }
 
     /** Computadora: cada predio con sus zonas y sectores, y el resumen de todos los predios juntos. */

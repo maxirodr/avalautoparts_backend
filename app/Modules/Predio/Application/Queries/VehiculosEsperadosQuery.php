@@ -6,6 +6,7 @@ namespace App\Modules\Predio\Application\Queries;
 
 use App\Modules\Casos\Contracts\CasoLookup;
 use App\Modules\Casos\Contracts\CasoResumen;
+use App\Modules\Predio\Domain\Enums\SituacionVehiculo;
 use App\Modules\Predio\Domain\Models\UbicacionVehiculo;
 
 /**
@@ -21,7 +22,9 @@ final readonly class VehiculosEsperadosQuery
     /** @return list<CasoResumen> */
     public function todos(): array
     {
-        $yaLlegaron = UbicacionVehiculo::query()->distinct()->pluck('caso_id')->map(fn (mixed $id): int => (int) $id)->all();
+        // El que viaja de un predio a otro también se espera; el que se fue del todo, no.
+        $enViaje = UbicacionVehiculo::query()->vigentes()->where('situacion', SituacionVehiculo::EnTransito)->select('caso_id');
+        $yaLlegaron = UbicacionVehiculo::query()->whereNotIn('caso_id', $enViaje)->distinct()->pluck('caso_id')->map(fn (mixed $id): int => (int) $id)->all();
 
         return $this->casos->activosSalvo(array_values($yaLlegaron), self::MAXIMO);
     }

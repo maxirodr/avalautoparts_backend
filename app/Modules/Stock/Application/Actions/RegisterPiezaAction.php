@@ -19,7 +19,8 @@ use Carbon\CarbonImmutable;
 /**
  * Da de alta una pieza en el stock (§6.4). Una pieza sin documentación se identifica por el RP de su vehículo
  * (invariante 3): sin caso solo entra la migrada que se compró a otro desarmadero, con su código interno (DM-06).
- * La con documentación nace pendiente de habilitación; la sin documentación no aplica.
+ * La con documentación nace pendiente de habilitación; la sin documentación no aplica; el motor del 04CAM nace
+ * habilitado, porque su documento es el formulario original y no una oblea del ente.
  */
 final readonly class RegisterPiezaAction
 {
@@ -50,7 +51,7 @@ final readonly class RegisterPiezaAction
             'con_documentacion' => $nueva->conDocumentacion,
             'documento_caso_id' => $nueva->documentoCasoId,
             'confirmacion' => $nueva->confirmacion,
-            'habilitacion' => $nueva->conDocumentacion ? HabilitacionPieza::Pendiente : HabilitacionPieza::NoAplica,
+            'habilitacion' => $this->habilitacion($nueva),
             'situacion' => $nueva->situacion,
             'estado_comercial' => EstadoComercialPieza::Disponible,
             'estanteria_id' => $nueva->estanteriaId,
@@ -74,5 +75,14 @@ final readonly class RegisterPiezaAction
         event(new PiezaStockeada($pieza->id, $pieza->caso_id));
 
         return $pieza;
+    }
+
+    private function habilitacion(NuevaPieza $nueva): HabilitacionPieza
+    {
+        return match (true) {
+            ! $nueva->conDocumentacion => HabilitacionPieza::NoAplica,
+            $nueva->origen === OrigenPieza::Motor04cam => HabilitacionPieza::Habilitada,
+            default => HabilitacionPieza::Pendiente,
+        };
     }
 }
