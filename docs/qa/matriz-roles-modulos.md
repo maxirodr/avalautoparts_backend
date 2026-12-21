@@ -1,11 +1,13 @@
-# Matriz módulo × rol — qué roles se corren antes de subir cada módulo a staging
+# Matriz módulo × rol — qué hace cada rol en cada módulo
 
-Sale de las historias de `../historias/`: una celda se marca por lo que **las historias de ese rol** hacen en ese módulo. Es la tabla que lee la puerta de staging (prompt de desarrollo §7): **si un rol de la lista de un módulo falla, el módulo no sube**.
+Sale de las historias de `../historias/`: una celda se marca por lo que **las historias de ese rol** hacen en ese módulo.
+
+🔴 **Esta tabla no decide a quién se prueba.** Cada vez que se termina un módulo se prueba con los **12 usuarios**, uno por uno, en todo lo que el módulo hace (`plan-de-pruebas.md` §4.11): si uno falla, el módulo no sube. La tabla dice qué historias se corren además, y junto con el catálogo de permisos de abajo es la fuente de lo que se espera de cada uno (`puertas/esperado/<modulo>.json`).
 
 - **T** — el rol **trabaja** en el módulo: alguna de sus historias escribe ahí (carga, mueve, confirma, aprueba).
 - **V** — el rol **solo lo ve o lo consume** (lee datos del módulo en sus pantallas).
-- **N** — el rol no usa el módulo, pero tiene una **historia negativa** sobre él (lo que no debe poder hacer). Se corre igual: un cambio en ese módulo puede abrirle algo que no debe ver.
-- vacío — no se corre por ese módulo (salvo las reglas de abajo).
+- **N** — el rol no usa el módulo, pero tiene una **historia negativa** sobre él (lo que no debe poder hacer). Un cambio en ese módulo puede abrirle algo que no debe ver.
+- vacío — el rol no tiene historias en ese módulo. Se prueba igual, con los 12 usuarios: qué se espera en cada acción sale del catálogo de permisos y del documento del sistema.
 
 | Módulo | ADM | PRE | BUS | VEN | LOG | FAC | SUP | SIS |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -26,16 +28,18 @@ Sale de las historias de `../historias/`: una celda se marca por lo que **las hi
 
 Roles: **ADM** Administración · **PRE** Predio (receptor y desarmador) · **BUS** Buscador · **VEN** Vendedor · **LOG** Depósito y logística · **FAC** Facturación · **SUP** Supervisión y dirección · **SIS** Administrador del sistema.
 
-## Reglas que pisan la tabla
+## Reglas para las historias
 
-1. 🔴 **Un cambio en `Identidad` (usuarios, roles, matriz de permisos, franjas, registro de actividad) obliga a correr los 8 roles completos**, con todas sus historias —incluidas las negativas—. Un permiso mal tildado rompe a cualquiera, y lo que el cliente más pidió es que cada rol vea solo lo suyo.
+Los 12 usuarios corren siempre, en cualquier módulo. Estas reglas dicen qué **historias** se suman.
+
+1. 🔴 **Un cambio en `Identidad` (usuarios, roles, matriz de permisos, franjas, registro de actividad) obliga a correr las historias de los 8 roles completas** —incluidas las negativas—. Un permiso mal tildado rompe a cualquiera, y lo que el cliente más pidió es que cada rol vea solo lo suyo.
 2. 🔴 **Un cambio en `Avisos` toca a los 8 roles**: todos reciben avisos dentro del sistema (§4). Se corren de cada rol las historias que listan Avisos y la de entrada ("Entra y ve…").
 3. **Un permiso nuevo en cualquier módulo** (un casillero que se agrega a la matriz) cuenta como cambio en `Identidad`: regla 1.
 4. **Una regla transversal de autorización** (un pedido nuevo que espera aprobación de un superior) obliga a correr el rol que la dispara **y** Supervisión y dirección.
-5. **Al cierre de cada entrega**: corrida completa de las historias de esa entrega de los 8 roles, además del barrido por módulo.
+5. **Al cierre de cada entrega**: los 12 usuarios en todos los módulos de la entrega y las historias de esa entrega de los 8 roles.
 6. **Historias con ajuste puntual** (§5.2: un acceso que se le suma a una persona sin darlo a todo el rol): el runner entra con un usuario del rol **que tiene ese ajuste**; la negativa del mismo módulo se corre con un usuario del rol **sin** el ajuste. H-LOG-14 (`casos.mandar_desarmar`), H-LOG-15 (`stock.compactar`), H-LOG-16 (`stock.compactar`), H-SIS-17 (`ventas.modificar_precios`).
 
-## Por módulo: roles a correr y sus historias
+## Por módulo: las historias de cada rol
 
 ### Casos
 
@@ -171,7 +175,7 @@ Entregas en las que aparece: 1, 3.
 
 ### Identidad
 
-**Regla 1: se corren los 8 roles.** Historias que lo tocan directamente:
+**Regla 1: se corren las historias de los 8 roles.** Historias que lo tocan directamente:
 
 | Rol | Marca | Historias |
 |---|:-:|---|
@@ -188,7 +192,7 @@ Entregas en las que aparece: 1, 2, 3.
 
 ### Avisos
 
-**Regla 2: se corren los 8 roles.** Historias que lo tocan directamente:
+**Regla 2: se corren las historias de los 8 roles.** Historias que lo tocan directamente:
 
 | Rol | Marca | Historias |
 |---|:-:|---|

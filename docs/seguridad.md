@@ -32,9 +32,23 @@
 - **Cache de permisos** en Redis por usuario, **invalidado en el mismo commit de la transacción** que cambia la matriz, un rol o un ajuste personal. Test: destildar y la siguiente request ya da 403.
 - **Permisos protegidos** ("Caso Complicado" y los que el cliente marque): no se borran por error, se transfieren desde el panel, y cada transferencia queda en el registro.
 - **Administración delegada por área:** un administrador de área solo administra usuarios y permisos **de su área**, y **no puede darse a sí mismo ni a otros permisos que él no tiene** (sin escalada). El administrador general no se puede quitar el último permiso de administración (no se deja el sistema sin dueño).
-- **Solo lectura:** ve todo, no escribe nada (test sobre todas las rutas de escritura).
+- **Solo lectura:** ve todo y no modifica ningún dato del negocio (test sobre todas las rutas de escritura). Quedan afuera **las cosas propias de la persona**, que son de todos (documento del sistema, C.0 *Entrar*, *Avisos del sistema* y *Mi cuenta*, "Quién la usa: todos", `sdr-final.md:621`, `:633` y `:637`): entrar y salir, recuperar y cambiar su contraseña, cerrar sus otras sesiones, cambiar de sucursal entre las suyas, marcar leídos sus avisos y elegir si le llegan por correo.
 - **Ver precios es un permiso:** se filtra **en el API Resource**, no en el front. Quien no lo tiene no recibe la clave en el JSON.
 - **Autorizaciones de un superior** (señar sin trámite finalizado, compactar con lo señado, ajustes de stock, pasar el límite de "cliente esperando"): quien pide no puede autorizarse a sí mismo; la autorización queda con quién, cuándo y motivo.
+
+### 2.1 Sin permiso y frenado por una regla no son lo mismo
+
+- **Sin sesión → 401. Sin el permiso → 403.** El permiso se controla **antes** que la regla: quien no lo tiene nunca recibe el 422, que le contaría algo del dato.
+- **Con el permiso, pero lo frena una regla → 422**, con el código en `errors.regla` y un mensaje que diga qué hacer. No cambia nada.
+
+| Código | Cuándo |
+|---|---|
+| `credenciales_invalidas` | Entrar con un usuario que no existe, la contraseña mal o una persona desactivada: la respuesta es idéntica en los tres casos |
+| `sucursal_no_permitida` | Entrar o cambiarse a una sucursal que la persona no tiene asignada |
+| `enlace_invalido` | El enlace de la contraseña ya se usó o venció |
+| `sin_administrador_general` | El cambio dejaría el sistema sin ningún administrador general activo (baja, roles, ajuste personal o matriz) |
+| `rol_solo_lectura` | Darle a un rol de solo lectura un permiso que modifica |
+| `rol_fijo` | Borrar, renombrar o desactivar un rol fijo |
 
 ## 3. Alcance de los datos (IDOR)
 
@@ -142,8 +156,8 @@ Se completa en `docs/qc/entrega-N.md` (sección Seguridad) o en un `docs/segurid
 
 - [ ] `/security-review` corrido sobre el diff de la entrega; hallazgos resueltos o justificados.
 - [ ] Test de cobertura de autorización en verde: **ninguna ruta nueva sin permiso**.
-- [ ] Permitido / denegado / IDOR en verde para **cada endpoint nuevo**; corrida de roles en paralelo con el usuario de cada rol (incluido `otra-sucursal@e2e.test`).
-- [ ] Solo lectura: ninguna ruta de escritura nueva le da 2xx.
+- [ ] Permitido / denegado / IDOR en verde para **cada endpoint nuevo**; los 12 usuarios corridos en cada módulo de la entrega (`docs/qa/plan-de-pruebas.md` §4.11).
+- [ ] Solo lectura: ninguna ruta de escritura nueva le da 2xx, salvo las de sus cosas propias (§2).
 - [ ] Ver precios: ningún payload nuevo filtra precios sin el permiso.
 - [ ] Archivos nuevos: privados, por endpoint autorizado, tipo real validado, EXIF borrado.
 - [ ] Idempotencia en toda operación nueva que no se puede duplicar (RP, oblea, aviso, pago, comprobante, reenvío del celular).
