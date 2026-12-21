@@ -34,6 +34,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(SecurityHeaders::class);
         $middleware->statefulApi();
         $middleware->throttleApi('api');
+        // El borrador es un formulario a medio cargar: vuelve tal como se guardó. Un '' que vuelve null
+        // no tiene la forma del formulario, y la pantalla lo descartaría.
+        $esBorrador = fn (Request $request): bool => $request->is('api/v1/borradores/*');
+        $middleware->convertEmptyStringsToNull(except: [$esBorrador]);
+        $middleware->trimStrings(except: [$esBorrador]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => true);
