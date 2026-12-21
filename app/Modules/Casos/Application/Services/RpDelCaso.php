@@ -10,6 +10,7 @@ use App\Modules\Casos\Events\CasoRegistrado;
 use App\Shared\Borradores\Borrador;
 use App\Shared\Secuencias\Secuencias;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Carbon;
 
 /**
  * El RP (§6.1, invariante 1): sale de la secuencia `rp` dentro de la transacción del alta, con `FOR UPDATE`. El
@@ -36,9 +37,9 @@ final readonly class RpDelCaso
         return $this->secuencias->proximo(self::SECUENCIA);
     }
 
-    public static function hoy(): string
+    public static function hoy(): Carbon
     {
-        return now('America/Argentina/Buenos_Aires')->toDateString();
+        return Carbon::parse(now('America/Argentina/Buenos_Aires')->toDateString());
     }
 
     /** Cierra el alta: borra el borrador de quien la cargó y publica `CasoRegistrado` (sync, en la transacción). */

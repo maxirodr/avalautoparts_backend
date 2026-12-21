@@ -14,6 +14,9 @@ interface CasoBloqueos
 
     public function estaAnulado(int $casoId): bool;
 
-    /** El 08, por regla, no se desarma ni se compacta (§6.1), salvo que haya vuelto al circuito de baja. */
-    public function esFormulario08(int $casoId): bool;
+    /**
+     * El 08, por regla, no se desarma ni se compacta (§6.1): false mientras no se decida que vuelve al circuito
+     * de baja (§6.11). El resto de los casos, true: el complicado y el anulado se preguntan aparte.
+     */
+    public function seDesarma(int $casoId): bool;
 }

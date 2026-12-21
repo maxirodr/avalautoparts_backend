@@ -7,9 +7,6 @@ namespace App\Modules\Casos\Contracts;
 /**
  * Alta de compañías y sus tramitadores desde la migración del sistema actual (E1-IMP-02). Lo usa Importacion.
  * Quedan elegibles en el alta del caso.
- *
- * TODO(Línea B — Casos): implementar en Casos\Infrastructure y bindear en CasosServiceProvider
- * cuando existan `companias` / `tramitadores` (modelo-datos §4.4).
  */
 interface RegistroCompanias
 {

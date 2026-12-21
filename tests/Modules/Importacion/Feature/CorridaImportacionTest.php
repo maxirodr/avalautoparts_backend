@@ -90,11 +90,12 @@ it('otro archivo con los mismos ids del sistema actual no vuelve a cargarlos (ma
 });
 
 it('si el módulo destino todavía no implementa su Contract, no se aplica nada y se dice por qué', function (): void {
+    app()->offsetUnset(RegistroCompanias::class);
     $importacion = preparar(TipoImportacion::Companias, Planillas::csv(Planillas::companias(1)));
 
     expect(fn () => aplicar($importacion))->toThrow(ImportacionException::class, 'todavía no está disponible')
         ->and($importacion->refresh()->estado)->toBe(EstadoImportacion::Validada);
-})->skip(fn (): bool => app()->bound(RegistroCompanias::class), 'Casos ya implementa RegistroCompanias');
+});
 
 it('un tramitador de una compañía que no está cargada queda rechazado al aplicar, con su motivo', function (): void {
     FakeRegistros::instalar();

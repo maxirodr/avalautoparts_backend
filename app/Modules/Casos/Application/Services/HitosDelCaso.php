@@ -26,7 +26,8 @@ final readonly class HitosDelCaso
             throw new ReglaDeNegocioException('caso_cerrado', 'El caso ya no está en curso: no se le registran movimientos.');
         }
 
-        $cuando = $ocurridoAt ?? CarbonImmutable::now();
+        // Se guarda en UTC, venga con la zona que venga.
+        $cuando = ($ocurridoAt ?? CarbonImmutable::now())->utc();
 
         $hito = HitoCaso::query()->create([
             'caso_id' => $caso->id,
@@ -40,7 +41,7 @@ final readonly class HitosDelCaso
 
         if ($caso->ultimo_hito_at === null || $cuando->greaterThanOrEqualTo($caso->ultimo_hito_at)) {
             $caso->ultimo_hito = $tipo->value;
-            $caso->ultimo_hito_at = $cuando;
+            $caso->ultimo_hito_at = $hito->ocurrido_at;
             $caso->save();
         }
 

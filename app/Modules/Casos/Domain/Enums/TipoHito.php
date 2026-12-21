@@ -22,6 +22,7 @@ enum TipoHito: string implements EstadoConEtiqueta
     case Recupero = 'recupero';
     case Compactacion = 'compactacion';
     case Anulacion = 'anulacion';
+    case Legado = 'legado';
 
     public static function maquina(): string
     {
@@ -41,6 +42,7 @@ enum TipoHito: string implements EstadoConEtiqueta
             self::Recupero => 'Recupero',
             self::Compactacion => 'Compactado',
             self::Anulacion => 'Anulado',
+            self::Legado => 'Del sistema anterior',
         };
     }
 
@@ -49,7 +51,11 @@ enum TipoHito: string implements EstadoConEtiqueta
         return null;
     }
 
-    /** Los que registra administración a mano desde la ficha; el resto lo registra el sistema al pasar. */
+    /**
+     * Los que registra administración a mano desde la ficha; el resto lo registra el sistema al pasar.
+     *
+     * @return list<self>
+     */
     public static function manuales(): array
     {
         return [self::DocumentacionRecibida, self::Retiro, self::EnvioEnte, self::AprobacionEnte, self::Recupero];

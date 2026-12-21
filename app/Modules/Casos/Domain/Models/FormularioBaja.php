@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $numero_certificado_baja
  * @property string|null $numero_tramite
  * @property Carbon|null $fecha
+ * @property int|null $created_by
  */
 final class FormularioBaja extends Model
 {

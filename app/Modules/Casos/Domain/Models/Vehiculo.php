@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $numero_motor
  * @property string|null $marca_chasis
  * @property string|null $numero_chasis
+ * @property int|null $created_by
  * @property-read Marca|null $marca
  * @property-read Modelo|null $modelo
  * @property-read Combustible|null $combustible

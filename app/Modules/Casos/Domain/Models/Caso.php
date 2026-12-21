@@ -50,6 +50,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $anulado_motivo
  * @property int|null $anulado_autorizado_por
  * @property Carbon|null $historico_at
+ * @property Carbon|null $vuelto_a_baja_at
+ * @property int|null $updated_by
  * @property string|null $ultimo_hito
  * @property Carbon|null $ultimo_hito_at
  * @property int|null $retiro_provincia_id
@@ -95,6 +97,7 @@ final class Caso extends Model
             'anulacion_pedida_at' => 'datetime',
             'anulado_at' => 'datetime',
             'historico_at' => 'datetime',
+            'vuelto_a_baja_at' => 'datetime',
             'ultimo_hito_at' => 'datetime',
         ];
     }

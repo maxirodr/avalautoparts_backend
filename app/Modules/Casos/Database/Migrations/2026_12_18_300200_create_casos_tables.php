@@ -49,6 +49,7 @@ return new class extends Migration
             // FK a `autorizaciones` (Identidad) cuando exista esa tabla (E1-IDE-08).
             $table->unsignedBigInteger('anulado_autorizacion_id')->nullable();
             $table->dateTime('historico_at')->nullable();
+            $table->dateTime('vuelto_a_baja_at')->nullable()->comment('08 antieconómico que vuelve al circuito de baja (§6.11)');
             $table->string('ultimo_hito', 32)->nullable();
             $table->dateTime('ultimo_hito_at')->nullable();
             $table->foreignId('retiro_provincia_id')->nullable()->constrained('provincias')->restrictOnDelete()->restrictOnUpdate();

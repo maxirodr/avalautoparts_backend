@@ -35,8 +35,9 @@ final readonly class AddFotoCasoAction
             $propietario = ['propietarioModulo' => 'casos', 'propietarioTipo' => 'caso', 'propietarioUuid' => $caso->uuid];
 
             $original = $this->archivos->guardar(new ArchivoNuevo(
+                ...$propietario,
                 contenido: $subido->contenido, mime: $subido->mime, tipo: 'foto_vehiculo_original', nombreOriginal: $subido->nombreOriginal,
-                subidoPor: $actor->userId(), ancho: $procesada->anchoOriginal, alto: $procesada->altoOriginal, ...$propietario,
+                subidoPor: $actor->userId(), ancho: $procesada->anchoOriginal, alto: $procesada->altoOriginal,
             ));
 
             $existente = FotoCaso::query()->where(['caso_id' => $caso->id, 'archivo_original_id' => $original->id])->first();
@@ -45,8 +46,9 @@ final readonly class AddFotoCasoAction
             }
 
             $foto3x2 = $this->archivos->guardar(new ArchivoNuevo(
+                ...$propietario,
                 contenido: $procesada->contenido, mime: $procesada->mime, tipo: 'foto_vehiculo', nombreOriginal: null,
-                subidoPor: $actor->userId(), ancho: $procesada->ancho, alto: $procesada->alto, derivadoDeId: $original->id, ...$propietario,
+                subidoPor: $actor->userId(), ancho: $procesada->ancho, alto: $procesada->alto, derivadoDeId: $original->id,
             ));
 
             return FotoCaso::query()->create([
