@@ -36,4 +36,10 @@ enum HabilitacionPieza: string implements EstadoConEtiqueta
     {
         return null;
     }
+
+    /** Con documentación, solo cuando el ente finalizó el trámite: que figure en el certificado todavía no alcanza (§6.3). */
+    public function dejaVender(): bool
+    {
+        return $this === self::NoAplica || $this === self::Habilitada;
+    }
 }
