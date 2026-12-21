@@ -12,17 +12,22 @@ use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
 use App\Modules\Identidad\Contracts\PermisoResolver;
 use App\Modules\Identidad\Contracts\RegistradorDeActividad;
 use App\Modules\Identidad\Contracts\SucursalDeSesion;
+use App\Modules\Identidad\Domain\Ports\FranjasDeAcceso;
 use App\Modules\Identidad\Domain\Ports\Planilla;
 use App\Modules\Identidad\Events\AutorizacionFueResuelta;
 use App\Modules\Identidad\Events\AutorizacionSolicitada;
+use App\Modules\Identidad\Events\IntentoFueraDeHorario;
 use App\Modules\Identidad\Events\PermisosCambiados;
 use App\Modules\Identidad\Http\Middleware\AdministraPersonas;
 use App\Modules\Identidad\Http\Middleware\CerrarSesionAlTerminarElTurno;
+use App\Modules\Identidad\Http\Middleware\CerrarSesionFueraDeHorario;
 use App\Modules\Identidad\Http\Middleware\RegistrarActividadDeLaRuta;
 use App\Modules\Identidad\Http\Middleware\RequierePermiso;
 use App\Modules\Identidad\Infrastructure\AutorizacionesLocal;
 use App\Modules\Identidad\Infrastructure\DirectorioDePersonasLocal;
+use App\Modules\Identidad\Infrastructure\FranjasDeAccesoCacheadas;
 use App\Modules\Identidad\Infrastructure\Listeners\AvisarAutorizaciones;
+use App\Modules\Identidad\Infrastructure\Listeners\AvisarIntentoFueraDeHorario;
 use App\Modules\Identidad\Infrastructure\Listeners\InvalidarCacheDePermisos;
 use App\Modules\Identidad\Infrastructure\PermisoResolverCacheado;
 use App\Modules\Identidad\Infrastructure\PlanillaXlsx;
@@ -55,6 +60,7 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
             $app->tagged(ManejadorDeAutorizacion::TAG),
             $app->make(PermisoResolver::class),
         ));
+        $this->app->bind(FranjasDeAcceso::class, FranjasDeAccesoCacheadas::class);
     }
 
     public function boot(): void
@@ -63,9 +69,11 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
         $router->aliasMiddleware(Permiso::MIDDLEWARE, RequierePermiso::class);
         $router->aliasMiddleware(AdministraPersonas::ALIAS, AdministraPersonas::class);
         $router->pushMiddlewareToGroup('api', CerrarSesionAlTerminarElTurno::class);
+        $router->pushMiddlewareToGroup('api', CerrarSesionFueraDeHorario::class);
         $router->pushMiddlewareToGroup('api', RegistrarActividadDeLaRuta::class);
         // Tiene que correr antes de autenticar (y del throttle, que también resuelve al usuario).
         $this->antesDeAutenticar($router, CerrarSesionAlTerminarElTurno::class);
+        $this->antesDeAutenticar($router, CerrarSesionFueraDeHorario::class);
 
         // $user->can('casos.crear') y Gate::authorize('casos.crear') leen la matriz (ADR-004 §8).
         // Las habilidades que no son un permiso del catálogo (las de las Policies: 'ver', 'mover') siguen su curso.
@@ -80,6 +88,7 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
         Event::listen(PermisosCambiados::class, InvalidarCacheDePermisos::class);
         Event::listen(AutorizacionSolicitada::class, [AvisarAutorizaciones::class, 'alPedirse']);
         Event::listen(AutorizacionFueResuelta::class, [AvisarAutorizaciones::class, 'alResolverse']);
+        Event::listen(IntentoFueraDeHorario::class, AvisarIntentoFueraDeHorario::class);
 
         parent::boot();
     }

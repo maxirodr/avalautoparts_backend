@@ -92,3 +92,10 @@ $resultado = $this->autorizaciones->solicitar(new SolicitudDeAutorizacion(
 - `AutorizacionResuelta::$id` es la FK a `autorizaciones` que guarda la fila que la usó; es null si no hizo falta autorización.
 - `alAprobar` no manda correos ni llama servicios externos: si hace falta, eventos después del commit.
 - Qué acciones piden autorización lo cambia quien tiene `parametros.editar`, salvo las que declaran `sePuedeDesactivar() = false`.
+
+## Horario de acceso
+
+- Cada rol tiene `franja_acceso`: `null` (cualquier horario, el valor de arranque) o una o más franjas. Con varios roles vale la unión. Hora de Argentina, calculada en el servidor.
+- Se controla al entrar (403) y en cada pedido: si la franja terminó, la sesión se cierra en el próximo (401). Los dos llevan `errors.acceso = fuera_de_horario`. Solo el intento de entrar se avisa; el cierre de la sesión queda en el registro.
+- A quién se avisa: `PUT avisos/suscripciones/fuera_de_horario`. Sin elegir, a los administradores generales.
+- Usuario de prueba `fuera-de-horario@e2e.test` (`E2eUsuariosSeeder`): su único rol no tiene ninguna franja, así que nunca entra. Desde el panel no se puede cargar un rol así: son una franja como mínimo o cualquier horario.
