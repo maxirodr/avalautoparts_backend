@@ -233,9 +233,8 @@ it('la exención se sigue paso a paso y avisa si el ente se pasa o la suma no ci
     cargarEn08($caso, 'exencion/pasos', ['paso' => 'presentada', 'numero_tramite' => 'T-1', 'fecha_estimada' => now()->addDays(5)->toDateString()])->assertOk();
     $this->getJson('/api/v1/casos08?pendiente=exencion_sin_resolver')->assertJsonPath('meta.total', 1);
 
-    $this->putJson("/api/v1/casos08/{$caso->uuid}/exencion/cuotas", ['cuotas' => [['cuota' => '1', 'importe' => 4000]]])->assertOk()->assertJsonPath('data.exencion.cierra', null);
-    $this->putJson("/api/v1/casos08/{$caso->uuid}/exencion/cuotas", ['suma_esperada' => 10000, 'cuotas' => [['cuota' => '1', 'importe' => 4000], ['cuota' => '2', 'importe' => 5000]]])
-        ->assertOk()->assertJsonPath('data.exencion.suma_otorgada', 9000)->assertJsonPath('data.exencion.cierra', false);
+    controlarExencion($caso, [['cuota' => '2/2026', 'tipo' => 'media'], ['cuota' => '3/2026', 'tipo' => 'completa'], ['cuota' => '4/2026', 'tipo' => 'media']])
+        ->assertOk()->assertJsonPath('data.exencion.suma_centesimas', 200)->assertJsonPath('data.exencion.cierra', false);
 
     $this->travelTo(now()->addDays(6));
     $this->artisan('casos08:vigilar')->assertSuccessful();
@@ -342,4 +341,38 @@ it('Supervisión mira pero no carga, y los demás no entran', function (): void 
     actingAsRolInicial('Depósito y logística');
     $this->getJson('/api/v1/casos08')->assertForbidden();
     $this->getJson("/api/v1/casos08/{$caso->uuid}")->assertForbidden();
+});
+
+function controlarExencion(Caso $caso, array $cuotas, ?int $avisaHasta = null): TestResponse
+{
+    return test()->putJson("/api/v1/casos08/{$caso->uuid}/exencion/cuotas", ['cuotas' => $cuotas, 'avisa_hasta_centesimas' => $avisaHasta]);
+}
+
+it('la exención se controla contando cuotas: viene precargado el valor general y se puede cambiar por vehículo', function (): void {
+    actingAsRolInicial('Administración');
+    $caso = aNombreDeAval();
+    $this->getJson("/api/v1/casos08/{$caso->uuid}")->assertJsonPath('data.exencion.avisa_hasta_centesimas', 200)
+        ->assertJsonPath('data.exencion.avisa_hasta_propio', false)->assertJsonPath('data.exencion.cierra', null);
+
+    // Dos y media está bien; el mismo vehículo, con un valor propio más alto, no.
+    $dosYMedia = [['cuota' => '2/2026', 'tipo' => 'media'], ['cuota' => '3/2026', 'tipo' => 'completa'], ['cuota' => '4/2026', 'tipo' => 'completa']];
+    controlarExencion($caso, $dosYMedia)->assertJsonPath('data.exencion.cierra', true);
+    controlarExencion($caso, $dosYMedia, 250)->assertJsonPath('data.exencion.cierra', false)->assertJsonPath('data.exencion.avisa_hasta_propio', true);
+
+    // La parcial suma lo que registre administración.
+    controlarExencion($caso, [['cuota' => '5/2026', 'tipo' => 'parcial']])->assertUnprocessable();
+    controlarExencion($caso, [...$dosYMedia, ['cuota' => '5/2026', 'tipo' => 'parcial', 'centesimas' => 30]])->assertJsonPath('data.exencion.suma_centesimas', 280);
+    controlarExencion($caso, [])->assertJsonPath('data.exencion.cierra', null);
+});
+
+it('el valor general de la exención es configurable y, sin definir, no acusa nada', function (): void {
+    actingAsRolInicial('Administración');
+    $caso = aNombreDeAval();
+    $dos = [['cuota' => '3/2026', 'tipo' => 'completa'], ['cuota' => '4/2026', 'tipo' => 'completa']];
+
+    controlarExencion($caso, $dos)->assertJsonPath('data.exencion.cierra', false);
+    definirParametro(Casos08Parametro::ExencionAvisaHastaCuotas, 1);
+    controlarExencion($caso, $dos)->assertJsonPath('data.exencion.cierra', true);
+    definirParametro(Casos08Parametro::ExencionAvisaHastaCuotas, null);
+    controlarExencion($caso, $dos)->assertJsonPath('data.exencion.cierra', null)->assertJsonPath('data.exencion.avisa_hasta_centesimas', null);
 });

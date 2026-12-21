@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Casos\Http\Resources;
 
+use App\Modules\Casos\Application\Services\ColumnasDeOtrosModulos;
 use App\Modules\Casos\Application\Services\PapelesDelCaso;
 use App\Modules\Casos\Contracts\CasosPermiso;
 use App\Modules\Casos\Domain\Enums\TipoHito;
@@ -42,6 +43,7 @@ final class CasoEnBandejaResource extends JsonResource
             'numero_siniestro' => $this->numero_siniestro,
             'compania' => $this->compania === null ? null : ['uuid' => $this->compania->uuid, 'razon_social' => $this->compania->razon_social],
             'tramitador' => $this->tramitador === null ? null : ['uuid' => $this->tramitador->uuid, 'nombre' => $this->tramitador->nombre],
+            ...app(ColumnasDeOtrosModulos::class)->de($this->resource),
             'complicado' => $this->complicado,
             'documentos_faltantes' => app(PapelesDelCaso::class)->faltantes($this->resource),
             'estado_pago' => CamposConPermiso::siPuede($request, CasosPermiso::VerCostos, fn (): array => $etiquetas->de($this->estado_pago)),

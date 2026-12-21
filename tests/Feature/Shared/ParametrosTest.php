@@ -64,3 +64,15 @@ it('volver a sincronizar nunca pisa un valor que el cliente cambió', function (
 
     expect(app(Parametros::class)->dias(VentasParametro::ReservaDias))->toBe(20);
 });
+
+it('el panel dice qué queda apagado mientras un valor no se define, y deja de decirlo al cargarlo', function (): void {
+    actingAsWithPermissions(['parametros.editar']);
+    $fila = fn (): array => collect($this->getJson('/api/v1/parametros')->assertOk()->json('data'))->firstWhere('clave', 'casos.reclamo_factura.dias');
+
+    expect($fila())->toMatchArray([
+        'valor' => null, 'sin_definir' => true, 'mientras_sin_definir' => 'El reclamo está apagado: el sistema no le reclama facturas a nadie.',
+    ]);
+
+    $this->putJson('/api/v1/parametros/casos.reclamo_factura.dias', ['valor' => 10])->assertOk();
+    expect($fila())->toMatchArray(['valor' => 10, 'sin_definir' => false, 'mientras_sin_definir' => null]);
+});

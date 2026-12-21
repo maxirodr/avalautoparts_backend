@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Modules\Casos08\Http\Resources;
 
 use App\Modules\Casos\Contracts\CasoResumen;
+use App\Modules\Casos08\Application\Services\PlazosDel08;
 use App\Modules\Casos08\Domain\Enums\ACargoDe;
 use App\Modules\Casos08\Domain\Enums\Camino;
 use App\Modules\Casos08\Domain\Enums\EntePatente;
 use App\Modules\Casos08\Domain\Enums\EstadoExencion;
 use App\Modules\Casos08\Domain\Enums\MomentoImpositivo;
 use App\Modules\Casos08\Domain\Enums\TipoCompra;
+use App\Modules\Casos08\Domain\Enums\TipoExencion;
 use App\Modules\Casos08\Domain\Enums\TipoImpositivo;
 use App\Modules\Casos08\Domain\Enums\TipoTenencia;
 use App\Modules\Casos08\Domain\Enums\TipoTransferencia;
@@ -104,16 +106,18 @@ final class Caso08Resource extends JsonResource
             'numero_tramite' => $x->numero_tramite,
             'fecha_estimada' => $x->fecha_estimada_respuesta?->toDateString(),
             'expediente' => $x->expediente,
-            'suma_esperada' => $x->suma_esperada,
-            'suma_otorgada' => $x->suma_otorgada,
+            // El propio del vehículo o, si no tiene, el general de los parámetros. null = sin definir.
+            'avisa_hasta_centesimas' => $x->avisa_hasta_centesimas ?? app(PlazosDel08::class)->exencionAvisaHasta(),
+            'avisa_hasta_propio' => $x->avisa_hasta_centesimas !== null,
+            'suma_centesimas' => $x->suma_centesimas,
             'cierra' => $x->cierra,
             'pasos' => $x->pasos->map(static fn (PasoExencion $p): array => ['paso' => self::opcion($p->paso), 'fecha' => $p->fecha->toDateString(), 'correo' => self::url($p->archivo)])->all(),
-            'cuotas' => $x->cuotas->map(static fn (CuotaExenta $c): array => ['cuota' => $c->cuota, 'importe' => $c->importe_exento])->all(),
+            'cuotas' => $x->cuotas->map(static fn (CuotaExenta $c): array => ['cuota' => $c->cuota, 'tipo' => self::opcion($c->tipo), 'centesimas' => $c->centesimas])->all(),
         ];
     }
 
     /** @return array{valor: string, etiqueta: string}|null */
-    private static function opcion(ACargoDe|Camino|EntePatente|EstadoExencion|MomentoImpositivo|TipoCompra|TipoImpositivo|TipoTenencia|TipoTransferencia|null $enum): ?array
+    private static function opcion(ACargoDe|Camino|EntePatente|EstadoExencion|MomentoImpositivo|TipoCompra|TipoImpositivo|TipoTenencia|TipoTransferencia|TipoExencion|null $enum): ?array
     {
         return $enum === null ? null : ['valor' => $enum->value, 'etiqueta' => $enum->etiqueta()];
     }

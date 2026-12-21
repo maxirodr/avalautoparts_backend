@@ -21,8 +21,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $numero_tramite
  * @property Carbon|null $fecha_estimada_respuesta
  * @property string|null $expediente
- * @property int|null $suma_esperada
- * @property int $suma_otorgada
+ * @property int|null $avisa_hasta_centesimas
+ * @property int $suma_centesimas
  * @property bool|null $cierra
  * @property-read Collection<int, PasoExencion> $pasos
  * @property-read Collection<int, CuotaExenta> $cuotas
@@ -46,8 +46,8 @@ final class ExencionPatente extends Model
         return [
             'estado' => EstadoExencion::class,
             'fecha_estimada_respuesta' => 'date',
-            'suma_esperada' => 'integer',
-            'suma_otorgada' => 'integer',
+            'avisa_hasta_centesimas' => 'integer',
+            'suma_centesimas' => 'integer',
             'cierra' => 'boolean',
         ];
     }

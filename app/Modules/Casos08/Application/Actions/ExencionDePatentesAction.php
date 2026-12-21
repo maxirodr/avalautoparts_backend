@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Casos08\Application\Actions;
 
 use App\Modules\Casos08\Application\Data\Comprobante;
+use App\Modules\Casos08\Application\Data\CuotaExentaData;
 use App\Modules\Casos08\Application\Data\PasoDeExencion;
 use App\Modules\Casos08\Application\Services\Expediente08;
+use App\Modules\Casos08\Application\Services\PlazosDel08;
 use App\Modules\Casos08\Domain\Enums\EstadoExencion;
 use App\Modules\Casos08\Domain\Models\Caso08;
 use App\Modules\Casos08\Domain\Models\CuotaExenta;
@@ -17,7 +19,10 @@ use App\Shared\Exceptions\ReglaDeNegocioException;
 /** La exención de patentes del ente provincial (§6.11): cada paso con su fecha y su correo, y el control de que impacte. */
 final readonly class ExencionDePatentesAction
 {
-    public function __construct(private Expediente08 $expedientes) {}
+    public function __construct(
+        private Expediente08 $expedientes,
+        private PlazosDel08 $plazos,
+    ) {}
 
     public function registrarPaso(string $casoUuid, PasoDeExencion $paso, Comprobante $correo, int $actorId): void
     {
@@ -50,26 +55,29 @@ final readonly class ExencionDePatentesAction
     }
 
     /**
-     * El beneficio viene repartido en varias cuotas: se suman para ver si cierra con lo que tenía que dar. Lo esperado
-     * lo carga administración; sin ese dato no se dice que cierra ni que no.
+     * El beneficio viene repartido en varias cuotas, y no siempre completo: se suman para ver si está bien otorgado.
+     * Sin cuotas cargadas, o sin saber desde cuánto está mal, no se dice que cierra ni que no.
      *
-     * @param  array<string, int>  $cuotas  cuota => importe exento en centavos
+     * @param  list<CuotaExentaData>  $cuotas
+     * @param  int|null  $avisaHasta  centésimas de cuota; null = el valor general
      */
-    public function controlarCuotas(string $casoUuid, array $cuotas, ?int $sumaEsperada, int $actorId): void
+    public function controlarCuotas(string $casoUuid, array $cuotas, ?int $avisaHasta, int $actorId): void
     {
-        $this->expedientes->trabajar($casoUuid, function (Caso08 $e) use ($cuotas, $sumaEsperada, $actorId): void {
+        $this->expedientes->trabajar($casoUuid, function (Caso08 $e) use ($cuotas, $avisaHasta, $actorId): void {
             $exencion = $this->exencion($e);
             CuotaExenta::query()->where('exencion_id', $exencion->id)->delete();
+            $suma = 0;
 
-            foreach ($cuotas as $cuota => $importe) {
-                CuotaExenta::query()->create(['exencion_id' => $exencion->id, 'cuota' => (string) $cuota, 'importe_exento' => $importe]);
+            foreach ($cuotas as $cuota) {
+                CuotaExenta::query()->create(['exencion_id' => $exencion->id, 'cuota' => $cuota->cuota, 'tipo' => $cuota->tipo, 'centesimas' => $cuota->centesimas]);
+                $suma += $cuota->centesimas;
             }
 
-            $suma = array_sum($cuotas);
+            $limite = $avisaHasta ?? $this->plazos->exencionAvisaHasta();
             $exencion->update([
-                'suma_esperada' => $sumaEsperada,
-                'suma_otorgada' => $suma,
-                'cierra' => $sumaEsperada === null ? null : $suma >= $sumaEsperada,
+                'avisa_hasta_centesimas' => $avisaHasta,
+                'suma_centesimas' => $suma,
+                'cierra' => $cuotas === [] || $limite === null ? null : $suma > $limite,
                 'updated_by' => $actorId,
             ]);
         });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Casos\Providers;
 
+use App\Modules\Casos\Application\Services\ColumnasDeOtrosModulos;
 use App\Modules\Casos\Application\Services\PapelesDelCaso;
 use App\Modules\Casos\Contracts\CasoBloqueos;
 use App\Modules\Casos\Contracts\CasoLookup;
@@ -86,6 +87,7 @@ final class CasosServiceProvider extends ModuleServiceProvider
         $this->app->tag([AnulacionDeCaso::class], ManejadorDeAutorizacion::TAG);
         // Una lectura de la lista de documentos por request, no una por caso de la bandeja.
         $this->app->scoped(PapelesDelCaso::class);
+        $this->app->scoped(ColumnasDeOtrosModulos::class);
     }
 
     public function boot(): void
