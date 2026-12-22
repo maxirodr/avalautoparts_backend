@@ -65,7 +65,10 @@ final readonly class SesionController
             RateLimiter::hit($claveUsuario, $ventana);
             RateLimiter::hit($claveIp, $ventana);
 
-            return ApiResponse::error($e->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY, ['usuario' => [$e->getMessage()]]);
+            return ApiResponse::error($e->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY, [
+                'regla' => CredencialesInvalidas::CODIGO,
+                'usuario' => [$e->getMessage()],
+            ]);
         } catch (FueraDeHorario $e) {
             RateLimiter::clear($claveUsuario);
 
