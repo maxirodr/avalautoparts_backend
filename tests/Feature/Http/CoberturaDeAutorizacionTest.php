@@ -70,7 +70,7 @@ it('toda ruta de la API exige sesión y un permiso de la matriz, salvo las lista
         $conPermiso = collect($middleware)->contains(fn (mixed $m): bool => is_string($m) && str_starts_with($m, Permiso::MIDDLEWARE.':'));
 
         if (in_array($nombre, RUTAS_DE_ADMINISTRACION_DE_PERSONAS, true)) {
-            $conPermiso = in_array('administra_personas', $middleware, true);
+            $conPermiso = in_array('administra_personas', $middleware, true) || in_array('administra_personas:lectura', $middleware, true);
         }
 
         if (! $conSesion || (! $conPermiso && ! in_array($nombre, [...RUTAS_DE_LA_PROPIA_PERSONA, ...RUTAS_CON_PERMISO_SEGUN_EL_PEDIDO], true))) {

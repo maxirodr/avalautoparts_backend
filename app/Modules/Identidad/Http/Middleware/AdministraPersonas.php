@@ -19,12 +19,15 @@ final readonly class AdministraPersonas
 {
     public const string ALIAS = 'administra_personas';
 
+    /** `administra_personas:lectura`: también deja pasar a quien solo consulta. */
+    public const string LECTURA = self::ALIAS.':lectura';
+
     public function __construct(private AdministracionDePersonas $administracion) {}
 
     /**
      * @param  Closure(Request): Response  $next
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $modo = null): Response
     {
         $user = $request->user();
 
@@ -32,7 +35,8 @@ final readonly class AdministraPersonas
             return ApiResponse::error('No autenticado.', Response::HTTP_UNAUTHORIZED);
         }
 
-        if (! $this->administracion->alcanceDe((int) $user->getAuthIdentifier())->administraPersonas()) {
+        $alcance = $this->administracion->alcanceDe((int) $user->getAuthIdentifier());
+        if (! ($modo === 'lectura' ? $alcance->vePersonas() : $alcance->administraPersonas())) {
             return ApiResponse::error('No tenés permiso para hacer esto.', Response::HTTP_FORBIDDEN, ['acceso' => RequierePermiso::SIN_PERMISO]);
         }
 

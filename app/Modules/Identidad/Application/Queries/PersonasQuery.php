@@ -90,7 +90,7 @@ final readonly class PersonasQuery
     {
         $query = User::query();
 
-        if ($alcance->soloPorArea()) {
+        if (! $alcance->veATodas()) {
             $query->whereIn('area_id', $alcance->areaIds);
         }
 

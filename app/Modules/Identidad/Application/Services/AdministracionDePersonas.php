@@ -34,6 +34,7 @@ final readonly class AdministracionDePersonas
             todasLasPersonas: $this->resolver->tiene($userId, IdentidadPermiso::Usuarios),
             tocaProtegidos: $general || $this->resolver->tiene($userId, IdentidadPermiso::PermisosProtegidos),
             areaIds: $this->areasQueAdministra($userId),
+            consulta: $this->resolver->tiene($userId, IdentidadPermiso::Consultar),
         );
     }
 

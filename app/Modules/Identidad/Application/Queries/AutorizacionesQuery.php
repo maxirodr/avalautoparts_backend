@@ -6,6 +6,8 @@ namespace App\Modules\Identidad\Application\Queries;
 
 use App\Modules\Identidad\Application\Services\TiposDeAutorizacion;
 use App\Modules\Identidad\Contracts\EstadoAutorizacion;
+use App\Modules\Identidad\Contracts\IdentidadPermiso;
+use App\Modules\Identidad\Contracts\PermisoResolver;
 use App\Modules\Identidad\Domain\Models\Autorizacion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -13,12 +15,15 @@ use Illuminate\Pagination\LengthAwarePaginator;
 /** Los pedidos que espera cada superior (los más viejos primero) y los que hizo cada persona. */
 final readonly class AutorizacionesQuery
 {
-    public function __construct(private TiposDeAutorizacion $tipos) {}
+    public function __construct(
+        private TiposDeAutorizacion $tipos,
+        private PermisoResolver $permisos,
+    ) {}
 
     /** @return LengthAwarePaginator<int, array<string, mixed>> */
     public function pendientes(int $userId, int $porPagina): LengthAwarePaginator
     {
-        return $this->esperanA($userId, $this->tipos->queAutoriza($userId))->with(['solicitante', 'superior'])
+        return $this->esperanA($userId, $this->consulta($userId) ? array_keys($this->tipos->todos()) : $this->tipos->queAutoriza($userId))->with(['solicitante', 'superior'])
             ->orderBy('created_at')->orderBy('id')
             ->paginate($porPagina)
             ->through(fn (Autorizacion $a): array => $this->renglon($a, $userId));
@@ -44,7 +49,9 @@ final readonly class AutorizacionesQuery
 
     public function puedeVer(Autorizacion $autorizacion, int $userId): bool
     {
-        return $autorizacion->solicitada_por === $userId || $this->tipos->puedeAutorizar($userId, $autorizacion->tipo);
+        return $autorizacion->solicitada_por === $userId
+            || $this->tipos->puedeAutorizar($userId, $autorizacion->tipo)
+            || $this->consulta($userId);
     }
 
     /** @return array<string, mixed> */
@@ -84,6 +91,12 @@ final readonly class AutorizacionesQuery
         }
 
         return $tipos;
+    }
+
+    /** Solo lectura ve todos los pedidos que esperan, sin poder resolverlos (§5.1 "ve todo"). */
+    private function consulta(int $userId): bool
+    {
+        return $this->permisos->tiene($userId, IdentidadPermiso::Consultar);
     }
 
     /**
