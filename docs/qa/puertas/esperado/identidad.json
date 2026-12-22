@@ -271,7 +271,7 @@
       "accion": "Ver las sucursales entre las que puede elegir",
       "rutas": ["identidad.sucursales"],
       "pantalla": true,
-      "fuente": "sdr-final.md:621 (C.0, todos) · plan-de-pruebas.md:64 (lista de rutas públicas) · ADR-004-permisos-matriz-editable.md:102",
+      "fuente": "sdr-final.md:621 (C.0, todos) · ADR-004-permisos-matriz-editable.md:102 · plan-de-pruebas.md §2.2 (rutas públicas, corregida el 2026-12-22) · decisión de quien coordina, 2026-12-22",
       "puede": {
         "administracion": "si",
         "predio": "si",
@@ -284,9 +284,9 @@
         "solo-lectura": "si",
         "multirol": "si",
         "otra-sucursal": "si",
-        "fuera-de-horario": "no"
+        "fuera-de-horario": "si"
       },
-      "nota": "fuera-de-horario: esta ruta no está entre las públicas (plan-de-pruebas.md:64), así que pide sesión, y fuera de su franja no tiene ninguna (ADR-004:102). El campo Sucursal de la pantalla de entrar se ve igual: el rechazo se mira en la API."
+      "nota": "Es la lista que usa la pantalla de entrar antes de tener sesión (C.0: se entra con usuario, contraseña y sucursal), así que es pública y vale también para fuera-de-horario. Tiene que devolver solo el identificador y el nombre de cada sucursal activa, sin domicilios ni datos internos: si trae algo más, es FALLA."
     },
     {
       "id": "sucursal-cambiar",
