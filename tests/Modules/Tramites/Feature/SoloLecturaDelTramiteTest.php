@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Identidad\Database\Seeders\MatrizInicialSeeder;
+use App\Modules\Identidad\Domain\Models\Rol;
 use App\Modules\Tramites\Domain\Models\Tramite;
 use Tests\Modules\Tramites\Support\Bajas;
 
@@ -51,4 +52,10 @@ it('no le deja cambiar nada al perfil de solo lectura', function (): void {
     $this->postJson('/api/v1/tramites/obleas/compras', ['tipo' => 'definitiva', 'cantidad' => 1, 'fecha' => '2026-01-01'])->assertForbidden();
 
     expect(Tramite::query()->sole()->estado->value)->toBe('enviado');
+});
+
+it('el casillero de consultar los trámites es solo del rol de solo lectura', function (): void {
+    $titulares = Rol::query()->whereHas('permisos', fn ($q) => $q->where('clave', 'tramites.consultar'))->pluck('nombre')->all();
+
+    expect($titulares)->toBe([MatrizInicialSeeder::SOLO_LECTURA]);
 });

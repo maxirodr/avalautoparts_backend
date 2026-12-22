@@ -296,6 +296,7 @@ Sale de las historias **positivas**: qué rol de arranque tiene cada casillero e
 | `stock.ver_precios` | VEN | H-VEN-03 |
 | `tramites.autorizar_excepcion` | SUP | H-SUP-08 |
 | `tramites.catalogo` | ADM | H-ADM-23 |
+| `tramites.consultar` | Solo lectura | lectura: ve la bandeja, cada trámite con sus planillas, el catálogo y el stock de obleas, sin cambiar nada |
 | `tramites.finalizar` | ADM | H-ADM-18, H-ADM-19, H-ADM-20 |
 | `tramites.gestionar` | ADM | H-ADM-11, H-ADM-12, H-ADM-13, H-ADM-15 |
 | `tramites.importar` | ADM | H-ADM-14 |

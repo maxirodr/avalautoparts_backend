@@ -18,8 +18,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(function (): void {
-    // El perfil de solo lectura ve todo (seguridad.md §2): entra a cada consulta con el casillero de lectura del caso.
-    $soloMira = CasosPermiso::Ver;
+    // El perfil de solo lectura ve todo (seguridad.md §2): entra a cada consulta con su casillero de lectura.
+    $soloMira = TramitesPermiso::Consultar;
 
     // En el alta del caso se eligen las piezas que se esperan del vehículo (§6.1).
     Route::get('piezas-que-se-piden', PiezasQueSePidenController::class)->name('piezas-que-se-piden')

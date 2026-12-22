@@ -43,6 +43,8 @@ Tests del módulo: `tests/Modules/Tramites/{Unit,Feature}`, con nombres que diga
 - **Ingeniero**: el anexo se emite con las piezas con asterisco; el informe y la constancia firmados son papeles del caso. Si faltan, avisa (409) y deja seguir. No hay tabla `constancias_ingeniero`: alcanza con esos papeles y la fecha de emisión en el trámite.
 - **Pedido urgente** (`POST pedidos-urgentes`): uno abierto por persona y trámite; al finalizar o rechazar, le llega la respuesta a quien lo pidió.
 
+**Solo lectura**: `tramites.consultar` (lectura, solo en el rol Solo lectura) abre todos los `GET` del módulo, con las mismas pantallas y sin los controles que cambian algo.
+
 ### Obleas (§6.3; modelo de datos §7.2 y §9)
 
 - **Una oblea es de una sola pieza para siempre.** Lo sostiene la base: UNIQUE sobre el número sin ceros, una vigente por pieza, y triggers que impiden cambiarle la pieza o borrarla. No hay ningún caso de uso para reasignar.
@@ -50,8 +52,8 @@ Tests del módulo: `tests/Modules/Tramites/{Unit,Feature}`, con nombres que diga
 
 | Método y ruta (`/api/v1/tramites`) | Permiso | Qué hace |
 |---|---|---|
-| `GET {uuid}` · `GET casos/{caso_uuid}` | gestionar, finalizar, importar o autorizar_excepcion | El trámite completo |
-| `GET {uuid}/piezas-posibles` · `PUT {uuid}/piezas` `{ piezas: [{ pieza_uuid, numero_grabado? }] }` | gestionar | La lista, entera |
+| `GET {uuid}` · `GET casos/{caso_uuid}` | gestionar, finalizar, importar, autorizar_excepcion o consultar | El trámite completo |
+| `GET {uuid}/piezas-posibles` (también consultar) · `PUT {uuid}/piezas` `{ piezas: [{ pieza_uuid, numero_grabado? }] }` | gestionar | La lista, entera |
 | `PUT {uuid}/circuito` `{ circuito }` | gestionar | `fisica_04d` o `digital_ipv`, antes de presentar |
 | `POST {uuid}/documentacion-en-bahia` · `congelar-lista` · `enviar` · `rehacer` | gestionar | Los pasos |
 | `POST {uuid}/finalizar` `{ aprobado_el? }` · `rechazar` `{ motivo }` | finalizar | Lo que contestó el ente |
@@ -74,9 +76,9 @@ Tramites no depende de Stock: le pide las piezas por `Contracts\PiezasDelEnte`, 
 
 | Método y ruta (`/api/v1/tramites`) | Permiso | Qué hace |
 |---|---|---|
-| `GET {uuid}/planillas` | gestionar, importar, autorizar_excepcion o stock.pegar_oblea | Las planillas del trámite, la última primero |
+| `GET {uuid}/planillas` | gestionar, importar, autorizar_excepcion, stock.pegar_oblea o consultar | Las planillas del trámite, la última primero |
 | `POST {uuid}/planillas` (`archivo`, PDF) | importar | Sube y lee |
-| `GET planillas/{uuid}` | importar | La previsualización, con `renglones[].grupo` y las diferencias con la ficha |
+| `GET planillas/{uuid}` | importar o consultar | La previsualización, con `renglones[].grupo` y las diferencias con la ficha |
 | `PUT planillas/{uuid}/renglones` `{ filas: [{ fila, pieza_uuid, recordar? }] }` | importar | Resuelve los que quedaron a revisar |
 | `POST planillas/{uuid}/cargar` `{ confirmar? }` | importar | Carga las piezas con sus obleas |
 
