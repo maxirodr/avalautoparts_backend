@@ -8,6 +8,7 @@ use App\Modules\Avisos\Http\Controllers\MisAvisosController;
 use App\Modules\Avisos\Http\Controllers\PlantillasController;
 use App\Modules\Avisos\Http\Controllers\PreferenciaCorreoController;
 use App\Modules\Avisos\Http\Controllers\SuscripcionesController;
+use App\Modules\Avisos\Http\Middleware\EligeDestinatarios;
 use App\Modules\Casos\Contracts\CasosPermiso;
 use App\Modules\Identidad\Contracts\IdentidadPermiso;
 use App\Shared\Permisos\Permiso;
@@ -26,25 +27,28 @@ Route::prefix('avisos')->name('avisos.')->middleware('auth:sanctum')->group(func
     Route::get('mi-correo', [PreferenciaCorreoController::class, 'mia'])->name('mi-correo.show');
     Route::put('mi-correo', [PreferenciaCorreoController::class, 'cambiarMia'])->name('mi-correo.update');
 
+    // Mirar la configuración, también con el de consultar (solo lectura, §5.1).
+    Route::get('preferencias', [PreferenciaCorreoController::class, 'index'])->middleware(Permiso::requiere(AvisosPermiso::Configurar, AvisosPermiso::Consultar))->name('preferencias.index');
     Route::middleware(Permiso::requiere(AvisosPermiso::Configurar))->group(function (): void {
-        Route::get('preferencias', [PreferenciaCorreoController::class, 'index'])->name('preferencias.index');
         Route::put('preferencias/{user:uuid}', [PreferenciaCorreoController::class, 'cambiar'])->name('preferencias.update');
     });
 
-    // "A quienes ustedes elijan" (§5.2): quien configura los avisos o quien pone los horarios de acceso.
-    Route::middleware(Permiso::requiere(AvisosPermiso::Configurar, IdentidadPermiso::Franjas))->group(function (): void {
-        Route::get('suscripciones/{tipo}', [SuscripcionesController::class, 'show'])->where('tipo', '[a-z0-9_]+')->name('suscripciones.show');
-        Route::put('suscripciones/{tipo}', [SuscripcionesController::class, 'update'])->where('tipo', '[a-z0-9_]+')->name('suscripciones.update');
-    });
+    // "A quienes ustedes elijan" (§5.2): cada tipo de aviso declara qué permiso lo configura (QuienEligeDestinatarios).
+    Route::get('suscripciones/{tipo}', [SuscripcionesController::class, 'show'])->where('tipo', '[a-z0-9_]+')
+        ->middleware(EligeDestinatarios::LECTURA)->name('suscripciones.show');
+    Route::put('suscripciones/{tipo}', [SuscripcionesController::class, 'update'])->where('tipo', '[a-z0-9_]+')
+        ->middleware(EligeDestinatarios::ALIAS)->name('suscripciones.update');
 
+    Route::get('plantillas', [PlantillasController::class, 'index'])->middleware(Permiso::requiere(IdentidadPermiso::Parametros, AvisosPermiso::Consultar))->name('plantillas.index');
     Route::middleware(Permiso::requiere(IdentidadPermiso::Parametros))->group(function (): void {
-        Route::get('plantillas', [PlantillasController::class, 'index'])->name('plantillas.index');
         Route::put('plantillas/{plantilla:uuid}', [PlantillasController::class, 'update'])->name('plantillas.update');
     });
 
-    Route::middleware(Permiso::requiere(CasosPermiso::Companias))->group(function (): void {
+    Route::middleware(Permiso::requiere(CasosPermiso::Companias, AvisosPermiso::Consultar))->group(function (): void {
         Route::get('companias/{compania}/tramitadores', [AvisosDeCompaniaController::class, 'show'])->whereNumber('compania')->name('companias.show');
-        Route::put('companias/{compania}/tramitadores', [AvisosDeCompaniaController::class, 'update'])->whereNumber('compania')->name('companias.update');
         Route::get('companias/{compania}/envios', [AvisosDeCompaniaController::class, 'envios'])->whereNumber('compania')->name('companias.envios');
+    });
+    Route::middleware(Permiso::requiere(CasosPermiso::Companias))->group(function (): void {
+        Route::put('companias/{compania}/tramitadores', [AvisosDeCompaniaController::class, 'update'])->whereNumber('compania')->name('companias.update');
     });
 });

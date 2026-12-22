@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Identidad\Http\Middleware;
 
 use App\Modules\Identidad\Application\Services\RegistroDeActividad;
+use App\Modules\Identidad\Contracts\IdentidadPermiso;
 use App\Modules\Identidad\Domain\Enums\ResultadoActividad;
 use App\Shared\Auth\Actor;
 use App\Shared\Permisos\Permiso;
@@ -22,6 +23,9 @@ use Symfony\Component\HttpFoundation\Response;
 final readonly class RegistrarActividadDeLaRuta
 {
     private const array MODIFICAN = ['POST', 'PUT', 'PATCH', 'DELETE'];
+
+    /** Middlewares propios que controlan un permiso del catálogo además de otra cosa: se registran con ese permiso. */
+    private const array CONTROLAN = [PanelDePermisos::ALIAS => IdentidadPermiso::Roles->value];
 
     public function __construct(private RegistroDeActividad $actividad) {}
 
@@ -47,6 +51,8 @@ final readonly class RegistrarActividadDeLaRuta
         foreach (is_object($route) ? $route->gatherMiddleware() : [] as $middleware) {
             if (is_string($middleware) && str_starts_with($middleware, Permiso::MIDDLEWARE.':')) {
                 $permisos = [...$permisos, ...explode(',', substr($middleware, strlen(Permiso::MIDDLEWARE) + 1))];
+            } elseif (is_string($middleware) && isset(self::CONTROLAN[explode(':', $middleware)[0]])) {
+                $permisos[] = self::CONTROLAN[explode(':', $middleware)[0]];
             }
         }
 

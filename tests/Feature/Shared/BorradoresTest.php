@@ -62,3 +62,19 @@ it('descarta el borrador al confirmar la carga', function (): void {
 it('sin sesión no hay borradores', function (): void {
     $this->getJson('/api/v1/borradores')->assertUnauthorized();
 });
+
+it('solo guarda y descarta el borrador quien puede hacer esa carga', function (string $rol, string $tipo, int $estado): void {
+    actingAsRolInicial($rol);
+
+    $this->putJson("/api/v1/borradores/{$tipo}/nuevo", ['payload' => ['a' => 1], 'version' => 0])->assertStatus($estado);
+    $this->getJson("/api/v1/borradores?tipo={$tipo}")->assertOk()->assertJsonCount($estado === 200 ? 1 : 0, 'data');
+    $this->deleteJson("/api/v1/borradores/{$tipo}/nuevo")->assertStatus($estado);
+})->with([
+    ['Administración', 'alta_caso', 200],
+    ['Predio', 'alta_caso', 403],
+    ['Predio', 'recepcion', 200],
+    ['Administración', 'recepcion', 403],
+    ['Administración', 'tipo_sin_declarar', 403],
+    ['Administrador', 'alta_caso', 403],
+    ['Supervisión y dirección', 'recepcion', 403],
+]);

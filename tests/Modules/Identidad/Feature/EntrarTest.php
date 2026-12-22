@@ -47,11 +47,15 @@ it('responde lo mismo con contraseña mala, usuario inexistente o persona desact
     usuarioConRolInicial('Vendedor', ['usuario' => 'baja', 'password' => 'clave-de-prueba-1', 'activo' => false]);
     $sucursal = ubicacion('Centro')->uuid;
 
+    $respuestas = [];
     foreach ([['activa', 'otra-clave-xx'], ['nadie', 'clave-de-prueba-1'], ['baja', 'clave-de-prueba-1']] as [$usuario, $password]) {
-        entrar($usuario, $password, $sucursal)
+        $respuestas[] = entrar($usuario, $password, $sucursal)
             ->assertUnprocessable()
-            ->assertJsonPath('errors.usuario.0', 'El usuario o la contraseña no son correctos.');
+            ->assertJsonPath('errors.regla', 'credenciales_invalidas')
+            ->assertJsonPath('errors.usuario.0', 'El usuario o la contraseña no son correctos.')
+            ->getContent();
     }
+    expect(array_unique($respuestas))->toHaveCount(1);
 
     $this->getJson('/api/v1/identidad/me')->assertUnauthorized();
 });

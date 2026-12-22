@@ -26,7 +26,9 @@
     <php>
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="APP_DEBUG" value="false" force="true"/>
-        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <!-- En memoria de cada proceso: con "file", un test que prende el modo mantenimiento deja storage/framework/down
+             y le da 503 a la otra corrida en paralelo (y al entorno local). -->
+        <env name="APP_MAINTENANCE_DRIVER" value="array" force="true"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <!-- Base MySQL real y APARTE: RefreshDatabase la vacía. Nunca la de desarrollo. -->

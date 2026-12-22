@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Modules\Identidad\Providers;
 
+use App\Modules\Avisos\Contracts\AvisosPermiso;
+use App\Modules\Avisos\Contracts\QuienEligeDestinatarios;
 use App\Modules\Identidad\Application\Queries\InicioQuery;
 use App\Modules\Identidad\Application\Services\RegistroDeActividad;
 use App\Modules\Identidad\Application\Services\TiposDeAutorizacion;
 use App\Modules\Identidad\Contracts\Autorizaciones;
 use App\Modules\Identidad\Contracts\DirectorioDePersonas;
+use App\Modules\Identidad\Contracts\IdentidadPermiso;
 use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
 use App\Modules\Identidad\Contracts\PermisoResolver;
 use App\Modules\Identidad\Contracts\RegistradorDeActividad;
@@ -21,6 +24,7 @@ use App\Modules\Identidad\Events\PermisosCambiados;
 use App\Modules\Identidad\Http\Middleware\AdministraPersonas;
 use App\Modules\Identidad\Http\Middleware\CerrarSesionAlTerminarElTurno;
 use App\Modules\Identidad\Http\Middleware\CerrarSesionFueraDeHorario;
+use App\Modules\Identidad\Http\Middleware\PanelDePermisos;
 use App\Modules\Identidad\Http\Middleware\RegistrarActividadDeLaRuta;
 use App\Modules\Identidad\Http\Middleware\RequierePermiso;
 use App\Modules\Identidad\Infrastructure\AutorizacionesLocal;
@@ -70,6 +74,8 @@ final class IdentidadServiceProvider extends ModuleServiceProvider
         $router = $this->app->make(Router::class);
         $router->aliasMiddleware(Permiso::MIDDLEWARE, RequierePermiso::class);
         $router->aliasMiddleware(AdministraPersonas::ALIAS, AdministraPersonas::class);
+        $router->aliasMiddleware(PanelDePermisos::ALIAS, PanelDePermisos::class);
+        $this->app->make(QuienEligeDestinatarios::class)->declarar('fuera_de_horario', AvisosPermiso::Configurar, IdentidadPermiso::Franjas);
         $router->pushMiddlewareToGroup('api', CerrarSesionAlTerminarElTurno::class);
         $router->pushMiddlewareToGroup('api', CerrarSesionFueraDeHorario::class);
         $router->pushMiddlewareToGroup('api', RegistrarActividadDeLaRuta::class);

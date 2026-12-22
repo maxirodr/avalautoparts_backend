@@ -12,7 +12,7 @@ use App\Modules\Identidad\Http\Requests\ConfigurarAutorizacionRequest;
 use App\Modules\Identidad\Http\Requests\ResolverAutorizacionRequest;
 use App\Shared\Auth\Actor;
 use App\Shared\Http\Responses\ApiResponse;
-use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -35,8 +35,9 @@ final readonly class AutorizacionesController
     {
         $userId = Actor::desde($request)->userId();
 
+        // Un pedido ajeno responde igual que uno que no existe (seguridad.md §3).
         if (! $this->autorizaciones->puedeVer($autorizacion, $userId)) {
-            throw new AuthorizationException('No tenés permiso para ver este pedido.');
+            throw (new ModelNotFoundException)->setModel(Autorizacion::class);
         }
 
         return ApiResponse::success($this->autorizaciones->renglon($autorizacion, $userId));

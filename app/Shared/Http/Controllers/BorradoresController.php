@@ -6,8 +6,10 @@ namespace App\Shared\Http\Controllers;
 
 use App\Shared\Auth\Actor;
 use App\Shared\Borradores\Borrador;
+use App\Shared\Borradores\CatalogoDeBorradores;
 use App\Shared\Borradores\GuardarBorrador;
 use App\Shared\Http\Responses\ApiResponse;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -22,6 +24,8 @@ final readonly class BorradoresController
     private const string CLAVE = '[A-Za-z0-9_\-]{1,64}';
 
     public const array PATRONES = ['tipo' => self::TIPO, 'clave' => self::CLAVE];
+
+    public function __construct(private CatalogoDeBorradores $catalogo) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -45,6 +49,8 @@ final readonly class BorradoresController
 
     public function update(Request $request, string $tipo, string $clave, GuardarBorrador $guardar): JsonResponse
     {
+        $this->exigirPermisoDeLaCarga($request, $tipo);
+
         $validado = $request->validate([
             'payload' => ['present', 'array'],
             'version' => ['required', 'integer', 'min:0'],
@@ -57,9 +63,20 @@ final readonly class BorradoresController
 
     public function destroy(Request $request, string $tipo, string $clave): JsonResponse
     {
+        $this->exigirPermisoDeLaCarga($request, $tipo);
+
         $this->buscar($request, $tipo, $clave)?->delete();
 
         return ApiResponse::success(null, 'Borrador descartado.');
+    }
+
+    /** El borrador es de quien puede hacer esa carga; un tipo que ningún módulo declara no es de nadie. */
+    private function exigirPermisoDeLaCarga(Request $request, string $tipo): void
+    {
+        $permiso = $this->catalogo->permisoDe($tipo);
+        if ($permiso === null || $request->user()?->can((string) $permiso->value) !== true) {
+            throw new AuthorizationException('No tenés permiso para hacer esta carga.');
+        }
     }
 
     private function buscar(Request $request, string $tipo, string $clave): ?Borrador

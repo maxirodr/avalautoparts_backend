@@ -79,11 +79,16 @@ it('marca un aviso como leído solo para quien lo lee', function (): void {
     $this->actingAs($otra)->getJson('/api/v1/avisos')->assertJsonPath('data.0.leido', false);
 });
 
-it('no deja marcar un aviso que no es suyo', function (): void {
+it('un aviso ajeno responde igual que uno que no existe, y no se marca', function (): void {
     $duenia = User::factory()->create();
     $uuid = avisarA([$duenia->id]);
 
-    $this->actingAs(User::factory()->create())->postJson("/api/v1/avisos/{$uuid}/leido")->assertNotFound();
+    $this->actingAs(User::factory()->create());
+    $ajeno = $this->postJson("/api/v1/avisos/{$uuid}/leido");
+    $inexistente = $this->postJson('/api/v1/avisos/019b0000-0000-7000-8000-000000000000/leido');
+
+    $ajeno->assertNotFound();
+    expect($ajeno->json())->toBe($inexistente->json())->and($inexistente->status())->toBe(404);
 
     expect(AvisoDestinatario::query()->where('estado', 'leido')->exists())->toBeFalse();
 });

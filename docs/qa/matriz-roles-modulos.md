@@ -219,9 +219,12 @@ Entregas en las que aparece: 1, 2, 3.
 
 Sale de las historias **positivas**: qué rol de arranque tiene cada casillero el primer día. Es una **propuesta** (§5.2: "nosotros proponemos la primera matriz… y ustedes la corrigen"); los casilleros sin historia que lo use (por ejemplo, `stock.ver_precios` para supervisión) se completan en la configuración inicial con el cliente.
 
+**Solo lectura** tiene todos los permisos de lectura. Un permiso de lectura que aparece después (de cualquier módulo) se le tilda solo al crearse en el catálogo, así "ve todo" vale también para lo que llega en otras entregas; si el cliente se lo saca, no se le vuelve a poner.
+
 | Permiso | Roles de arranque | Historias |
 |---|---|---|
 | `avisos.configurar` | SIS | H-SIS-09 |
+| `avisos.consultar` | Solo lectura | H-SUP-25 · lectura: ve preferencias de correo, a quién le llega cada aviso, plantillas, tramitadores y envíos de cada compañía, sin cambiar nada |
 | `casos.anular` | ADM | H-ADM-22 |
 | `casos.autorizar_anulacion` | SUP | H-SUP-12 |
 | `casos.companias` | ADM | H-ADM-10 |
@@ -249,6 +252,7 @@ Sale de las historias **positivas**: qué rol de arranque tiene cada casillero e
 | `facturacion.remito` | FAC | H-FAC-08 |
 | `facturacion.ver_cierres` | SUP | H-SUP-21 |
 | `facturacion.ver_otras_sucursales` | FAC | H-FAC-12 |
+| `identidad.consultar` | Solo lectura | H-SUP-25 · lectura: ve usuarios, roles, la grilla, horarios, áreas, qué pide autorización, parámetros y palabras de los estados, y todos los pedidos que esperan, sin cambiar nada |
 | `identidad.delegar` | SIS | H-SIS-05 |
 | `identidad.franjas` | SIS | H-SIS-06 |
 | `identidad.permisos_protegidos` | SIS | H-SIS-08 |
