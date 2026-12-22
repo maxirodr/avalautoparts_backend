@@ -12,6 +12,7 @@ use App\Modules\Tramites\Contracts\TramitesParametro;
 use App\Modules\Tramites\Domain\Enums\ColaDeTramites;
 use App\Modules\Tramites\Domain\Enums\TramiteEstado;
 use App\Modules\Tramites\Domain\Models\Tramite;
+use App\Shared\Etiquetas\EtiquetasEstado;
 use App\Shared\Parametros\Parametros;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,6 +28,7 @@ final readonly class BandejaDeTramitesQuery
         private Parametros $parametros,
         private DatosDeVehiculos $vehiculos,
         private CasoLookup $casos,
+        private EtiquetasEstado $etiquetas,
     ) {}
 
     /** @return array<string, mixed> */
@@ -55,6 +57,7 @@ final readonly class BandejaDeTramitesQuery
 
         return $consulta->orderByDesc('urgente')
             ->when($cola === ColaDeTramites::PorVencer, static fn (Builder $q): Builder => $q->orderBy('vence_tramite_at'))
+            ->when($cola === ColaDeTramites::Finalizadas, static fn (Builder $q): Builder => $q->orderByDesc('finalizado_at'))
             ->orderBy('estado_desde_at')->orderBy('id')->paginate($porPagina);
     }
 
@@ -66,12 +69,14 @@ final readonly class BandejaDeTramitesQuery
     {
         $vehiculos = $this->vehiculos->de(array_values(array_map(static fn (Tramite $t): int => $t->caso_id, $tramites)));
 
-        return array_values(array_map(static fn (Tramite $t): array => [
+        return array_values(array_map(fn (Tramite $t): array => [
             'uuid' => $t->uuid,
             'vehiculo' => self::vehiculo($vehiculos[$t->caso_id] ?? null),
             'circuito' => $t->circuito->value,
             'estado' => $t->estado->value,
+            'estado_etiqueta' => $this->etiquetas->de($t->estado)['etiqueta'],
             'semaforo' => $t->semaforo->value,
+            'semaforo_etiqueta' => $this->etiquetas->de($t->semaforo)['etiqueta'],
             'desde' => $t->estado_desde_at->toIso8601String(),
             'dias_en_el_estado' => (int) $t->estado_desde_at->diffInDays(CarbonImmutable::now()),
             'documentacion_en_bahia' => $t->documentacion_en_bahia_at !== null,
@@ -90,6 +95,10 @@ final readonly class BandejaDeTramitesQuery
      */
     private function cola(Builder $consulta, ColaDeTramites $cola): Builder
     {
+        if ($cola === ColaDeTramites::Finalizadas) {
+            return $consulta->where('estado', TramiteEstado::Finalizado)->whereNull('caso_anulado_at');
+        }
+
         $consulta->sinFinalizar();
         if ($cola === ColaDeTramites::EsperandoAprobacion) {
             return $consulta->where('estado', TramiteEstado::Enviado);

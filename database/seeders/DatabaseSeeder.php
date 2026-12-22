@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Modules\Avisos\Database\Seeders\PlantillasDelEnteSeeder;
 use App\Modules\Casos\Database\Seeders\CasosMaestrosSeeder;
 use App\Modules\Identidad\Database\Seeders\CatalogoPermisosSeeder;
 use App\Modules\Identidad\Database\Seeders\MatrizInicialSeeder;
@@ -27,6 +28,7 @@ final class DatabaseSeeder extends Seeder
             MatrizInicialSeeder::class,
             PiezasCatalogoSeeder::class,
             CasosMaestrosSeeder::class,
+            PlantillasDelEnteSeeder::class,
         ]);
     }
 }

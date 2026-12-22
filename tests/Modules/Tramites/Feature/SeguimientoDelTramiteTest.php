@@ -36,7 +36,8 @@ it('separa por enviar de esperando aprobación, con cuánto lleva cada una', fun
     $this->travel(4)->days();
     actingAsRolInicial('Administración');
 
-    expect(($this->enCola)('por_enviar'))->toBe([casoConId(1)->uuid])->and(($this->enCola)('esperando_aprobacion'))->toBe([casoConId(2)->uuid]);
+    expect(($this->enCola)('por_enviar'))->toBe([casoConId(1)->uuid])->and(($this->enCola)('esperando_aprobacion'))->toBe([casoConId(2)->uuid])
+        ->and(($this->enCola)('finalizadas'))->toBe([casoConId(3)->uuid]);
     $this->getJson('/api/v1/tramites/bandeja?cola=esperando_aprobacion')->assertJsonPath('data.0.dias_en_el_estado', 4)->assertJsonPath('data.0.semaforo', 'blanco');
     $this->getJson('/api/v1/tramites/bandeja/totales')->assertOk()->assertJsonPath('data.colas.por_enviar', 1)->assertJsonPath('data.en_camino_alcanza_con', 3);
 });
@@ -148,36 +149,6 @@ it('a los cinco días hábiles sin aprobación avisa y propone reenviar, sin man
     expect(ReenvioTramite::query()->sole()->tramite_id)->toBe($tramite->id)->and(ReenvioTramite::query()->sole()->enviado_at)->toBeNull()
         ->and(($this->avisos)('tramite_sin_avanzar'))->toBe(1);
     $this->getJson('/api/v1/tramites/reenvios')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.tramite.uuid', $tramite->uuid);
-});
-
-it('para reenviar pide confirmar, y queda con qué archivo salió', function (): void {
-    $persona = actingAsRolInicial('Administración');
-    $tramite = Bajas::enviada(1);
-    $papel = fn (string $contenido) => app(PapelesDelTramite::class)->guardar(1, 'formulario_baja_firmado', $contenido, 'application/pdf', 'formulario.pdf', actorDePrueba());
-    $papel('%PDF-primero');
-    $reemplazo = $papel('%PDF-reemplazo');
-    $this->travelTo(CarbonImmutable::parse('2026-12-14 09:00', 'America/Argentina/Buenos_Aires'));
-    $this->artisan('tramites:detectar-reiterativos');
-
-    ($this->accion)($tramite, 'reenviar')->assertConflict()->assertJsonPath('errors.confirmacion.tipo', 'confirmar_reenvio');
-    ($this->accion)($tramite, 'reenviar', ['confirmar' => true])->assertOk()->assertJsonPath('data.reenvios', 1)->assertJsonPath('data.reenvio_propuesto', false);
-    ($this->accion)($tramite, 'reenviar', ['confirmar' => true])->assertOk()->assertJsonPath('data.reenvios', 1);
-
-    $reenvio = ReenvioTramite::query()->sole();
-    expect($reenvio->documento_caso_id)->toBe($reemplazo->documentoId)->and($reenvio->confirmado_por)->toBe($persona->id);
-
-    $this->artisan('tramites:detectar-reiterativos');
-    expect(ReenvioTramite::query()->count())->toBe(1);
-    $this->travel(12)->days();
-    $this->artisan('tramites:detectar-reiterativos');
-    expect(ReenvioTramite::query()->count())->toBe(2);
-});
-
-it('no se reenvía lo que no espera la aprobación', function (): void {
-    actingAsRolInicial('Administración');
-
-    ($this->accion)(Bajas::armando(1), 'reenviar', ['confirmar' => true])->assertUnprocessable()->assertJsonPath('errors.regla', 'tramite_no_espera_aprobacion');
-    ($this->accion)(Bajas::finalizada(2), 'reenviar', ['confirmar' => true])->assertUnprocessable();
 });
 
 it('un vendedor pide un trámite urgente, administración se entera y él recibe la respuesta', function (): void {

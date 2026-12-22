@@ -123,6 +123,12 @@ return [
         'name' => env('MAIL_REPLY_TO_NAME', env('MAIL_FROM_NAME')),
     ],
 
+    // Fuera de producción solo se le escribe a estas casillas (ver App\Shared\Mail\CuidarCasillasReales).
+    'casillas_de_prueba' => array_values(array_filter(array_map(
+        static fn (string $casilla): string => mb_strtolower(trim($casilla)),
+        explode(',', (string) env('MAIL_CASILLAS_DE_PRUEBA', '')),
+    ))),
+
     // Todo mail sale por esta cola, a este ritmo (ver App\Shared\Mail\QueuedMailable).
     'queue' => [
         'name' => env('MAIL_QUEUE', 'mail'),

@@ -39,6 +39,10 @@ final readonly class ReenviosQuery
             'motivo' => $r->motivo->value,
             'propuesto_at' => $r->detectado_at->toIso8601String(),
             'enviado_at' => $r->enviado_at?->toIso8601String(),
+            'medio' => $r->medio?->value,
+            'correo_registro' => $r->correo_registro,
+            'envio_estado' => $r->envio_estado?->value,
+            'envio_error' => $r->envio_error,
             'tramite' => $tramite,
         ], $reenvios, $tramites);
     }
