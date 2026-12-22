@@ -157,6 +157,11 @@ it('los demás roles de arranque no ven lo de Identidad que no administran', fun
         if ($rol === 'Supervisión y dirección' && str_contains($ruta, '/autorizaciones/')) {
             continue; // autoriza ese tipo de pedido: lo ve por eso, no por consultar
         }
+        if ($ruta === "/api/v1/identidad/autorizaciones/{$pedido}") {
+            $this->getJson($ruta)->assertNotFound(); // un pedido ajeno responde como uno que no existe
+
+            continue;
+        }
         $this->getJson($ruta)->assertForbidden();
     }
 })->with(['Supervisión y dirección', 'Vendedor', 'Predio', 'Buscador', 'Depósito y logística', 'Administración', 'Facturación']);

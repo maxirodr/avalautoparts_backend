@@ -222,11 +222,14 @@ it('nadie autoriza su propio pedido', function (): void {
     expect($this->sujeto->refresh()->name)->toBe('Nombre Viejo');
 });
 
-it('sin el permiso de ese tipo no se ve ni se resuelve el pedido', function (): void {
+it('sin el permiso de ese tipo no se ve ni se resuelve el pedido: verlo responde igual que uno que no existe', function (): void {
     $uuid = pedirAutorizacion($this->sujeto, $this->pide)->autorizacionUuid;
     actingAsWithPermissions(['identidad.usuarios']);
 
-    $this->getJson("/api/v1/identidad/autorizaciones/{$uuid}")->assertForbidden();
+    $ajeno = $this->getJson("/api/v1/identidad/autorizaciones/{$uuid}");
+    $inexistente = $this->getJson('/api/v1/identidad/autorizaciones/019b0000-0000-7000-8000-000000000000');
+    $ajeno->assertNotFound();
+    expect($ajeno->json())->toBe($inexistente->json())->and($inexistente->status())->toBe(404);
     $this->postJson("/api/v1/identidad/autorizaciones/{$uuid}/aprobar")->assertForbidden();
     $this->postJson("/api/v1/identidad/autorizaciones/{$uuid}/rechazar", ['motivo' => 'No'])->assertForbidden();
     $this->getJson('/api/v1/identidad/autorizaciones/pendientes')->assertOk()->assertJsonCount(0, 'data');

@@ -65,13 +65,24 @@ it('el administrador de área no da de alta gente de otra área ni con roles que
         ->assertForbidden();
 });
 
-it('el administrador de área no puede tocar a un usuario de otra área', function (): void {
+it('el administrador de área no puede tocar a un usuario de otra área: le responde igual que si no existiera', function (): void {
     $this->actingAs(administradorDeArea('Ventas'));
     $deOtraArea = usuarioConRolInicial('Administración', ['area_id' => area('Administración')->id]);
+    $nadie = '019b0000-0000-7000-8000-000000000000';
+    $pedidos = [
+        fn (string $uuid) => $this->getJson("/api/v1/identidad/usuarios/{$uuid}"),
+        fn (string $uuid) => $this->patchJson("/api/v1/identidad/usuarios/{$uuid}", ['activo' => false]),
+        fn (string $uuid) => $this->putJson("/api/v1/identidad/usuarios/{$uuid}/ajustes/stock.consultar", ['efecto' => 'concede', 'motivo' => 'Prueba']),
+    ];
 
-    $this->getJson("/api/v1/identidad/usuarios/{$deOtraArea->uuid}")->assertForbidden();
-    $this->patchJson("/api/v1/identidad/usuarios/{$deOtraArea->uuid}", ['activo' => false])->assertForbidden();
-    $this->putJson("/api/v1/identidad/usuarios/{$deOtraArea->uuid}/ajustes/stock.consultar", ['efecto' => 'concede', 'motivo' => 'Prueba'])->assertForbidden();
+    foreach ($pedidos as $pedir) {
+        $ajeno = $pedir($deOtraArea->uuid);
+        $inexistente = $pedir($nadie);
+        $ajeno->assertNotFound();
+        expect($ajeno->json())->toBe($inexistente->json())->and($inexistente->status())->toBe(404);
+    }
+
+    expect(DB::table('user_permiso_ajuste')->where('user_id', $deOtraArea->id)->exists())->toBeFalse();
 
     expect($deOtraArea->fresh()?->activo)->toBeTrue();
 });
