@@ -28,7 +28,7 @@ it('volver a migrar un mensaje no pisa lo que editó el administrador', function
     PlantillaAviso::query()->whereKey($id)->update(['cuerpo' => 'Texto corregido por el administrador.']);
 
     expect($registro->registrarMensajePreseteado('Vehículo retirado', 'Texto original.'))->toBe($id)
-        ->and(PlantillaAviso::query()->count())->toBe(1)
+        ->and(PlantillaAviso::query()->paraTramitadores()->count())->toBe(1)
         ->and(PlantillaAviso::query()->findOrFail($id)->cuerpo)->toBe('Texto corregido por el administrador.');
 });
 
@@ -37,7 +37,7 @@ it('el administrador edita el texto de un aviso con el permiso de las palabras d
     $uuid = PlantillaAviso::query()->findOrFail($id)->uuid;
     actingAsWithPermissions(['parametros.editar']);
 
-    $this->getJson('/api/v1/avisos/plantillas')->assertOk()->assertJsonPath('data.0.uuid', $uuid);
+    $this->getJson('/api/v1/avisos/plantillas')->assertOk()->assertJsonFragment(['uuid' => $uuid]);
     $this->putJson("/api/v1/avisos/plantillas/{$uuid}", ['asunto' => 'RP {rp}: vehículo retirado', 'cuerpo' => 'Retiramos el vehículo {dominio}.', 'activo' => false])
         ->assertOk()
         ->assertJsonPath('data.asunto', 'RP {rp}: vehículo retirado')

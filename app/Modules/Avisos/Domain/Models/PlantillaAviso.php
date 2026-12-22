@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Avisos\Domain\Models;
 
 use App\Modules\Avisos\Domain\Enums\Canal;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $uuid
  * @property string $tipo_aviso
+ * @property string $destinatario tramitador|ente
  * @property string $nombre
  * @property Canal $canal
  * @property string $asunto
@@ -36,6 +38,12 @@ final class PlantillaAviso extends Model
     public function uniqueIds(): array
     {
         return ['uuid'];
+    }
+
+    /** @param  Builder<self>  $consulta */
+    public function scopeParaTramitadores(Builder $consulta): void
+    {
+        $consulta->where('canal', Canal::Email)->where('destinatario', 'tramitador');
     }
 
     protected function casts(): array

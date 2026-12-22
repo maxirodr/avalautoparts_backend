@@ -49,7 +49,7 @@ final readonly class DetectarReiterativosAction
     private function proponer(int $tramiteId, int $dias): bool
     {
         $tramite = Tramite::query()->whereKey($tramiteId)->lockForUpdate()->firstOrFail();
-        if ($tramite->estado !== TramiteEstado::Enviado || $tramite->reenvioPropuesto() !== null) {
+        if ($tramite->estado !== TramiteEstado::Enviado || $tramite->reenvioSinSalir() !== null) {
             return false;
         }
 

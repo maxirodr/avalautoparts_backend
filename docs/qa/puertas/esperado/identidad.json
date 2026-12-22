@@ -66,9 +66,9 @@
         "solo-lectura": "regla",
         "multirol": "regla",
         "otra-sucursal": "regla",
-        "fuera-de-horario": "regla"
+        "fuera-de-horario": "no"
       },
-      "nota": "Precondición: una sucursal que esa persona no tenga asignada. Si las tiene todas, el dato se arma en la base e2e. La misma sucursal con la contraseña mal responde igual que login-contrasena-mal."
+      "nota": "Precondición: una sucursal que esa persona no tenga asignada. Si las tiene todas, el dato se arma en la base e2e. fuera-de-horario: 403 fuera_de_horario, porque el horario se mira antes que la sucursal y el intento se avisa (seguridad.md §1)."
     },
     {
       "id": "sesion-pasada-la-franja",
@@ -1807,7 +1807,7 @@
       "accion": "Ver qué acciones necesitan autorización",
       "rutas": ["identidad.autorizaciones.tipos.index"],
       "pantalla": true,
-      "fuente": "sdr-final.md:120 y :238 · backlog.md E1-IDE-08 (3) y E1-IDE-09 (1) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "sdr-final.md:120 y :238 · backlog.md E1-IDE-08 (3) y E1-IDE-09 (1) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · supervision: sdr-final.md:127, backlog.md E1-IDE-09 y seguridad.md §2",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -1815,21 +1815,22 @@
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
-        "supervision": "sin definir",
+        "supervision": "no",
         "sistema": "si",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: el SDR dice que se configura «cuidando que al supervisor no le lleguen más avisos de los que puede atender», no quién lo configura, y el backlog marca a Supervisión en E1-IDE-08. Buscado en SDR §5.2, §6.4, §6.5 y C.11, backlog E1-IDE-08/09, catálogo de la matriz (no tiene un permiso para esto), dudas.md, ADR-004, arquitectura.md y modelo-datos.md:662."
+      "nota": "supervision: el SDR (:127) le da seguir el trabajo, autorizar excepciones y ver el panel, no configurar; los valores configurables son del Administrador del sistema (backlog E1-IDE-09, rol Sis), y lo que ningún documento da no se puede (seguridad.md §2). Que se configure cuidando los avisos que le llegan al supervisor (sdr-final.md:238) no lo pone a él a configurar."
     },
     {
       "id": "autorizaciones-tipos-cambiar",
       "accion": "Cambiar qué acciones necesitan autorización",
       "rutas": ["identidad.autorizaciones.tipos.update"],
       "pantalla": true,
-      "fuente": "sdr-final.md:120 y :238 · backlog.md E1-IDE-08 (3) y E1-IDE-09 (1) · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:120 y :238 · backlog.md E1-IDE-08 (3) y E1-IDE-09 (1) · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · supervision: sdr-final.md:127, backlog.md E1-IDE-09 y seguridad.md §2",
+      "regla": "autorizacion_obligatoria",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -1837,14 +1838,36 @@
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
-        "supervision": "sin definir",
+        "supervision": "no",
+        "sistema": "regla",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "La única acción de la Entrega 1, anular un caso, siempre pide autorización (sdr-final.md:168): no se puede apagar. El cambio que sale bien está en autorizaciones-tipos-cambiar-opcional. supervision: el SDR (:127) le da seguir el trabajo, autorizar excepciones y ver el panel, no configurar; los valores configurables son del Administrador del sistema (backlog E1-IDE-09, rol Sis), y lo que ningún documento da no se puede (seguridad.md §2). Que se configure cuidando los avisos que le llegan al supervisor (sdr-final.md:238) no lo pone a él a configurar."
+    },
+    {
+      "id": "autorizaciones-tipos-cambiar-opcional",
+      "accion": "Cambiar si una acción opcional necesita autorización",
+      "rutas": ["identidad.autorizaciones.tipos.update"],
+      "pantalla": true,
+      "fuente": "sdr-final.md:120 y :238 · backlog.md E1-IDE-08 (3) y E1-IDE-09 (1) · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · supervision: sdr-final.md:127, backlog.md E1-IDE-09 y seguridad.md §2",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
         "sistema": "si",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: el SDR dice que se configura «cuidando que al supervisor no le lleguen más avisos de los que puede atender», no quién lo configura, y el backlog marca a Supervisión en E1-IDE-08. Buscado en SDR §5.2, §6.4, §6.5 y C.11, backlog E1-IDE-08/09, catálogo de la matriz (no tiene un permiso para esto), dudas.md, ADR-004, arquitectura.md y modelo-datos.md:662."
+      "nota": "Precondición: una acción cuya autorización se pueda apagar. En la Entrega 1 no hay ninguna: queda sin probar hasta que exista. supervision: el SDR (:127) le da seguir el trabajo, autorizar excepciones y ver el panel, no configurar; los valores configurables son del Administrador del sistema (backlog E1-IDE-09, rol Sis), y lo que ningún documento da no se puede (seguridad.md §2). Que se configure cuidando los avisos que le llegan al supervisor (sdr-final.md:238) no lo pone a él a configurar."
     },
     {
       "id": "parametros-ver",
@@ -2027,22 +2050,22 @@
       "accion": "Descartar una carga propia que quedó a medias",
       "rutas": ["borradores.destroy"],
       "pantalla": true,
-      "fuente": "sdr-final.md:101 y :637 (C.0, todos) · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:101 · ADR-006-offline-y-borradores.md:68 · modelo-datos.md:540 · matriz-roles-modulos.md § Catálogo de permisos, casos.crear y predio.recibir · seguridad.md §2 (lo que no se da no se puede) · decisión de quien coordina, 2026-12-21",
       "puede": {
-        "administracion": "sin definir",
-        "predio": "sin definir",
-        "buscador": "sin definir",
-        "vendedor": "sin definir",
-        "deposito": "sin definir",
-        "facturacion": "sin definir",
-        "supervision": "sin definir",
-        "sistema": "sin definir",
+        "administracion": "si",
+        "predio": "si",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
         "solo-lectura": "no",
-        "multirol": "sin definir",
-        "otra-sucursal": "sin definir",
+        "multirol": "si",
+        "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Los documentos dicen que el borrador se guarda solo y vuelve a aparecer; ninguno dice que la persona lo pueda descartar. ADR-006 dice que se borra solo al confirmar la carga (:68) y que se ofrece retomarlo; el «descartar» que nombra (:51 y :58) es de los envíos sin señal, no de los borradores. Es una sola decisión para todos los dueños de un borrador. Buscado además en SDR §4, §6.6 y C.0, modelo-datos.md:540, decisiones D-238, D-239 y D-262, backlog E1-IDE-01/09, dudas.md DM-04 y DN-17."
+      "nota": "Los documentos no hablan de descartar a mano. Se decidió que descarta quien puede guardar ese borrador: administracion el del alta; predio y multirol el de la recepción. Cada uno se prueba con el tipo de su carga; los demás, con uno sembrado a su nombre."
     },
     {
       "id": "borrador-ajeno-ver",
@@ -2050,21 +2073,22 @@
       "rutas": ["borradores.show"],
       "pantalla": false,
       "fuente": "plan-de-pruebas.md §2.4 (computadora compartida) · dudas.md DN-17 · seguridad.md §3",
+      "respuestas": [200],
       "puede": {
-        "administracion": "no",
-        "predio": "no",
-        "buscador": "no",
-        "vendedor": "no",
-        "deposito": "no",
-        "facturacion": "no",
-        "supervision": "no",
-        "sistema": "no",
-        "solo-lectura": "no",
-        "multirol": "no",
-        "otra-sucursal": "no",
+        "administracion": "propio",
+        "predio": "propio",
+        "buscador": "propio",
+        "vendedor": "propio",
+        "deposito": "propio",
+        "facturacion": "propio",
+        "supervision": "propio",
+        "sistema": "propio",
+        "solo-lectura": "propio",
+        "multirol": "propio",
+        "otra-sucursal": "propio",
         "fuera-de-horario": "no"
       },
-      "nota": "Se prueba con el tipo y la clave de un borrador de otra persona. Vale también para solo-lectura: el borrador es de quien lo carga. Pasa si no se le devuelve el contenido ajeno."
+      "nota": "Se siembra un borrador de otra persona con el mismo tipo y la misma clave. El pedido actúa solo sobre lo de quien lo hace: no devuelve nada del ajeno, y el ajeno queda idéntico en la base. 200 con data null si la persona no tiene uno propio."
     },
     {
       "id": "borrador-ajeno-guardar",
@@ -2072,21 +2096,22 @@
       "rutas": ["borradores.update"],
       "pantalla": false,
       "fuente": "plan-de-pruebas.md §2.4 (computadora compartida) · dudas.md DN-17 · seguridad.md §3",
+      "respuestas": [200, 403],
       "puede": {
-        "administracion": "no",
-        "predio": "no",
-        "buscador": "no",
-        "vendedor": "no",
-        "deposito": "no",
-        "facturacion": "no",
-        "supervision": "no",
-        "sistema": "no",
-        "solo-lectura": "no",
-        "multirol": "no",
-        "otra-sucursal": "no",
+        "administracion": "propio",
+        "predio": "propio",
+        "buscador": "propio",
+        "vendedor": "propio",
+        "deposito": "propio",
+        "facturacion": "propio",
+        "supervision": "propio",
+        "sistema": "propio",
+        "solo-lectura": "propio",
+        "multirol": "propio",
+        "otra-sucursal": "propio",
         "fuera-de-horario": "no"
       },
-      "nota": "Se prueba con el tipo y la clave de un borrador de otra persona. Pasa si el borrador ajeno queda igual."
+      "nota": "Se siembra un borrador de otra persona con el mismo tipo y la misma clave. El pedido actúa solo sobre lo de quien lo hace: no devuelve nada del ajeno, y el ajeno queda idéntico en la base. 200 si puede hacer esa carga; 403 si no (ver borrador-guardar-alta y borrador-guardar-recepcion)."
     },
     {
       "id": "borrador-ajeno-descartar",
@@ -2094,21 +2119,22 @@
       "rutas": ["borradores.destroy"],
       "pantalla": false,
       "fuente": "plan-de-pruebas.md §2.4 (computadora compartida) · dudas.md DN-17 · seguridad.md §3",
+      "respuestas": [200, 403],
       "puede": {
-        "administracion": "no",
-        "predio": "no",
-        "buscador": "no",
-        "vendedor": "no",
-        "deposito": "no",
-        "facturacion": "no",
-        "supervision": "no",
-        "sistema": "no",
-        "solo-lectura": "no",
-        "multirol": "no",
-        "otra-sucursal": "no",
+        "administracion": "propio",
+        "predio": "propio",
+        "buscador": "propio",
+        "vendedor": "propio",
+        "deposito": "propio",
+        "facturacion": "propio",
+        "supervision": "propio",
+        "sistema": "propio",
+        "solo-lectura": "propio",
+        "multirol": "propio",
+        "otra-sucursal": "propio",
         "fuera-de-horario": "no"
       },
-      "nota": "Se prueba con el tipo y la clave de un borrador de otra persona. Pasa si el borrador ajeno sigue estando."
+      "nota": "Se siembra un borrador de otra persona con el mismo tipo y la misma clave. El pedido actúa solo sobre lo de quien lo hace: no devuelve nada del ajeno, y el ajeno queda idéntico en la base. 200 si puede hacer esa carga; 403 si no (ver borrador-guardar-alta y borrador-guardar-recepcion)."
     }
   ]
 }

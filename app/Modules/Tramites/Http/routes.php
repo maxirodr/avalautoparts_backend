@@ -41,6 +41,8 @@ Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(
         Route::post('{tramite}/enviar', [TramitesController::class, 'enviar'])->whereUuid('tramite')->name('enviar');
         Route::post('{tramite}/anexo-ingeniero', [TramitesController::class, 'emitirAnexo'])->whereUuid('tramite')->name('anexo-ingeniero');
         Route::post('{tramite}/reenviar', [TramitesController::class, 'reenviar'])->whereUuid('tramite')->name('reenviar');
+        Route::post('{tramite}/reenviado-por-fuera', [TramitesController::class, 'reenviadoPorFuera'])->whereUuid('tramite')->name('reenviado-por-fuera');
+        Route::put('{tramite}/correo-registro', [TramitesController::class, 'correoDelRegistro'])->whereUuid('tramite')->name('correo-registro');
         Route::put('{tramite}/fecha-fin', [TramitesController::class, 'fechaFin'])->whereUuid('tramite')->name('fecha-fin');
         Route::post('por-definir/{caso}', [TramitesController::class, 'elegirTipoDeBaja'])->whereUuid('caso')->name('por-definir.elegir');
         Route::post('fechas-fin', [SeguimientoController::class, 'listadoDelDia'])->name('fechas-fin');

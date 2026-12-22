@@ -22,4 +22,7 @@ interface PapelesDelTramite
      * @return array<string, PapelDelCaso>
      */
     public function ultimos(int $casoId, array $tipos): array;
+
+    /** El archivo de un papel del caso, para adjuntarlo. */
+    public function contenido(int $casoId, int $documentoId): ContenidoDelPapel;
 }
