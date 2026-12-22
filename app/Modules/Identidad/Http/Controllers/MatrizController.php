@@ -79,6 +79,7 @@ final readonly class MatrizController
             $this->matriz->permisos(),
             $this->actorPuede->puedeTocarProtegidos($actor),
             $this->actorPuede->esAdministradorGeneral($actor),
+            $this->actorPuede->editaLaMatriz($actor),
         ))->toArray();
     }
 }

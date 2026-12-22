@@ -20,6 +20,12 @@ final readonly class PermisosDelActor
             || $this->resolver->tiene($actor->userId(), IdentidadPermiso::PermisosProtegidos);
     }
 
+    /** Quien solo consulta ve la grilla sin poder tildar nada. */
+    public function editaLaMatriz(Actor $actor): bool
+    {
+        return $this->resolver->tiene($actor->userId(), IdentidadPermiso::Roles);
+    }
+
     public function esAdministradorGeneral(Actor $actor): bool
     {
         return $this->resolver->tiene($actor->userId(), IdentidadPermiso::AdministrarTodo);

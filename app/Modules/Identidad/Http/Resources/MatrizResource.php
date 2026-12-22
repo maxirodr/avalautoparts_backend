@@ -23,12 +23,14 @@ final readonly class MatrizResource
         private Collection $permisos,
         private bool $puedeTocarProtegidos,
         private bool $esAdministradorGeneral,
+        private bool $puedeEditar = true,
     ) {}
 
     /** @return array<string, mixed> */
     public function toArray(): array
     {
         return [
+            'puede_editar' => $this->puedeEditar,
             'puede_tocar_protegidos' => $this->puedeTocarProtegidos,
             'es_administrador_general' => $this->esAdministradorGeneral,
             'roles' => $this->roles->map(fn (Rol $rol): array => [
@@ -50,7 +52,7 @@ final readonly class MatrizResource
                 'tipo' => $permiso->tipo->value,
                 'protegido' => $permiso->protegido,
                 'area' => $permiso->area->nombre,
-                'editable' => ! $permiso->protegido || $this->puedeTocarProtegidos,
+                'editable' => $this->puedeEditar && (! $permiso->protegido || $this->puedeTocarProtegidos),
             ])->values()->all(),
         ];
     }

@@ -37,8 +37,8 @@ Route::prefix('identidad')->name('identidad.')->group(function (): void {
         Route::put('mi-cuenta/contrasena', [MiCuentaController::class, 'cambiarContrasena'])->name('mi-cuenta.contrasena');
         Route::post('mi-cuenta/cerrar-otras-sesiones', [MiCuentaController::class, 'cerrarOtrasSesiones'])->name('mi-cuenta.cerrar-otras-sesiones');
 
+        Route::get('matriz', [MatrizController::class, 'show'])->middleware(Permiso::requiere(IdentidadPermiso::Roles, IdentidadPermiso::Consultar))->name('matriz.show');
         Route::middleware(Permiso::requiere(IdentidadPermiso::Roles))->group(function (): void {
-            Route::get('matriz', [MatrizController::class, 'show'])->name('matriz.show');
             Route::put('matriz', [MatrizController::class, 'update'])->name('matriz.update');
             Route::post('roles', [MatrizController::class, 'crearRol'])->name('roles.store');
             Route::patch('roles/{rol:uuid}', [MatrizController::class, 'editarRol'])->name('roles.update');
@@ -46,12 +46,15 @@ Route::prefix('identidad')->name('identidad.')->group(function (): void {
         });
 
         // Usuarios (C.11): el casillero de usuarios, el de administrador general o ser administrador de un área.
-        Route::middleware(AdministraPersonas::ALIAS)->prefix('usuarios')->name('usuarios.')->group(function (): void {
+        // Mirar, también con el de consultar (solo lectura, §5.1).
+        Route::middleware(AdministraPersonas::LECTURA)->prefix('usuarios')->name('usuarios.')->group(function (): void {
             Route::get('', [PersonasController::class, 'index'])->name('index');
             Route::get('resumen', [PersonasController::class, 'resumen'])->name('resumen');
             Route::get('opciones', [PersonasController::class, 'opciones'])->name('opciones');
-            Route::post('', [PersonasController::class, 'store'])->name('store');
             Route::get('{persona:uuid}', [PersonasController::class, 'show'])->name('show');
+        });
+        Route::middleware(AdministraPersonas::ALIAS)->prefix('usuarios')->name('usuarios.')->group(function (): void {
+            Route::post('', [PersonasController::class, 'store'])->name('store');
             Route::patch('{persona:uuid}', [PersonasController::class, 'update'])->name('update');
             Route::put('{persona:uuid}/roles', [PersonasController::class, 'roles'])->name('roles');
             Route::put('{persona:uuid}/ajustes/{clave}', [PersonasController::class, 'ajustar'])->where('clave', '[a-z0-9_.]+')->name('ajustes.update');
@@ -60,8 +63,8 @@ Route::prefix('identidad')->name('identidad.')->group(function (): void {
 
         // Quién puede resolver depende del tipo de cada pedido: lo verifica la Action (y las listas ya filtran).
         Route::prefix('autorizaciones')->name('autorizaciones.')->group(function (): void {
+            Route::get('tipos', [AutorizacionesController::class, 'tipos'])->middleware(Permiso::requiere(IdentidadPermiso::Parametros, IdentidadPermiso::Consultar))->name('tipos.index');
             Route::middleware(Permiso::requiere(IdentidadPermiso::Parametros))->group(function (): void {
-                Route::get('tipos', [AutorizacionesController::class, 'tipos'])->name('tipos.index');
                 Route::put('tipos/{tipo}', [AutorizacionesController::class, 'configurar'])->where('tipo', '[a-z0-9_]+')->name('tipos.update');
             });
             Route::get('pendientes', [AutorizacionesController::class, 'pendientes'])->name('pendientes');
@@ -71,8 +74,8 @@ Route::prefix('identidad')->name('identidad.')->group(function (): void {
             Route::post('{autorizacion:uuid}/rechazar', [AutorizacionesController::class, 'rechazar'])->name('rechazar');
         });
 
+        Route::get('franjas', [FranjasController::class, 'index'])->middleware(Permiso::requiere(IdentidadPermiso::Franjas, IdentidadPermiso::Consultar))->name('franjas.index');
         Route::middleware(Permiso::requiere(IdentidadPermiso::Franjas))->group(function (): void {
-            Route::get('franjas', [FranjasController::class, 'index'])->name('franjas.index');
             Route::put('roles/{rol:uuid}/franja', [FranjasController::class, 'update'])->name('roles.franja');
         });
 
@@ -83,8 +86,8 @@ Route::prefix('identidad')->name('identidad.')->group(function (): void {
             Route::get('actividad/exportar', [ActividadController::class, 'exportar'])->name('actividad.exportar');
         });
 
+        Route::get('areas', [AreasController::class, 'index'])->middleware(Permiso::requiere(IdentidadPermiso::Delegar, IdentidadPermiso::Consultar))->name('areas.index');
         Route::middleware(Permiso::requiere(IdentidadPermiso::Delegar))->group(function (): void {
-            Route::get('areas', [AreasController::class, 'index'])->name('areas.index');
             Route::put('areas/{area:uuid}/administradores', [AreasController::class, 'administradores'])->name('areas.administradores');
         });
     });

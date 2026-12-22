@@ -27,7 +27,7 @@ final class MatrizInicialSeeder extends Seeder
         'Administrador' => ['area' => AreaInicial::SISTEMA, 'fijo' => true, 'permisos' => [
             'avisos.configurar', 'identidad.administrar_todo', 'identidad.delegar', 'identidad.franjas',
             'identidad.permisos_protegidos', 'identidad.roles', 'identidad.usuarios', 'identidad.ver_actividad',
-            'importacion.ejecutar', 'parametros.editar',
+            'identidad.consultar', 'importacion.ejecutar', 'parametros.editar',
         ]],
         'Predio' => ['area' => AreaInicial::PREDIO, 'permisos' => [
             'ordenes.rechazar', 'ordenes.trabajar', 'predio.cambiar_ubicacion', 'predio.recibir', 'predio.ubicar',

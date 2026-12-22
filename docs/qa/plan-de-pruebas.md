@@ -333,7 +333,7 @@ Un módulo **no sube a staging** hasta que:
 Regla pedida por Juani el 2026-12-21. **Cada vez que se termina un módulo se prueba con los 12 usuarios, uno por uno, en todo lo que el módulo hace**: los 8 roles de arranque (§4.2) más `solo-lectura`, `multirol`, `otra-sucursal` y `fuera-de-horario` (§4.6).
 
 1. **Lo permitido se hace de verdad.** El usuario ejecuta la acción y se verifica el resultado, no solo que el botón esté o que la respuesta sea 200.
-2. **Lo prohibido no se ve y no se puede.** El botón o la pantalla no aparece, y el backend rechaza el pedido (401 o 403) aunque se lo llame directo. El dato queda como estaba. Sobre algo de otra persona, área o sucursal, `docs/seguridad.md` §3 pide 404: mientras no se decida cuál rige, ese 404 se informa como contradicción y no como verde.
+2. **Lo prohibido no se ve y no se puede.** El botón o la pantalla no aparece, y el backend rechaza el pedido (401 o 403) aunque se lo llame directo. El dato queda como estaba. Sobre algo de otra persona, área o sucursal pedido por su id, lo correcto es el 404 de `docs/seguridad.md` §3, idéntico al de un id que no existe (valor `oculto`).
 3. **La lista de acciones sale de las rutas registradas**, no de la memoria de nadie. Una acción nueva sin su fila hace fallar la puerta.
 4. **Lo esperado sale de la matriz y de las historias** (y, si se contradicen, del documento del sistema). Nunca de la base ni del código de permisos: si saliera de ahí, la prueba estaría de acuerdo consigo misma. Está en `docs/qa/puertas/esperado/<modulo>.json`, con la fuente de cada fila, y lo escribe alguien que no miró el código.
 5. **Una contradicción se informa.** Si el sistema hace otra cosa que lo esperado, se avisa y se decide; no se cambia lo esperado para que pase.
@@ -348,9 +348,12 @@ Regla pedida por Juani el 2026-12-21. **Cada vez que se termina un módulo se pr
 | `regla` | Tiene el permiso y lo frena una regla: 422 con el código exacto de `"regla"` en la fila (`docs/seguridad.md` §2.1), y nada cambió en la base. Una celda `regla` sin código en la fila hace fallar la puerta |
 | `vacio` | 200 con la lista vacía, sin ningún dato ajeno, y la entrada no aparece en pantalla |
 | `propio` | El pedido actúa solo sobre lo de quien lo hace. Se siembra el de otra persona con la misma clave: no se devuelve nada de él y queda idéntico en la base. Las respuestas válidas van en `"respuestas"` |
+| `oculto` | Recurso de otra persona, área o sucursal pedido por su id: la respuesta es idéntica a la de un id que no existe (404, `docs/seguridad.md` §3) y el recurso queda igual en la base |
 | `sin definir` | Los documentos no lo contestan: no es verde |
 
 Si a un usuario le falta la condición para probar un caso (por ejemplo, tiene todas las sucursales), se arma el dato en la base e2e: no queda "sin probar".
+
+Cada corrida guarda su grilla con fecha y commit, sin pisar las anteriores; el resumen de la última corrida completa (las tres partes) queda en `docs/qa/puertas/<modulo>.md`.
 
 **Cómo se corre**, desde el repo del front: `npm run puerta -- --modulo=<modulo>`. El resultado queda en `docs/qa/puertas/<modulo>.md`. **Como máximo 4 runners a la vez** (§4.8).
 

@@ -9,6 +9,7 @@ namespace App\Modules\Identidad\Domain;
  *  - el administrador general toca todo, incluidos los protegidos y a los otros administradores;
  *  - con el casillero de usuarios, a todas las personas, salvo los protegidos y los administradores generales;
  *  - el administrador de un área, solo a la gente de sus áreas y solo con permisos de sus áreas.
+ *  - con el casillero de consultar, ve a todas las personas y no cambia nada.
  * Nadie que no sea administrador general se cambia a sí mismo (sin escalamiento).
  */
 final readonly class AlcanceDeAdministracion
@@ -25,11 +26,24 @@ final readonly class AlcanceDeAdministracion
         public bool $todasLasPersonas,
         public bool $tocaProtegidos,
         public array $areaIds,
+        public bool $consulta = false,
     ) {}
 
     public function administraPersonas(): bool
     {
         return $this->general || $this->todasLasPersonas || $this->areaIds !== [];
+    }
+
+    /** Abre la pantalla de Usuarios: para administrar o solo para mirar. */
+    public function vePersonas(): bool
+    {
+        return $this->administraPersonas() || $this->consulta;
+    }
+
+    /** Ve a todas las personas, de cualquier área. */
+    public function veATodas(): bool
+    {
+        return $this->consulta || ! $this->soloPorArea();
     }
 
     public function soloPorArea(): bool
@@ -49,7 +63,7 @@ final readonly class AlcanceDeAdministracion
     /** Ver a una persona en el listado y su ficha. */
     public function vePersona(?int $areaId): bool
     {
-        return $this->administraPersonas() && $this->alcanzaArea($areaId);
+        return $this->consulta || ($this->administraPersonas() && $this->alcanzaArea($areaId));
     }
 
     /**
@@ -64,7 +78,7 @@ final readonly class AlcanceDeAdministracion
             return true;
         }
 
-        if ($userId === $this->actorId || $esAdministradorGeneral || ! $this->vePersona($areaId)) {
+        if ($userId === $this->actorId || $esAdministradorGeneral || ! $this->administraPersonas() || ! $this->alcanzaArea($areaId)) {
             return false;
         }
 
@@ -73,6 +87,10 @@ final readonly class AlcanceDeAdministracion
 
     public function otorgaPermiso(string $clave, int $areaId, bool $protegido): bool
     {
+        if (! $this->administraPersonas()) {
+            return false;
+        }
+
         if ($protegido && ! $this->tocaProtegidos) {
             return false;
         }
@@ -91,6 +109,10 @@ final readonly class AlcanceDeAdministracion
      */
     public function asignaRol(array $permisos): bool
     {
+        if (! $this->administraPersonas()) {
+            return false;
+        }
+
         foreach ($permisos as $permiso) {
             if (! $this->otorgaPermiso($permiso['clave'], $permiso['area_id'], $permiso['protegido'])) {
                 return false;
