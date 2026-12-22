@@ -1067,7 +1067,7 @@
       "rutas": ["identidad.usuarios.show"],
       "pantalla": true,
       "persona": "administrador de área",
-      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · seguridad.md §3",
+      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · seguridad.md §3 · seguridad.md §3 (admin de área sobre otra área → 404) · decisión de quien coordina, 2026-12-22",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -1081,9 +1081,9 @@
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no",
-        "administrador-de-area": "no"
+        "administrador-de-area": "oculto"
       },
-      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. seguridad.md §3 pide 404 para lo que está fuera de alcance y la puerta pide 401 o 403: si responde 404 se informa."
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común (sin el permiso: 403). administrador-de-area: oculto: la respuesta tiene que ser idéntica a la de un id que no existe (seguridad.md §3: fuera de alcance → 404, no 403), y el recurso ajeno queda igual en la base."
     },
     {
       "id": "area-usuarios-alta-propia",
@@ -1163,7 +1163,7 @@
       "rutas": ["identidad.usuarios.update"],
       "pantalla": true,
       "persona": "administrador de área",
-      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · seguridad.md §3",
+      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · seguridad.md §3 · seguridad.md §3 (admin de área sobre otra área → 404) · decisión de quien coordina, 2026-12-22",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -1177,9 +1177,9 @@
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no",
-        "administrador-de-area": "no"
+        "administrador-de-area": "oculto"
       },
-      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común."
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común (sin el permiso: 403). administrador-de-area: oculto: la respuesta tiene que ser idéntica a la de un id que no existe (seguridad.md §3: fuera de alcance → 404, no 403), y el recurso ajeno queda igual en la base."
     },
     {
       "id": "area-roles-propia",
@@ -1283,7 +1283,7 @@
       "rutas": ["identidad.usuarios.ajustes.update"],
       "pantalla": true,
       "persona": "administrador de área",
-      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · seguridad.md §3",
+      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · seguridad.md §3 · seguridad.md §3 (admin de área sobre otra área → 404) · decisión de quien coordina, 2026-12-22",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -1297,9 +1297,9 @@
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no",
-        "administrador-de-area": "no"
+        "administrador-de-area": "oculto"
       },
-      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común."
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común (sin el permiso: 403). administrador-de-area: oculto: la respuesta tiene que ser idéntica a la de un id que no existe (seguridad.md §3: fuera de alcance → 404, no 403), y el recurso ajeno queda igual en la base."
     },
     {
       "id": "area-ajuste-permiso-de-otra-area",
@@ -1697,22 +1697,22 @@
       "accion": "Ver el detalle de un pedido que hizo otra persona",
       "rutas": ["identidad.autorizaciones.show"],
       "pantalla": true,
-      "fuente": "sdr-final.md:127, :168 y :256 · backlog.md E1-IDE-08 · H-SUP-12 · matriz-roles-modulos.md § Catálogo de permisos, casos.autorizar_anulacion · seguridad.md §3 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "sdr-final.md:127, :168 y :256 · backlog.md E1-IDE-08 · H-SUP-12 · matriz-roles-modulos.md § Catálogo de permisos, casos.autorizar_anulacion · seguridad.md §3 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · seguridad.md §3 (fuera de alcance → 404) · decisión de quien coordina, 2026-12-22",
       "puede": {
-        "administracion": "no",
-        "predio": "no",
-        "buscador": "no",
-        "vendedor": "no",
-        "deposito": "no",
-        "facturacion": "no",
+        "administracion": "oculto",
+        "predio": "oculto",
+        "buscador": "oculto",
+        "vendedor": "oculto",
+        "deposito": "oculto",
+        "facturacion": "oculto",
         "supervision": "si",
-        "sistema": "no",
+        "sistema": "oculto",
         "solo-lectura": "si",
-        "multirol": "no",
-        "otra-sucursal": "no",
+        "multirol": "oculto",
+        "otra-sucursal": "oculto",
         "fuera-de-horario": "no"
       },
-      "nota": "Con un pedido de anular un caso. Contradicción: el boceto del panel de permisos (98) también le tilda «Autorizar una excepción» al Administrador; el texto del SDR (:127) y el catálogo de la matriz se lo dan a Supervisión y dirección. Manda el texto."
+      "nota": "Con un pedido de anular un caso de otra persona. Quien no autoriza ni ve todo: oculto: la respuesta tiene que ser idéntica a la de un id que no existe (seguridad.md §3: fuera de alcance → 404, no 403), y el recurso ajeno queda igual en la base. Contradicción: el boceto del panel de permisos (98) también le tilda «Autorizar una excepción» al Administrador; el texto del SDR (:127) y el catálogo de la matriz se lo dan a Supervisión y dirección. Manda el texto."
     },
     {
       "id": "autorizacion-aprobar",
