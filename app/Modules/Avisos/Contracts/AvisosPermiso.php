@@ -16,10 +16,13 @@ enum AvisosPermiso: string implements PermisoDelModulo
 {
     case Configurar = 'avisos.configurar';
 
+    case Consultar = 'avisos.consultar';
+
     public function definicion(): PermisoDeclarado
     {
         return match ($this) {
             self::Configurar => PermisoDeclarado::escritura($this->value, Area::SISTEMA, 'Configurar los avisos por correo de cada persona'),
+            self::Consultar => PermisoDeclarado::lectura($this->value, Area::SISTEMA, 'Consultar la configuración de los avisos'),
         };
     }
 }
