@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Shared\Modules;
 
+use App\Shared\Borradores\BorradorDelModulo;
+use App\Shared\Borradores\CatalogoDeBorradores;
 use App\Shared\Etiquetas\CatalogoEtiquetas;
 use App\Shared\Etiquetas\EstadoConEtiqueta;
 use App\Shared\Inicio\CatalogoDeInicio;
@@ -24,6 +26,7 @@ use ReflectionClass;
  *  - Contracts/{Modulo}Permiso.php     → enum PermisoDelModulo: sus casilleros de la matriz (ADR-004)
  *  - Contracts/{Modulo}Parametro.php   → enum ParametroDelModulo: sus valores configurables (§12)
  *  - Contracts/{Modulo}Inicio.php      → enum InicioDelModulo: sus pantallas en el inicio de cada persona (C.0)
+ *  - Contracts/{Modulo}Borrador.php    → enum BorradorDelModulo: sus cargas largas y el permiso de cada una
  *  - estados()                         → enums EstadoConEtiqueta: palabras editables de sus estados
  * Bindings de Contracts, listeners y tareas del scheduler los agrega cada módulo en register()/boot().
  */
@@ -39,6 +42,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $this->app->singletonIf(CatalogoParametros::class);
         $this->app->singletonIf(CatalogoEtiquetas::class);
         $this->app->singletonIf(CatalogoDeInicio::class);
+        $this->app->singletonIf(CatalogoDeBorradores::class);
 
         $this->registerDeclarations();
     }
@@ -91,6 +95,11 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $inicio = $contracts.'Inicio';
         if (enum_exists($inicio) && is_subclass_of($inicio, InicioDelModulo::class)) {
             $this->app->make(CatalogoDeInicio::class)->registrarEnum($inicio);
+        }
+
+        $borradores = $contracts.'Borrador';
+        if (enum_exists($borradores) && is_subclass_of($borradores, BorradorDelModulo::class)) {
+            $this->app->make(CatalogoDeBorradores::class)->registrarEnum($borradores);
         }
 
         foreach ($this->estados() as $estado) {
