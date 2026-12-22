@@ -222,14 +222,37 @@ it('nadie autoriza su propio pedido', function (): void {
     expect($this->sujeto->refresh()->name)->toBe('Nombre Viejo');
 });
 
-it('sin el permiso de ese tipo no se ve ni se resuelve el pedido', function (): void {
+it('quien no puede ver el pedido no lo ve ni lo resuelve: le responde igual que uno que no existe', function (): void {
     $uuid = pedirAutorizacion($this->sujeto, $this->pide)->autorizacionUuid;
     actingAsWithPermissions(['identidad.usuarios']);
+    $nadie = '019b0000-0000-7000-8000-000000000000';
+    $pedidos = [
+        fn (string $u) => $this->getJson("/api/v1/identidad/autorizaciones/{$u}"),
+        fn (string $u) => $this->postJson("/api/v1/identidad/autorizaciones/{$u}/aprobar"),
+        fn (string $u) => $this->postJson("/api/v1/identidad/autorizaciones/{$u}/rechazar", ['motivo' => 'No']),
+        fn (string $u) => $this->postJson("/api/v1/identidad/autorizaciones/{$u}/rechazar"),
+    ];
 
-    $this->getJson("/api/v1/identidad/autorizaciones/{$uuid}")->assertForbidden();
+    foreach ($pedidos as $pedir) {
+        $ajeno = $pedir($uuid);
+        $inexistente = $pedir($nadie);
+        $ajeno->assertNotFound();
+        expect($ajeno->json())->toBe($inexistente->json())->and($inexistente->status())->toBe(404);
+    }
+
+    $this->getJson('/api/v1/identidad/autorizaciones/pendientes')->assertOk()->assertJsonCount(0, 'data');
+    expect($this->sujeto->refresh()->name)->toBe('Nombre Viejo')
+        ->and(DB::table('autorizaciones')->where('uuid', $uuid)->value('estado'))->toBe('pendiente');
+});
+
+it('quien ve el pedido pero no le toca resolverlo recibe 403: quien lo pidió', function (): void {
+    $uuid = pedirAutorizacion($this->sujeto, $this->pide)->autorizacionUuid;
+    $this->actingAs($this->pide);
+
+    $this->getJson("/api/v1/identidad/autorizaciones/{$uuid}")->assertOk();
     $this->postJson("/api/v1/identidad/autorizaciones/{$uuid}/aprobar")->assertForbidden();
     $this->postJson("/api/v1/identidad/autorizaciones/{$uuid}/rechazar", ['motivo' => 'No'])->assertForbidden();
-    $this->getJson('/api/v1/identidad/autorizaciones/pendientes')->assertOk()->assertJsonCount(0, 'data');
+    expect($this->sujeto->refresh()->name)->toBe('Nombre Viejo');
 });
 
 it('cada superior ve lo que espera su respuesta y cada persona lo que pidió', function (): void {

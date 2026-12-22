@@ -72,22 +72,22 @@
       "accion": "Marcar como leído el aviso de otra persona",
       "rutas": ["avisos.leer"],
       "pantalla": false,
-      "fuente": "backlog.md E1-AVI-01 (el aviso queda contra la persona que tiene que enterarse) · seguridad.md §3 · plan-de-pruebas.md §2.2",
+      "fuente": "backlog.md E1-AVI-01 (el aviso queda contra la persona que tiene que enterarse) · seguridad.md §3 · plan-de-pruebas.md §2.2 · seguridad.md §3 (fuera de alcance → 404) · decisión de quien coordina, 2026-12-22",
       "puede": {
-        "administracion": "no",
-        "predio": "no",
-        "buscador": "no",
-        "vendedor": "no",
-        "deposito": "no",
-        "facturacion": "no",
-        "supervision": "no",
-        "sistema": "no",
-        "solo-lectura": "no",
-        "multirol": "no",
-        "otra-sucursal": "no",
+        "administracion": "oculto",
+        "predio": "oculto",
+        "buscador": "oculto",
+        "vendedor": "oculto",
+        "deposito": "oculto",
+        "facturacion": "oculto",
+        "supervision": "oculto",
+        "sistema": "oculto",
+        "solo-lectura": "oculto",
+        "multirol": "oculto",
+        "otra-sucursal": "oculto",
         "fuera-de-horario": "no"
       },
-      "nota": "El aviso ajeno tiene que seguir sin leer. seguridad.md §3 pide 404 para lo que está fuera de alcance y la puerta pide 401 o 403: si responde 404 se informa."
+      "nota": "oculto: la respuesta tiene que ser idéntica a la de un id que no existe (seguridad.md §3: fuera de alcance → 404, no 403), y el recurso ajeno queda igual en la base. El aviso ajeno sigue sin leer."
     },
     {
       "id": "avisos-leer-todos",
@@ -247,7 +247,7 @@
       "accion": "Ver a quién se le avisa el reclamo de facturas de compra que faltan",
       "rutas": ["avisos.suscripciones.show"],
       "pantalla": true,
-      "fuente": "sdr-final.md:317 · H-ADM-25 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "sdr-final.md:317 · H-ADM-25 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · sistema: H-ADM-25 es de Administración y H-SIS-09 activa los avisos de una persona, no esta lista · decisión de quien coordina, 2026-12-22",
       "puede": {
         "administracion": "si",
         "predio": "no",
@@ -256,20 +256,20 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "sistema: H-ADM-25 le da esta configuración a Administración con casos.pagos, que el Administrador del sistema no tiene, y H-SIS-09 (avisos.configurar) habla solo del correo. Ningún documento dice si también puede. El catálogo le da al Administrador del sistema «avisos.configurar», y H-SIS-06 le deja elegir a quién se avisa otro tipo de aviso: no alcanza para darlo ni para negarlo. Buscado en arquitectura.md:172, modelo-datos.md:694 y :697, SDR §4, §5.2, §6.9 y §8, H-ADM-25, H-SIS-09, backlog E1-AVI-02/03, dudas.md DN-24. Si el sistema no tiene un tipo de aviso para el reclamo de facturas, la fila queda sin probar y se informa."
+      "nota": "Administración, con casos.pagos (H-ADM-25). sistema: no, H-SIS-09 es el correo de una persona, no a quién se avisa la factura faltante."
     },
     {
       "id": "suscripcion-facturas-cambiar",
       "accion": "Elegir a quién se le avisa el reclamo de facturas de compra que faltan",
       "rutas": ["avisos.suscripciones.update"],
       "pantalla": true,
-      "fuente": "sdr-final.md:317 · H-ADM-25 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:317 · H-ADM-25 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · sistema: H-ADM-25 es de Administración y H-SIS-09 activa los avisos de una persona, no esta lista · decisión de quien coordina, 2026-12-22",
       "puede": {
         "administracion": "si",
         "predio": "no",
@@ -278,22 +278,22 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "sistema: H-ADM-25 le da esta configuración a Administración con casos.pagos, que el Administrador del sistema no tiene, y H-SIS-09 (avisos.configurar) habla solo del correo. Ningún documento dice si también puede. El catálogo le da al Administrador del sistema «avisos.configurar», y H-SIS-06 le deja elegir a quién se avisa otro tipo de aviso: no alcanza para darlo ni para negarlo. Buscado en arquitectura.md:172, modelo-datos.md:694 y :697, SDR §4, §5.2, §6.9 y §8, H-ADM-25, H-SIS-09, backlog E1-AVI-02/03, dudas.md DN-24. Si el sistema no tiene un tipo de aviso para el reclamo de facturas, la fila queda sin probar y se informa."
+      "nota": "Administración, con casos.pagos (H-ADM-25). sistema: no, H-SIS-09 es el correo de una persona, no a quién se avisa la factura faltante."
     },
     {
       "id": "plantillas-ver",
       "accion": "Ver los textos de los correos a la compañía",
       "rutas": ["avisos.plantillas.index"],
       "pantalla": true,
-      "fuente": "dudas.md DN-05 («editables por el administrador») · backlog.md E1-AVI-03 (3) · sdr-final.md:159 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "dudas.md DN-05 («editables por el administrador») · backlog.md E1-AVI-03 (3) · sdr-final.md:159 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · DN-05 («con el mismo criterio de las palabras de los estados»): los mismos roles que editan las etiquetas de estado (etiquetas-cambiar) · E1-AVI-03 es la configuración por compañía, no los textos · decisión de quien coordina, 2026-12-22",
       "puede": {
-        "administracion": "sin definir",
+        "administracion": "no",
         "predio": "no",
         "buscador": "no",
         "vendedor": "no",
@@ -306,16 +306,16 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "administracion: DN-05 y el backlog dicen que los edita «el administrador», pero el ítem E1-AVI-03 lleva el rol Administración, y el catálogo de la matriz no tiene un permiso para esto. modelo-datos.md:708 y ADR-001:96 repiten «el administrador». Buscado además en SDR §6.1, H-ADM-10, H-SIS-09, decisiones D-128 y D-173."
+      "nota": "Ven y cambian los textos quienes editan las palabras de los estados; solo-lectura los ve y no los cambia."
     },
     {
       "id": "plantillas-cambiar",
       "accion": "Cambiar el texto de un correo a la compañía",
       "rutas": ["avisos.plantillas.update"],
       "pantalla": true,
-      "fuente": "dudas.md DN-05 («editables por el administrador») · backlog.md E1-AVI-03 (3) · sdr-final.md:159 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "dudas.md DN-05 («editables por el administrador») · backlog.md E1-AVI-03 (3) · sdr-final.md:159 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · DN-05 («con el mismo criterio de las palabras de los estados»): los mismos roles que editan las etiquetas de estado (etiquetas-cambiar) · E1-AVI-03 es la configuración por compañía, no los textos · decisión de quien coordina, 2026-12-22",
       "puede": {
-        "administracion": "sin definir",
+        "administracion": "no",
         "predio": "no",
         "buscador": "no",
         "vendedor": "no",
@@ -328,7 +328,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "administracion: DN-05 y el backlog dicen que los edita «el administrador», pero el ítem E1-AVI-03 lleva el rol Administración, y el catálogo de la matriz no tiene un permiso para esto. modelo-datos.md:708 y ADR-001:96 repiten «el administrador». Buscado además en SDR §6.1, H-ADM-10, H-SIS-09, decisiones D-128 y D-173."
+      "nota": "Cambian los textos quienes editan las palabras de los estados; solo-lectura no."
     },
     {
       "id": "compania-tramitadores-ver",

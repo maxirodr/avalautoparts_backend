@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Identidad\Application\Actions;
 
 use App\Modules\Identidad\Application\Data\CambioDeRolData;
+use App\Modules\Identidad\Application\Services\AdministracionDePersonas;
 use App\Modules\Identidad\Application\Services\AdministradorGeneralVigente;
 use App\Modules\Identidad\Application\Services\PermisosDelActor;
 use App\Modules\Identidad\Application\Services\RegistroDeActividad;
+use App\Modules\Identidad\Domain\AlcanceDeAdministracion;
 use App\Modules\Identidad\Domain\Enums\ResultadoActividad;
 use App\Modules\Identidad\Domain\Models\Permiso;
 use App\Modules\Identidad\Domain\Models\Rol;
@@ -26,6 +28,7 @@ final readonly class SaveMatrizAction
 {
     public function __construct(
         private PermisosDelActor $actorPuede,
+        private AdministracionDePersonas $administracion,
         private AdministradorGeneralVigente $administradorGeneral,
         private RegistroDeActividad $actividad,
     ) {}
@@ -37,10 +40,14 @@ final readonly class SaveMatrizAction
     {
         DB::transaction(function () use ($cambios, $actor): void {
             $permisos = Permiso::query()->where('obsoleto', false)->get()->keyBy('clave');
+            $alcance = $this->administracion->alcance($actor);
 
             foreach ($cambios as $cambio) {
-                $rol = Rol::query()->where('uuid', $cambio->rolUuid)->lockForUpdate()->first()
-                    ?? throw new ReglaDeNegocioException('rol_inexistente', 'Uno de los roles ya no existe. Recargá el panel.');
+                $rol = Rol::query()->where('uuid', $cambio->rolUuid)->lockForUpdate()->first();
+                // Un rol de otra área responde igual que uno que no existe (seguridad.md §3).
+                if ($rol === null || ! $alcance->veRol($rol->area_id)) {
+                    throw new ReglaDeNegocioException('rol_inexistente', 'Uno de los roles ya no existe. Recargá el panel.');
+                }
 
                 $nuevos = [];
                 foreach (array_unique($cambio->permisos) as $clave) {
@@ -48,7 +55,10 @@ final readonly class SaveMatrizAction
                         ?? throw new ReglaDeNegocioException('permiso_inexistente', 'Uno de los permisos ya no existe. Recargá el panel.');
                 }
 
-                $actuales = $rol->permisos()->pluck('clave')->all();
+                $actuales = array_values(array_map(strval(...), $rol->permisos()->pluck('clave')->all()));
+                if ($alcance->matrizPorArea()) {
+                    $nuevos = $this->conLoQueNoVe($rol, $nuevos, $actuales, $permisos->all(), $alcance);
+                }
                 $agregados = array_values(array_diff(array_keys($nuevos), $actuales));
                 $quitados = array_values(array_diff($actuales, array_keys($nuevos)));
 
@@ -56,6 +66,9 @@ final readonly class SaveMatrizAction
                     continue;
                 }
 
+                if (! $alcance->editaRol($rol->id, $rol->area_id, $rol->fijo)) {
+                    throw new AuthorizationException("No podés cambiar los permisos de «{$rol->nombre}».");
+                }
                 $this->validar($rol, $agregados, $quitados, $permisos->all(), $actor);
 
                 $rol->permisos()->sync(array_fill_keys(
@@ -73,6 +86,34 @@ final readonly class SaveMatrizAction
             $this->administradorGeneral->verificar();
             event(new PermisosCambiados('matriz'));
         });
+    }
+
+    /**
+     * El administrador de un área solo ve lo de sus áreas: lo que el rol tiene de otras queda como está, y
+     * tildar algo que no administra no se puede (sin escalamiento, ADR-004 §5).
+     *
+     * @param  array<string, Permiso>  $nuevos
+     * @param  list<string>  $actuales
+     * @param  array<string, Permiso>  $permisos
+     * @return array<string, Permiso>
+     */
+    private function conLoQueNoVe(Rol $rol, array $nuevos, array $actuales, array $permisos, AlcanceDeAdministracion $alcance): array
+    {
+        $ve = fn (Permiso $p): bool => $alcance->vePermisoEnLaMatriz($p->clave, $p->area_id, $p->protegido);
+
+        foreach ($nuevos as $clave => $permiso) {
+            if (! $ve($permiso) && ! in_array($clave, $actuales, true)) {
+                throw new AuthorizationException("No podés darle «{$permiso->descripcion}» a «{$rol->nombre}»: no es de un área que administrás.");
+            }
+        }
+
+        foreach ($actuales as $clave) {
+            if (isset($permisos[$clave]) && ! $ve($permisos[$clave])) {
+                $nuevos[$clave] = $permisos[$clave];
+            }
+        }
+
+        return $nuevos;
     }
 
     /**

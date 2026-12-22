@@ -17,11 +17,15 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware('auth:sanctum')->group(function (): void {
-    Route::middleware(Permiso::requiere('parametros.editar'))->group(function (): void {
+    // Mirar los valores y las palabras, también con el de consultar (solo lectura, §5.1).
+    Route::middleware(Permiso::requiere('parametros.editar', 'identidad.consultar'))->group(function (): void {
         Route::get('parametros', [ParametrosController::class, 'index'])->name('parametros.index');
+        Route::get('etiquetas-estado', [EtiquetasEstadoController::class, 'index'])->name('etiquetas-estado.index');
+    });
+
+    Route::middleware(Permiso::requiere('parametros.editar'))->group(function (): void {
         Route::put('parametros/{clave}', [ParametrosController::class, 'update'])
             ->where('clave', '[a-z0-9_.]+')->name('parametros.update');
-        Route::get('etiquetas-estado', [EtiquetasEstadoController::class, 'index'])->name('etiquetas-estado.index');
         Route::put('etiquetas-estado/{etiqueta}', [EtiquetasEstadoController::class, 'update'])
             ->whereNumber('etiqueta')->name('etiquetas-estado.update');
     });

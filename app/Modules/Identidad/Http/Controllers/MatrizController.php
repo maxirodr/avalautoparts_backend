@@ -9,7 +9,9 @@ use App\Modules\Identidad\Application\Actions\DeleteRolAction;
 use App\Modules\Identidad\Application\Actions\SaveMatrizAction;
 use App\Modules\Identidad\Application\Actions\UpdateRolAction;
 use App\Modules\Identidad\Application\Queries\MatrizQuery;
+use App\Modules\Identidad\Application\Services\AdministracionDePersonas;
 use App\Modules\Identidad\Application\Services\PermisosDelActor;
+use App\Modules\Identidad\Domain\Models\Permiso;
 use App\Modules\Identidad\Domain\Models\Rol;
 use App\Modules\Identidad\Http\Requests\CrearRolRequest;
 use App\Modules\Identidad\Http\Requests\EditarRolRequest;
@@ -26,6 +28,7 @@ final readonly class MatrizController
     public function __construct(
         private MatrizQuery $matriz,
         private PermisosDelActor $actorPuede,
+        private AdministracionDePersonas $administracion,
     ) {}
 
     public function show(Request $request): JsonResponse
@@ -74,11 +77,14 @@ final readonly class MatrizController
     /** @return array<string, mixed> */
     private function grilla(Actor $actor): array
     {
+        $alcance = $this->administracion->alcance($actor);
+
         return (new MatrizResource(
-            $this->matriz->roles(),
-            $this->matriz->permisos(),
+            $this->matriz->roles()->filter(fn (Rol $rol): bool => $alcance->veRol($rol->area_id))->values(),
+            $this->matriz->permisos()->filter(fn (Permiso $p): bool => $alcance->vePermisoEnLaMatriz($p->clave, $p->area_id, $p->protegido))->values(),
             $this->actorPuede->puedeTocarProtegidos($actor),
             $this->actorPuede->esAdministradorGeneral($actor),
+            $alcance,
         ))->toArray();
     }
 }

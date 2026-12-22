@@ -30,6 +30,8 @@ enum IdentidadPermiso: string implements PermisoDelModulo
 
     case Parametros = 'parametros.editar';
 
+    case Consultar = 'identidad.consultar';
+
     public function definicion(): PermisoDeclarado
     {
         return match ($this) {
@@ -41,6 +43,7 @@ enum IdentidadPermiso: string implements PermisoDelModulo
             self::PermisosProtegidos => PermisoDeclarado::escritura($this->value, Area::SISTEMA, 'Transferir los permisos protegidos'),
             self::VerActividad => PermisoDeclarado::lectura($this->value, Area::SISTEMA, 'Consultar y exportar el registro de actividad'),
             self::Parametros => PermisoDeclarado::escritura($this->value, Area::SISTEMA, 'Cambiar los valores configurables y las palabras de los estados'),
+            self::Consultar => PermisoDeclarado::lectura($this->value, Area::SISTEMA, 'Consultar usuarios, roles, permisos y configuración'),
         };
     }
 }

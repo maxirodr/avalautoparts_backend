@@ -1067,7 +1067,7 @@
       "rutas": ["identidad.usuarios.show"],
       "pantalla": true,
       "persona": "administrador de área",
-      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · seguridad.md §3",
+      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · seguridad.md §3 · seguridad.md §3 (admin de área sobre otra área → 404) · decisión de quien coordina, 2026-12-22",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -1081,9 +1081,9 @@
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no",
-        "administrador-de-area": "no"
+        "administrador-de-area": "oculto"
       },
-      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. seguridad.md §3 pide 404 para lo que está fuera de alcance y la puerta pide 401 o 403: si responde 404 se informa."
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común (sin el permiso: 403). administrador-de-area: oculto: la respuesta tiene que ser idéntica a la de un id que no existe (seguridad.md §3: fuera de alcance → 404, no 403), y el recurso ajeno queda igual en la base."
     },
     {
       "id": "area-usuarios-alta-propia",
@@ -1163,7 +1163,7 @@
       "rutas": ["identidad.usuarios.update"],
       "pantalla": true,
       "persona": "administrador de área",
-      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · seguridad.md §3",
+      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · seguridad.md §3 · seguridad.md §3 (admin de área sobre otra área → 404) · decisión de quien coordina, 2026-12-22",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -1177,9 +1177,9 @@
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no",
-        "administrador-de-area": "no"
+        "administrador-de-area": "oculto"
       },
-      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común."
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común (sin el permiso: 403). administrador-de-area: oculto: la respuesta tiene que ser idéntica a la de un id que no existe (seguridad.md §3: fuera de alcance → 404, no 403), y el recurso ajeno queda igual en la base."
     },
     {
       "id": "area-roles-propia",
@@ -1283,7 +1283,7 @@
       "rutas": ["identidad.usuarios.ajustes.update"],
       "pantalla": true,
       "persona": "administrador de área",
-      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · seguridad.md §3",
+      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · seguridad.md §3 · seguridad.md §3 (admin de área sobre otra área → 404) · decisión de quien coordina, 2026-12-22",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -1297,9 +1297,9 @@
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no",
-        "administrador-de-area": "no"
+        "administrador-de-area": "oculto"
       },
-      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común."
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común (sin el permiso: 403). administrador-de-area: oculto: la respuesta tiene que ser idéntica a la de un id que no existe (seguridad.md §3: fuera de alcance → 404, no 403), y el recurso ajeno queda igual en la base."
     },
     {
       "id": "area-ajuste-permiso-de-otra-area",
@@ -1443,7 +1443,7 @@
         "fuera-de-horario": "no",
         "administrador-de-area": "no"
       },
-      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común."
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. Un permiso que no administra: 403 y nada cambia."
     },
     {
       "id": "area-roles-crear",
@@ -1468,6 +1468,151 @@
         "administrador-de-area": "si"
       },
       "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. El SDR (:141) habla de ajustar permisos; que cree roles lo dice el ADR-004."
+    },
+    {
+      "id": "area-rol-editar-propia",
+      "accion": "Cambiarle el nombre a un rol de su área",
+      "rutas": ["identidad.roles.update"],
+      "pantalla": true,
+      "persona": "administrador de área",
+      "fuente": "ADR-004-permisos-matriz-editable.md §5 («crea y edita roles de su área»; no toca permisos protegidos, roles fijos, a otros administradores ni a sí mismo) · sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no",
+        "administrador-de-area": "si"
+      },
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. Solo ve y edita los roles de su área."
+    },
+    {
+      "id": "area-rol-editar-ajena",
+      "accion": "Cambiarle el nombre a un rol de otra área",
+      "rutas": ["identidad.roles.update"],
+      "pantalla": false,
+      "persona": "administrador de área",
+      "fuente": "ADR-004-permisos-matriz-editable.md §5 («crea y edita roles de su área»; no toca permisos protegidos, roles fijos, a otros administradores ni a sí mismo) · sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · seguridad.md §3 (fuera de alcance → 404) · decisión de quien coordina, 2026-12-22",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no",
+        "administrador-de-area": "oculto"
+      },
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. oculto: la misma respuesta que un rol que no existe, y el rol ajeno queda igual."
+    },
+    {
+      "id": "area-matriz-rol-ajeno",
+      "accion": "Guardar la grilla con un rol de otra área",
+      "rutas": ["identidad.matriz.update"],
+      "pantalla": false,
+      "persona": "administrador de área",
+      "fuente": "ADR-004-permisos-matriz-editable.md §5 («crea y edita roles de su área»; no toca permisos protegidos, roles fijos, a otros administradores ni a sí mismo) · sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · decisión de quien coordina, 2026-12-22",
+      "regla": "rol_inexistente",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no",
+        "administrador-de-area": "regla"
+      },
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. El rol de otra área se trata como uno que no existe: 422 rol_inexistente, y no cambia nada de la grilla."
+    },
+    {
+      "id": "area-matriz-rol-fijo",
+      "accion": "Tildar un permiso de su área en un rol fijo",
+      "rutas": ["identidad.matriz.update"],
+      "pantalla": false,
+      "persona": "administrador de área",
+      "fuente": "ADR-004-permisos-matriz-editable.md §5 («crea y edita roles de su área»; no toca permisos protegidos, roles fijos, a otros administradores ni a sí mismo) · sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no",
+        "administrador-de-area": "no"
+      },
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. 403 y nada cambia: los roles fijos no los toca (ADR-004 §5)."
+    },
+    {
+      "id": "area-matriz-rol-propio",
+      "accion": "Tildar un permiso de su área en un rol que tiene él mismo",
+      "rutas": ["identidad.matriz.update"],
+      "pantalla": false,
+      "persona": "administrador de área",
+      "fuente": "ADR-004-permisos-matriz-editable.md §5 («crea y edita roles de su área»; no toca permisos protegidos, roles fijos, a otros administradores ni a sí mismo) · sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no",
+        "administrador-de-area": "no"
+      },
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. 403 y nada cambia: no se toca a sí mismo (ADR-004 §5)."
+    },
+    {
+      "id": "area-rol-borrar",
+      "accion": "Borrar un rol de su área",
+      "rutas": ["identidad.roles.destroy"],
+      "pantalla": true,
+      "persona": "administrador de área",
+      "fuente": "ADR-004-permisos-matriz-editable.md §5 («crea y edita roles de su área»; no toca permisos protegidos, roles fijos, a otros administradores ni a sí mismo) · sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · decisión de quien coordina, 2026-12-22",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no",
+        "administrador-de-area": "no"
+      },
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. ADR-004 §5 le da crear y editar roles, no borrarlos."
     },
     {
       "id": "area-areas-administradores",
@@ -1499,7 +1644,7 @@
       "rutas": ["identidad.roles.franja"],
       "pantalla": true,
       "persona": "administrador de área",
-      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · sdr-final.md:146 · H-SIS-06",
+      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · sdr-final.md:146 · H-SIS-06 · decisión de quien coordina, 2026-12-22",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -1513,9 +1658,9 @@
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no",
-        "administrador-de-area": "sin definir"
+        "administrador-de-area": "no"
       },
-      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. Los documentos apuntan para los dos lados: puede editar los roles de su área (ADR-004 §5) y la franja es un dato del rol (ADR-004:42, modelo-datos.md:591), pero la franja tiene un permiso propio que solo tiene el Administrador del sistema (identidad.franjas). Buscado además en SDR §5.2, H-SIS-05/06/12, backlog E1-IDE-04/06, arquitectura.md, dudas.md."
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. ADR-004 §5 no le da los horarios de los roles."
     },
     {
       "id": "area-actividad",
@@ -1697,66 +1842,66 @@
       "accion": "Ver el detalle de un pedido que hizo otra persona",
       "rutas": ["identidad.autorizaciones.show"],
       "pantalla": true,
-      "fuente": "sdr-final.md:127, :168 y :256 · backlog.md E1-IDE-08 · H-SUP-12 · matriz-roles-modulos.md § Catálogo de permisos, casos.autorizar_anulacion · seguridad.md §3 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "sdr-final.md:127, :168 y :256 · backlog.md E1-IDE-08 · H-SUP-12 · matriz-roles-modulos.md § Catálogo de permisos, casos.autorizar_anulacion · seguridad.md §3 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · seguridad.md §3 (fuera de alcance → 404) · decisión de quien coordina, 2026-12-22",
       "puede": {
-        "administracion": "no",
-        "predio": "no",
-        "buscador": "no",
-        "vendedor": "no",
-        "deposito": "no",
-        "facturacion": "no",
+        "administracion": "oculto",
+        "predio": "oculto",
+        "buscador": "oculto",
+        "vendedor": "oculto",
+        "deposito": "oculto",
+        "facturacion": "oculto",
         "supervision": "si",
-        "sistema": "no",
+        "sistema": "oculto",
         "solo-lectura": "si",
-        "multirol": "no",
-        "otra-sucursal": "no",
+        "multirol": "oculto",
+        "otra-sucursal": "oculto",
         "fuera-de-horario": "no"
       },
-      "nota": "Con un pedido de anular un caso. Contradicción: el boceto del panel de permisos (98) también le tilda «Autorizar una excepción» al Administrador; el texto del SDR (:127) y el catálogo de la matriz se lo dan a Supervisión y dirección. Manda el texto."
+      "nota": "Con un pedido de anular un caso de otra persona. Quien no autoriza ni ve todo: oculto: la respuesta tiene que ser idéntica a la de un id que no existe (seguridad.md §3: fuera de alcance → 404, no 403), y el recurso ajeno queda igual en la base. Contradicción: el boceto del panel de permisos (98) también le tilda «Autorizar una excepción» al Administrador; el texto del SDR (:127) y el catálogo de la matriz se lo dan a Supervisión y dirección. Manda el texto."
     },
     {
       "id": "autorizacion-aprobar",
       "accion": "Aprobar el pedido de otra persona de anular un caso",
       "rutas": ["identidad.autorizaciones.aprobar"],
       "pantalla": true,
-      "fuente": "sdr-final.md:127, :168 y :256 · backlog.md E1-IDE-08 · H-SUP-12 · matriz-roles-modulos.md § Catálogo de permisos, casos.autorizar_anulacion · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:127, :168 y :256 · backlog.md E1-IDE-08 · H-SUP-12 · matriz-roles-modulos.md § Catálogo de permisos, casos.autorizar_anulacion · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · seguridad.md §3 (fuera de alcance → 404; dentro de alcance sin la acción → 403)",
       "puede": {
-        "administracion": "no",
-        "predio": "no",
-        "buscador": "no",
-        "vendedor": "no",
-        "deposito": "no",
-        "facturacion": "no",
+        "administracion": "oculto",
+        "predio": "oculto",
+        "buscador": "oculto",
+        "vendedor": "oculto",
+        "deposito": "oculto",
+        "facturacion": "oculto",
         "supervision": "si",
-        "sistema": "no",
+        "sistema": "oculto",
         "solo-lectura": "no",
-        "multirol": "no",
-        "otra-sucursal": "no",
+        "multirol": "oculto",
+        "otra-sucursal": "oculto",
         "fuera-de-horario": "no"
       },
-      "nota": "Contradicción: el boceto del panel de permisos (98) también le tilda «Autorizar una excepción» al Administrador; el texto del SDR (:127) y el catálogo de la matriz se lo dan a Supervisión y dirección. Manda el texto."
+      "nota": "Con un pedido de anular un caso de otra persona. Quien no puede ver el pedido (ni lo pidió, ni lo autoriza, ni ve todo): oculto, la misma respuesta que un uuid inexistente y el pedido sigue pendiente. solo-lectura lo ve pero no lo resuelve: 403. Contradicción: el boceto del panel de permisos (98) también le tilda «Autorizar una excepción» al Administrador; el texto del SDR (:127) y el catálogo de la matriz se lo dan a Supervisión y dirección. Manda el texto."
     },
     {
       "id": "autorizacion-rechazar",
       "accion": "Rechazar el pedido de otra persona de anular un caso",
       "rutas": ["identidad.autorizaciones.rechazar"],
       "pantalla": true,
-      "fuente": "sdr-final.md:127, :168 y :256 · backlog.md E1-IDE-08 · H-SUP-12 · matriz-roles-modulos.md § Catálogo de permisos, casos.autorizar_anulacion · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:127, :168 y :256 · backlog.md E1-IDE-08 · H-SUP-12 · matriz-roles-modulos.md § Catálogo de permisos, casos.autorizar_anulacion · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · seguridad.md §3 (fuera de alcance → 404; dentro de alcance sin la acción → 403)",
       "puede": {
-        "administracion": "no",
-        "predio": "no",
-        "buscador": "no",
-        "vendedor": "no",
-        "deposito": "no",
-        "facturacion": "no",
+        "administracion": "oculto",
+        "predio": "oculto",
+        "buscador": "oculto",
+        "vendedor": "oculto",
+        "deposito": "oculto",
+        "facturacion": "oculto",
         "supervision": "si",
-        "sistema": "no",
+        "sistema": "oculto",
         "solo-lectura": "no",
-        "multirol": "no",
-        "otra-sucursal": "no",
+        "multirol": "oculto",
+        "otra-sucursal": "oculto",
         "fuera-de-horario": "no"
       },
-      "nota": "Contradicción: el boceto del panel de permisos (98) también le tilda «Autorizar una excepción» al Administrador; el texto del SDR (:127) y el catálogo de la matriz se lo dan a Supervisión y dirección. Manda el texto."
+      "nota": "Con un pedido de anular un caso de otra persona. Quien no puede ver el pedido (ni lo pidió, ni lo autoriza, ni ve todo): oculto, la misma respuesta que un uuid inexistente y el pedido sigue pendiente. solo-lectura lo ve pero no lo resuelve: 403. Contradicción: el boceto del panel de permisos (98) también le tilda «Autorizar una excepción» al Administrador; el texto del SDR (:127) y el catálogo de la matriz se lo dan a Supervisión y dirección. Manda el texto."
     },
     {
       "id": "autorizacion-aprobar-propia",

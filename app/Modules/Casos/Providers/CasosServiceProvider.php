@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Modules\Casos\Providers;
 
+use App\Modules\Avisos\Contracts\QuienEligeDestinatarios;
+use App\Modules\Casos\Application\Actions\ReclamarFacturasAction;
 use App\Modules\Casos\Application\Services\ColumnasDeOtrosModulos;
 use App\Modules\Casos\Application\Services\PapelesDelCaso;
 use App\Modules\Casos\Contracts\CasoBloqueos;
 use App\Modules\Casos\Contracts\CasoLookup;
+use App\Modules\Casos\Contracts\CasosPermiso;
 use App\Modules\Casos\Contracts\CircuitoDel08;
 use App\Modules\Casos\Contracts\CompletarFicha;
 use App\Modules\Casos\Contracts\DatosDeVehiculos;
@@ -95,6 +98,8 @@ final class CasosServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         $this->app->make(AutorizadoresDeArchivos::class)->registrar('casos', AutorizadorDeArchivosDeCasos::class);
+        // A quién se avisa que falta una factura de compra lo elige Administración (H-ADM-25).
+        $this->app->make(QuienEligeDestinatarios::class)->declarar(ReclamarFacturasAction::TIPO, CasosPermiso::Pagos);
         Event::listen(HitoRegistrado::class, AvisarMovimientoAlTramitador::class);
         Event::listen(VehiculoRecibido::class, RegistrarLlegadaAlPredio::class);
         Event::listen(OrdenDePagoConfirmada::class, AvisarOrdenDePago::class);
