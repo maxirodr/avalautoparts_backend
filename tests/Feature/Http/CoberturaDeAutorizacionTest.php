@@ -33,6 +33,9 @@ const RUTAS_DE_ADMINISTRACION_DE_PERSONAS = [
     'identidad.usuarios.ajustes.update', 'identidad.usuarios.ajustes.destroy',
 ];
 
+/** El panel de permisos: el casillero de roles o administrar un área; qué rol y qué casillero lo decide el alcance. */
+const RUTAS_DEL_PANEL_DE_PERMISOS = ['identidad.matriz.show', 'identidad.matriz.update', 'identidad.roles.store', 'identidad.roles.update'];
+
 /** A quién le llega un aviso interno: el permiso lo declara cada tipo (QuienEligeDestinatarios). */
 const RUTAS_DE_DESTINATARIOS_DE_AVISOS = ['avisos.suscripciones.show', 'avisos.suscripciones.update'];
 
@@ -71,6 +74,10 @@ it('toda ruta de la API exige sesión y un permiso de la matriz, salvo las lista
         $middleware = $route->gatherMiddleware();
         $conSesion = in_array('auth:sanctum', $middleware, true);
         $conPermiso = collect($middleware)->contains(fn (mixed $m): bool => is_string($m) && str_starts_with($m, Permiso::MIDDLEWARE.':'));
+
+        if (in_array($nombre, RUTAS_DEL_PANEL_DE_PERMISOS, true)) {
+            $conPermiso = in_array('panel_de_permisos', $middleware, true) || in_array('panel_de_permisos:lectura', $middleware, true);
+        }
 
         if (in_array($nombre, RUTAS_DE_DESTINATARIOS_DE_AVISOS, true)) {
             $conPermiso = in_array('elige_destinatarios', $middleware, true) || in_array('elige_destinatarios:lectura', $middleware, true);

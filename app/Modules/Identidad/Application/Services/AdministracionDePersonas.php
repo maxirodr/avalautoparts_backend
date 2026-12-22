@@ -36,6 +36,8 @@ final readonly class AdministracionDePersonas
             tocaProtegidos: $general || $this->resolver->tiene($userId, IdentidadPermiso::PermisosProtegidos),
             areaIds: $this->areasQueAdministra($userId),
             consulta: $this->resolver->tiene($userId, IdentidadPermiso::Consultar),
+            editaTodaLaMatriz: $this->resolver->tiene($userId, IdentidadPermiso::Roles),
+            rolesPropios: array_values(array_map(intval(...), DB::table('rol_user')->where('user_id', $userId)->pluck('rol_id')->all())),
         );
     }
 

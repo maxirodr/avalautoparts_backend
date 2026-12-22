@@ -19,6 +19,7 @@ final readonly class AlcanceDeAdministracion
 
     /**
      * @param  list<int>  $areaIds  áreas que administra por delegación (`user_area_admin`)
+     * @param  list<int>  $rolesPropios  roles que tiene quien administra
      */
     public function __construct(
         public int $actorId,
@@ -27,7 +28,47 @@ final readonly class AlcanceDeAdministracion
         public bool $tocaProtegidos,
         public array $areaIds,
         public bool $consulta = false,
+        public bool $editaTodaLaMatriz = false,
+        public array $rolesPropios = [],
     ) {}
+
+    /** Entra al panel de permisos para cambiar algo: con el casillero de roles, o como administrador de un área. */
+    public function abreLaMatriz(): bool
+    {
+        return $this->editaTodaLaMatriz || $this->areaIds !== [];
+    }
+
+    /** El administrador de un área (sin el casillero de roles) ve y edita solo lo de sus áreas en el panel. */
+    public function matrizPorArea(): bool
+    {
+        return ! $this->editaTodaLaMatriz && $this->areaIds !== [];
+    }
+
+    /** La columna de un rol aparece en su panel. */
+    public function veRol(?int $areaId): bool
+    {
+        return ! $this->matrizPorArea() || ($areaId !== null && in_array($areaId, $this->areaIds, true));
+    }
+
+    /** Cambia los casilleros, el nombre o el estado de un rol: no los fijos ni uno que tiene él mismo (sin escalamiento). */
+    public function editaRol(int $rolId, ?int $areaId, bool $fijo): bool
+    {
+        if ($this->editaTodaLaMatriz) {
+            return true;
+        }
+
+        return $this->matrizPorArea() && $this->veRol($areaId) && ! $fijo && ! in_array($rolId, $this->rolesPropios, true);
+    }
+
+    /** La fila de un permiso aparece en su panel (y la puede tildar): de sus áreas, nunca protegidos ni los del administrador general. */
+    public function vePermisoEnLaMatriz(string $clave, int $areaId, bool $protegido): bool
+    {
+        if (! $this->matrizPorArea()) {
+            return true;
+        }
+
+        return ! $protegido && ! in_array($clave, self::DEL_ADMINISTRADOR_GENERAL, true) && in_array($areaId, $this->areaIds, true);
+    }
 
     public function administraPersonas(): bool
     {
