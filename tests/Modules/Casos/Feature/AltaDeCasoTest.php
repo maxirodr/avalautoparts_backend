@@ -115,9 +115,18 @@ it('sin sesión, o con solo ver, no se da de alta ni se corrige', function (): v
 
     actingAsRolInicial('Solo lectura');
     $this->getJson("/api/v1/casos/{$caso->uuid}")->assertOk();
+    $this->getJson('/api/v1/casos/rp-propuesto')->assertOk();
     $this->postJson('/api/v1/casos', altaDePrueba())->assertForbidden();
     $this->putJson("/api/v1/casos/{$caso->uuid}", altaDePrueba())->assertForbidden();
     $this->postJson("/api/v1/casos/{$caso->uuid}/completar", altaDePrueba())->assertForbidden();
 
     expect(Caso::query()->count())->toBe(1);
+});
+
+it('quien decide sobre un caso lee sus listas, pero no las de cargar un vehículo', function (): void {
+    actingAsRolInicial('Supervisión y dirección');
+
+    $this->getJson('/api/v1/casos/opciones')->assertOk();
+    $this->getJson('/api/v1/casos/marcas/1/modelos')->assertForbidden();
+    $this->getJson('/api/v1/casos/rp-propuesto')->assertForbidden();
 });
