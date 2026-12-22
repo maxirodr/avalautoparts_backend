@@ -1443,7 +1443,7 @@
         "fuera-de-horario": "no",
         "administrador-de-area": "no"
       },
-      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común."
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. Un permiso que no administra: 403 y nada cambia."
     },
     {
       "id": "area-roles-crear",
@@ -1468,6 +1468,151 @@
         "administrador-de-area": "si"
       },
       "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. El SDR (:141) habla de ajustar permisos; que cree roles lo dice el ADR-004."
+    },
+    {
+      "id": "area-rol-editar-propia",
+      "accion": "Cambiarle el nombre a un rol de su área",
+      "rutas": ["identidad.roles.update"],
+      "pantalla": true,
+      "persona": "administrador de área",
+      "fuente": "ADR-004-permisos-matriz-editable.md §5 («crea y edita roles de su área»; no toca permisos protegidos, roles fijos, a otros administradores ni a sí mismo) · sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no",
+        "administrador-de-area": "si"
+      },
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. Solo ve y edita los roles de su área."
+    },
+    {
+      "id": "area-rol-editar-ajena",
+      "accion": "Cambiarle el nombre a un rol de otra área",
+      "rutas": ["identidad.roles.update"],
+      "pantalla": false,
+      "persona": "administrador de área",
+      "fuente": "ADR-004-permisos-matriz-editable.md §5 («crea y edita roles de su área»; no toca permisos protegidos, roles fijos, a otros administradores ni a sí mismo) · sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · seguridad.md §3 (fuera de alcance → 404) · decisión de quien coordina, 2026-12-22",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no",
+        "administrador-de-area": "oculto"
+      },
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. oculto: la misma respuesta que un rol que no existe, y el rol ajeno queda igual."
+    },
+    {
+      "id": "area-matriz-rol-ajeno",
+      "accion": "Guardar la grilla con un rol de otra área",
+      "rutas": ["identidad.matriz.update"],
+      "pantalla": false,
+      "persona": "administrador de área",
+      "fuente": "ADR-004-permisos-matriz-editable.md §5 («crea y edita roles de su área»; no toca permisos protegidos, roles fijos, a otros administradores ni a sí mismo) · sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · decisión de quien coordina, 2026-12-22",
+      "regla": "rol_inexistente",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no",
+        "administrador-de-area": "regla"
+      },
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. El rol de otra área se trata como uno que no existe: 422 rol_inexistente, y no cambia nada de la grilla."
+    },
+    {
+      "id": "area-matriz-rol-fijo",
+      "accion": "Tildar un permiso de su área en un rol fijo",
+      "rutas": ["identidad.matriz.update"],
+      "pantalla": false,
+      "persona": "administrador de área",
+      "fuente": "ADR-004-permisos-matriz-editable.md §5 («crea y edita roles de su área»; no toca permisos protegidos, roles fijos, a otros administradores ni a sí mismo) · sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no",
+        "administrador-de-area": "no"
+      },
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. 403 y nada cambia: los roles fijos no los toca (ADR-004 §5)."
+    },
+    {
+      "id": "area-matriz-rol-propio",
+      "accion": "Tildar un permiso de su área en un rol que tiene él mismo",
+      "rutas": ["identidad.matriz.update"],
+      "pantalla": false,
+      "persona": "administrador de área",
+      "fuente": "ADR-004-permisos-matriz-editable.md §5 («crea y edita roles de su área»; no toca permisos protegidos, roles fijos, a otros administradores ni a sí mismo) · sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no",
+        "administrador-de-area": "no"
+      },
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. 403 y nada cambia: no se toca a sí mismo (ADR-004 §5)."
+    },
+    {
+      "id": "area-rol-borrar",
+      "accion": "Borrar un rol de su área",
+      "rutas": ["identidad.roles.destroy"],
+      "pantalla": true,
+      "persona": "administrador de área",
+      "fuente": "ADR-004-permisos-matriz-editable.md §5 («crea y edita roles de su área»; no toca permisos protegidos, roles fijos, a otros administradores ni a sí mismo) · sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · decisión de quien coordina, 2026-12-22",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no",
+        "administrador-de-area": "no"
+      },
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. ADR-004 §5 le da crear y editar roles, no borrarlos."
     },
     {
       "id": "area-areas-administradores",
@@ -1499,7 +1644,7 @@
       "rutas": ["identidad.roles.franja"],
       "pantalla": true,
       "persona": "administrador de área",
-      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · sdr-final.md:146 · H-SIS-06",
+      "fuente": "sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · sdr-final.md:146 · H-SIS-06 · decisión de quien coordina, 2026-12-22",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -1513,9 +1658,9 @@
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no",
-        "administrador-de-area": "sin definir"
+        "administrador-de-area": "no"
       },
-      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. Los documentos apuntan para los dos lados: puede editar los roles de su área (ADR-004 §5) y la franja es un dato del rol (ADR-004:42, modelo-datos.md:591), pero la franja tiene un permiso propio que solo tiene el Administrador del sistema (identidad.franjas). Buscado además en SDR §5.2, H-SIS-05/06/12, backlog E1-IDE-04/06, arquitectura.md, dudas.md."
+      "nota": "Precondición: una persona nombrada administradora de un área, sin el rol Administrador del sistema. Los 12 usuarios valen lo mismo que en la acción común. ADR-004 §5 no le da los horarios de los roles."
     },
     {
       "id": "area-actividad",
