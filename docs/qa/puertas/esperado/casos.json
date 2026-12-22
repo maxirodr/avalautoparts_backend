@@ -1,0 +1,1246 @@
+{
+  "modulo": "casos",
+  "rutas": [
+    "casos."
+  ],
+  "acciones": [
+    {
+      "id": "store",
+      "accion": "Dar de alta un caso y que quede con su RP",
+      "rutas": [
+        "casos.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:156 y :651 (C.1 Alta del caso y RP, Administración) · H-ADM-02 · H-ADM-04 · matriz-roles-modulos.md § Catálogo de permisos, casos.crear · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Se verifica que el RP quede asignado, correlativo y sin reinicio. Predio registra el vehículo que llegó sin cargar desde la recepción (H-PRE-08, módulo Predio), no da de alta el caso."
+    },
+    {
+      "id": "store-08",
+      "accion": "Dar de alta un 08 en la misma lista de casos, con su variante",
+      "rutas": [
+        "casos.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:158 y :336 · H-ADM-27 · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar y casos.crear · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El 08 entra por la misma alta que el resto (casos08 no tiene alta propia). H-ADM-27 pide casos08.gestionar y H-ADM-02 casos.crear: Administración tiene los dos de arranque. Se verifica que quede la variante y que «lleva factura» y «ya está determinado» se guarden como dos datos."
+    },
+    {
+      "id": "index",
+      "accion": "Ver la bandeja de casos, filtrada por estado",
+      "rutas": [
+        "casos.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:159 y :647 (C.1 Bandeja de casos) · H-ADM-01 · dudas.md DN-22 (la lista y la ficha también se abren con casos.autorizar_anulacion y los permisos de Caso Complicado) · H-SUP-12 y H-SUP-22 (C.1 Ficha del caso) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Supervisión: la matriz no le da casos.ver, pero DN-22 le abre la lista y la ficha porque autoriza anulaciones y marca el Caso Complicado. Predio, Depósito y el Administrador del sistema tienen marca en la matriz de Casos, pero sus historias leen el caso desde otro lado: la recepción (H-PRE-02, módulo Predio), la pantalla de logística (H-LOG-13: «no a la ficha») y el panel de permisos (H-SIS-08)."
+    },
+    {
+      "id": "resumen",
+      "accion": "Ver los números de la bandeja de casos: qué entró, en qué está cada uno y cuál necesita algo",
+      "rutas": [
+        "casos.resumen"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:647 (C.1 Bandeja de casos) · H-ADM-01 · dudas.md DN-22 (la lista y la ficha también se abren con casos.autorizar_anulacion y los permisos de Caso Complicado) · H-SUP-12 y H-SUP-22 (C.1 Ficha del caso) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Se toma como el resumen de la bandeja: los mismos que la ven. Si la ruta devuelve otra cosa, la fila queda sin probar y se informa."
+    },
+    {
+      "id": "show",
+      "accion": "Abrir la ficha de un caso",
+      "rutas": [
+        "casos.show"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:655 (C.1 Ficha del caso) · H-ADM-09 · H-ADM-22 · dudas.md DN-22 (la lista y la ficha también se abren con casos.autorizar_anulacion y los permisos de Caso Complicado) · H-SUP-12 y H-SUP-22 (C.1 Ficha del caso) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Depósito no entra a la ficha (H-LOG-13) ni Predio a la parte económica (H-PRE-18). Si a Supervisión la ficha le trae costos o pagos, se informa (sdr-final.md:143)."
+    },
+    {
+      "id": "avisos",
+      "accion": "Ver qué se le avisó a la compañía sobre un caso, a quién y cuándo",
+      "rutas": [
+        "casos.avisos"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:159 · backlog.md E1-CAS-04 (3) «visible en la ficha del caso» · H-ADM-10 · dudas.md DN-22 (la lista y la ficha también se abren con casos.autorizar_anulacion y los permisos de Caso Complicado) · H-SUP-12 y H-SUP-22 (C.1 Ficha del caso) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Es parte de la ficha: lo ven los mismos que la abren."
+    },
+    {
+      "id": "opciones",
+      "accion": "Ver las listas para elegir en las pantallas del caso (tipos, estados, compañías)",
+      "rutas": [
+        "casos.opciones"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:169 («se eligen de la lista, no se escriben a mano») y :159 (filtra por estado) · H-ADM-01 · H-ADM-02 · dudas.md DN-22 (la lista y la ficha también se abren con casos.autorizar_anulacion y los permisos de Caso Complicado) · H-SUP-12 y H-SUP-22 (C.1 Ficha del caso) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Supervisión las necesita para leer la bandeja y la ficha que DN-22 le abre."
+    },
+    {
+      "id": "modelos",
+      "accion": "Ver los modelos de una marca al cargar el vehículo",
+      "rutas": [
+        "casos.modelos"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:157 (marca, modelo, submodelo) y :651 (C.1 Alta del caso, Administración) · H-ADM-02 · H-ADM-09 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Solo lo usan el alta y la edición del caso."
+    },
+    {
+      "id": "rp-propuesto",
+      "accion": "Ver el RP que el sistema propone para el alta",
+      "rutas": [
+        "casos.rp-propuesto"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:156 y :651 («el sistema propone el siguiente RP») · H-ADM-02 · matriz-roles-modulos.md § Catálogo de permisos, casos.crear · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Ver el número propuesto no lo consume: se verifica que pedirlo dos veces sin dar de alta devuelva el mismo."
+    },
+    {
+      "id": "exportar",
+      "accion": "Exportar la lista de casos con sus filtros",
+      "rutas": [
+        "casos.exportar"
+      ],
+      "pantalla": true,
+      "fuente": "backlog.md E1-CAS-09 (4) «listado filtrable y exportable» · sdr-final.md:163 y :647 · H-ADM-01 · H-ADM-08 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · dudas.md DH-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "sin definir",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision: DN-22 le abre la lista y la ficha, pero no dice nada de exportar, y el único listado exportable del caso que nombra el material es el de impagos o sin factura, que es parte económica (sdr-final.md:143). Buscado en SDR §5.2, §6.1 y C.1, historias H-SUP-*, backlog E1-CAS-03 y E1-CAS-09, DN-22. Ver dudas.md DH-25."
+    },
+    {
+      "id": "update",
+      "accion": "Cambiar los datos de un caso",
+      "rutas": [
+        "casos.update"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:157 y :655 (C.1 Ficha del caso) · H-ADM-09 · matriz-roles-modulos.md § Catálogo de permisos, casos.editar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "completar",
+      "accion": "Completar el caso de un vehículo «por identificar»",
+      "rutas": [
+        "casos.completar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:175 · H-ADM-21 · backlog.md E1-PRE-05 (4) · matriz-roles-modulos.md § Catálogo de permisos, casos.crear · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: un vehículo que el receptor registró como «por identificar». Predio lo registra (H-PRE-08, módulo Predio) pero no lo completa. Se verifica que quede con su RP sin perder lo que registró el receptor."
+    },
+    {
+      "id": "movimientos-store",
+      "accion": "Registrar un movimiento del caso (documentación recibida, retiro, envío al ente, recupero) con su estado",
+      "rutas": [
+        "casos.movimientos.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:159 · backlog.md E1-CAS-03 (1) y E1-CAS-04 · H-ADM-01 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El material no dice qué casillero exige; Administración tiene de arranque todos los del caso. Se verifica que el movimiento quede con su estado y fecha, y que salga el aviso a la compañía según su configuración (E1-CAS-04)."
+    },
+    {
+      "id": "anulacion-store",
+      "accion": "Pedir la anulación de un caso, con su motivo",
+      "rutas": [
+        "casos.anulacion.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:168 · H-ADM-22 · H-SUP-12 · matriz-roles-modulos.md § Catálogo de permisos, casos.anular (ADM) y casos.autorizar_anulacion (SUP) · backlog.md E1-IDE-08 · seguridad.md §2 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "La anulación espera la autorización de un superior (H-SUP-12): lo que queda es el pedido pendiente, y el caso no está anulado hasta que se autoriza (eso se prueba en identidad, autorizaciones). Supervisión autoriza pero no pide: casos.anular es solo de Administración. Quien pide no se autoriza a sí mismo (seguridad.md §2)."
+    },
+    {
+      "id": "complicado-store",
+      "accion": "Marcar un caso como Caso Complicado",
+      "rutas": [
+        "casos.complicado.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:144 y :167 · H-SUP-22 · H-ADM-36 · matriz-roles-modulos.md § Catálogo de permisos, casos.marcar_complicado · ADR-004 §6 · dudas.md DH-16 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Permiso protegido. El catálogo de arranque lo da a Supervisión y dirección (ADR-004 dice «la dirección», que está dentro de ese rol) y H-SUP-22 no figura entre las historias con ajuste puntual (matriz, regla 6). Administración: negativa explícita (H-ADM-36). El Administrador del sistema lo transfiere (H-SIS-08) pero no lo tiene. Se verifica que el caso quede bloqueado y separado."
+    },
+    {
+      "id": "complicado-destroy",
+      "accion": "Levantar la marca de Caso Complicado",
+      "rutas": [
+        "casos.complicado.destroy"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:144 y :167 · H-SUP-22 · H-ADM-36 · matriz-roles-modulos.md § Catálogo de permisos, casos.levantar_complicado · ADR-004 §6 · dudas.md DH-16 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Permiso protegido, con el mismo titular inicial que la marca (DH-16, §8). Precondición: un caso marcado."
+    },
+    {
+      "id": "costo-update",
+      "accion": "Cargar o cambiar el costo de la unidad, con su cotización si es en dólares",
+      "rutas": [
+        "casos.costo.update"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:163, :164 y :667 (C.1 Pagos y gastos) · H-ADM-08 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Parte económica del caso: «Compras lo ve solo Compras» (sdr-final.md:143); negativas H-PRE-18 y H-LOG-19. seguridad.md §3 pide 404 para lo que está fuera del área (su ejemplo: un vendedor que pide una factura de proveedor por id) y la puerta pide 401 o 403: si responde 404 se informa. Supervisión: el backlog (E1-CAS-09) le marca consulta, pero la matriz no le da casos.pagos y ninguna historia suya entra a Pagos y gastos: manda la matriz."
+    },
+    {
+      "id": "documentos-store",
+      "accion": "Subir un documento del caso (título, formulario, certificado de baja, planilla, factura, constancia de compactación)",
+      "rutas": [
+        "casos.documentos.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:162 y :659 (C.1 Documentos) · H-ADM-07 · H-ADM-26 · matriz-roles-modulos.md § Catálogo de permisos, casos.documentos · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Se verifica que quede con quién lo subió y cuándo, y que deje de figurar como faltante."
+    },
+    {
+      "id": "fotos-store",
+      "accion": "Subir fotos del vehículo al caso",
+      "rutas": [
+        "casos.fotos.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:166 · H-ADM-09 · matriz-roles-modulos.md § Catálogo de permisos, casos.editar · H-PRE-06 y H-PRE-07 (módulo Predio) · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Predio saca y suma fotos desde la recepción (H-PRE-06, H-PRE-07: «Módulos que toca: Predio», predio.recibir); por esta ruta del caso no se espera que entre. El backlog (E1-CAS-06) marca Pre ●: manda la historia."
+    },
+    {
+      "id": "fotos-encuadre",
+      "accion": "Llevar una foto a 3×2, recortándola o centrándola sobre fondo blanco",
+      "rutas": [
+        "casos.fotos.encuadre"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:166 · H-ADM-09 · matriz-roles-modulos.md § Catálogo de permisos, casos.editar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El backlog (E1-CAS-06) marca Pre ●, pero ninguna historia de Predio encuadra fotos: manda la historia."
+    },
+    {
+      "id": "gastos-store",
+      "accion": "Cargar un gasto del vehículo (traslado, trámite, reparación)",
+      "rutas": [
+        "casos.gastos.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:163 y :667 (C.1 Pagos y gastos) · H-ADM-08 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Parte económica del caso: «Compras lo ve solo Compras» (sdr-final.md:143); negativas H-PRE-18 y H-LOG-19. seguridad.md §3 pide 404 para lo que está fuera del área (su ejemplo: un vendedor que pide una factura de proveedor por id) y la puerta pide 401 o 403: si responde 404 se informa. Supervisión: el backlog (E1-CAS-09) le marca consulta, pero la matriz no le da casos.pagos y ninguna historia suya entra a Pagos y gastos: manda la matriz."
+    },
+    {
+      "id": "gastos-destroy",
+      "accion": "Borrar un gasto del vehículo",
+      "rutas": [
+        "casos.gastos.destroy"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:163 y :667 (C.1 Pagos y gastos) · H-ADM-08 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El material no habla de borrar un gasto: se toma con el mismo permiso que cargarlo. Parte económica del caso: «Compras lo ve solo Compras» (sdr-final.md:143); negativas H-PRE-18 y H-LOG-19. seguridad.md §3 pide 404 para lo que está fuera del área (su ejemplo: un vendedor que pide una factura de proveedor por id) y la puerta pide 401 o 403: si responde 404 se informa."
+    },
+    {
+      "id": "traslados-store",
+      "accion": "Pedir el traslado de un caso y emitir la orden de traslado",
+      "rutas": [
+        "casos.traslados.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 y :663 (C.1 Traslados) · H-ADM-05 · matriz-roles-modulos.md § Catálogo de permisos, casos.trasladar · H-LOG-11 («el traslado emitido por administración») · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El backlog (E1-CAS-07) marca Log ●, pero quien emite el traslado es Administración (H-LOG-11): manda la historia."
+    },
+    {
+      "id": "traslados-index",
+      "accion": "Ver los traslados en curso",
+      "rutas": [
+        "casos.traslados.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 y :161 · H-ADM-05 · H-LOG-13 · matriz-roles-modulos.md § Catálogo de permisos, casos.trasladar y casos.logistica · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Depósito los ve para organizar los movimientos (H-LOG-13), sin la parte económica (H-LOG-19): si la respuesta le trae el costo, se informa. Supervisión: el backlog (E1-CAS-16) le marca consulta de la pantalla de logística, pero la matriz no le da casos.logistica ni casos.trasladar y ninguna historia suya de la Entrega 1 la usa: manda la matriz."
+    },
+    {
+      "id": "traslados-show",
+      "accion": "Ver un traslado con sus tramos",
+      "rutas": [
+        "casos.traslados.show"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 y :161 · H-ADM-05 · H-LOG-13 · matriz-roles-modulos.md § Catálogo de permisos, casos.trasladar y casos.logistica · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Depósito lo ve sin la parte económica (H-LOG-19): si la respuesta le trae el costo, se informa. Supervisión: el backlog (E1-CAS-16) le marca consulta de la pantalla de logística, pero la matriz no le da casos.logistica ni casos.trasladar y ninguna historia suya de la Entrega 1 la usa: manda la matriz."
+    },
+    {
+      "id": "traslados-tramos-store",
+      "accion": "Agregar un tramo a un traslado",
+      "rutas": [
+        "casos.traslados.tramos.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 (origen → intermedio → Bahía Blanca) · H-ADM-05 · matriz-roles-modulos.md § Catálogo de permisos, casos.trasladar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "tramos-update",
+      "accion": "Cambiar un tramo (grúa propia o de un tercero, quién lo lleva, costo, comentario)",
+      "rutas": [
+        "casos.tramos.update"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 · H-ADM-05 · matriz-roles-modulos.md § Catálogo de permisos, casos.trasladar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "tramos-cancelar",
+      "accion": "Cancelar un tramo",
+      "rutas": [
+        "casos.tramos.cancelar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 · H-ADM-05 · matriz-roles-modulos.md § Catálogo de permisos, casos.trasladar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El material no nombra cancelar un tramo: se toma como parte de llevar el traslado."
+    },
+    {
+      "id": "tramos-salida",
+      "accion": "Registrar que el vehículo salió en un tramo",
+      "rutas": [
+        "casos.tramos.salida"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 y :165 · H-ADM-05 (el vehículo cambia de ubicación en cada tramo) · H-LOG-11 · backlog.md E1-CAS-07 (Log ●) · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DH-26",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "sin definir",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "deposito: el chofer de grúa «hace el traslado emitido por administración» y registra dónde deja el vehículo (H-LOG-11), pero eso es en el predio (predio.cambiar_ubicacion). El catálogo da casos.trasladar solo a Administración y casos.logistica a Depósito, sin decir si incluye marcar la salida o la llegada. Buscado en SDR §5.1, §6.1 y C.1, H-LOG-11, H-LOG-13, backlog E1-CAS-07 y E1-CAS-16, DH-09, DH-17, DN-06. Ver dudas.md DH-26."
+    },
+    {
+      "id": "tramos-llegada",
+      "accion": "Registrar que el vehículo llegó al final de un tramo",
+      "rutas": [
+        "casos.tramos.llegada"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 y :165 · H-ADM-05 (el vehículo cambia de ubicación en cada tramo) · H-LOG-11 · backlog.md E1-CAS-07 (Log ●) · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DH-26",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "sin definir",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "deposito: igual que en tramos-salida. Ver dudas.md DH-26."
+    },
+    {
+      "id": "bateas-index",
+      "accion": "Ver las bateas armadas",
+      "rutas": [
+        "casos.bateas.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 y :161 · H-ADM-06 · H-LOG-13 · matriz-roles-modulos.md § Catálogo de permisos, casos.trasladar y casos.logistica · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Depósito las ve para organizar los movimientos (H-LOG-13). Supervisión: el backlog (E1-CAS-16) le marca consulta de la pantalla de logística, pero la matriz no le da casos.logistica ni casos.trasladar y ninguna historia suya de la Entrega 1 la usa: manda la matriz."
+    },
+    {
+      "id": "bateas-show",
+      "accion": "Ver una batea con sus unidades y el contenido del remito",
+      "rutas": [
+        "casos.bateas.show"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 y :161 · H-ADM-06 · H-LOG-13 · H-LOG-19 · matriz-roles-modulos.md § Catálogo de permisos, casos.trasladar y casos.logistica · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El contenido del remito lleva el costo de cada unidad (sdr-final.md:160), y H-LOG-19 deja la parte económica fuera de Depósito: si a Depósito le llega el costo, se informa. Supervisión: el backlog (E1-CAS-16) le marca consulta de la pantalla de logística, pero la matriz no le da casos.logistica ni casos.trasladar y ninguna historia suya de la Entrega 1 la usa: manda la matriz."
+    },
+    {
+      "id": "bateas-store",
+      "accion": "Armar una batea con varios vehículos y el costo del camión repartido",
+      "rutas": [
+        "casos.bateas.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 · H-ADM-06 · matriz-roles-modulos.md § Catálogo de permisos, casos.trasladar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Se verifica el reparto en partes iguales sin perder ni agregar centavos. El backlog (E1-CAS-08) marca Log ●; ninguna historia de Depósito arma bateas: manda la historia."
+    },
+    {
+      "id": "bateas-update",
+      "accion": "Cambiar una batea (unidades, costo, transporte)",
+      "rutas": [
+        "casos.bateas.update"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 · H-ADM-06 · matriz-roles-modulos.md § Catálogo de permisos, casos.trasladar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "bateas-cancelar",
+      "accion": "Cancelar una batea",
+      "rutas": [
+        "casos.bateas.cancelar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 · H-ADM-06 · matriz-roles-modulos.md § Catálogo de permisos, casos.trasladar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El material no nombra cancelar una batea: se toma como parte de llevar el traslado."
+    },
+    {
+      "id": "bateas-salida",
+      "accion": "Registrar que una batea salió",
+      "rutas": [
+        "casos.bateas.salida"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 · H-ADM-06 · H-LOG-11 · backlog.md E1-CAS-08 (Log ●) · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DH-26",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "sin definir",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "deposito: igual que en tramos-salida. Ver dudas.md DH-26."
+    },
+    {
+      "id": "bateas-llegada",
+      "accion": "Registrar que una batea llegó",
+      "rutas": [
+        "casos.bateas.llegada"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 · H-ADM-06 · H-LOG-11 · backlog.md E1-CAS-08 (Log ●) · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DH-26",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "sin definir",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "deposito: igual que en tramos-salida. Ver dudas.md DH-26."
+    },
+    {
+      "id": "logistica-vehiculos",
+      "accion": "Ver en la pantalla de logística los vehículos con su ubicación, si están aptos y los lugares libres",
+      "rutas": [
+        "casos.logistica.vehiculos"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:161 · H-LOG-13 · matriz-roles-modulos.md § Catálogo de permisos, casos.logistica · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Contradicción con el backlog: E1-CAS-16 marca Adm ● y Sup ○, pero el catálogo da casos.logistica solo a Depósito y la única historia de esta pantalla es H-LOG-13. El SDR (:161) dice «quien organiza los movimientos, con su permiso», sin nombrar rol. Manda la matriz."
+    },
+    {
+      "id": "companias-index",
+      "accion": "Ver la lista de compañías",
+      "rutas": [
+        "casos.companias.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:169 · H-ADM-10 · backlog.md E1-CAS-01 · matriz-roles-modulos.md § Catálogo de permisos, casos.companias · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "companias-show",
+      "accion": "Ver una compañía con sus tramitadores y si el 04C llega con o sin costo",
+      "rutas": [
+        "casos.companias.show"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:158 y :169 · H-ADM-10 · backlog.md E1-CAS-01 · matriz-roles-modulos.md § Catálogo de permisos, casos.companias · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "companias-store",
+      "accion": "Dar de alta una compañía",
+      "rutas": [
+        "casos.companias.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:169 · H-ADM-10 · backlog.md E1-CAS-01 · matriz-roles-modulos.md § Catálogo de permisos, casos.companias · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "companias-update",
+      "accion": "Cambiar los datos de una compañía, incluido si el 04C llega con o sin costo",
+      "rutas": [
+        "casos.companias.update"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:158 y :169 · H-ADM-10 · backlog.md E1-CAS-01 (3) · matriz-roles-modulos.md § Catálogo de permisos, casos.companias · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "tramitadores-store",
+      "accion": "Agregar un tramitador con su correo a una compañía",
+      "rutas": [
+        "casos.tramitadores.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:159 y :169 · H-ADM-10 · backlog.md E1-CAS-01 (2) · matriz-roles-modulos.md § Catálogo de permisos, casos.companias · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "tramitadores-update",
+      "accion": "Cambiar los datos de un tramitador",
+      "rutas": [
+        "casos.tramitadores.update"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:159 y :169 · H-ADM-10 · backlog.md E1-CAS-01 (2) · matriz-roles-modulos.md § Catálogo de permisos, casos.companias · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "transportes-index",
+      "accion": "Ver la lista de transportes y grúas",
+      "rutas": [
+        "casos.transportes.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:160 y :169 · H-ADM-05 (grúa propia o de un tercero) · backlog.md E1-CAS-01 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El catálogo no tiene un casillero para transportes; las listas del caso son de Administración (E1-CAS-01, Adm ●) y es quien elige la grúa en el traslado."
+    },
+    {
+      "id": "transportes-store",
+      "accion": "Dar de alta un transporte o grúa",
+      "rutas": [
+        "casos.transportes.store"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:169 («listas que se administran desde el sistema») · backlog.md E1-CAS-01 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Sin pantalla propia en el Anexo C ni en las historias. El catálogo no tiene un casillero para transportes; las listas del caso son de Administración (E1-CAS-01, Adm ●)."
+    },
+    {
+      "id": "transportes-update",
+      "accion": "Cambiar los datos de un transporte o grúa",
+      "rutas": [
+        "casos.transportes.update"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:169 («listas que se administran desde el sistema») · backlog.md E1-CAS-01 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Sin pantalla propia en el Anexo C ni en las historias. El catálogo no tiene un casillero para transportes; las listas del caso son de Administración (E1-CAS-01, Adm ●)."
+    },
+    {
+      "id": "facturas-index",
+      "accion": "Ver las facturas de proveedor y qué vehículos están impagos o sin factura",
+      "rutas": [
+        "casos.facturas.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:163 y :667 (C.1 Pagos y gastos) · H-ADM-08 · H-ADM-25 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · H-PRE-18 · H-LOG-19 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Parte económica del caso: «Compras lo ve solo Compras» (sdr-final.md:143); negativas H-PRE-18 y H-LOG-19. seguridad.md §3 pide 404 para lo que está fuera del área (su ejemplo: un vendedor que pide una factura de proveedor por id) y la puerta pide 401 o 403: si responde 404 se informa. Supervisión: el backlog (E1-CAS-09) le marca consulta, pero la matriz no le da casos.pagos y ninguna historia suya entra a Pagos y gastos: manda la matriz."
+    },
+    {
+      "id": "facturas-store",
+      "accion": "Cargar una factura del proveedor que cubre uno o varios vehículos",
+      "rutas": [
+        "casos.facturas.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:163 y :667 (C.1 Pagos y gastos) · H-ADM-08 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Parte económica del caso: «Compras lo ve solo Compras» (sdr-final.md:143); negativas H-PRE-18 y H-LOG-19. seguridad.md §3 pide 404 para lo que está fuera del área (su ejemplo: un vendedor que pide una factura de proveedor por id) y la puerta pide 401 o 403: si responde 404 se informa. Supervisión: el backlog (E1-CAS-09) le marca consulta, pero la matriz no le da casos.pagos y ninguna historia suya entra a Pagos y gastos: manda la matriz."
+    },
+    {
+      "id": "facturas-update",
+      "accion": "Cambiar una factura del proveedor (estado de pago, imagen)",
+      "rutas": [
+        "casos.facturas.update"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:163 y :667 (C.1 Pagos y gastos) · H-ADM-08 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · seguridad.md §3 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Parte económica del caso: «Compras lo ve solo Compras» (sdr-final.md:143); negativas H-PRE-18 y H-LOG-19. seguridad.md §3 pide 404 para lo que está fuera del área (su ejemplo: un vendedor que pide una factura de proveedor por id) y la puerta pide 401 o 403: si responde 404 se informa. Supervisión: el backlog (E1-CAS-09) le marca consulta, pero la matriz no le da casos.pagos y ninguna historia suya entra a Pagos y gastos: manda la matriz."
+    },
+    {
+      "id": "ordenes-pago-index",
+      "accion": "Ver las órdenes de pago",
+      "rutas": [
+        "casos.ordenes-pago.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:163 y :667 (C.1 Pagos y gastos) · H-ADM-08 · backlog.md E1-CAS-10 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Parte económica del caso: «Compras lo ve solo Compras» (sdr-final.md:143); negativas H-PRE-18 y H-LOG-19. seguridad.md §3 pide 404 para lo que está fuera del área (su ejemplo: un vendedor que pide una factura de proveedor por id) y la puerta pide 401 o 403: si responde 404 se informa. Supervisión: el backlog (E1-CAS-09) le marca consulta, pero la matriz no le da casos.pagos y ninguna historia suya entra a Pagos y gastos: manda la matriz."
+    },
+    {
+      "id": "ordenes-pago-store",
+      "accion": "Armar una orden de pago que cubre varias facturas",
+      "rutas": [
+        "casos.ordenes-pago.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:163 y :667 (C.1 Pagos y gastos) · H-ADM-08 · backlog.md E1-CAS-10 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Se verifica que se impute sola, que cada vehículo cubierto pase a «pagado» y que confirmar dos veces no impute dos veces. Parte económica del caso: «Compras lo ve solo Compras» (sdr-final.md:143); negativas H-PRE-18 y H-LOG-19. seguridad.md §3 pide 404 para lo que está fuera del área (su ejemplo: un vendedor que pide una factura de proveedor por id) y la puerta pide 401 o 403: si responde 404 se informa."
+    }
+  ]
+}

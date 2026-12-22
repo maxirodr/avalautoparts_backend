@@ -1,0 +1,454 @@
+{
+  "modulo": "casos08",
+  "rutas": [
+    "casos08."
+  ],
+  "acciones": [
+    {
+      "id": "index",
+      "accion": "Ver la lista de los 08, con los pendientes de transferir a nombre de Aval primero",
+      "rutas": [
+        "casos08.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:336 y :344 · H-ADM-28 · H-SUP-23 · H-FAC-15 · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · dudas.md DN-30 y DH-27 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "sin definir",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "sin definir",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Supervisión lo ve porque decide la vuelta a la baja (H-SUP-23, DN-30). Predio tiene «V» en la matriz por H-PRE-09, pero recibe el 08 desde la recepción (módulo Predio), no desde el expediente. facturacion y otra-sucursal: la matriz marca a Facturación «T» en Casos08 por H-FAC-15, cuya pantalla es el Circuito del 08, pero esa historia es de la Entrega 3 (facturacion.emitir) y DN-30 deja el expediente a quien lleva los 08, quien decide la vuelta a la baja y quien ve los costos, sin Facturación. Buscado en SDR §5.1, §6.11 y §11, H-FAC-15, backlog E1-C08-01 y E3-C08-01/02, DN-03, DN-30. Ver dudas.md DH-27."
+    },
+    {
+      "id": "resumen",
+      "accion": "Ver los números del circuito de los 08 (en espera, por transferir, exención, cuotas por vencer)",
+      "rutas": [
+        "casos08.resumen"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:340, :344, :350 y :356 · H-ADM-28 · H-ADM-30 · H-ADM-31 · H-SUP-23 · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · dudas.md DN-30 y DH-27 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "sin definir",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "sin definir",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Se toma como el resumen de la lista de los 08: los mismos que la ven. Supervisión lo ve porque decide la vuelta a la baja (H-SUP-23, DN-30). Predio tiene «V» en la matriz por H-PRE-09, pero recibe el 08 desde la recepción (módulo Predio), no desde el expediente. facturacion y otra-sucursal: la matriz marca a Facturación «T» en Casos08 por H-FAC-15, cuya pantalla es el Circuito del 08, pero esa historia es de la Entrega 3 (facturacion.emitir) y DN-30 deja el expediente a quien lleva los 08, quien decide la vuelta a la baja y quien ve los costos, sin Facturación. Buscado en SDR §5.1, §6.11 y §11, H-FAC-15, backlog E1-C08-01 y E3-C08-01/02, DN-03, DN-30. Ver dudas.md DH-27."
+    },
+    {
+      "id": "show",
+      "accion": "Abrir el expediente de un 08",
+      "rutas": [
+        "casos08.show"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:334 («un expediente por vehículo») · H-ADM-27 a H-ADM-31 · H-SUP-23 · H-FAC-15 · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · dudas.md DN-30 y DH-27 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "sin definir",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "sin definir",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Supervisión lo ve porque decide la vuelta a la baja (H-SUP-23, DN-30). Predio tiene «V» en la matriz por H-PRE-09, pero recibe el 08 desde la recepción (módulo Predio), no desde el expediente. facturacion y otra-sucursal: la matriz marca a Facturación «T» en Casos08 por H-FAC-15, cuya pantalla es el Circuito del 08, pero esa historia es de la Entrega 3 (facturacion.emitir) y DN-30 deja el expediente a quien lleva los 08, quien decide la vuelta a la baja y quien ve los costos, sin Facturación. Buscado en SDR §5.1, §6.11 y §11, H-FAC-15, backlog E1-C08-01 y E3-C08-01/02, DN-03, DN-30. Ver dudas.md DH-27."
+    },
+    {
+      "id": "guardar-datos",
+      "accion": "Cargar o cambiar los datos de entrada del 08: radicación, tipo de gestión, si lleva factura y si ya está determinado, deuda de patentes y multas",
+      "rutas": [
+        "casos08.guardar-datos"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:336 y :338 · H-ADM-27 · backlog.md E1-C08-01 · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Se verifica que «lleva factura» y «ya está determinado» queden como dos datos distintos."
+    },
+    {
+      "id": "registrar-compra",
+      "accion": "Registrar la factura de compra del 08 (de la compañía, del vendedor o la autofactura en papel) con su comprobante",
+      "rutas": [
+        "casos08.registrar-compra"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:344 · H-ADM-28 · backlog.md E1-C08-03 (2) · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "transferir",
+      "accion": "Registrar una transferencia del 08 con su título (a nombre de Aval, al comprador final o al cliente)",
+      "rutas": [
+        "casos08.transferir"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:342, :344 y :346 · H-ADM-28 · backlog.md E1-C08-02 (3) y E1-C08-03 (2) y (3) · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Cada fecha lleva su comprobante adjunto (sdr-final.md:334)."
+    },
+    {
+      "id": "registrar-venta",
+      "accion": "Registrar a quién se le vendió el 08 y cuándo",
+      "rutas": [
+        "casos08.registrar-venta"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:346 · H-ADM-28 · backlog.md E1-C08-03 (3) · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "No es la venta con comprobante de ARCA (H-ADM-38, ventas.vehiculo_entero, Entrega 3) ni la factura de salida (H-FAC-15): Facturación no registra acá."
+    },
+    {
+      "id": "completar-tramite",
+      "accion": "Registrar un trámite impositivo de entrada o de salida (baja, alta o cambio) con fecha, ente y comprobante",
+      "rutas": [
+        "casos08.completar-tramite"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:342 y :348 · H-ADM-29 · backlog.md E1-C08-04 · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "registrar-denuncia",
+      "accion": "Registrar la denuncia de venta con su fecha y su comprobante",
+      "rutas": [
+        "casos08.registrar-denuncia"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:358 · H-ADM-29 · backlog.md E1-C08-07 (1) · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "pedir-denuncia",
+      "accion": "Marcar si un 08 lleva denuncia de venta",
+      "rutas": [
+        "casos08.pedir-denuncia"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:358 («el sistema se configura para las dos formas») · H-ADM-29 · backlog.md E1-C08-07 (2) · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "La política (siempre o caso por caso) es un parámetro y está en identidad.json; esta fila es el caso por caso."
+    },
+    {
+      "id": "registrar-paso-de-exencion",
+      "accion": "Registrar un paso de la exención de patentes con su fecha y el correo del ente",
+      "rutas": [
+        "casos08.registrar-paso-de-exencion"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:350 · H-ADM-30 · backlog.md E1-C08-05 · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Solo para vehículos radicados en la provincia (sdr-final.md:350)."
+    },
+    {
+      "id": "controlar-exencion",
+      "accion": "Registrar el control de las cuotas de la exención (completa, media, parcial)",
+      "rutas": [
+        "casos08.controlar-exencion"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:350 · H-ADM-30 · backlog.md E1-C08-05 (6) · dudas.md DN-28 · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "abrir-tenencia",
+      "accion": "Registrar que el 08 entra en estadía o en flota",
+      "rutas": [
+        "casos08.abrir-tenencia"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:354 · H-ADM-31 · backlog.md E1-C08-06 · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "cerrar-tenencia",
+      "accion": "Registrar que el 08 sale de estadía o de flota",
+      "rutas": [
+        "casos08.cerrar-tenencia"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:354 · H-ADM-31 · backlog.md E1-C08-06 (3) · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "registrar-seguro",
+      "accion": "Registrar el seguro de un 08 en flota y lo que se va pagando",
+      "rutas": [
+        "casos08.registrar-seguro"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:354 · H-ADM-31 · backlog.md E1-C08-06 (3) · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "registrar-cuota",
+      "accion": "Registrar una cuota de patente (provincia o municipalidad) con su importe",
+      "rutas": [
+        "casos08.registrar-cuota"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:356 · H-ADM-31 · backlog.md E1-C08-06 (4) · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "pagar-cuota",
+      "accion": "Dar por pagada una cuota de patente con su comprobante de pago",
+      "rutas": [
+        "casos08.pagar-cuota"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:356 («lo que la da por pagada es el comprobante de pago») · H-ADM-31 · backlog.md E1-C08-06 (4) · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "registrar-multa",
+      "accion": "Registrar una multa del 08 con su comprobante",
+      "rutas": [
+        "casos08.registrar-multa"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:356 · H-ADM-31 · backlog.md E1-C08-06 (4) · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.gestionar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "vuelve-a-la-baja",
+      "accion": "Decidir que un 08 antieconómico vuelve al circuito de baja",
+      "rutas": [
+        "casos08.vuelve-a-la-baja"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:364 · H-SUP-23 · Circuito del 08 (§6.11, sin boceto; sdr-final.md:366 lo suma al Anexo C) · matriz-roles-modulos.md § Catálogo de permisos, casos08.decidir_desarme · dudas.md DH-05 y DN-35 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Se verifica que quede la decisión con su fecha y quién la tomó. Administración no lo decide: elige después el tipo de baja, con otro permiso (DN-35)."
+    }
+  ]
+}
