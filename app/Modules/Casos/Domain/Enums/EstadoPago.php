@@ -18,6 +18,11 @@ enum EstadoPago: string implements EstadoConEtiqueta
         return 'caso.estado_pago';
     }
 
+    public static function circuito(): string
+    {
+        return 'Estado de pago de la unidad';
+    }
+
     public function etiquetaInicial(): string
     {
         return match ($this) {

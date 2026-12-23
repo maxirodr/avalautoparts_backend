@@ -18,6 +18,11 @@ enum ConfirmacionPieza: string implements EstadoConEtiqueta
         return 'pieza.confirmacion';
     }
 
+    public static function circuito(): string
+    {
+        return 'Confirmación de la pieza';
+    }
+
     public function etiquetaInicial(): string
     {
         return match ($this) {

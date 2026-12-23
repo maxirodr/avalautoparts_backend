@@ -22,6 +22,11 @@ enum SituacionPieza: string implements EstadoConEtiqueta
         return 'pieza.situacion';
     }
 
+    public static function circuito(): string
+    {
+        return 'Dónde está la pieza';
+    }
+
     public function etiquetaInicial(): string
     {
         return match ($this) {
