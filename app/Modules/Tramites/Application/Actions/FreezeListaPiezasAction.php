@@ -47,7 +47,7 @@ final readonly class FreezeListaPiezasAction
                 );
             }
 
-            $this->constancia->avisarSiFalta($tramite, $sinAnexo);
+            $this->constancia->avisarSiFalta($tramite, $sinAnexo, $actor, 'presentar la lista');
             $this->estados->aplicar($tramite, TramiteEstado::ListaCongelada, $actor->userId());
             $tramite->piezas()->update(['congelada' => true]);
             $tramite->forceFill(['lista_congelada_at' => CarbonImmutable::now(), 'lista_congelada_por' => $actor->userId()])->save();

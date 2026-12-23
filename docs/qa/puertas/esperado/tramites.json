@@ -1,0 +1,1176 @@
+{
+  "modulo": "tramites",
+  "rutas": [
+    "tramites."
+  ],
+  "acciones": [
+    {
+      "id": "bandeja-ver",
+      "accion": "Ver la bandeja del trámite: qué bajas están en curso, en qué paso y cuánto tiempo lleva cada una, en sus colas",
+      "rutas": [
+        "tramites.bandeja"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:203 y :677 (C.2, «Quién la usa: Administración») · H-ADM-11, H-ADM-18 · backlog.md E1-TRA-07 · matriz-roles-modulos.md § Catálogo de permisos, tramites.gestionar · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no. El catálogo de permisos no le da a Supervisión ningún casillero de trámites salvo tramites.autorizar_excepcion (que se usa desde Ordenes y Ventas, H-SUP-08), y el Anexo C.2 dice «Quién la usa: Administración». El backlog marca «Sup ○» en E1-TRA-04, 07 y 11, pero su leyenda dice que Sup incluye el perfil de solo lectura: se lee como ese perfil. Si el sistema se lo abre, se informa."
+    },
+    {
+      "id": "bandeja-totales",
+      "accion": "Ver cuántos trámites hay en cada cola de la bandeja",
+      "rutas": [
+        "tramites.bandeja.totales"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:203 (finalizar, por vencer, puede esperar, en camino) y :677 · backlog.md E1-TRA-07 (2) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no, por lo mismo que en bandeja-ver."
+    },
+    {
+      "id": "tramite-ver",
+      "accion": "Abrir la ficha del trámite de un caso: circuito, semáforo, lista de piezas, papeles y reenvíos",
+      "rutas": [
+        "tramites.show"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:203 y :206 · H-ADM-11 · backlog.md E1-TRA-04 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no, por lo mismo que en bandeja-ver."
+    },
+    {
+      "id": "tramite-del-caso",
+      "accion": "Leer el trámite de un caso desde la ficha del caso",
+      "rutas": [
+        "tramites.del-caso"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:157 (los números del trámite en la ficha, «para tenerlos a mano en administración») · H-ADM-01 · matriz-roles-modulos.md § Catálogo de permisos, casos.ver (solo ADM) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: Lo lee la ficha del caso, que en el catálogo abre solo Administración (casos.ver). predio y multirol: no; H-PRE-02 lee el trámite para el apto / no apto, pero lo hace desde su pantalla de recepción (Predio), no desde esta ruta. Si el sistema se la abre a quien tiene predio.recibir, se informa y se decide. supervision: no, por lo mismo que en bandeja-ver (H-SUP-12 y H-SUP-22 tocan el caso, no su trámite)."
+    },
+    {
+      "id": "piezas-posibles-ver",
+      "accion": "Ver las piezas del catálogo que se le pueden pedir a este vehículo (según sea auto, camioneta o camión)",
+      "rutas": [
+        "tramites.piezas-posibles"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:212 («para cada vehículo el sistema propone solo las piezas que le corresponden») · H-ADM-11 · backlog.md E1-TRA-01 (2) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "piezas-armar-lista",
+      "accion": "Armar la lista de piezas recuperables del trámite (sí / no de cada pieza)",
+      "rutas": [
+        "tramites.piezas.update"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:209 y :211 · H-ADM-11 · backlog.md E1-TRA-02 · matriz-roles-modulos.md § Catálogo de permisos, tramites.gestionar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Queda quién armó la lista y cuándo (declaración jurada)."
+    },
+    {
+      "id": "piezas-sin-numero-grabado",
+      "accion": "Marcar como recuperable una pieza con número grabado (el motor semiarmado) sin ese número, ni en la lista ni en la ficha del vehículo",
+      "rutas": [
+        "tramites.piezas.update"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:210 («el sistema no deja avanzar sin ese número») · H-ADM-13 · backlog.md E1-TRA-02 (3)",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Guardar la lista sin el número es un borrador y no avanza nada: el freno está al presentar (presentar-sin-numero-grabado). Decisión de coordinación del 23-dic, dudas.md DN-52 (sdr-final.md:210). Precondición: la ficha del caso sin número de motor."
+    },
+    {
+      "id": "piezas-lista-congelada",
+      "accion": "Cambiar la lista de piezas de un trámite ya presentado",
+      "rutas": [
+        "tramites.piezas.update"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:211 («la deja congelada al presentar el trámite») y :214 («una vez generado el trámite es una declaración jurada y no se vuelve atrás») · H-ADM-11 · backlog.md E1-TRA-02 (1)",
+      "regla": "lista_congelada",
+      "puede": {
+        "administracion": "regla",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: un trámite con la lista ya presentada. El código «lista_congelada» es una propuesta de quien escribió esto (no está en seguridad.md §2.1): si el sistema frena con otro código, la puerta lo informa y se decide cuál queda. Los demás usuarios no tienen el permiso: 403 antes que la regla (seguridad.md §2.1)."
+    },
+    {
+      "id": "anexo-ingeniero",
+      "accion": "Emitir el anexo de las piezas que exigen el informe del ingeniero mecánico",
+      "rutas": [
+        "tramites.anexo-ingeniero"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:209 · H-ADM-12 · backlog.md E1-TRA-03 (1) · matriz-roles-modulos.md § Catálogo de permisos, tramites.gestionar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El ingeniero no entra al sistema: el informe y la constancia firmados se suben como documentos del caso (Casos, casos.documentos)."
+    },
+    {
+      "id": "tramite-presentar",
+      "accion": "Presentar la lista de piezas: queda congelada con quién la armó y cuándo",
+      "rutas": [
+        "tramites.congelar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:211 · H-ADM-11 · backlog.md E1-TRA-02 (1) · matriz-roles-modulos.md § Catálogo de permisos, tramites.gestionar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "presentar-sin-numero-grabado",
+      "accion": "Presentar una lista con una pieza de número grabado (el motor semiarmado) sin ese número, ni en la lista ni en la ficha del vehículo",
+      "rutas": [
+        "tramites.congelar"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:210 («el sistema no deja avanzar sin ese número») · H-ADM-13 · backlog.md E1-TRA-02 (3) · dudas.md DN-52",
+      "regla": "falta_numero_grabado",
+      "puede": {
+        "administracion": "regla",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Fila agregada el 23-dic (dudas.md DN-52): el freno del número grabado está al presentar. Los demás usuarios no tienen el permiso: 403 antes que la regla (seguridad.md §2.1)."
+    },
+    {
+      "id": "presentar-sin-anexo",
+      "accion": "Presentar una lista con piezas de asterisco (estructurales) sin el anexo firmado del ingeniero: avisa, y presenta solo si se confirma",
+      "rutas": [
+        "tramites.congelar"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:209 («recién con ese anexo firmado se presenta al ente»; «el sistema avisa si falta el anexo firmado antes de presentar») · H-ADM-12 · backlog.md E1-TRA-03 (2)",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Aviso con confirmación (dudas.md DN-53, decisión de coordinación del 23-dic: sdr-final.md:209, «el sistema avisa si falta el anexo firmado antes de presentar»). Sin confirmar responde 409 con falta_anexo_ingeniero y un aviso que dice que sin el informe esas piezas ya no se pueden recuperar, y no presenta. Con confirmar: true presenta, y queda en el registro de actividad quién lo confirmó y cuándo (tramites.sin_anexo_ingeniero). Los demás usuarios no tienen el permiso: 403."
+    },
+    {
+      "id": "documentacion-en-bahia",
+      "accion": "Registrar que la documentación física del caso está en Bahía Blanca",
+      "rutas": [
+        "tramites.documentacion"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:206 («no se envía hasta que la documentación física está en Bahía Blanca, que es lo que hoy marca el alta en azul») · backlog.md E1-TRA-04 (2) · matriz-roles-modulos.md § Catálogo de permisos, tramites.gestionar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "tramite-enviar",
+      "accion": "Enviar la planilla al ente (el semáforo pasa de rojo a blanco)",
+      "rutas": [
+        "tramites.enviar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:206 · H-ADM-11 · backlog.md E1-TRA-04 (2) · matriz-roles-modulos.md § Catálogo de permisos, tramites.gestionar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "enviar-sin-documentacion",
+      "accion": "Enviar al ente un trámite cuya documentación física todavía no está en Bahía Blanca",
+      "rutas": [
+        "tramites.enviar"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:206 («no se envía hasta que la documentación física está en Bahía Blanca») · backlog.md E1-TRA-04 (2)",
+      "regla": "falta_documentacion_en_bahia",
+      "puede": {
+        "administracion": "regla",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El código lo había propuesto quien escribió esto («documentacion_fisica_pendiente»); se usa el nombre que ya tiene la regla en el sistema, «falta_documentacion_en_bahia». La regla y quién la tiene no cambian.1): si el sistema frena con otro código, la puerta lo informa y se decide cuál queda. Los demás usuarios no tienen el permiso: 403 antes que la regla (seguridad.md §2.1)."
+    },
+    {
+      "id": "circuito-cambiar",
+      "accion": "Elegir o cambiar el circuito de la baja (04D física o IPV digital) de un trámite",
+      "rutas": [
+        "tramites.circuito.update"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:186 («administración elige caso por caso según cómo responde el ente») · backlog.md E1-TRA-04 (1) · matriz-roles-modulos.md § Catálogo de permisos, tramites.gestionar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Con un trámite todavía armándose. El documento no dice hasta cuándo se puede cambiar el circuito: no se pone fila de regla para eso."
+    },
+    {
+      "id": "correo-registro",
+      "accion": "Cargar o cambiar la casilla de correo del registro a la que va el reiterativo",
+      "rutas": [
+        "tramites.correo-registro"
+      ],
+      "pantalla": true,
+      "fuente": "dudas.md DN-34 («la casilla es un dato de cada trámite») · sdr-final.md:207 · backlog.md E1-TRA-09 · matriz-roles-modulos.md § Catálogo de permisos, tramites.gestionar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "reiterativos-ver",
+      "accion": "Ver la pantalla propia de los trámites que se tuvieron que reenviar (reiterativos)",
+      "rutas": [
+        "tramites.reenvios"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:207 («esos casos quedan juntos en una pantalla propia») · H-ADM-15 · backlog.md E1-TRA-09 (3) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no, por lo mismo que en bandeja-ver."
+    },
+    {
+      "id": "reiterativo-reenviar",
+      "accion": "Confirmar el reenvío del trámite parado: el sistema le manda por correo al registro la planilla firmada",
+      "rutas": [
+        "tramites.reenviar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:207 («pide confirmar antes de reenviar») · H-ADM-15 · backlog.md E1-TRA-09 · dudas.md DN-34 · matriz-roles-modulos.md § Catálogo de permisos, tramites.gestionar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Sobre un 04D enviado, con casilla del registro y planilla firmada cargadas. Se puede reemplazar el archivo antes. El correo no sale de verdad en la base e2e: se comprueba el reenvío registrado."
+    },
+    {
+      "id": "reenviar-sin-correo",
+      "accion": "Confirmar el reenvío de un 04D que no tiene cargada la casilla del registro",
+      "rutas": [
+        "tramites.reenviar"
+      ],
+      "pantalla": false,
+      "fuente": "dudas.md DN-34 («cuando una persona confirma, el sistema le manda al registro la planilla firmada… la casilla es un dato de cada trámite») · sdr-final.md:207",
+      "regla": "falta_correo_registro",
+      "puede": {
+        "administracion": "regla",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El código lo había propuesto quien escribió esto («sin_correo_registro»); se usa el nombre que ya tiene la regla en el sistema, «falta_correo_registro». La regla y quién la tiene no cambian.1): si el sistema frena con otro código, la puerta lo informa y se decide cuál queda. Los demás usuarios no tienen el permiso: 403 antes que la regla (seguridad.md §2.1)."
+    },
+    {
+      "id": "reenviar-sin-planilla",
+      "accion": "Confirmar el reenvío de un 04D que no tiene la planilla firmada y escaneada",
+      "rutas": [
+        "tramites.reenviar"
+      ],
+      "pantalla": false,
+      "fuente": "dudas.md DN-34 («le manda al registro la planilla firmada») · sdr-final.md:200 y :207 · backlog.md E1-TRA-04 (3)",
+      "regla": "falta_planilla_firmada",
+      "puede": {
+        "administracion": "regla",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El código lo había propuesto quien escribió esto («sin_planilla_firmada»); se usa el nombre que ya tiene la regla en el sistema, «falta_planilla_firmada». La regla y quién la tiene no cambian.1): si el sistema frena con otro código, la puerta lo informa y se decide cuál queda. Los demás usuarios no tienen el permiso: 403 antes que la regla (seguridad.md §2.1)."
+    },
+    {
+      "id": "reenviar-ipv",
+      "accion": "Confirmar el reenvío por correo de un trámite IPV (baja digital)",
+      "rutas": [
+        "tramites.reenviar"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:207 («En la baja física… el sistema avisa y vuelve a mandar la planilla») · dudas.md DN-34 («Solo 04D») · backlog.md E1-TRA-09",
+      "regla": "sin_reiterativo",
+      "puede": {
+        "administracion": "regla",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El IPV no tiene reiterativo. El código lo había propuesto quien escribió esto («reiterativo_solo_baja_fisica»); se usa el nombre que ya tiene la regla en el sistema, «sin_reiterativo». La regla y quién la tiene no cambian.1): si el sistema frena con otro código, la puerta lo informa y se decide cuál queda. Los demás usuarios no tienen el permiso: 403 antes que la regla (seguridad.md §2.1)."
+    },
+    {
+      "id": "reiterativo-por-fuera",
+      "accion": "Anotar que el reiterativo de un 04D se mandó por fuera del sistema",
+      "rutas": [
+        "tramites.reenviado-por-fuera"
+      ],
+      "pantalla": true,
+      "fuente": "dudas.md DN-34 («lo que se manda por fuera se anota aparte») · sdr-final.md:207 · matriz-roles-modulos.md § Catálogo de permisos, tramites.gestionar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "por-fuera-ipv",
+      "accion": "Anotar un reiterativo mandado por fuera en un trámite IPV",
+      "rutas": [
+        "tramites.reenviado-por-fuera"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:207 (el reiterativo es de la baja física) · dudas.md DN-34 («Solo 04D»)",
+      "regla": "sin_reiterativo",
+      "puede": {
+        "administracion": "regla",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Juicio de quien escribió esto: si el IPV no tiene reiterativo, tampoco hay uno que anotar por fuera. Ningún documento lo dice para este caso puntual. El código lo había propuesto quien escribió esto («reiterativo_solo_baja_fisica»); se usa el nombre que ya tiene la regla en el sistema, «sin_reiterativo». La regla y quién la tiene no cambian.1): si el sistema frena con otro código, la puerta lo informa y se decide cuál queda. Los demás usuarios no tienen el permiso: 403 antes que la regla (seguridad.md §2.1)."
+    },
+    {
+      "id": "tramite-rechazar",
+      "accion": "Registrar un rechazo formal del ente con su motivo",
+      "rutas": [
+        "tramites.rechazar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:207 («si alguna vez hay un rechazo formal, se registra con su motivo y el caso no desaparece de la vista») · backlog.md E1-TRA-04 (4) · matriz-roles-modulos.md § Catálogo de permisos, tramites.gestionar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El caso sigue en la bandeja y las piezas siguen pendientes de habilitación."
+    },
+    {
+      "id": "tramite-rehacer",
+      "accion": "Rehacer un trámite rechazado sobre el mismo caso, conservando lo ya cargado",
+      "rutas": [
+        "tramites.rehacer"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:207 («se rehace sobre el mismo caso conservando lo ya cargado») · backlog.md E1-TRA-04 (4) · matriz-roles-modulos.md § Catálogo de permisos, tramites.gestionar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "planillas-ver",
+      "accion": "Ver las planillas del ente subidas a un trámite",
+      "rutas": [
+        "tramites.planillas.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:198, :200 y :681 (C.2, «Quién la usa: Administración») · H-ADM-14 · backlog.md E1-TRA-05, E1-TRA-06 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "deposito: si, solo ver e imprimir; la abre desde «Obleas para pegar» (dudas.md DN-50: sdr-final.md:200, «la planilla de individualización que hoy le entregan al sector que pega las obleas — el PDF que emite el ente», y :721). Subir, corregir o cargar planillas sigue en no. supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion."
+    },
+    {
+      "id": "planilla-subir",
+      "accion": "Subir el PDF de la planilla del ente (aunque venga en varias hojas)",
+      "rutas": [
+        "tramites.planillas.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:198 y :681 · H-ADM-14 · backlog.md E1-TRA-05 (1) · matriz-roles-modulos.md § Catálogo de permisos, tramites.importar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "planilla-ver",
+      "accion": "Ver lo que el sistema leyó de una planilla, renglón por renglón, antes de cargarla",
+      "rutas": [
+        "tramites.planillas.show"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:198 y :681 · H-ADM-14 · backlog.md E1-TRA-05 · dudas.md DN-33 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "planilla-corregir-renglones",
+      "accion": "Corregir los renglones de la planilla leída que quedaron a revisar",
+      "rutas": [
+        "tramites.planillas.renglones"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:198 · H-ADM-14 · backlog.md E1-TRA-05 (7) · dudas.md DN-33 · matriz-roles-modulos.md § Catálogo de permisos, tramites.importar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "planilla-cargar",
+      "accion": "Cargar la planilla: las piezas autorizadas quedan con sus obleas contra el RP",
+      "rutas": [
+        "tramites.planillas.cargar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:198 y :681 · H-ADM-14 · backlog.md E1-TRA-05 · matriz-roles-modulos.md § Catálogo de permisos, tramites.importar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Una oblea repetida o ya usada no frena toda la carga: ese renglón no se carga y queda a la vista con el motivo (dudas.md DN-33). Por eso no hay fila de regla."
+    },
+    {
+      "id": "tramite-finalizar",
+      "accion": "Registrar que el ente finalizó el trámite (azul): las piezas quedan habilitadas para la venta",
+      "rutas": [
+        "tramites.finalizar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:203 y :206 · H-ADM-18 · backlog.md E1-TRA-07 (3, 4) · matriz-roles-modulos.md § Catálogo de permisos, tramites.finalizar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "fecha-fin-un-caso",
+      "accion": "Cargar a mano la fecha de fin de trámite de un caso (arranca los 365 días)",
+      "rutas": [
+        "tramites.fecha-fin"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:205 («si no se pudiera obtener como listado, la fecha se carga caso por caso con la misma alarma») · H-ADM-19 · backlog.md E1-TRA-08 (2) · matriz-roles-modulos.md § Catálogo de permisos, tramites.finalizar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "fechas-fin-listado",
+      "accion": "Subir el listado del día de bajas concluidas: las fechas de fin y sus alarmas quedan cargadas solas",
+      "rutas": [
+        "tramites.fechas-fin"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:205 («una sola operación por día») · H-ADM-19 · backlog.md E1-TRA-08 (1) · matriz-roles-modulos.md § Catálogo de permisos, tramites.finalizar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "pedido-urgente",
+      "accion": "Pedir a administración que se finalice un trámite urgente (por RP)",
+      "rutas": [
+        "tramites.pedidos-urgentes.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:208 · H-VEN-11 · backlog.md E1-TRA-10 · matriz-roles-modulos.md § Catálogo de permisos, tramites.pedir_urgente (solo VEN) · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "si",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "administracion: no. El catálogo le da el casillero solo al Vendedor, y Administración es quien recibe el pedido (H-ADM-20), no quien lo hace. La respuesta de Administración (avisar cuando está, H-ADM-20) no tiene una ruta propia en la lista de Trámites: si la marca de «resuelto» sale sola al finalizar, se cubre con tramite-finalizar; si no, falta una ruta y se informa."
+    },
+    {
+      "id": "por-definir-ver",
+      "accion": "Ver los 08 que volvieron al circuito de baja y esperan que administración elija 04D o IPV",
+      "rutas": [
+        "tramites.por-definir"
+      ],
+      "pantalla": true,
+      "fuente": "dudas.md DN-35 («hasta que se elige queda en una lista propia») · sdr-final.md:158 y :186 · H-SUP-23 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no. Supervisión decide que el 08 vuelve (casos08.decidir_desarme, H-SUP-23) y administración elige el circuito: «son dos permisos distintos» (DN-35). Ver la lista no lo da ningún casillero de Supervisión."
+    },
+    {
+      "id": "por-definir-elegir",
+      "accion": "Elegir 04D o IPV para un 08 que volvió a la baja: nace su trámite",
+      "rutas": [
+        "tramites.por-definir.elegir"
+      ],
+      "pantalla": true,
+      "fuente": "dudas.md DN-35 («administración elige después 04D o IPV») · sdr-final.md:186 · matriz-roles-modulos.md § Catálogo de permisos, tramites.gestionar · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision: no. DN-35: la decisión de que vuelva y la elección del circuito son dos permisos distintos."
+    },
+    {
+      "id": "catalogo-ver",
+      "accion": "Ver el catálogo oficial de piezas, con cuáles se piden y desde cuándo",
+      "rutas": [
+        "tramites.catalogo.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:212 · H-ADM-23 · backlog.md E1-TRA-01 · matriz-roles-modulos.md § Catálogo de permisos, tramites.catalogo · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "sistema: no. El backlog marca «Sis ●» en E1-TRA-01, pero eso es la carga inicial del catálogo oficial (Importacion); el casillero tramites.catalogo es solo de Administración y el SDR dice «ustedes administran cuáles piezas piden». Si el sistema se lo abre, se informa."
+    },
+    {
+      "id": "catalogo-marcar-pedidas",
+      "accion": "Activar o desactivar con fecha qué piezas del catálogo se piden",
+      "rutas": [
+        "tramites.catalogo.pedidas"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:212 («activando y desactivando con fecha»; «desactivar una pieza solo rige de ahí en adelante») · H-ADM-23 · backlog.md E1-TRA-01 (3) · matriz-roles-modulos.md § Catálogo de permisos, tramites.catalogo · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "sistema: no, como en catalogo-ver. Desactivar no toca lo ya estoqueado bajo esa pieza."
+    },
+    {
+      "id": "piezas-que-se-piden",
+      "accion": "Leer qué piezas del catálogo se piden hoy, desde el alta del caso y la recepción del predio",
+      "rutas": [
+        "tramites.piezas-que-se-piden"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:176 («al dar de alta el caso, administración elige las piezas recuperables que se van a pedir»), :177 («el sistema propone las piezas que le corresponden») y :212 · H-ADM-02 (casos.crear) · backlog.md E1-PRE-03 (2) · matriz-roles-modulos.md § Catálogo de permisos, predio.recibir · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Juicio de quien escribió esto: la leen las pantallas que proponen piezas, el alta del caso (Administración, casos.crear) y la recepción (Predio, predio.recibir; multirol la tiene por Predio). deposito: no; corrobora lo que llegó (sdr-final.md:176) pero sin casillero de recepción en el catálogo. vendedor y buscador: no; buscan piezas ya en stock, no el catálogo. Si el sistema la abre a todos los que tienen sesión, se informa y se decide. Corregido el 23-dic (dudas.md DN-51): predio y multirol no leen esta ruta; lo que pide sdr-final.md:176-177 lo cubre la pantalla de recepción, que les muestra esas piezas por el contrato CatalogoPiezas."
+    },
+    {
+      "id": "obleas-ver",
+      "accion": "Ver el stock de obleas: el número de cada oblea disponible, por tipo",
+      "rutas": [
+        "tramites.obleas.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:218 y :685 (C.2, «Quién la usa: Administración») · H-ADM-16 · backlog.md E1-TRA-11 (3) · matriz-roles-modulos.md § Catálogo de permisos, tramites.obleas · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no, por lo mismo que en bandeja-ver."
+    },
+    {
+      "id": "obleas-resumen",
+      "accion": "Ver cuántas obleas se compraron, cuántas se asignaron y cuántas quedan, con el nivel de reposición",
+      "rutas": [
+        "tramites.obleas.resumen"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:218 y :685 · H-ADM-16 · backlog.md E1-TRA-11 (3, 4) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no, por lo mismo que en bandeja-ver."
+    },
+    {
+      "id": "obleas-compras-ver",
+      "accion": "Ver las compras de obleas al ente y cuántas llegaron de cada una",
+      "rutas": [
+        "tramites.obleas.compras.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:218 y :685 · H-ADM-16 · backlog.md E1-TRA-11 (1) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision: no. Las compras son la parte económica y lo de Compras lo ve Compras (dudas.md DN-49: sdr-final.md:143). Solo lectura sí: ve todo."
+    },
+    {
+      "id": "obleas-compra-registrar",
+      "accion": "Registrar una compra de obleas al ente (tipo y cantidad)",
+      "rutas": [
+        "tramites.obleas.compras.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:218 («se registra cuántas se compran») · H-ADM-16 · backlog.md E1-TRA-11 (1) · matriz-roles-modulos.md § Catálogo de permisos, tramites.obleas · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "obleas-llegada-registrar",
+      "accion": "Registrar las obleas que llegaron de una compra, con el número de cada una",
+      "rutas": [
+        "tramites.obleas.compras.llegadas"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:218 («cuántas llegan»; «el número de cada oblea disponible») · H-ADM-16 · backlog.md E1-TRA-11 (1) · matriz-roles-modulos.md § Catálogo de permisos, tramites.obleas · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "obleas-llegada-repetida",
+      "accion": "Registrar como llegada una oblea cuyo número ya existe (también escrito con otros ceros a la izquierda)",
+      "rutas": [
+        "tramites.obleas.compras.llegadas"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:218 («son documentos de número único») y :221 («No existen duplicados de obleas, y el sistema lo respeta») · backlog.md E1-TRA-05 (7), E1-TRA-11 (7)",
+      "regla": "oblea_ya_existe",
+      "puede": {
+        "administracion": "regla",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "El código lo había propuesto quien escribió esto («oblea_duplicada»); se usa el nombre que ya tiene la regla en el sistema, «oblea_ya_existe». La regla y quién la tiene no cambian.1): si el sistema frena con otro código, la puerta lo informa y se decide cuál queda. Los demás usuarios no tienen el permiso: 403 antes que la regla (seguridad.md §2.1). Si el sistema carga las demás y deja solo la repetida afuera (como la planilla, DN-33), lo que se ve es el renglón rechazado y no un 422: se informa y se decide."
+    },
+    {
+      "id": "oblea-perdida",
+      "accion": "Dar de baja del stock una oblea perdida o dañada antes de asignarla",
+      "rutas": [
+        "tramites.obleas.perdida"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:220 · H-ADM-17 · backlog.md E1-TRA-11 (5) · matriz-roles-modulos.md § Catálogo de permisos, tramites.obleas · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "oblea-denuncia",
+      "accion": "Marcar como denunciada ante el ente una oblea dada de baja y guardar la denuncia",
+      "rutas": [
+        "tramites.obleas.denuncia"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:220 («el sistema marca la oblea como denunciada y guarda la denuncia adjunta») · H-ADM-17 · backlog.md E1-TRA-11 (5) · matriz-roles-modulos.md § Catálogo de permisos, tramites.obleas · solo lectura no modifica: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Cómo se hace la denuncia lo iba a averiguar Franco (sdr-final.md:220): el permiso no depende de eso."
+    },
+    {
+      "id": "obleas-para-pegar",
+      "accion": "Ver las obleas que el trámite ya habilitó y están listas para pegar en su pieza",
+      "rutas": [
+        "tramites.obleas.para-pegar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:206 (oblea pegada «después de que vuelve la aprobación») · H-LOG-03 · backlog.md E1-TRA-15 (1), E2-STK-01 · matriz-roles-modulos.md § Catálogo de permisos, stock.pegar_oblea (LOG) y tramites.obleas (ADM) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "deposito: la lista es para el depósito (stock.pegar_oblea). administracion: sí, porque lleva las obleas (tramites.obleas, H-ADM-16); juicio de quien escribió esto, ningún documento dice que también la vea. predio, buscador y multirol: no; no pegan obleas."
+    }
+  ]
+}

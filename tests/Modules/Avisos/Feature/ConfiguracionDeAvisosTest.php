@@ -96,3 +96,58 @@ it('un tipo de aviso que ningún módulo declaró no existe', function (): void 
     $this->getJson('/api/v1/avisos/suscripciones/no_existe')->assertNotFound();
     $this->putJson('/api/v1/avisos/suscripciones/no_existe', ['personas' => [], 'roles' => [], 'permisos' => []])->assertNotFound();
 });
+
+it('quien elige a quién le llega un aviso recibe la lista de a quién puede elegir', function (string $tipo, string $permiso): void {
+    User::factory()->create(['name' => 'Persona Elegible', 'email' => 'elegible@e2e.test']);
+    actingAsWithPermissions([$permiso]);
+
+    $this->getJson("/api/v1/avisos/suscripciones/{$tipo}/opciones")->assertOk()
+        ->assertJsonPath('data.tipo', $tipo)
+        ->assertJsonPath('data.personas', fn (array $personas): bool => collect($personas)->contains('nombre', 'Persona Elegible'))
+        ->assertJsonPath('data.roles', fn (array $roles): bool => collect($roles)->contains('nombre', 'Vendedor'))
+        ->assertJsonPath('data.permisos', fn (array $permisos): bool => collect($permisos)->contains('clave', 'casos.pagos'));
+})->with([
+    'factura faltante con los pagos' => ['factura_faltante', 'casos.pagos'],
+    'horario con configurar los avisos' => ['fuera_de_horario', 'avisos.configurar'],
+    'horario con los horarios' => ['fuera_de_horario', 'identidad.franjas'],
+]);
+
+it('solo lectura ve a quién se puede elegir en cada aviso', function (string $tipo): void {
+    actingAsRolInicial(MatrizInicialSeeder::SOLO_LECTURA);
+
+    $this->getJson("/api/v1/avisos/suscripciones/{$tipo}/opciones")->assertOk();
+})->with(['factura_faltante', 'fuera_de_horario']);
+
+it('sin el permiso que elige ese aviso no se ve a quién se puede elegir', function (string $tipo, string $permiso): void {
+    actingAsWithPermissions([$permiso]);
+
+    $this->getJson("/api/v1/avisos/suscripciones/{$tipo}/opciones")->assertForbidden();
+})->with([
+    'factura faltante con los horarios' => ['factura_faltante', 'identidad.franjas'],
+    'factura faltante con configurar los avisos' => ['factura_faltante', 'avisos.configurar'],
+    'horario con los pagos' => ['fuera_de_horario', 'casos.pagos'],
+    'horario con usuarios' => ['fuera_de_horario', 'identidad.usuarios'],
+]);
+
+it('las opciones de un tipo de aviso que no existe responden igual que el tipo en sí', function (): void {
+    actingAsWithPermissions(['avisos.configurar']);
+
+    $opciones = $this->getJson('/api/v1/avisos/suscripciones/no_existe/opciones');
+    $tipo = $this->getJson('/api/v1/avisos/suscripciones/no_existe');
+
+    $opciones->assertNotFound();
+    expect($opciones->json())->toBe($tipo->json());
+});
+
+it('las opciones traen solo identificador, nombre y si está activo: ni correo ni datos de contacto', function (): void {
+    User::factory()->create(['email' => 'no-se-muestra@e2e.test']);
+    actingAsWithPermissions(['casos.pagos']);
+
+    $data = $this->getJson('/api/v1/avisos/suscripciones/factura_faltante/opciones')->assertOk()->json('data');
+
+    expect(array_keys($data))->toBe(['tipo', 'personas', 'roles', 'permisos'])
+        ->and(collect($data['personas'])->map(fn (array $p): array => array_keys($p))->unique()->values()->all())->toBe([['uuid', 'nombre', 'activo']])
+        ->and(collect($data['roles'])->map(fn (array $r): array => array_keys($r))->unique()->values()->all())->toBe([['uuid', 'nombre', 'activo']])
+        ->and(collect($data['permisos'])->map(fn (array $p): array => array_keys($p))->unique()->values()->all())->toBe([['clave', 'descripcion']])
+        ->and(json_encode($data))->not->toContain('@e2e.test');
+});

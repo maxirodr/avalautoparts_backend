@@ -49,4 +49,10 @@ interface DirectorioDePersonas
      * @return list<array{id: int, clave: string, descripcion: string}>
      */
     public function permisos(array $ids): array;
+
+    /** @return list<array{uuid: string, nombre: string, activo: bool}> todos los roles, para elegir a quién le llega un aviso */
+    public function todosLosRoles(): array;
+
+    /** @return list<array{clave: string, descripcion: string}> los permisos vigentes, para elegir a quién le llega un aviso */
+    public function permisosVigentes(): array;
 }

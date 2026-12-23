@@ -36,6 +36,8 @@ Route::prefix('avisos')->name('avisos.')->middleware('auth:sanctum')->group(func
     // "A quienes ustedes elijan" (§5.2): cada tipo de aviso declara qué permiso lo configura (QuienEligeDestinatarios).
     Route::get('suscripciones/{tipo}', [SuscripcionesController::class, 'show'])->where('tipo', '[a-z0-9_]+')
         ->middleware(EligeDestinatarios::LECTURA)->name('suscripciones.show');
+    Route::get('suscripciones/{tipo}/opciones', [SuscripcionesController::class, 'opciones'])->where('tipo', '[a-z0-9_]+')
+        ->middleware(EligeDestinatarios::LECTURA)->name('suscripciones.opciones');
     Route::put('suscripciones/{tipo}', [SuscripcionesController::class, 'update'])->where('tipo', '[a-z0-9_]+')
         ->middleware(EligeDestinatarios::ALIAS)->name('suscripciones.update');
 

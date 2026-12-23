@@ -14,6 +14,7 @@ use App\Modules\Tramites\Domain\Models\Tramite;
 use App\Modules\Tramites\Domain\Planillas\Listado\ListadoDeBajas;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Modules\Tramites\Support\Bajas;
 
@@ -178,20 +179,25 @@ it('no se puede pedir urgente lo que no tiene trámite o ya está', function ():
 });
 
 it('avisa si falta el anexo firmado por el ingeniero antes de presentar, y deja seguir si se confirma', function (): void {
-    actingAsRolInicial('Administración');
+    $yo = actingAsRolInicial('Administración');
     $barra = PiezaCatalogo::factory()->create(['requiere_ingeniero' => true]);
     $tramite = Bajas::armando(1, piezas: [$barra]);
     $otro = Bajas::armando(2, piezas: [$barra]);
 
     ($this->accion)($tramite, 'anexo-ingeniero')->assertOk()->assertJsonPath('data.ingeniero.hace_falta', true)->assertJsonPath('data.ingeniero.anexo_desactualizado', false);
     expect($tramite->refresh()->anexo_ingeniero_emitido_at)->not->toBeNull();
-    ($this->accion)($tramite, 'congelar-lista')->assertConflict()->assertJsonPath('errors.confirmacion.tipo', 'falta_anexo_ingeniero');
+    ($this->accion)($tramite, 'congelar-lista')->assertConflict()->assertJsonPath('errors.confirmacion.tipo', 'falta_anexo_ingeniero')
+        ->assertJsonPath('errors.confirmacion.detalle', fn (string $aviso): bool => str_contains($aviso, 'no se van a poder recuperar'));
     ($this->accion)($otro, 'congelar-lista', ['confirmar' => true])->assertOk();
+    $confirmaciones = DB::table('registro_actividad')->where('accion', 'tramites.sin_anexo_ingeniero');
+    expect((clone $confirmaciones)->count())->toBe(1)
+        ->and((clone $confirmaciones)->sole())->user_id->toBe($yo->id)->entidad_uuid->toBe($otro->uuid)->created_at->not->toBeNull();
 
     foreach (['informe_ingeniero', 'constancia_ingeniero'] as $tipo) {
         app(PapelesDelTramite::class)->guardar(1, $tipo, "%PDF-{$tipo}", 'application/pdf', "{$tipo}.pdf", actorDePrueba());
     }
     ($this->accion)($tramite, 'congelar-lista')->assertOk()->assertJsonPath('data.ingeniero.completa', true);
+    expect($confirmaciones->count())->toBe(1); // con el informe firmado no hay nada que confirmar
 });
 
 it('sin piezas con asterisco no hay anexo que emitir ni aviso', function (): void {

@@ -58,6 +58,18 @@ final readonly class DirectorioDePersonasLocal implements DirectorioDePersonas
             ->map(fn (Permiso $p): array => ['id' => $p->id, 'clave' => $p->clave, 'descripcion' => $p->descripcion])->all());
     }
 
+    public function todosLosRoles(): array
+    {
+        return array_values(Rol::query()->orderBy('nombre')->get(['uuid', 'nombre', 'activo'])
+            ->map(fn (Rol $r): array => ['uuid' => $r->uuid, 'nombre' => $r->nombre, 'activo' => $r->activo])->all());
+    }
+
+    public function permisosVigentes(): array
+    {
+        return array_values(Permiso::query()->where('obsoleto', false)->orderBy('clave')->get(['clave', 'descripcion'])
+            ->map(fn (Permiso $p): array => ['clave' => $p->clave, 'descripcion' => $p->descripcion])->all());
+    }
+
     /**
      * @param  array<array-key, mixed>  $valores
      * @return list<int>
