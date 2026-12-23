@@ -1,8 +1,8 @@
-# Puerta de casos: NO PASÓ
+# Puerta de casos: PASÓ
 
-- Fecha: 23/12/2026, 11:47:14
-- Front: 9a5ba8c
-- Backend: bc99cb1
+- Fecha: 23/12/2026, 02:12:37
+- Front: 116f86b
+- Backend: b1e2574
 - Usuarios: 12 · Acciones: 52
 - Llamadas directas — hizo: 89 · rechazado bien: 535 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0
 - Pantallas — hizo: 85 · rechazado bien: 513 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 2
@@ -155,11 +155,16 @@ hizo: 85 · rechazado bien: 513 · frenado por regla: 0 · no ve nada: 0 · solo
 | H-ADM-10 · Configura a quién le llega cada aviso de la compañía — *(del documento v2.1, sin paso en el pack)* | bien | elige qué aviso recibe el tramitador, registra el retiro y queda qué se le avisó |
 | H-ADM-21 · Completa un vehículo "por identificar" | bien | completa el vehículo que llegó sin caso y recién ahí toma el RP |
 | H-ADM-22 · Anula un caso | bien | pide la anulación, Supervisión la autoriza y el caso queda anulado con su RP |
-| H-ADM-25 · Recibe el reclamo automático de facturas de compra — *(del documento v2.1, sin paso en el pack)* | sin probar | no hay una prueba que la recorra |
-| H-ADM-26 · Carga la constancia de compactación — *(del documento v2.1, sin paso en el pack)* | sin probar | no hay una prueba que la recorra |
+| H-ADM-25 · Recibe el reclamo automático de facturas de compra — *(del documento v2.1, sin paso en el pack)* | bien | el sistema reclama la factura que falta a quien Administración eligió, y sin plazo no reclama y dice por qué |
 | H-ADM-36 · NO puede marcar ni levantar un Caso Complicado — *(negativa de permiso)* | bien | no puede marcar ni levantar un caso complicado: los botones no aparecen |
 | H-LOG-13 · Ve todo el movimiento de vehículos junto — *(del documento v2.1, sin paso en el pack)* | bien | Administración arma una batea con dos vehículos y el costo se reparte; Depósito registra la salida y la llegada |
-| H-LOG-14 · Decide desde logística qué vehículo se manda a desarmar — *(del documento v2.1, sin paso en el pack)* | sin probar | no hay una prueba que la recorra |
 | H-LOG-19 · NO entra a la parte económica del caso — *(negativa de permiso)* | bien | no entra a la parte económica del caso, ni por la dirección |
 | H-SUP-12 · Autoriza anular un caso | bien | pide la anulación, Supervisión la autoriza y el caso queda anulado con su RP · Supervisión rechaza la anulación: el caso sigue y se puede volver a pedir |
 | H-SUP-22 · Marca o levanta un Caso Complicado — *(del documento v2.1, sin paso en el pack)* | bien | marca un caso como complicado con su motivo y después levanta la marca |
+
+## Historias de otra entrega (no cuentan)
+
+| Qué | Resultado | Detalle |
+| --- | --- | --- |
+| H-ADM-26 · Carga la constancia de compactación — *(del documento v2.1, sin paso en el pack)* | de otra entrega | es de la Entrega 2 (backlog E2-STK-05): entra a la puerta cuando se construya |
+| H-LOG-14 · Decide desde logística qué vehículo se manda a desarmar — *(del documento v2.1, sin paso en el pack)* | de otra entrega | es de la Entrega 2 (backlog E2-CAS-01): entra a la puerta cuando se construya |

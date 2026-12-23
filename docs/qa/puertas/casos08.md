@@ -1,8 +1,8 @@
-# Puerta de casos08: NO PASÓ
+# Puerta de casos08: PASÓ
 
-- Fecha: 23/12/2026, 11:56:48
-- Front: 9a5ba8c
-- Backend: bc99cb1 con cambios sin commitear
+- Fecha: 23/12/2026, 02:23:16
+- Front: 116f86b
+- Backend: b1e2574 con cambios sin commitear
 - Usuarios: 12 · Acciones: 19
 - Llamadas directas — hizo: 25 · rechazado bien: 203 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0
 - Pantallas — hizo: 25 · rechazado bien: 203 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0
@@ -74,7 +74,7 @@ hizo: 25 · rechazado bien: 203 · frenado por regla: 0 · no ve nada: 0 · solo
 | --- | --- | --- |
 | H-ADM-27 · Da de alta un 08 con sus datos de entrada — *(del documento v2.1, sin paso en el pack)* | bien | un 08 con factura que se vende: cada fecha pide su comprobante |
 | H-ADM-28 · Sigue la espera y el camino corto o largo del 08 — *(del documento v2.1, sin paso en el pack)* | bien | un 08 con factura que se vende: cada fecha pide su comprobante |
-| H-ADM-29 · Registra los trámites impositivos y la denuncia de venta del 08 — *(del documento v2.1, sin paso en el pack)* | **FALLA** | una transferencia a nombre de Aval propone el trámite impositivo y la cuota se paga |
-| H-ADM-30 · Sigue la exención de patentes del 08 — *(del documento v2.1, sin paso en el pack)* | **FALLA** | una transferencia a nombre de Aval propone el trámite impositivo y la cuota se paga |
-| H-ADM-31 · Lleva estadía, flota, cuotas y multas del 08 — *(del documento v2.1, sin paso en el pack)* | **FALLA** | una transferencia a nombre de Aval propone el trámite impositivo y la cuota se paga |
+| H-ADM-29 · Registra los trámites impositivos y la denuncia de venta del 08 — *(del documento v2.1, sin paso en el pack)* | bien | una transferencia a nombre de Aval propone el trámite impositivo y la cuota se paga |
+| H-ADM-30 · Sigue la exención de patentes del 08 — *(del documento v2.1, sin paso en el pack)* | bien | una transferencia a nombre de Aval propone el trámite impositivo y la cuota se paga |
+| H-ADM-31 · Lleva estadía, flota, cuotas y multas del 08 — *(del documento v2.1, sin paso en el pack)* | bien | una transferencia a nombre de Aval propone el trámite impositivo y la cuota se paga |
 | H-SUP-23 · Decide que un 08 antieconómico vuelve al circuito de baja — *(del documento v2.1, sin paso en el pack)* | bien | decide que un 08 vuelve al circuito de baja y queda quién y cuándo |
