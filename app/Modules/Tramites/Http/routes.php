@@ -19,14 +19,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(function (): void {
     // El perfil de solo lectura ve todo (seguridad.md §2): entra a cada consulta con su casillero de lectura.
+    // Supervisión sigue el trabajo (sdr §5.1, H-SUP-08) con el suyo, sin las compras de obleas (dudas.md DN-49).
     $soloMira = TramitesPermiso::Consultar;
+    $sigue = TramitesPermiso::Seguir;
 
     // En el alta del caso se eligen las piezas que se esperan del vehículo (§6.1).
     Route::get('piezas-que-se-piden', PiezasQueSePidenController::class)->name('piezas-que-se-piden')
         ->middleware(Permiso::requiere(CasosPermiso::Crear, CasosPermiso::Editar, TramitesPermiso::Gestionar, $soloMira));
 
     // Supervisión mira en qué paso va cada baja; administración la trabaja.
-    Route::middleware(Permiso::requiere(TramitesPermiso::Gestionar, TramitesPermiso::Finalizar, TramitesPermiso::Importar, TramitesPermiso::AutorizarExcepcion, $soloMira))->group(function (): void {
+    Route::middleware(Permiso::requiere(TramitesPermiso::Gestionar, TramitesPermiso::Finalizar, TramitesPermiso::Importar, $sigue, $soloMira))->group(function (): void {
         Route::get('casos/{caso}', [TramitesController::class, 'delCaso'])->whereUuid('caso')->name('del-caso');
         Route::get('bandeja', [SeguimientoController::class, 'bandeja'])->name('bandeja');
         Route::get('bandeja/totales', [SeguimientoController::class, 'totales'])->name('bandeja.totales');
@@ -60,15 +62,17 @@ Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(
     });
 
     // El stock de obleas: supervisión lo mira. No hay, a propósito, una ruta para reasignar ni duplicar una oblea.
-    Route::prefix('obleas')->name('obleas.')->group(function () use ($soloMira): void {
+    Route::prefix('obleas')->name('obleas.')->group(function () use ($soloMira, $sigue): void {
         Route::get('para-pegar', [ObleasController::class, 'paraPegar'])->name('para-pegar')
             ->middleware(Permiso::requiere(TramitesPermiso::Gestionar, TramitesPermiso::Obleas, 'stock.pegar_oblea', $soloMira));
 
-        Route::middleware(Permiso::requiere(TramitesPermiso::Obleas, TramitesPermiso::AutorizarExcepcion, $soloMira))->group(function (): void {
+        Route::middleware(Permiso::requiere(TramitesPermiso::Obleas, $sigue, $soloMira))->group(function (): void {
             Route::get('/', [ObleasController::class, 'index'])->name('index');
             Route::get('resumen', [ObleasController::class, 'resumen'])->name('resumen');
-            Route::get('compras', [ObleasController::class, 'compras'])->name('compras.index');
         });
+        // Las compras son la parte económica: las ve quien lleva el stock (sdr §5.1, «lo de Compras lo ve Compras»).
+        Route::get('compras', [ObleasController::class, 'compras'])->name('compras.index')
+            ->middleware(Permiso::requiere(TramitesPermiso::Obleas, $soloMira));
 
         Route::middleware(Permiso::requiere(TramitesPermiso::Obleas))->group(function (): void {
             Route::post('compras', [ObleasController::class, 'comprar'])->name('compras.store');
@@ -88,7 +92,7 @@ Route::prefix('tramites')->name('tramites.')->middleware('auth:sanctum')->group(
 
     // La planilla se lista y se imprime también desde el depósito, que es quien pega las obleas (§6.3).
     Route::get('{tramite:uuid}/planillas', [PlanillasEnteController::class, 'index'])->whereUuid('tramite')->name('planillas.index')
-        ->middleware(Permiso::requiere(TramitesPermiso::Gestionar, TramitesPermiso::Importar, TramitesPermiso::AutorizarExcepcion, 'stock.pegar_oblea', $soloMira));
+        ->middleware(Permiso::requiere(TramitesPermiso::Gestionar, TramitesPermiso::Importar, 'stock.pegar_oblea', $sigue, $soloMira));
 
     Route::get('planillas/{planilla:uuid}', [PlanillasEnteController::class, 'show'])->whereUuid('planilla')->name('planillas.show')
         ->middleware(Permiso::requiere(TramitesPermiso::Importar, $soloMira));

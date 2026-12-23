@@ -41,7 +41,7 @@ final readonly class SendTramiteAction
             if ($tramite->estado === TramiteEstado::Armando) {
                 $tramite = $this->congelar->execute($tramiteUuid, $sinAnexo, $actor);
             } else {
-                $this->constancia->avisarSiFalta($tramite, $sinAnexo);
+                $this->constancia->avisarSiFalta($tramite, $sinAnexo, $actor, 'enviar al ente');
             }
 
             $this->estados->aplicar($tramite, TramiteEstado::Enviado, $actor->userId());

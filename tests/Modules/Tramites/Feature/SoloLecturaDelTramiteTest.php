@@ -59,3 +59,33 @@ it('el casillero de consultar los trámites es solo del rol de solo lectura', fu
 
     expect($titulares)->toBe([MatrizInicialSeeder::SOLO_LECTURA]);
 });
+
+it('supervisión sigue el trámite sin cambiar nada y sin ver las compras de obleas', function (): void {
+    $tramite = Bajas::enviada(1);
+    actingAsRolInicial('Supervisión y dirección');
+    $ve = [
+        '/api/v1/tramites/bandeja?cola=por_enviar',
+        '/api/v1/tramites/bandeja/totales',
+        '/api/v1/tramites/por-definir',
+        '/api/v1/tramites/reenvios',
+        '/api/v1/tramites/casos/'.casoConId(1)->uuid,
+        "/api/v1/tramites/{$tramite->uuid}",
+        "/api/v1/tramites/{$tramite->uuid}/planillas",
+        '/api/v1/tramites/obleas',
+        '/api/v1/tramites/obleas/resumen',
+    ];
+    foreach ($ve as $consulta) {
+        $this->getJson($consulta)->assertOk();
+    }
+
+    foreach (['/api/v1/tramites/obleas/compras', '/api/v1/tramites/catalogo', '/api/v1/tramites/obleas/para-pegar', "/api/v1/tramites/{$tramite->uuid}/piezas-posibles", '/api/v1/tramites/piezas-que-se-piden?tipo_vehiculo=auto'] as $consulta) {
+        $this->getJson($consulta)->assertForbidden();
+    }
+    $this->postJson("/api/v1/tramites/{$tramite->uuid}/finalizar")->assertForbidden();
+});
+
+it('el casillero de seguir los trámites es de Supervisión y de Solo lectura', function (): void {
+    $titulares = Rol::query()->whereHas('permisos', fn ($q) => $q->where('clave', 'tramites.seguir'))->orderBy('nombre')->pluck('nombre')->all();
+
+    expect($titulares)->toBe([MatrizInicialSeeder::SOLO_LECTURA, 'Supervisión y dirección']);
+});

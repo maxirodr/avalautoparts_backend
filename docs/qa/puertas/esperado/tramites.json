@@ -19,14 +19,14 @@
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: no. El catálogo de permisos no le da a Supervisión ningún casillero de trámites salvo tramites.autorizar_excepcion (que se usa desde Ordenes y Ventas, H-SUP-08), y el Anexo C.2 dice «Quién la usa: Administración». El backlog marca «Sup ○» en E1-TRA-04, 07 y 11, pero su leyenda dice que Sup incluye el perfil de solo lectura: se lee como ese perfil. Si el sistema se lo abre, se informa."
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no. El catálogo de permisos no le da a Supervisión ningún casillero de trámites salvo tramites.autorizar_excepcion (que se usa desde Ordenes y Ventas, H-SUP-08), y el Anexo C.2 dice «Quién la usa: Administración». El backlog marca «Sup ○» en E1-TRA-04, 07 y 11, pero su leyenda dice que Sup incluye el perfil de solo lectura: se lee como ese perfil. Si el sistema se lo abre, se informa."
     },
     {
       "id": "bandeja-totales",
@@ -43,14 +43,14 @@
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: no, por lo mismo que en bandeja-ver."
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no, por lo mismo que en bandeja-ver."
     },
     {
       "id": "tramite-ver",
@@ -67,14 +67,14 @@
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: no, por lo mismo que en bandeja-ver."
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no, por lo mismo que en bandeja-ver."
     },
     {
       "id": "tramite-del-caso",
@@ -91,14 +91,14 @@
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Lo lee la ficha del caso, que en el catálogo abre solo Administración (casos.ver). predio y multirol: no; H-PRE-02 lee el trámite para el apto / no apto, pero lo hace desde su pantalla de recepción (Predio), no desde esta ruta. Si el sistema se la abre a quien tiene predio.recibir, se informa y se decide. supervision: no, por lo mismo que en bandeja-ver (H-SUP-12 y H-SUP-22 tocan el caso, no su trámite)."
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: Lo lee la ficha del caso, que en el catálogo abre solo Administración (casos.ver). predio y multirol: no; H-PRE-02 lee el trámite para el apto / no apto, pero lo hace desde su pantalla de recepción (Predio), no desde esta ruta. Si el sistema se la abre a quien tiene predio.recibir, se informa y se decide. supervision: no, por lo mismo que en bandeja-ver (H-SUP-12 y H-SUP-22 tocan el caso, no su trámite)."
     },
     {
       "id": "piezas-posibles-ver",
@@ -155,9 +155,8 @@
       ],
       "pantalla": false,
       "fuente": "sdr-final.md:210 («el sistema no deja avanzar sin ese número») · H-ADM-13 · backlog.md E1-TRA-02 (3)",
-      "regla": "falta_numero_grabado",
       "puede": {
-        "administracion": "regla",
+        "administracion": "si",
         "predio": "no",
         "buscador": "no",
         "vendedor": "no",
@@ -170,7 +169,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Precondición: la ficha del caso sin número de motor (si lo tiene, el sistema lo toma solo y no hay regla). El código «falta_numero_grabado» es una propuesta de quien escribió esto (no está en seguridad.md §2.1): si el sistema frena con otro código, la puerta lo informa y se decide cuál queda. Los demás usuarios no tienen el permiso: 403 antes que la regla (seguridad.md §2.1)."
+      "nota": "Guardar la lista sin el número es un borrador y no avanza nada: el freno está al presentar (presentar-sin-numero-grabado). Decisión de coordinación del 23-dic, dudas.md DN-52 (sdr-final.md:210). Precondición: la ficha del caso sin número de motor."
     },
     {
       "id": "piezas-lista-congelada",
@@ -245,14 +244,14 @@
       }
     },
     {
-      "id": "presentar-sin-anexo",
-      "accion": "Presentar una lista con piezas de asterisco (estructurales) sin el anexo firmado del ingeniero",
+      "id": "presentar-sin-numero-grabado",
+      "accion": "Presentar una lista con una pieza de número grabado (el motor semiarmado) sin ese número, ni en la lista ni en la ficha del vehículo",
       "rutas": [
         "tramites.congelar"
       ],
       "pantalla": false,
-      "fuente": "sdr-final.md:209 («recién con ese anexo firmado se presenta al ente»; «el sistema avisa si falta el anexo firmado antes de presentar») · H-ADM-12 · backlog.md E1-TRA-03 (2)",
-      "regla": "falta_anexo_ingeniero",
+      "fuente": "sdr-final.md:210 («el sistema no deja avanzar sin ese número») · H-ADM-13 · backlog.md E1-TRA-02 (3) · dudas.md DN-52",
+      "regla": "falta_numero_grabado",
       "puede": {
         "administracion": "regla",
         "predio": "no",
@@ -267,7 +266,31 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "El SDR dice «avisa»; la historia H-ADM-12 se titula «No presenta sin el anexo firmado», así que se espera el freno. Si el sistema solo avisa y deja presentar, se informa. El código «falta_anexo_ingeniero» es una propuesta de quien escribió esto (no está en seguridad.md §2.1): si el sistema frena con otro código, la puerta lo informa y se decide cuál queda. Los demás usuarios no tienen el permiso: 403 antes que la regla (seguridad.md §2.1)."
+      "nota": "Fila agregada el 23-dic (dudas.md DN-52): el freno del número grabado está al presentar. Los demás usuarios no tienen el permiso: 403 antes que la regla (seguridad.md §2.1)."
+    },
+    {
+      "id": "presentar-sin-anexo",
+      "accion": "Presentar una lista con piezas de asterisco (estructurales) sin el anexo firmado del ingeniero: avisa, y presenta solo si se confirma",
+      "rutas": [
+        "tramites.congelar"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:209 («recién con ese anexo firmado se presenta al ente»; «el sistema avisa si falta el anexo firmado antes de presentar») · H-ADM-12 · backlog.md E1-TRA-03 (2)",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Aviso con confirmación (dudas.md DN-53, decisión de coordinación del 23-dic: sdr-final.md:209, «el sistema avisa si falta el anexo firmado antes de presentar»). Sin confirmar responde 409 con falta_anexo_ingeniero y un aviso que dice que sin el informe esas piezas ya no se pueden recuperar, y no presenta. Con confirmar: true presenta, y queda en el registro de actividad quién lo confirmó y cuándo (tramites.sin_anexo_ingeniero). Los demás usuarios no tienen el permiso: 403."
     },
     {
       "id": "documentacion-en-bahia",
@@ -402,14 +425,14 @@
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: no, por lo mismo que en bandeja-ver."
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no, por lo mismo que en bandeja-ver."
     },
     {
       "id": "reiterativo-reenviar",
@@ -618,16 +641,16 @@
         "predio": "no",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "no",
+        "deposito": "si",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "deposito: no. La planilla de individualización es la que se le entrega al sector que pega las obleas (sdr-final.md:200), pero impresa: backlog E1-TRA-06 marca «Log ○» y no hay casillero que se lo dé. Lo que Depósito lee del trámite es obleas-para-pegar. supervision: no, por lo mismo que en bandeja-ver."
+      "nota": "deposito: si, solo ver e imprimir; la abre desde «Obleas para pegar» (dudas.md DN-50: sdr-final.md:200, «la planilla de individualización que hoy le entregan al sector que pega las obleas — el PDF que emite el ente», y :721). Subir, corregir o cargar planillas sigue en no. supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion."
     },
     {
       "id": "planilla-subir",
@@ -830,14 +853,14 @@
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: no. Supervisión decide que el 08 vuelve (casos08.decidir_desarme, H-SUP-23) y administración elige el circuito: «son dos permisos distintos» (DN-35). Ver la lista no lo da ningún casillero de Supervisión."
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no. Supervisión decide que el 08 vuelve (casos08.decidir_desarme, H-SUP-23) y administración elige el circuito: «son dos permisos distintos» (DN-35). Ver la lista no lo da ningún casillero de Supervisión."
     },
     {
       "id": "por-definir-elegir",
@@ -921,7 +944,7 @@
       "fuente": "sdr-final.md:176 («al dar de alta el caso, administración elige las piezas recuperables que se van a pedir»), :177 («el sistema propone las piezas que le corresponden») y :212 · H-ADM-02 (casos.crear) · backlog.md E1-PRE-03 (2) · matriz-roles-modulos.md § Catálogo de permisos, predio.recibir · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
       "puede": {
         "administracion": "si",
-        "predio": "si",
+        "predio": "no",
         "buscador": "no",
         "vendedor": "no",
         "deposito": "no",
@@ -929,11 +952,11 @@
         "supervision": "no",
         "sistema": "no",
         "solo-lectura": "si",
-        "multirol": "si",
+        "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Juicio de quien escribió esto: la leen las pantallas que proponen piezas, el alta del caso (Administración, casos.crear) y la recepción (Predio, predio.recibir; multirol la tiene por Predio). deposito: no; corrobora lo que llegó (sdr-final.md:176) pero sin casillero de recepción en el catálogo. vendedor y buscador: no; buscan piezas ya en stock, no el catálogo. Si el sistema la abre a todos los que tienen sesión, se informa y se decide."
+      "nota": "Juicio de quien escribió esto: la leen las pantallas que proponen piezas, el alta del caso (Administración, casos.crear) y la recepción (Predio, predio.recibir; multirol la tiene por Predio). deposito: no; corrobora lo que llegó (sdr-final.md:176) pero sin casillero de recepción en el catálogo. vendedor y buscador: no; buscan piezas ya en stock, no el catálogo. Si el sistema la abre a todos los que tienen sesión, se informa y se decide. Corregido el 23-dic (dudas.md DN-51): predio y multirol no leen esta ruta; lo que pide sdr-final.md:176-177 lo cubre la pantalla de recepción, que les muestra esas piezas por el contrato CatalogoPiezas."
     },
     {
       "id": "obleas-ver",
@@ -950,14 +973,14 @@
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: no, por lo mismo que en bandeja-ver."
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no, por lo mismo que en bandeja-ver."
     },
     {
       "id": "obleas-resumen",
@@ -974,14 +997,14 @@
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: no, por lo mismo que en bandeja-ver."
+      "nota": "supervision: si, solo lectura (dudas.md DN-49, decisión de coordinación del 23-dic: sdr-final.md:127, «siguen el trabajo de su área, autorizan las excepciones»; H-SUP-08). Lo abre su casillero de lectura tramites.seguir, no tramites.autorizar_excepcion. Antes: supervision: no, por lo mismo que en bandeja-ver."
     },
     {
       "id": "obleas-compras-ver",
@@ -1004,7 +1027,8 @@
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
-      }
+      },
+      "nota": "supervision: no. Las compras son la parte económica y lo de Compras lo ve Compras (dudas.md DN-49: sdr-final.md:143). Solo lectura sí: ve todo."
     },
     {
       "id": "obleas-compra-registrar",
