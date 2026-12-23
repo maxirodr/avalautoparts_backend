@@ -59,7 +59,7 @@ it('emite la orden de traslado con su número y todo lo que se imprime', functio
         ->assertJsonPath('data.vehiculo.dominio', 'ZZ999ZZ')
         ->assertJsonPath('data.tramos.0.chofer', 'Chofer E2E')
         ->assertJsonPath('data.tramos.0.costo', 500000);
-})->with(['Administración', 'Depósito y logística']);
+})->with(['Administración']);
 
 it('va por tramos y en todo momento se sabe dónde está parado y desde cuándo', function (): void {
     Event::fake([TramoIniciado::class, TramoTerminado::class]);
@@ -138,7 +138,7 @@ it('la batea mueve varios vehículos en un solo viaje y reparte el costo sin per
     expect(DB::table('traslados')->where('estado', 'completado')->count())->toBe(3)
         ->and($this->getJson('/api/v1/casos/bateas')->json('data'))->toBe([])
         ->and($this->getJson('/api/v1/casos/bateas?todas=1')->json('data'))->toHaveCount(1);
-})->with(['Administración', 'Depósito y logística']);
+})->with(['Administración']);
 
 it('el que ya está en otro traslado no sube a la batea, y no queda nada a medias', function (): void {
     $libre = casoDePrueba();
@@ -161,6 +161,30 @@ it('la batea que no salió se cancela y libera los vehículos', function (): voi
     $this->postJson("/api/v1/casos/{$caso->uuid}/traslados", trasladoDePrueba())->assertCreated();
 });
 
+it('depósito registra la salida y la llegada, pero emitir, corregir y anular es de administración', function (): void {
+    $caso = casoDePrueba();
+    $enBatea = casoDePrueba(dominio: 'ZZ888ZZ');
+    actingAsRolInicial('Administración');
+    $traslado = $this->postJson("/api/v1/casos/{$caso->uuid}/traslados", trasladoDePrueba())->assertCreated()->json('data');
+    $tramo = $traslado['tramos'][0]['uuid'];
+    $batea = $this->postJson('/api/v1/casos/bateas', bateaDePrueba([$enBatea]))->assertCreated()->json('data');
+
+    actingAsRolInicial('Depósito y logística');
+    $this->postJson("/api/v1/casos/{$caso->uuid}/traslados", trasladoDePrueba())->assertForbidden();
+    $this->postJson("/api/v1/casos/traslados/{$traslado['uuid']}/tramos", ['destino' => lugares()[1]])->assertForbidden();
+    $this->putJson("/api/v1/casos/tramos/{$tramo}", trasladoDePrueba())->assertForbidden();
+    $this->postJson("/api/v1/casos/tramos/{$tramo}/cancelar")->assertForbidden();
+    $this->postJson('/api/v1/casos/bateas', bateaDePrueba([casoDePrueba(dominio: 'ZZ777ZZ')]))->assertForbidden();
+    $this->putJson("/api/v1/casos/bateas/{$batea['uuid']}", ['grua_propia' => true])->assertForbidden();
+    $this->postJson("/api/v1/casos/bateas/{$batea['uuid']}/cancelar")->assertForbidden();
+    $this->getJson('/api/v1/casos/transportes')->assertForbidden();
+
+    $this->postJson("/api/v1/casos/tramos/{$tramo}/salida")->assertOk();
+    $this->postJson("/api/v1/casos/tramos/{$tramo}/llegada")->assertOk();
+    $this->postJson("/api/v1/casos/bateas/{$batea['uuid']}/salida")->assertOk()->assertJsonPath('data.estado', 'en_viaje');
+    $this->postJson("/api/v1/casos/bateas/{$batea['uuid']}/llegada")->assertOk()->assertJsonPath('data.estado', 'terminada');
+});
+
 it('sin permiso no se traslada; supervisión mira los traslados sin el costo', function (): void {
     $caso = casoDePrueba();
     actingAsRolInicial('Administración');
@@ -168,6 +192,9 @@ it('sin permiso no se traslada; supervisión mira los traslados sin el costo', f
 
     actingAsRolInicial('Supervisión y dirección');
     $tramo = $this->getJson('/api/v1/casos/traslados')->assertOk()->assertJsonCount(1, 'data')->json('data.0.tramos.0');
+    $this->getJson("/api/v1/casos/traslados/{$this->getJson('/api/v1/casos/traslados')->json('data.0.uuid')}")->assertOk();
+    $this->getJson('/api/v1/casos/bateas')->assertOk();
+    $this->getJson('/api/v1/casos/logistica/vehiculos')->assertOk();
     expect($tramo)->not->toHaveKey('costo');
     $this->postJson("/api/v1/casos/tramos/{$tramo['uuid']}/salida")->assertForbidden();
 

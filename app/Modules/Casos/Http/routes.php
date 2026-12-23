@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('casos')->name('casos.')->middleware('auth:sanctum')->group(function (): void {
     Route::get('transportes', [TransportesController::class, 'index'])->name('transportes.index')->middleware(Permiso::requiere(
-        CasosPermiso::Ver, CasosPermiso::Crear, CasosPermiso::Companias, CasosPermiso::Trasladar, CasosPermiso::Logistica,
+        CasosPermiso::Ver, CasosPermiso::Crear, CasosPermiso::Companias, CasosPermiso::Trasladar,
     ));
 
     // Las listas para leer la bandeja y la ficha: también quien entra a decidir sobre un caso (DN-22).
@@ -72,18 +72,23 @@ Route::prefix('casos')->name('casos.')->middleware('auth:sanctum')->group(functi
         Route::get('bateas/{batea}', [BateasController::class, 'show'])->whereUuid('batea')->name('bateas.show');
     });
 
-    Route::middleware(Permiso::requiere(CasosPermiso::Trasladar, CasosPermiso::Logistica))->group(function (): void {
+    // Emitir, corregir y anular traslados y bateas es de Administración (H-ADM-05/06, H-LOG-11).
+    Route::middleware(Permiso::requiere(CasosPermiso::Trasladar))->group(function (): void {
         Route::post('{caso}/traslados', [TrasladosController::class, 'store'])->whereUuid('caso')->name('traslados.store');
         Route::post('traslados/{traslado}/tramos', [TrasladosController::class, 'agregarTramo'])->whereUuid('traslado')->name('traslados.tramos.store');
         Route::put('tramos/{tramo}', [TrasladosController::class, 'corregirTramo'])->whereUuid('tramo')->name('tramos.update');
-        Route::post('tramos/{tramo}/salida', [TrasladosController::class, 'salida'])->whereUuid('tramo')->name('tramos.salida');
-        Route::post('tramos/{tramo}/llegada', [TrasladosController::class, 'llegada'])->whereUuid('tramo')->name('tramos.llegada');
         Route::post('tramos/{tramo}/cancelar', [TrasladosController::class, 'cancelar'])->whereUuid('tramo')->name('tramos.cancelar');
         Route::post('bateas', [BateasController::class, 'store'])->name('bateas.store');
         Route::put('bateas/{batea}', [BateasController::class, 'update'])->whereUuid('batea')->name('bateas.update');
+        Route::post('bateas/{batea}/cancelar', [BateasController::class, 'cancelar'])->whereUuid('batea')->name('bateas.cancelar');
+    });
+
+    // La salida y la llegada también las registran los choferes de grúa, que cambian la ubicación del vehículo (DH-26).
+    Route::middleware(Permiso::requiere(CasosPermiso::Trasladar, CasosPermiso::Logistica))->group(function (): void {
+        Route::post('tramos/{tramo}/salida', [TrasladosController::class, 'salida'])->whereUuid('tramo')->name('tramos.salida');
+        Route::post('tramos/{tramo}/llegada', [TrasladosController::class, 'llegada'])->whereUuid('tramo')->name('tramos.llegada');
         Route::post('bateas/{batea}/salida', [BateasController::class, 'salida'])->whereUuid('batea')->name('bateas.salida');
         Route::post('bateas/{batea}/llegada', [BateasController::class, 'llegada'])->whereUuid('batea')->name('bateas.llegada');
-        Route::post('bateas/{batea}/cancelar', [BateasController::class, 'cancelar'])->whereUuid('batea')->name('bateas.cancelar');
     });
 
     // La plata del vehículo (§6.1).
