@@ -100,3 +100,8 @@ Tramites no depende de Stock: le pide las piezas por `Contracts\PiezasDelEnte`, 
 - `NumeroOblea` (shared kernel, `app/Shared/Obleas`): identidad sin ceros a la izquierda (D-186); un formato nuevo = una clase `FormatoOblea` + su registro en `FormatosOblea`.
 - Correspondencia con el catálogo (`DescripcionPieza`): mayúsculas, sin tildes, sin espacios, el lado unificado (`IZQ.` = `IZQUIERDA`), con y sin la condición entre paréntesis, y los alias. **Sin coincidencia difusa**: una errata va "a revisar". Un carácter que el propio PDF marca como ilegible da una sugerencia que confirma una persona.
 - Tests con planillas **ficticias** generadas (`tests/Fixtures/Tramites`). La tasa de lectura con los PDF reales se mide con una prueba local que no se commitea (`AVAL_PLANILLAS_REALES_DIR`).
+
+### El inicio (C.0)
+
+- `TramitesInicio` suma las pantallas de Trámites con los mismos permisos que piden sus consultas: la bandeja (gestionar, finalizar, importar, `seguir`, `consultar`), las obleas (`obleas`, `seguir`, `consultar`), el catálogo (`catalogo`, `consultar`), las obleas para pegar (`stock.pegar_oblea`) y el pedido urgente. Ninguna es donde abre alguien.
+- `NumerosDeTramites`: a quien gestiona los trámites, los mismos números de su bandeja (por vencer, vehículos sin finalizar en el depósito y reiterativos por confirmar).
