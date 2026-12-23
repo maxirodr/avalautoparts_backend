@@ -60,3 +60,38 @@ Objetivo: dejar todo listo para que Juani apruebe arquitectura y modelo de datos
 - [x] T4 · STK-02 consulta del mostrador (+ medición p95 con volumen) · STK-03 ficha · STK-04 confirmar por tandas · STK-05 estanterías · PRE-08
 - [ ] PRE-10 foto y voz (pantalla) · foto en el mostrador, la ficha y la confirmación · oblea y paso del trámite (Línea C)
 - Contracts que consume y todavía no existen: Casos (`CasoLookup`, `RegistrarCasoPorIdentificar`) y Tramites (`PiezasEsperadasDelCaso`, `AptitudDelCaso`, `ObleasDePieza`): interfaz + doble en los tests.
+
+# Estado al cierre del 23-dic-2026 (para retomar desde cualquier máquina)
+
+## Regla de terminado
+Un módulo está terminado cuando pasa la **puerta** (`npm run puerta -- --modulo=<m>` en el front): los 12 usuarios de prueba en cada acción del módulo, en llamadas, pantallas e historias, sin FALLA ni «sin probar». Lo esperado sale de la matriz de roles y las historias (`docs/qa/puertas/esperado/*.json`), nunca del código. Recién ahí va a staging. Una sola puerta a la vez en la máquina (candado MySQL `puerta-e2e`, no respeta el orden: los turnos se coordinan).
+
+## Estado por módulo
+| Módulo | Puerta | Dónde está |
+|---|---|---|
+| Trámites | **Pasó** (12/12 historias). Faltan re-correr solo las filas de inicio y menú | main |
+| Casos + 08 | **Pasó** (casos 18/18, casos08 6/6; 2 historias de E2 aparte) | main; mejoras del barrido del backlog en `feat/e1-casos` / `feat/e1-casos-ui`, sin suite completa |
+| Avisos | Verificado completo; falta la puerta con los 12 usuarios | main |
+| Identidad | Llamadas 0 FALLA; pantallas con arreglos sin terminar de verificar | `wip/linea-a-identidad` (front) |
+| Predio y Stock | Decisiones de permisos aplicadas; falta la puerta | `feat/e1-predio-stock` / `feat/e1-predio-stock-ui` |
+| Importación | IMP-03/04/05/07/08 pendientes; faltan los archivos reales de Aval | — |
+
+## Próximo paso, en orden
+1. Decidir el inicio de Facturación en E1 (sus pantallas son de E3; DN-42 la dejó sin mostrador) antes de la puerta de Identidad.
+2. Turno de máquina: Identidad (verificación + puerta) → Avisos (puerta) → Predio y Stock (merge de main, suite, puertas) → Trámites (filas de inicio y menú).
+3. Casos: verificar uno a uno el barrido del backlog, CAS-16 c1 (apto y lugares libres en logística, por contrato de Predio) y CAS-02 c6 (ubicación desde el alta), suite completa y a main.
+4. Decisiones técnicas pendientes de Casos (buscar primero en los documentos de Aval): transferencia directa al comprador con la espera vencida; exención rechazada vs. otorgada para el mantenimiento de 90 días; imagen de la factura del proveedor obligatoria (CAS-09 c2); comprobante de la orden de pago (CAS-10), hoy adjunto; el export no incluye anulados; aviso previo a cada cuota sin valor de parámetro.
+5. Staging (servidor 9, carpeta `aval`, procedimiento en `docs/deploy.md` §6): **pendiente de que Juani decida** si se suben ya los módulos que pasaron o todo junto. Avisar antes de entrar (Duo). Antes: comprobar la versión de Node del servidor (algunas dependencias piden 24.15+), probar fotos HEIC reales, revisar el scheduler y el worker de avisos, resembrar los usuarios e2e, medir la búsqueda del mostrador.
+
+## Para Juani / Maxi
+- Pasar a privados los repos de GitHub (y después configurar una deploy key de solo lectura en el servidor).
+- Destrabar la facturación de GitHub: el CI no corre.
+- Rotar las passphrases SSH y la contraseña de MySQL que figura en un comentario de nginx del servidor 9.
+
+## Para pedir a Aval
+Archivos del sistema actual (maestros, casos 04D, lista de stock, mensajes del tracking); planilla de posiciones; «Piezas vendidas»; las 111 piezas que piden (o marcarlas en pantalla); stock inicial de obleas; casilla del registro y texto del reiterativo; código de inscripción para la declaración jurada; días para reclamar facturas; dólar billete o divisa; plazos de los 08 y umbral de la exención; datos del seguro de flota y forma de pedir la denuncia de venta; si un cambio de municipio cuenta como otra jurisdicción; lista corta de piezas no recuperables que se stockean; textos de los avisos nuevos (orden de pago, factura faltante, caso anulado); qué vehículos llevan patente pintada; unas 30 planillas firmadas escaneadas.
+
+## Máquina local
+- MySQL de Laragon se arranca a mano: `mysqld.exe --defaults-file=C:/laragon/bin/mysql/mysql-8.4.3-winx64/my.ini` (tarda ~2 min).
+- 4 núcleos: suite en 2 grupos como máximo, nada pesado durante una puerta.
+- Quedaron dos `php.exe` ajenos (un `php -r` con PDO y un `composer dump-autoload`): averiguar de quién son antes de tocarlos.
