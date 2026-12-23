@@ -138,3 +138,15 @@ it('quien mira todas las áreas ve una entrada por área (DH-30)', function (): 
     expect(collect($this->getJson('/api/v1/identidad/inicio')->assertOk()->json('data.accesos'))->pluck('nombre')->all())
         ->toBe(['Casos', 'Bajas en trámite', 'Consulta de stock', 'Registro de actividad']);
 });
+
+it('supervisión, con la consulta de stock que le suma la matriz de predio y stock, ve una entrada por área (DH-30)', function (): void {
+    $persona = usuarioConRolInicial('Supervisión y dirección');
+    DB::table('user_permiso_ajuste')->insert([
+        'user_id' => $persona->id, 'permiso_id' => DB::table('permisos')->where('clave', 'stock.consultar')->value('id'),
+        'efecto' => 'concede', 'motivo' => 'Prueba', 'otorgado_por' => $persona->id, 'created_at' => now(),
+    ]);
+    $this->actingAs($persona);
+
+    expect(collect($this->getJson('/api/v1/identidad/inicio')->assertOk()->json('data.accesos'))->pluck('nombre')->all())
+        ->toBe(['Ocupación del predio', 'Bajas en trámite', 'Consulta de stock', 'Registro de actividad']);
+});
