@@ -24,15 +24,18 @@ Route::prefix('stock')->name('stock.')->middleware('auth:sanctum')->group(functi
         ->middleware(Permiso::requiere(StockPermiso::Consultar, StockPermiso::Deposito))
         ->name('piezas.show');
 
-    Route::middleware(Permiso::requiere(StockPermiso::ConfirmarPieza))->group(function (): void {
+    // Mirarlas también con el de lectura (Solo lectura, §5.1); confirmarlas y sumarles fotos, solo con el de confirmar.
+    Route::middleware(Permiso::requiere(StockPermiso::ConfirmarPieza, StockPermiso::ConsultarTodo))->group(function (): void {
         Route::get('piezas-sugeridas', [PiezasSugeridasController::class, 'vehiculos'])->name('sugeridas.index');
         Route::get('vehiculos/{caso}/piezas-sugeridas', [PiezasSugeridasController::class, 'delVehiculo'])->whereUuid('caso')->name('sugeridas.show');
+    });
+    Route::middleware(Permiso::requiere(StockPermiso::ConfirmarPieza))->group(function (): void {
         Route::post('piezas/{pieza:uuid}/fotos', [PiezasController::class, 'sumarFoto'])->name('piezas.fotos.store');
         Route::post('vehiculos/{caso}/confirmaciones', [PiezasSugeridasController::class, 'confirmar'])->whereUuid('caso')->name('sugeridas.confirmar');
     });
 
     Route::get('depositos', [DepositosController::class, 'index'])
-        ->middleware(Permiso::requiere(StockPermiso::ConfigurarDeposito, StockPermiso::Deposito))
+        ->middleware(Permiso::requiere(StockPermiso::ConfigurarDeposito, StockPermiso::Deposito, StockPermiso::ConsultarTodo))
         ->name('depositos.index');
 
     Route::middleware(Permiso::requiere(StockPermiso::ConfigurarDeposito))->group(function (): void {

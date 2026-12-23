@@ -43,7 +43,8 @@ final class MatrizInicialSeeder extends Seeder
         ]],
         'Depósito y logística' => ['area' => AreaInicial::DEPOSITO_Y_LOGISTICA, 'permisos' => [
             'casos.logistica', 'ordenes.mover_vehiculo', 'posventa.conformidad', 'predio.cambiar_ubicacion',
-            'stock.deposito', 'stock.mover', 'stock.pegar_oblea', 'stock.recibir_movimiento', 'stock.registrar_faltante',
+            'stock.confirmar_pieza', 'stock.consultar', 'stock.deposito', 'stock.mover', 'stock.pegar_oblea',
+            'stock.recibir_movimiento', 'stock.registrar_faltante',
         ]],
         'Administración' => ['area' => AreaInicial::ADMINISTRACION, 'permisos' => [
             'casos.anular', 'casos.companias', 'casos.crear', 'casos.documentos', 'casos.editar', 'casos.pagos',
@@ -61,7 +62,7 @@ final class MatrizInicialSeeder extends Seeder
             'facturacion.ver_cierres', 'identidad.ver_actividad', 'ordenes.autorizar_prioridad', 'ordenes.reasignar',
             'ordenes.ver_todas', 'panel.ver', 'posventa.autorizar_devolucion', 'posventa.revisar', 'predio.configurar',
             'predio.planificar', 'stock.aprobar_ajuste', 'stock.autorizar_compactacion', 'stock.compactar',
-            'stock.configurar_deposito', 'stock.resolver_faltante', 'tramites.autorizar_excepcion', 'ventas.autorizar_senia',
+            'stock.configurar_deposito', 'stock.consultar', 'stock.resolver_faltante', 'tramites.autorizar_excepcion', 'ventas.autorizar_senia',
             'ventas.modificar_precios', 'ventas.supervisar_senias',
         ]],
     ];

@@ -24,6 +24,8 @@ enum PredioPermiso: string implements PermisoDelModulo
 
     case Planificar = 'predio.planificar';
 
+    case Consultar = 'predio.consultar';
+
     public function definicion(): PermisoDeclarado
     {
         return match ($this) {
@@ -32,6 +34,8 @@ enum PredioPermiso: string implements PermisoDelModulo
             self::CambiarUbicacion => PermisoDeclarado::escritura($this->value, Area::PREDIO, 'Cambiar la ubicación de un vehículo'),
             self::Configurar => PermisoDeclarado::escritura($this->value, Area::DIRECCION, 'Configurar zonas, sectores y sus topes'),
             self::Planificar => PermisoDeclarado::escritura($this->value, Area::DIRECCION, 'Planificar la ocupación del predio'),
+            // Para Solo lectura, que «ve todo y no modifica nada» (§5.1): los otros cinco cambian algo (DN-46).
+            self::Consultar => PermisoDeclarado::lectura($this->value, Area::DIRECCION, 'Mirar el predio, sus recepciones y su configuración, sin cambiar nada'),
         };
     }
 }

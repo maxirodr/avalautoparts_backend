@@ -50,6 +50,12 @@
 | `rol_solo_lectura` | Darle a un rol de solo lectura un permiso que modifica |
 | `rol_fijo` | Borrar, renombrar o desactivar un rol fijo |
 | `autorizacion_obligatoria` | Apagar la autorización de una acción que siempre la pide (anular un caso) |
+| `sector_lleno` | Recibir o mover un vehículo a un sector que llegó a su tope (DN-39) |
+| `zona_llena` | Recibir o mover un vehículo a un sector de una zona que llegó a su tope (DN-39) |
+| `sector_no_disponible` | Recibir o mover un vehículo a un sector que no existe o está desactivado |
+| `vehiculo_ya_recibido` | Recibir otra vez, con otra clave, un vehículo que ya está en el predio: no duplica ni lo mueve (DN-40) |
+| `pieza_ya_revisada` | Confirmar o descartar una pieza sugerida que otra persona ya revisó: no se pisa (DN-43) |
+| `tope_de_fotos` | Sumarle una foto a una pieza que ya tiene las tres (DN-44) |
 
 ## 3. Alcance de los datos (IDOR)
 

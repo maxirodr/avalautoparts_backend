@@ -7,22 +7,22 @@
       "accion": "Buscar en la consulta del mostrador («¿lo tenés?») y ver sus filtros",
       "rutas": ["stock.mostrador.index", "stock.mostrador.opciones"],
       "pantalla": true,
-      "fuente": "sdr-final.md:231 · C.4 :713 («Vendedor, y quien tenga permiso para consultar stock») · H-VEN-02 · H-BUS-10 · H-LOG-18 · backlog.md E1-STK-02 (Ven ●, Bus ●, Log ○, Sup ○, Fac ○) · matriz-roles-modulos.md § Catálogo de permisos, stock.consultar (BUS, VEN) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "sdr-final.md:231 · C.4 :713 («Vendedor, y quien tenga permiso para consultar stock») · H-VEN-02 · H-BUS-10 · H-LOG-18 · backlog.md E1-STK-02 (Ven ●, Bus ●, Log ○, Sup ○, Fac ○) · matriz-roles-modulos.md § Catálogo de permisos, stock.consultar (BUS, VEN) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · dudas.md DN-42 y DN-45",
       "puede": {
         "administracion": "no",
         "predio": "no",
         "buscador": "si",
         "vendedor": "si",
         "deposito": "si",
-        "facturacion": "sin definir",
-        "supervision": "sin definir",
+        "facturacion": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "si",
-        "otra-sucursal": "sin definir",
+        "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "deposito: el catálogo no le da stock.consultar, pero H-LOG-18 lo pone en la consulta del mostrador sin precios y el SDR dice que al depósito no le aparecen los precios en las pantallas (sdr-final.md:231); backlog E1-STK-02 lo marca ○. Manda el SDR. supervision y facturacion: backlog E1-STK-02 los marca ○ (consulta) y el catálogo no les da stock.consultar; el SDR deja la consulta a «quien tenga permiso para consultar stock» (C.4 :713) sin decir quién. Buscado además en H-SUP-*, H-FAC-*, dudas.md. Precio: ninguna respuesta trae la clave del precio salvo para vendedor (stock.ver_precios, H-VEN-03), y recién con la Entrega 3 (E1-STK-02 (4)); se verifica la ausencia de la clave (plan-de-pruebas.md §2.2). Se ven las piezas de todas las sucursales (sdr-final.md:231). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "deposito consulta sin precios (sdr-final.md:231, H-LOG-18, dudas.md DN-45). supervision la usa para llegar a la ficha de la pieza (sdr-final.md:717, dudas.md DN-42). facturacion: la consulta del mostrador no la nombra (sdr-final.md:713, dudas.md DN-42). Ninguna respuesta trae precios a quien no tiene stock.ver_precios. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion."
     },
     {
       "id": "pieza-ficha",
@@ -51,35 +51,35 @@
       "accion": "Ver los vehículos con piezas sugeridas y las piezas sugeridas de un vehículo",
       "rutas": ["stock.sugeridas.index", "stock.sugeridas.show"],
       "pantalla": true,
-      "fuente": "sdr-final.md:177 y :490 · H-PRE-19 · H-BUS-07 · H-BUS-10 · backlog.md E1-STK-04 (Bus ●, Pre ●, Sup ○) · dudas.md DH-12 · matriz-roles-modulos.md § Catálogo de permisos, stock.confirmar_pieza · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "sdr-final.md:177 y :490 · H-PRE-19 · H-BUS-07 · H-BUS-10 · backlog.md E1-STK-04 (Bus ●, Pre ●, Sup ○) · dudas.md DH-12 · matriz-roles-modulos.md § Catálogo de permisos, stock.confirmar_pieza · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · sdr-final.md:176 · dudas.md DN-38 y DN-42",
       "puede": {
         "administracion": "no",
         "predio": "si",
         "buscador": "si",
         "vendedor": "no",
-        "deposito": "no",
+        "deposito": "si",
         "facturacion": "no",
-        "supervision": "sin definir",
+        "supervision": "no",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "si",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: backlog E1-STK-04 la marca ○ (consulta), pero el catálogo le da stock.confirmar_pieza solo a PRE y BUS y ninguna historia de Supervisión mira las sugeridas. No alcanza para darlo ni para negarlo. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "deposito corrobora qué llegó (sdr-final.md:176, dudas.md DN-38). supervision no las mira (dudas.md DN-42)."
     },
     {
       "id": "sugeridas-confirmar",
       "accion": "Confirmar o descartar en tanda las piezas sugeridas de un vehículo",
       "rutas": ["stock.sugeridas.confirmar"],
       "pantalla": true,
-      "fuente": "sdr-final.md:177 y :490 · H-PRE-19 · H-BUS-07 · H-BUS-10 · backlog.md E1-STK-04 (Bus ●, Pre ●, Sup ○) · dudas.md DH-12 · matriz-roles-modulos.md § Catálogo de permisos, stock.confirmar_pieza · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:177 y :490 · H-PRE-19 · H-BUS-07 · H-BUS-10 · backlog.md E1-STK-04 (Bus ●, Pre ●, Sup ○) · dudas.md DH-12 · matriz-roles-modulos.md § Catálogo de permisos, stock.confirmar_pieza · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · sdr-final.md:176 · dudas.md DN-38",
       "puede": {
         "administracion": "no",
         "predio": "si",
         "buscador": "si",
         "vendedor": "no",
-        "deposito": "no",
+        "deposito": "si",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
@@ -88,29 +88,30 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Se verifica que lo confirmado pasa a confirmado, lo descartado sale del stock sugerido y queda quién y cuándo (E1-STK-04 (2)). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "deposito corrobora qué llegó y en qué estado (sdr-final.md:176, dudas.md DN-38)."
     },
     {
       "id": "sugeridas-confirmar-ya-revisada",
       "accion": "Confirmar o descartar una pieza que otra persona ya confirmó o descartó",
       "rutas": ["stock.sugeridas.confirmar"],
       "pantalla": false,
-      "fuente": "sdr-final.md:177 y :490 · H-PRE-19 · H-BUS-07 · H-BUS-10 · backlog.md E1-STK-04 (Bus ●, Pre ●, Sup ○) · dudas.md DH-12 · matriz-roles-modulos.md § Catálogo de permisos, stock.confirmar_pieza",
+      "regla": "pieza_ya_revisada",
+      "fuente": "sdr-final.md:177 y :490 · H-PRE-19 · H-BUS-07 · H-BUS-10 · backlog.md E1-STK-04 (Bus ●, Pre ●, Sup ○) · dudas.md DH-12 · matriz-roles-modulos.md § Catálogo de permisos, stock.confirmar_pieza · seguridad.md §2.1 · dudas.md DN-38 y DN-43",
       "puede": {
         "administracion": "no",
-        "predio": "sin definir",
-        "buscador": "sin definir",
+        "predio": "regla",
+        "buscador": "regla",
         "vendedor": "no",
-        "deposito": "no",
+        "deposito": "regla",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
         "solo-lectura": "no",
-        "multirol": "sin definir",
+        "multirol": "regla",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Ningún documento dice qué pasa con una pieza que ya revisó otra persona (si se rechaza, si se pisa o si se registra de nuevo), ni le da código. Buscado en SDR §6.2 y §10, H-PRE-19, H-BUS-05/07, backlog E1-STK-04 y E2-ORD-13, dudas.md DH-12, seguridad.md §2.1. Quien no tiene el permiso recibe 403."
+      "nota": "Una revisión ajena no se pisa en silencio: se rechaza con pieza_ya_revisada y nada cambia (dudas.md DN-43). Quien no tiene el permiso recibe 403."
     },
     {
       "id": "pieza-foto",
@@ -139,29 +140,30 @@
       "accion": "Sumarle una cuarta foto a una pieza que ya tiene tres",
       "rutas": ["stock.piezas.fotos.store"],
       "pantalla": false,
-      "fuente": "sdr-final.md:233 · backlog.md E1-STK-01 (3) · modelo-datos.md:1532 (stock.fotos_pieza.max = 3)",
+      "regla": "tope_de_fotos",
+      "fuente": "sdr-final.md:233 · backlog.md E1-STK-01 (3) · modelo-datos.md:1532 (stock.fotos_pieza.max = 3) · seguridad.md §2.1 · dudas.md DN-44",
       "puede": {
         "administracion": "no",
-        "predio": "sin definir",
-        "buscador": "sin definir",
+        "predio": "regla",
+        "buscador": "regla",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "regla",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
         "solo-lectura": "no",
-        "multirol": "sin definir",
+        "multirol": "regla",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "La regla está en los documentos, pero ningún documento le da código (seguridad.md §2.1 no la lista): no se puede esperar el 422 con su código. Si responde 422, se anota el código que traiga. La pieza tiene que seguir con tres fotos. Quien no tiene el permiso recibe 403."
+      "nota": "El código es nuestro (dudas.md DN-44): tope_de_fotos; la foto no se suma. Quien no tiene el permiso recibe 403."
     },
     {
       "id": "depositos-ver",
       "accion": "Ver los depósitos de autopartes con sus estanterías y lugares libres",
       "rutas": ["stock.depositos.index"],
       "pantalla": true,
-      "fuente": "sdr-final.md:230 · C.4 :721 · H-LOG-06 · H-SUP-27 · backlog.md E1-STK-05 (Sis ●, Log ○) · dudas.md DH-07 · matriz-roles-modulos.md § Catálogo de permisos, stock.deposito y stock.configurar_deposito · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "sdr-final.md:230 · C.4 :721 · H-LOG-06 · H-SUP-27 · backlog.md E1-STK-05 (Sis ●, Log ○) · dudas.md DH-07 · matriz-roles-modulos.md § Catálogo de permisos, stock.deposito y stock.configurar_deposito · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · dudas.md DN-41",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -170,20 +172,20 @@
         "deposito": "si",
         "facturacion": "no",
         "supervision": "si",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "sistema: backlog E1-STK-05 lo pone a Sis ●, pero su criterio (2), dudas.md DH-07 y el catálogo dan las estanterías a Supervisión (stock.configurar_deposito) y ninguna historia de SIS las toca. No alcanza para darlo ni para negarlo. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
     },
     {
       "id": "estanteria-crear",
       "accion": "Crear una estantería con nombre y, si se quiere, capacidad",
       "rutas": ["stock.estanterias.store"],
       "pantalla": true,
-      "fuente": "sdr-final.md:230 («cada estantería puede llevar su capacidad, que se carga al crearla») · H-SUP-27 · backlog.md E1-STK-05 (2) · dudas.md DH-07 · matriz-roles-modulos.md § Catálogo de permisos, stock.configurar_deposito · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:230 («cada estantería puede llevar su capacidad, que se carga al crearla») · H-SUP-27 · backlog.md E1-STK-05 (2) · dudas.md DH-07 · matriz-roles-modulos.md § Catálogo de permisos, stock.configurar_deposito · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DN-41",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -192,20 +194,20 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "si",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "sistema: backlog E1-STK-05 lo pone a Sis ●, pero su criterio (2), dudas.md DH-07 y el catálogo dan las estanterías a Supervisión (stock.configurar_deposito) y ninguna historia de SIS las toca. No alcanza para darlo ni para negarlo. deposito: solo con el ajuste puntual de DH-07, que el usuario de prueba no tiene. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). deposito: solo con el ajuste puntual de DH-07, que el usuario de prueba no tiene. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
     },
     {
       "id": "estanteria-editar",
       "accion": "Cambiar una estantería: nombre, capacidad o si está en uso",
       "rutas": ["stock.estanterias.update"],
       "pantalla": true,
-      "fuente": "sdr-final.md:230 («cada estantería puede llevar su capacidad, que se carga al crearla») · H-SUP-27 · backlog.md E1-STK-05 (2) · dudas.md DH-07 · matriz-roles-modulos.md § Catálogo de permisos, stock.configurar_deposito · sdr-final.md:230 (estanterías «con nombre, editables») · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:230 («cada estantería puede llevar su capacidad, que se carga al crearla») · H-SUP-27 · backlog.md E1-STK-05 (2) · dudas.md DH-07 · matriz-roles-modulos.md § Catálogo de permisos, stock.configurar_deposito · sdr-final.md:230 (estanterías «con nombre, editables») · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DN-41",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -214,13 +216,13 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "si",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Los documentos dicen que el nombre es editable y que la capacidad se carga al crear; no hablan de cambiar la capacidad después ni de «en uso». sistema: backlog E1-STK-05 lo pone a Sis ●, pero su criterio (2), dudas.md DH-07 y el catálogo dan las estanterías a Supervisión (stock.configurar_deposito) y ninguna historia de SIS las toca. No alcanza para darlo ni para negarlo. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "Los documentos dicen que el nombre es editable y que la capacidad se carga al crear; no hablan de cambiar la capacidad después ni de «en uso». sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
     }
   ]
 }

@@ -278,15 +278,17 @@ Sale de las historias **positivas**: qué rol de arranque tiene cada casillero e
 | `posventa.revisar` | SUP | H-SUP-18 |
 | `predio.cambiar_ubicacion` | PRE, LOG | H-PRE-04, H-LOG-11, H-LOG-17 |
 | `predio.configurar` | SUP | H-SUP-05 |
-| `predio.planificar` | SUP | H-SUP-04, H-SUP-06 |
+| `predio.consultar` | Solo lectura | H-SUP-25 · lectura (DN-46): mira la ocupación, los vehículos, las recepciones y la configuración del predio, sin cambiar nada |
+| `predio.planificar` | SUP | H-SUP-04, H-SUP-06 · también busca un vehículo y abre las recepciones del día y las por identificar (DN-47) |
 | `predio.recibir` | PRE | H-PRE-01, H-PRE-02, H-PRE-05, H-PRE-06, H-PRE-07, H-PRE-08, H-PRE-09, H-PRE-10 |
 | `predio.ubicar` | PRE | H-PRE-03 |
 | `stock.aprobar_ajuste` | SUP | H-SUP-10 |
 | `stock.autorizar_compactacion` | SUP | H-SUP-11 |
 | `stock.compactar` | LOG (ajuste puntual), SUP | H-LOG-15, H-LOG-16, H-SUP-17 |
 | `stock.configurar_deposito` | SUP | H-SUP-27 |
-| `stock.confirmar_pieza` | PRE, BUS | H-PRE-19, H-BUS-05, H-BUS-07 |
-| `stock.consultar` | BUS, VEN | H-BUS-10, H-VEN-01, H-VEN-02, H-VEN-04, H-VEN-05 |
+| `stock.confirmar_pieza` | PRE, BUS, LOG | H-PRE-19, H-BUS-05, H-BUS-07 · LOG: «el receptor y el depósito corroboran qué llegó» (sdr-final.md:176, DN-38) |
+| `stock.consultar` | BUS, VEN, LOG, SUP | H-BUS-10, H-VEN-01, H-VEN-02, H-VEN-04, H-VEN-05 · LOG sin precios (H-LOG-18, sdr-final.md:231) y SUP para llegar a la ficha (sdr-final.md:717): DN-42 y DN-45 |
+| `stock.consultar_todo` | Solo lectura | H-SUP-25 · lectura (DN-46): mira las piezas sugeridas y los depósitos, sin cambiar nada |
 | `stock.deposito` | LOG | H-LOG-01, H-LOG-02, H-LOG-04, H-LOG-05, H-LOG-06, H-LOG-07 |
 | `stock.mover` | LOG | H-LOG-08 |
 | `stock.pegar_oblea` | LOG | H-LOG-03 |

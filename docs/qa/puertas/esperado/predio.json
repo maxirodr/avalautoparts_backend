@@ -7,7 +7,7 @@
       "accion": "Buscar un vehículo por RP, patente o chasis para recibirlo, moverlo o saber dónde está",
       "rutas": ["predio.vehiculos.index"],
       "pantalla": true,
-      "fuente": "sdr-final.md:173 y :174 · C.3 :695 · H-PRE-02 · H-PRE-04 · H-LOG-11 · dudas.md DH-17 · matriz-roles-modulos.md § Catálogo de permisos, predio.recibir y predio.cambiar_ubicacion · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "sdr-final.md:173 y :174 · C.3 :695 · H-PRE-02 · H-PRE-04 · H-LOG-11 · dudas.md DH-17 · matriz-roles-modulos.md § Catálogo de permisos, predio.recibir y predio.cambiar_ubicacion · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · H-SUP-04 · dudas.md DN-47",
       "puede": {
         "administracion": "no",
         "predio": "si",
@@ -15,14 +15,14 @@
         "vendedor": "no",
         "deposito": "si",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "si",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Es la búsqueda del celular de quien recibe o mueve. Supervisión encuentra un auto desde la ocupación por sector (sector-vehiculos-ver). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "Es la búsqueda del celular de quien recibe o mueve, y la de «¿Dónde está?» en la ocupación de quien planifica: Supervisión sigue el trabajo de su área (sdr-final.md:127, dudas.md DN-47). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion."
     },
     {
       "id": "vehiculos-esperados",
@@ -51,13 +51,13 @@
       "accion": "Ver las piezas que debería traer el vehículo, para marcar lo que falta o está roto",
       "rutas": ["predio.vehiculos.piezas"],
       "pantalla": true,
-      "fuente": "sdr-final.md:176 a :179 · C.3 :695 · H-PRE-05 · backlog.md E1-PRE-03 · matriz-roles-modulos.md § Catálogo de permisos, predio.recibir · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "sdr-final.md:176 a :179 · C.3 :695 · H-PRE-05 · backlog.md E1-PRE-03 · matriz-roles-modulos.md § Catálogo de permisos, predio.recibir · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · dudas.md DN-38",
       "puede": {
         "administracion": "no",
         "predio": "si",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
@@ -66,20 +66,20 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "deposito: el SDR dice que «el receptor y el depósito corroboran qué llegó y en qué estado» (sdr-final.md:176) y backlog.md E1-PRE-03 pone a Log ●, pero la pantalla de recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699) y el catálogo de la matriz da predio.recibir solo a PRE. No alcanza para darlo ni para negarlo. Buscado además en H-LOG-01..22, dudas.md y C.4. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "deposito: no recibe; la recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699). Lo que corrobora el depósito es la confirmación de las sugeridas, en Stock (dudas.md DN-38)."
     },
     {
       "id": "vehiculo-piezas-08",
       "accion": "Ver las piezas que debería traer un 08",
       "rutas": ["predio.vehiculos.piezas"],
       "pantalla": true,
-      "fuente": "sdr-final.md:177 («Los 08… se reciben sin cargar piezas… el sistema no propone ni carga nada») · H-PRE-09 · plan-de-pruebas.md §5.3 (08 recibido, ZZ090ZZ)",
+      "fuente": "sdr-final.md:177 («Los 08… se reciben sin cargar piezas… el sistema no propone ni carga nada») · H-PRE-09 · plan-de-pruebas.md §5.3 (08 recibido, ZZ090ZZ) · dudas.md DN-38",
       "puede": {
         "administracion": "no",
         "predio": "vacio",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
@@ -88,20 +88,20 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "El sistema no propone ninguna pieza para un 08: la lista vuelve vacía. deposito: el SDR dice que «el receptor y el depósito corroboran qué llegó y en qué estado» (sdr-final.md:176) y backlog.md E1-PRE-03 pone a Log ●, pero la pantalla de recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699) y el catálogo de la matriz da predio.recibir solo a PRE. No alcanza para darlo ni para negarlo."
+      "nota": "El sistema no propone ninguna pieza para un 08: la lista vuelve vacía. deposito: no recibe; la recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699). Lo que corrobora el depósito es la confirmación de las sugeridas, en Stock (dudas.md DN-38)."
     },
     {
       "id": "recepcion-recibir",
       "accion": "Recibir un vehículo: ubicarlo en un sector, marcar las diferencias, comentar y darlo por recibido",
       "rutas": ["predio.recepciones.store"],
       "pantalla": true,
-      "fuente": "sdr-final.md:173 a :179 · C.3 :695 y :699 · H-PRE-03 · H-PRE-05 · H-PRE-06 · backlog.md E1-PRE-02 y E1-PRE-03 · matriz-roles-modulos.md § Catálogo de permisos, predio.recibir y predio.ubicar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:173 a :179 · C.3 :695 y :699 · H-PRE-03 · H-PRE-05 · H-PRE-06 · backlog.md E1-PRE-02 y E1-PRE-03 · matriz-roles-modulos.md § Catálogo de permisos, predio.recibir y predio.ubicar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DN-38",
       "puede": {
         "administracion": "no",
         "predio": "si",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
@@ -110,20 +110,20 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Se verifica el resultado: la recepción queda, el vehículo en su sector y las piezas en el stock asociadas al vehículo (confirmadas y sugeridas). deposito: el SDR dice que «el receptor y el depósito corroboran qué llegó y en qué estado» (sdr-final.md:176) y backlog.md E1-PRE-03 pone a Log ●, pero la pantalla de recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699) y el catálogo de la matriz da predio.recibir solo a PRE. No alcanza para darlo ni para negarlo. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "Se verifica el resultado: la recepción queda, el vehículo en su sector y las piezas en el stock asociadas al vehículo (confirmadas y sugeridas). deposito: no recibe; la recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699). Lo que corrobora el depósito es la confirmación de las sugeridas, en Stock (dudas.md DN-38)."
     },
     {
       "id": "recepcion-no-apto",
       "accion": "Recibir y ubicar un vehículo no apto, con su motivo",
       "rutas": ["predio.recepciones.store"],
       "pantalla": true,
-      "fuente": "sdr-final.md:173 y :179 («el vehículo no apto se recibe y se ubica igual, con su motivo») · C.3 :699 · H-PRE-02 · plan-de-pruebas.md §5.3 (ZZ091ZZ)",
+      "fuente": "sdr-final.md:173 y :179 («el vehículo no apto se recibe y se ubica igual, con su motivo») · C.3 :699 · H-PRE-02 · plan-de-pruebas.md §5.3 (ZZ091ZZ) · dudas.md DN-38",
       "puede": {
         "administracion": "no",
         "predio": "si",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
@@ -132,20 +132,20 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "No apto no es un rechazo: se recibe igual. deposito: el SDR dice que «el receptor y el depósito corroboran qué llegó y en qué estado» (sdr-final.md:176) y backlog.md E1-PRE-03 pone a Log ●, pero la pantalla de recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699) y el catálogo de la matriz da predio.recibir solo a PRE. No alcanza para darlo ni para negarlo."
+      "nota": "No apto no es un rechazo: se recibe igual. deposito: no recibe; la recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699). Lo que corrobora el depósito es la confirmación de las sugeridas, en Stock (dudas.md DN-38)."
     },
     {
       "id": "recepcion-08",
       "accion": "Recibir un 08: llegada, ubicación y fotos, sin cargar piezas al stock",
       "rutas": ["predio.recepciones.store"],
       "pantalla": true,
-      "fuente": "sdr-final.md:177 · H-PRE-09 · backlog.md E1-PRE-03 (4) · plan-de-pruebas.md §5.3 (ZZ090ZZ)",
+      "fuente": "sdr-final.md:177 · H-PRE-09 · backlog.md E1-PRE-03 (4) · plan-de-pruebas.md §5.3 (ZZ090ZZ) · dudas.md DN-38",
       "puede": {
         "administracion": "no",
         "predio": "si",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
@@ -154,20 +154,20 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Se verifica que quedó recibido y ubicado y que no entró ninguna pieza al stock. deposito: el SDR dice que «el receptor y el depósito corroboran qué llegó y en qué estado» (sdr-final.md:176) y backlog.md E1-PRE-03 pone a Log ●, pero la pantalla de recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699) y el catálogo de la matriz da predio.recibir solo a PRE. No alcanza para darlo ni para negarlo."
+      "nota": "Se verifica que quedó recibido y ubicado y que no entró ninguna pieza al stock. deposito: no recibe; la recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699). Lo que corrobora el depósito es la confirmación de las sugeridas, en Stock (dudas.md DN-38)."
     },
     {
       "id": "recepcion-reenvio-sin-senal",
       "accion": "Reenviar la misma recepción cargada sin señal (misma clave de operación)",
       "rutas": ["predio.recepciones.store"],
       "pantalla": false,
-      "fuente": "sdr-final.md:102 · H-PRE-10 · backlog.md E1-PRE-09 (3) («un reenvío no duplica la recepción») · seguridad.md §4 A08 · plan-de-pruebas.md §2.2 (6)",
+      "fuente": "sdr-final.md:102 · H-PRE-10 · backlog.md E1-PRE-09 (3) («un reenvío no duplica la recepción») · seguridad.md §4 A08 · plan-de-pruebas.md §2.2 (6) · dudas.md DN-38",
       "puede": {
         "administracion": "no",
         "predio": "si",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
@@ -176,51 +176,53 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Se espera un solo efecto: una recepción, un lugar ocupado, las piezas una sola vez. deposito: el SDR dice que «el receptor y el depósito corroboran qué llegó y en qué estado» (sdr-final.md:176) y backlog.md E1-PRE-03 pone a Log ●, pero la pantalla de recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699) y el catálogo de la matriz da predio.recibir solo a PRE. No alcanza para darlo ni para negarlo."
+      "nota": "Se espera un solo efecto: una recepción, un lugar ocupado, las piezas una sola vez. deposito: no recibe; la recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699). Lo que corrobora el depósito es la confirmación de las sugeridas, en Stock (dudas.md DN-38)."
     },
     {
       "id": "recepcion-sector-lleno",
       "accion": "Recibir un vehículo eligiendo un sector lleno",
       "rutas": ["predio.recepciones.store"],
       "pantalla": false,
-      "fuente": "sdr-final.md:174 («cuando un sector está lleno, el sistema no deja elegirlo») · H-PRE-03 · backlog.md E1-PRE-01 (3) (validación en el backend) · dudas.md DM-09 · plan-de-pruebas.md §5.2 y §5.3 (Garrafas A1 con tope 2)",
+      "regla": "sector_lleno",
+      "fuente": "sdr-final.md:174 («cuando un sector está lleno, el sistema no deja elegirlo») · H-PRE-03 · backlog.md E1-PRE-01 (3) (validación en el backend) · dudas.md DM-09 · plan-de-pruebas.md §5.2 y §5.3 (Garrafas A1 con tope 2) · seguridad.md §2.1 · dudas.md DN-38 y DN-39",
       "puede": {
         "administracion": "no",
-        "predio": "sin definir",
+        "predio": "regla",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
         "solo-lectura": "no",
-        "multirol": "sin definir",
+        "multirol": "regla",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "La regla está en los documentos, pero ningún documento le da código (seguridad.md §2.1 no la lista): no se puede esperar el 422 con su código. Si responde 422, se anota el código que traiga para que quien dirige lo registre. Quien no tiene el permiso recibe 403. deposito: el SDR dice que «el receptor y el depósito corroboran qué llegó y en qué estado» (sdr-final.md:176) y backlog.md E1-PRE-03 pone a Log ●, pero la pantalla de recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699) y el catálogo de la matriz da predio.recibir solo a PRE. No alcanza para darlo ni para negarlo."
+      "nota": "El código es nuestro (dudas.md DN-39): sector_lleno; nada cambia. Quien no tiene el permiso recibe 403. deposito: no recibe; la recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699). Lo que corrobora el depósito es la confirmación de las sugeridas, en Stock (dudas.md DN-38)."
     },
     {
       "id": "recepcion-ya-en-el-predio",
       "accion": "Recibir de nuevo un vehículo que ya figura recibido en el predio",
       "rutas": ["predio.recepciones.store"],
       "pantalla": false,
-      "fuente": "sdr-final.md:173 a :175 · H-PRE-02 · backlog.md E1-PRE-02 y E1-PRE-09 (3)",
+      "regla": "vehiculo_ya_recibido",
+      "fuente": "sdr-final.md:173 a :175 · H-PRE-02 · backlog.md E1-PRE-02 y E1-PRE-09 (3) · sdr-final.md:174 (mover es cambiar la ubicación) · seguridad.md §2.1 · dudas.md DN-38 y DN-40",
       "puede": {
         "administracion": "no",
-        "predio": "sin definir",
+        "predio": "regla",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "no",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
         "solo-lectura": "no",
-        "multirol": "sin definir",
+        "multirol": "regla",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Ningún documento dice qué pasa al recibir otra vez un vehículo que ya está en el predio (con otra clave de operación), ni le da código: lo único escrito es que un reenvío con la misma clave no duplica (E1-PRE-09). Buscado en SDR §6.2 y C.3, H-PRE-01..10, backlog E1-PRE-01..10, seguridad.md §2.1, dudas.md. Quien no tiene el permiso recibe 403."
+      "nota": "Una recepción repetida, con otra clave, no duplica la recepción ni mueve el vehículo: se rechaza con vehiculo_ya_recibido (dudas.md DN-40). Moverlo es cambiar la ubicación. Quien no tiene el permiso recibe 403. deposito: no recibe; la recepción es de «Predio (el receptor)» (sdr-final.md:695 y :699). Lo que corrobora el depósito es la confirmación de las sugeridas, en Stock (dudas.md DN-38)."
     },
     {
       "id": "recepcion-fotos",
@@ -293,22 +295,23 @@
       "accion": "Pasar un vehículo a un sector lleno",
       "rutas": ["predio.vehiculos.ubicacion"],
       "pantalla": false,
-      "fuente": "sdr-final.md:174 · H-PRE-04 · H-LOG-11 · backlog.md E1-PRE-01 (3) y E1-PRE-06 (2) · plan-de-pruebas.md §5.3 (sector lleno, Garrafas A1)",
+      "regla": "sector_lleno",
+      "fuente": "sdr-final.md:174 · H-PRE-04 · H-LOG-11 · backlog.md E1-PRE-01 (3) y E1-PRE-06 (2) · plan-de-pruebas.md §5.3 (sector lleno, Garrafas A1) · seguridad.md §2.1 · dudas.md DN-39",
       "puede": {
         "administracion": "no",
-        "predio": "sin definir",
+        "predio": "regla",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "regla",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
         "solo-lectura": "no",
-        "multirol": "sin definir",
+        "multirol": "regla",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "La regla está en los documentos, pero ningún documento le da código (seguridad.md §2.1 no la lista): no se puede esperar el 422 con su código. Si responde 422, se anota el código que traiga. Quien no tiene el permiso recibe 403."
+      "nota": "El código es nuestro (dudas.md DN-39): sector_lleno; nada cambia. Quien no tiene el permiso recibe 403."
     },
     {
       "id": "lugares-libres",
@@ -381,7 +384,7 @@
       "accion": "Ver la lista de recepciones del día, para el control diario",
       "rutas": ["predio.recepciones.index"],
       "pantalla": true,
-      "fuente": "sdr-final.md:178 («todo eso alimenta la lista de recepciones que administración controla a diario») · backlog.md E1-PRE-04 (2), Adm ○ · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "sdr-final.md:178 («todo eso alimenta la lista de recepciones que administración controla a diario») · backlog.md E1-PRE-04 (2), Adm ○ · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · H-SUP-04 · dudas.md DN-45 y DN-47",
       "puede": {
         "administracion": "si",
         "predio": "no",
@@ -389,43 +392,65 @@
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Contradicción: el catálogo de la matriz no tiene un permiso que se lo dé a Administración (los de predio son de PRE, LOG y SUP) y la matriz la marca V en Predio solo por H-ADM-21. Manda el SDR. Supervisión ve los recibidos del día como número en la ocupación (H-SUP-04), no la lista. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "Administración la controla a diario (sdr-final.md:178, dudas.md DN-45). Supervisión sigue el trabajo de su área y la abre desde la ocupación (sdr-final.md:127, dudas.md DN-47). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion."
     },
     {
-      "id": "ubicaciones-ver",
-      "accion": "Ver las ubicaciones (predios y depósitos de terceros) con sus funciones",
-      "rutas": ["predio.ubicaciones.index"],
+      "id": "recepciones-por-identificar",
+      "accion": "Ver los vehículos que llegaron por identificar y siguen así",
+      "rutas": ["predio.recepciones.index"],
       "pantalla": true,
-      "fuente": "sdr-final.md:229 (cinco ubicaciones con funciones editables; depósitos de terceros) · backlog.md E1-PRE-01 (1), Roles Sis ●, Sup ● · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · dudas.md DM-16 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "sdr-final.md:175 («queda como \"por identificar\", con aviso a administración para completarlo… queda señalado también para supervisión») · H-SUP-06 · dudas.md DN-47 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
       "puede": {
-        "administracion": "no",
+        "administracion": "si",
         "predio": "no",
         "buscador": "no",
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
         "supervision": "si",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Supervisión: ninguna historia edita ubicaciones ni sus funciones; sale de E1-PRE-01 (Sup ●) y de predio.configurar. predio y deposito eligen el lugar con lugares-libres; la configuración es de la computadora (sdr-final.md:182). sistema: backlog.md E1-PRE-01 pone a Sis ● y matriz-trazabilidad.md R-6.2-02 nombra H-SIS-?, pero el catálogo de la matriz da predio.configurar solo a SUP y ninguna historia de SIS configura el predio (H-SIS-15 importa posiciones, otro módulo). No alcanza para darlo ni para negarlo. deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "Es la lista de recepciones filtrada por las que siguen por identificar. Administración las completa; Supervisión las ve señaladas en la ocupación. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion."
+    },
+    {
+      "id": "ubicaciones-ver",
+      "accion": "Ver la lista de ubicaciones (predios y depósitos) para elegir un lugar o configurarlo",
+      "rutas": ["predio.ubicaciones.index"],
+      "pantalla": false,
+      "fuente": "sdr-final.md:229 (cinco ubicaciones con funciones editables; depósitos de terceros) · backlog.md E1-PRE-01 (1), Roles Sis ●, Sup ● · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · dudas.md DM-16 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · sdr-final.md:160 y :161 (§6.1, traslado por tramos) · dudas.md DN-41 y DN-48",
+      "puede": {
+        "administracion": "si",
+        "predio": "si",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Elegir un lugar no es configurarlo (dudas.md DN-48): la lista la leen quien registra o mira un traslado y quien recibe o mueve vehículos. No tiene pantalla propia: se usa dentro de otras (el traslado del caso, la configuración, la ocupación). Crear y editar, solo Supervisión. sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion."
     },
     {
       "id": "ubicacion-crear",
       "accion": "Dar de alta una ubicación (un predio o un depósito de terceros) con sus funciones",
       "rutas": ["predio.ubicaciones.store"],
       "pantalla": true,
-      "fuente": "sdr-final.md:229 (cinco ubicaciones con funciones editables; depósitos de terceros) · backlog.md E1-PRE-01 (1), Roles Sis ●, Sup ● · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · dudas.md DM-16 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:229 (cinco ubicaciones con funciones editables; depósitos de terceros) · backlog.md E1-PRE-01 (1), Roles Sis ●, Sup ● · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · dudas.md DM-16 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DN-41",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -434,20 +459,20 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "si",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Supervisión: ninguna historia edita ubicaciones ni sus funciones; sale de E1-PRE-01 (Sup ●) y de predio.configurar. sistema: backlog.md E1-PRE-01 pone a Sis ● y matriz-trazabilidad.md R-6.2-02 nombra H-SIS-?, pero el catálogo de la matriz da predio.configurar solo a SUP y ninguna historia de SIS configura el predio (H-SIS-15 importa posiciones, otro módulo). No alcanza para darlo ni para negarlo. deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "Supervisión: ninguna historia edita ubicaciones ni sus funciones; sale de E1-PRE-01 (Sup ●) y de predio.configurar. sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
     },
     {
       "id": "ubicacion-editar",
       "accion": "Cambiar los datos o las funciones de una ubicación",
       "rutas": ["predio.ubicaciones.update"],
       "pantalla": true,
-      "fuente": "sdr-final.md:229 (cinco ubicaciones con funciones editables; depósitos de terceros) · backlog.md E1-PRE-01 (1), Roles Sis ●, Sup ● · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · dudas.md DM-16 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:229 (cinco ubicaciones con funciones editables; depósitos de terceros) · backlog.md E1-PRE-01 (1), Roles Sis ●, Sup ● · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · dudas.md DM-16 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DN-41",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -456,20 +481,20 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "si",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Supervisión: ninguna historia edita ubicaciones ni sus funciones; sale de E1-PRE-01 (Sup ●) y de predio.configurar. sistema: backlog.md E1-PRE-01 pone a Sis ● y matriz-trazabilidad.md R-6.2-02 nombra H-SIS-?, pero el catálogo de la matriz da predio.configurar solo a SUP y ninguna historia de SIS configura el predio (H-SIS-15 importa posiciones, otro módulo). No alcanza para darlo ni para negarlo. deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "Supervisión: ninguna historia edita ubicaciones ni sus funciones; sale de E1-PRE-01 (Sup ●) y de predio.configurar. sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
     },
     {
       "id": "zonas-ver",
       "accion": "Ver las zonas de una ubicación con su tope",
       "rutas": ["predio.zonas.index"],
       "pantalla": true,
-      "fuente": "sdr-final.md:174 (zonas y sectores editables, cada uno con tope) · H-SUP-05 · backlog.md E1-PRE-01 (2-4) · dudas.md DH-07 y DM-09 · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "fuente": "sdr-final.md:174 (zonas y sectores editables, cada uno con tope) · H-SUP-05 · backlog.md E1-PRE-01 (2-4) · dudas.md DH-07 y DM-09 · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · dudas.md DN-41",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -478,20 +503,20 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "si",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "predio y deposito eligen el lugar con lugares-libres; la configuración es de la computadora (sdr-final.md:182). sistema: backlog.md E1-PRE-01 pone a Sis ● y matriz-trazabilidad.md R-6.2-02 nombra H-SIS-?, pero el catálogo de la matriz da predio.configurar solo a SUP y ninguna historia de SIS configura el predio (H-SIS-15 importa posiciones, otro módulo). No alcanza para darlo ni para negarlo. deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "predio y deposito eligen el lugar con lugares-libres; la configuración es de la computadora (sdr-final.md:182). sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
     },
     {
       "id": "zona-crear",
       "accion": "Crear una zona con su tope",
       "rutas": ["predio.zonas.store"],
       "pantalla": true,
-      "fuente": "sdr-final.md:174 (zonas y sectores editables, cada uno con tope) · H-SUP-05 · backlog.md E1-PRE-01 (2-4) · dudas.md DH-07 y DM-09 · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:174 (zonas y sectores editables, cada uno con tope) · H-SUP-05 · backlog.md E1-PRE-01 (2-4) · dudas.md DH-07 y DM-09 · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DN-41",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -500,20 +525,20 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "si",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "sistema: backlog.md E1-PRE-01 pone a Sis ● y matriz-trazabilidad.md R-6.2-02 nombra H-SIS-?, pero el catálogo de la matriz da predio.configurar solo a SUP y ninguna historia de SIS configura el predio (H-SIS-15 importa posiciones, otro módulo). No alcanza para darlo ni para negarlo. deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
     },
     {
       "id": "zona-editar",
       "accion": "Cambiar una zona o su tope",
       "rutas": ["predio.zonas.update"],
       "pantalla": true,
-      "fuente": "sdr-final.md:174 (zonas y sectores editables, cada uno con tope) · H-SUP-05 · backlog.md E1-PRE-01 (2-4) · dudas.md DH-07 y DM-09 · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:174 (zonas y sectores editables, cada uno con tope) · H-SUP-05 · backlog.md E1-PRE-01 (2-4) · dudas.md DH-07 y DM-09 · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DN-41",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -522,20 +547,20 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "si",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "sistema: backlog.md E1-PRE-01 pone a Sis ● y matriz-trazabilidad.md R-6.2-02 nombra H-SIS-?, pero el catálogo de la matriz da predio.configurar solo a SUP y ninguna historia de SIS configura el predio (H-SIS-15 importa posiciones, otro módulo). No alcanza para darlo ni para negarlo. deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
     },
     {
       "id": "sector-crear",
       "accion": "Crear un sector con su tope, o un lugar provisorio como «Descarga»",
       "rutas": ["predio.sectores.store"],
       "pantalla": true,
-      "fuente": "sdr-final.md:174 (zonas y sectores editables, cada uno con tope) · H-SUP-05 · backlog.md E1-PRE-01 (2-4) · dudas.md DH-07 y DM-09 · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · sdr-final.md:174 (ubicación provisoria) · modelo-datos.md:1058 y :1401 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:174 (zonas y sectores editables, cada uno con tope) · H-SUP-05 · backlog.md E1-PRE-01 (2-4) · dudas.md DH-07 y DM-09 · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · sdr-final.md:174 (ubicación provisoria) · modelo-datos.md:1058 y :1401 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DN-41",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -544,20 +569,20 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "si",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "El provisorio puede no tener tope (modelo-datos.md:1062). sistema: backlog.md E1-PRE-01 pone a Sis ● y matriz-trazabilidad.md R-6.2-02 nombra H-SIS-?, pero el catálogo de la matriz da predio.configurar solo a SUP y ninguna historia de SIS configura el predio (H-SIS-15 importa posiciones, otro módulo). No alcanza para darlo ni para negarlo. deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "El provisorio puede no tener tope (modelo-datos.md:1062). sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
     },
     {
       "id": "sector-editar",
       "accion": "Cambiar un sector o su tope",
       "rutas": ["predio.sectores.update"],
       "pantalla": true,
-      "fuente": "sdr-final.md:174 (zonas y sectores editables, cada uno con tope) · H-SUP-05 · backlog.md E1-PRE-01 (2-4) · dudas.md DH-07 y DM-09 · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "sdr-final.md:174 (zonas y sectores editables, cada uno con tope) · H-SUP-05 · backlog.md E1-PRE-01 (2-4) · dudas.md DH-07 y DM-09 · matriz-roles-modulos.md § Catálogo de permisos, predio.configurar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DN-41",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -566,20 +591,20 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "si",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "sistema: backlog.md E1-PRE-01 pone a Sis ● y matriz-trazabilidad.md R-6.2-02 nombra H-SIS-?, pero el catálogo de la matriz da predio.configurar solo a SUP y ninguna historia de SIS configura el predio (H-SIS-15 importa posiciones, otro módulo). No alcanza para darlo ni para negarlo. deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+      "nota": "sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). deposito: el ajuste puntual a quien organiza los espacios (dudas.md DH-07) no lo tiene el usuario de prueba, que entra con su rol de arranque. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
     },
     {
       "id": "sector-tope-bajo-lo-ocupado",
       "accion": "Bajar el tope de un sector por debajo de lo que tiene ocupado",
       "rutas": ["predio.sectores.update"],
       "pantalla": false,
-      "fuente": "modelo-datos.md:1062 («bajar el tope por debajo de lo ocupado está permitido: solo impide ubicar más») · H-SUP-05 («el valor inicial nunca bloquea la carga») · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "fuente": "modelo-datos.md:1062 («bajar el tope por debajo de lo ocupado está permitido: solo impide ubicar más») · H-SUP-05 («el valor inicial nunca bloquea la carga») · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DN-41",
       "puede": {
         "administracion": "no",
         "predio": "no",
@@ -588,13 +613,13 @@
         "deposito": "no",
         "facturacion": "no",
         "supervision": "si",
-        "sistema": "sin definir",
+        "sistema": "no",
         "solo-lectura": "no",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Se acepta, y desde ahí ese sector no se puede elegir. sistema: backlog.md E1-PRE-01 pone a Sis ● y matriz-trazabilidad.md R-6.2-02 nombra H-SIS-?, pero el catálogo de la matriz da predio.configurar solo a SUP y ninguna historia de SIS configura el predio (H-SIS-15 importa posiciones, otro módulo). No alcanza para darlo ni para negarlo."
+      "nota": "Se acepta, y desde ahí ese sector no se puede elegir. sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41)."
     }
   ]
 }

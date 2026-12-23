@@ -15,11 +15,13 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::prefix('predio')->name('predio.')->middleware('auth:sanctum')->group(function (): void {
-    // Los nombres de los lugares también los necesita quien pide o mira un traslado (§6.1).
+    // Elegir un lugar no es configurarlo (DN-48, §6.1 y §6.2): la lista la lee quien registra o mira un traslado y
+    // quien recibe o mueve vehículos; crearlos y cambiarlos, solo quien configura.
     Route::get('ubicaciones', [ConfiguracionPredioController::class, 'ubicaciones'])->name('ubicaciones.index')->middleware(Permiso::requiere(
-        PredioPermiso::Configurar, PredioPermiso::Planificar, CasosPermiso::Trasladar, CasosPermiso::Logistica, ...CasosPermiso::queAbrenLaFicha(),
+        PredioPermiso::Configurar, PredioPermiso::Planificar, PredioPermiso::Consultar, PredioPermiso::Recibir, PredioPermiso::CambiarUbicacion,
+        CasosPermiso::Trasladar, CasosPermiso::Logistica, ...CasosPermiso::queAbrenLaFicha(),
     ));
-    Route::middleware(Permiso::requiere(PredioPermiso::Configurar, PredioPermiso::Planificar))->group(function (): void {
+    Route::middleware(Permiso::requiere(PredioPermiso::Configurar, PredioPermiso::Planificar, PredioPermiso::Consultar))->group(function (): void {
         Route::get('ubicaciones/{ubicacion:uuid}/zonas', [ConfiguracionPredioController::class, 'zonas'])->name('zonas.index');
     });
 
@@ -34,13 +36,13 @@ Route::prefix('predio')->name('predio.')->middleware('auth:sanctum')->group(func
 
     // Celular: lo que reenvía la cola sin señal lleva el uuid generado en el celular y no se duplica (ADR-006).
     Route::get('vehiculos', [RecepcionController::class, 'buscar'])
-        ->middleware(Permiso::requiere(PredioPermiso::Recibir, PredioPermiso::CambiarUbicacion, PredioPermiso::Planificar))
+        ->middleware(Permiso::requiere(PredioPermiso::Recibir, PredioPermiso::CambiarUbicacion, PredioPermiso::Planificar, PredioPermiso::Consultar))
         ->name('vehiculos.index');
     Route::get('vehiculos-esperados', [RecepcionController::class, 'esperados'])
-        ->middleware(Permiso::requiere(PredioPermiso::Recibir))
+        ->middleware(Permiso::requiere(PredioPermiso::Recibir, PredioPermiso::Consultar))
         ->name('vehiculos.esperados');
     Route::get('recepciones', [RecepcionController::class, 'delDia'])
-        ->middleware(Permiso::requiere(CasosPermiso::Crear, PredioPermiso::Planificar))
+        ->middleware(Permiso::requiere(CasosPermiso::Crear, PredioPermiso::Planificar, PredioPermiso::Consultar))
         ->name('recepciones.index');
     Route::post('recepciones', [RecepcionController::class, 'recibir'])
         ->middleware([Permiso::requiere(PredioPermiso::Recibir), Permiso::requiere(PredioPermiso::Ubicar)])
@@ -53,7 +55,7 @@ Route::prefix('predio')->name('predio.')->middleware('auth:sanctum')->group(func
         ->name('vehiculos.por-identificar');
     Route::get('vehiculos/{caso}/piezas', [RecepcionController::class, 'piezasEsperadas'])
         ->whereUuid('caso')
-        ->middleware(Permiso::requiere(PredioPermiso::Recibir))
+        ->middleware(Permiso::requiere(PredioPermiso::Recibir, PredioPermiso::Consultar))
         ->name('vehiculos.piezas');
     Route::post('vehiculos/{caso}/ubicacion', [RecepcionController::class, 'cambiarUbicacion'])
         ->whereUuid('caso')
@@ -61,12 +63,12 @@ Route::prefix('predio')->name('predio.')->middleware('auth:sanctum')->group(func
         ->name('vehiculos.ubicacion');
 
     Route::get('lugares-libres', [OcupacionController::class, 'lugaresLibres'])
-        ->middleware(Permiso::requiere(PredioPermiso::Recibir, PredioPermiso::Ubicar, PredioPermiso::CambiarUbicacion, PredioPermiso::Planificar))
+        ->middleware(Permiso::requiere(PredioPermiso::Recibir, PredioPermiso::Ubicar, PredioPermiso::CambiarUbicacion, PredioPermiso::Planificar, PredioPermiso::Consultar))
         ->name('lugares-libres');
     Route::get('ocupacion', [OcupacionController::class, 'planificacion'])
-        ->middleware(Permiso::requiere(PredioPermiso::Planificar))
+        ->middleware(Permiso::requiere(PredioPermiso::Planificar, PredioPermiso::Consultar))
         ->name('ocupacion');
     Route::get('sectores/{sector:uuid}/vehiculos', [OcupacionController::class, 'vehiculosDelSector'])
-        ->middleware(Permiso::requiere(PredioPermiso::Planificar))
+        ->middleware(Permiso::requiere(PredioPermiso::Planificar, PredioPermiso::Consultar))
         ->name('sectores.vehiculos');
 });

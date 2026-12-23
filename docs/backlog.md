@@ -681,7 +681,7 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 
 #### E1-PRE-01 · Ubicaciones, predios, zonas y sectores con su tope
 - **Fuente:** §6.2, §6.4 (las cinco ubicaciones)
-- **Roles:** Sis ●, Sup ●
+- **Roles:** Sup ● (decía también Sis ●: la matriz da `predio.configurar` solo a Supervisión y ninguna historia de Sistema lo hace — dudas.md DN-41)
 - **Criterios:**
   1. Las **cinco ubicaciones** (Centro, Ruta, Parque Industrial, Garrafas, La Loma) con **funciones editables** (vende, desarma, guarda autos, guarda autopartes); los depósitos de terceros también figuran.
   2. Predio + **Zona (letra) + Sector (número)**, editables.
@@ -847,7 +847,7 @@ Regla transversal del circuito: **cada fecha que se registra lleva su comprobant
 
 #### E1-STK-05 · Depósitos de autopartes con sus estanterías (los nombres que ya usan)
 - **Fuente:** §6.4 (los depósitos de autopartes se organizan con la misma lógica) · D-277
-- **Roles:** Sis ●, Log ○
+- **Roles:** Sup ●, Log ○ (decía Sis ●: la matriz da `stock.configurar_deposito` a Supervisión y ninguna historia de Sistema lo hace — dudas.md DN-41)
 - **Criterios:**
   1. Cada depósito de autopartes con sus **estanterías con nombre, editables**, y **los nombres que ya usan hoy, que llegan con la migración** del stock.
   2. Capacidad opcional por estantería, **cargada al crearla** con el mismo permiso que crea estanterías (de arranque Supervisión y dirección + ajuste puntual a quien organiza los espacios); arrancan **sin tope**. Si la tiene, muestra los lugares libres; si no, no limita nada.

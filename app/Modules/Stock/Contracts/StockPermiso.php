@@ -40,6 +40,8 @@ enum StockPermiso: string implements PermisoDelModulo
 
     case ConfigurarDeposito = 'stock.configurar_deposito';
 
+    case ConsultarTodo = 'stock.consultar_todo';
+
     public function definicion(): PermisoDeclarado
     {
         return match ($this) {
@@ -56,6 +58,8 @@ enum StockPermiso: string implements PermisoDelModulo
             self::Compactar => PermisoDeclarado::escritura($this->value, Area::DEPOSITO_Y_LOGISTICA, 'Marcar un vehículo para compactar'),
             self::AutorizarCompactacion => PermisoDeclarado::escritura($this->value, Area::DIRECCION, 'Autorizar una compactación con pendientes'),
             self::ConfigurarDeposito => PermisoDeclarado::escritura($this->value, Area::DIRECCION, 'Configurar depósitos y estanterías'),
+            // Para Solo lectura (§5.1): las sugeridas y los depósitos, sin los casilleros que los cambian (DN-46).
+            self::ConsultarTodo => PermisoDeclarado::lectura($this->value, Area::DIRECCION, 'Mirar las piezas sugeridas y los depósitos, sin cambiar nada'),
         };
     }
 }
