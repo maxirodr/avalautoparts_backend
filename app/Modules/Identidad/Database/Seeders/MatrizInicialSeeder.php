@@ -62,7 +62,7 @@ final class MatrizInicialSeeder extends Seeder
             'facturacion.ver_cierres', 'identidad.ver_actividad', 'ordenes.autorizar_prioridad', 'ordenes.reasignar',
             'ordenes.ver_todas', 'panel.ver', 'posventa.autorizar_devolucion', 'posventa.revisar', 'predio.configurar',
             'predio.planificar', 'stock.aprobar_ajuste', 'stock.autorizar_compactacion', 'stock.compactar',
-            'stock.configurar_deposito', 'stock.consultar', 'stock.resolver_faltante', 'tramites.autorizar_excepcion', 'ventas.autorizar_senia',
+            'stock.configurar_deposito', 'stock.consultar', 'stock.resolver_faltante', 'tramites.autorizar_excepcion', 'tramites.seguir', 'ventas.autorizar_senia',
             'ventas.modificar_precios', 'ventas.supervisar_senias',
         ]],
     ];

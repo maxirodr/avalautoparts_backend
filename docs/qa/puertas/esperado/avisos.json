@@ -221,6 +221,28 @@
       "nota": "Supervisión puede recibir el aviso (backlog E1-IDE-06), pero no elige a quién le llega."
     },
     {
+      "id": "suscripcion-horario-opciones",
+      "accion": "Ver a quién se puede elegir para avisarle un intento de entrar fuera de horario",
+      "rutas": ["avisos.suscripciones.opciones"],
+      "pantalla": true,
+      "fuente": "sdr-final.md:146 · H-SIS-06 · matriz-roles-modulos.md § Catálogo de permisos, identidad.franjas · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Es la lista para elegir de la misma pantalla: la ve quien ve a quién se le avisa. Solo identificador, nombre y si está activo; nada de correo ni contacto."
+    },
+    {
       "id": "suscripcion-horario-cambiar",
       "accion": "Elegir a quién se le avisa un intento de entrar fuera de horario",
       "rutas": ["avisos.suscripciones.update"],
@@ -263,6 +285,28 @@
         "fuera-de-horario": "no"
       },
       "nota": "Administración, con casos.pagos (H-ADM-25). sistema: no, H-SIS-09 es el correo de una persona, no a quién se avisa la factura faltante."
+    },
+    {
+      "id": "suscripcion-facturas-opciones",
+      "accion": "Ver a quién se puede elegir para avisarle el reclamo de facturas de compra que faltan",
+      "rutas": ["avisos.suscripciones.opciones"],
+      "pantalla": true,
+      "fuente": "sdr-final.md:317 · H-ADM-25 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · sistema: H-ADM-25 es de Administración y H-SIS-09 activa los avisos de una persona, no esta lista · decisión de quien coordina, 2026-12-22",
+      "puede": {
+        "administracion": "si",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Es la lista para elegir de la misma pantalla (H-ADM-25, sdr-final.md:317 «a quién se avisa lo configuran ustedes»): la ve quien ve a quién se le avisa. Solo identificador, nombre y si está activo; nada de correo ni contacto."
     },
     {
       "id": "suscripcion-facturas-cambiar",

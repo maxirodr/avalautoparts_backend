@@ -28,6 +28,10 @@ enum TramitesPermiso: string implements PermisoDelModulo
 
     case AutorizarExcepcion = 'tramites.autorizar_excepcion';
 
+    case Consultar = 'tramites.consultar';
+
+    case Seguir = 'tramites.seguir';
+
     public function definicion(): PermisoDeclarado
     {
         return match ($this) {
@@ -38,6 +42,8 @@ enum TramitesPermiso: string implements PermisoDelModulo
             self::Catalogo => PermisoDeclarado::escritura($this->value, Area::ADMINISTRACION, 'Mantener el catálogo oficial de piezas'),
             self::PedirUrgente => PermisoDeclarado::escritura($this->value, Area::VENTAS, 'Pedir con urgencia un trámite'),
             self::AutorizarExcepcion => PermisoDeclarado::escritura($this->value, Area::DIRECCION, 'Autorizar una excepción del trámite sin finalizar'),
+            self::Seguir => PermisoDeclarado::lectura($this->value, Area::DIRECCION, 'Seguir los trámites de baja, sus planillas y el stock de obleas, sin las compras'),
+            self::Consultar => PermisoDeclarado::lectura($this->value, Area::ADMINISTRACION, 'Consultar los trámites de baja, sus planillas, el catálogo y el stock de obleas'),
         };
     }
 }

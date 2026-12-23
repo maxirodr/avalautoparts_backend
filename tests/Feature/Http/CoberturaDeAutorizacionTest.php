@@ -37,7 +37,7 @@ const RUTAS_DE_ADMINISTRACION_DE_PERSONAS = [
 const RUTAS_DEL_PANEL_DE_PERMISOS = ['identidad.matriz.show', 'identidad.matriz.update', 'identidad.roles.store', 'identidad.roles.update'];
 
 /** A quién le llega un aviso interno: el permiso lo declara cada tipo (QuienEligeDestinatarios). */
-const RUTAS_DE_DESTINATARIOS_DE_AVISOS = ['avisos.suscripciones.show', 'avisos.suscripciones.update'];
+const RUTAS_DE_DESTINATARIOS_DE_AVISOS = ['avisos.suscripciones.show', 'avisos.suscripciones.opciones', 'avisos.suscripciones.update'];
 
 /** Autorizaciones de un superior: el permiso depende del tipo de cada pedido; lo verifica la Action y las listas filtran. */
 const RUTAS_CON_PERMISO_SEGUN_EL_PEDIDO = [

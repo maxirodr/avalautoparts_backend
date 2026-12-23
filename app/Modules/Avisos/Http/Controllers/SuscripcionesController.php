@@ -26,6 +26,21 @@ final readonly class SuscripcionesController
         return ApiResponse::success($this->configuracion($tipo));
     }
 
+    /**
+     * A quién se puede elegir: exactamente lo que acepta guardar (personas, roles y permisos), solo con su
+     * identificador, su nombre y si está activo. Sin correo ni ningún dato de contacto.
+     */
+    public function opciones(string $tipo): JsonResponse
+    {
+        return ApiResponse::success([
+            'tipo' => $tipo,
+            'personas' => array_values(User::query()->orderBy('name')->get(['uuid', 'name', 'activo'])
+                ->map(fn (User $u): array => ['uuid' => $u->uuid, 'nombre' => $u->name, 'activo' => $u->activo])->all()),
+            'roles' => $this->directorio->todosLosRoles(),
+            'permisos' => $this->directorio->permisosVigentes(),
+        ]);
+    }
+
     public function update(SuscripcionesRequest $request, string $tipo, GuardarSuscripcionesAction $guardar): JsonResponse
     {
         $guardar->execute($tipo, $request->lista('personas'), $request->lista('roles'), $request->lista('permisos'), Actor::desde($request));
