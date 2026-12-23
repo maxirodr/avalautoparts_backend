@@ -187,3 +187,57 @@ it('reclama las facturas que faltan en un correo por compañía, cada tantos dí
     $this->artisan('casos:reclamar-facturas')->assertSuccessful();
     expect(DB::table('avisos')->count())->toBe(2);
 });
+
+it('las personas que el cliente eligió para el reclamo se enteran de cada uno que sale, y si no eligió a nadie no le llega a nadie', function (): void {
+    app(RegistroMensajesPreseteados::class)->registrarMensajePreseteado('Factura faltante', 'Faltan {cantidad}: {vehiculos}.');
+    $tramitador = tramitadorDePrueba($this->compania);
+    $this->putJson("/api/v1/avisos/companias/{$this->compania->id}/tramitadores", ['tramitadores' => [['id' => $tramitador->id, 'avisos' => ['factura_faltante']]]])->assertOk();
+    casoDePrueba(compania: $this->compania);
+    DB::table('casos')->update(['fecha_alta' => '2026-11-01']);
+    Parametro::query()->where('clave', CasosParametro::ReclamoFacturaDias->value)->firstOrFail()->update(['valor' => 7]);
+    app(Parametros::class)->olvidar();
+
+    $this->artisan('casos:reclamar-facturas')->assertSuccessful();
+    expect(DB::table('avisos')->where('sujeto_tipo', 'compania')->count())->toBe(1);
+
+    $elegida = usuarioConRolInicial('Administración');
+    $this->putJson('/api/v1/avisos/suscripciones/factura_faltante', ['personas' => [$elegida->uuid], 'roles' => [], 'permisos' => []])->assertOk();
+    $this->travel(7)->days();
+    $this->artisan('casos:reclamar-facturas')->assertSuccessful();
+
+    $interno = DB::table('avisos')->where('idempotency_key', 'like', '%:interno')->sole();
+    expect($interno->titulo)->toBe("Se le reclamaron facturas a {$this->compania->razon_social}")
+        ->and($interno->cuerpo)->toBe('Falta la factura de 1 vehículo.')
+        ->and(DB::table('avisos_destinatarios')->where('aviso_id', $interno->id)->pluck('user_id')->all())->toBe([$elegida->id]);
+});
+
+it('el listado exportado trae lo que pide el libro de compras: dominio, certificado de baja y el detalle del vehículo', function (): void {
+    $planilla = new class implements App\Shared\Planillas\Planilla
+    {
+        /** @var list<string> */
+        public array $encabezados = [];
+
+        /** @var list<list<string|int|float|null>> */
+        public array $filas = [];
+
+        public function escribir(string $destino, array $encabezados, iterable $filas): void
+        {
+            $this->encabezados = $encabezados;
+            foreach ($filas as $fila) {
+                $this->filas[] = $fila;
+            }
+        }
+    };
+    app()->instance(App\Shared\Planillas\Planilla::class, $planilla);
+    $formulario = new App\Modules\Casos\Application\Data\FormularioData(App\Modules\Casos\Domain\Enums\ParteFormulario::Vehiculo, 'FORM-E2E-1', 'CTRL-E2E-1', 'CB-E2E-0001', null, null);
+    app(App\Modules\Casos\Application\Actions\RegisterCasoAction::class)->execute(fichaDePrueba(compania: $this->compania, formularios: [$formulario]), actorDePrueba());
+
+    $this->get('/api/v1/casos/exportar')->assertOk()->streamedContent();
+
+    $fila = array_combine($planilla->encabezados, $planilla->filas[0]);
+    expect($fila['RP'])->toBe(RP_DE_PRUEBA)
+        ->and($fila['Dominio'])->toBe('ZZ999ZZ')
+        ->and($fila['Certificado de baja'])->toBe('CB-E2E-0001')
+        ->and($fila['Vehículo'])->not->toBe('')
+        ->and($fila['Compañía'])->toBe($this->compania->razon_social);
+});
