@@ -18,15 +18,15 @@
         "buscador": "no",
         "vendedor": "no",
         "deposito": "no",
-        "facturacion": "sin definir",
+        "facturacion": "no",
         "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
-        "otra-sucursal": "sin definir",
+        "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Supervisión lo ve porque decide la vuelta a la baja (H-SUP-23, DN-30). Predio tiene «V» en la matriz por H-PRE-09, pero recibe el 08 desde la recepción (módulo Predio), no desde el expediente. facturacion y otra-sucursal: la matriz marca a Facturación «T» en Casos08 por H-FAC-15, cuya pantalla es el Circuito del 08, pero esa historia es de la Entrega 3 (facturacion.emitir) y DN-30 deja el expediente a quien lleva los 08, quien decide la vuelta a la baja y quien ve los costos, sin Facturación. Buscado en SDR §5.1, §6.11 y §11, H-FAC-15, backlog E1-C08-01 y E3-C08-01/02, DN-03, DN-30. Ver dudas.md DH-27."
+      "nota": "Supervisión lo ve porque decide la vuelta a la baja (H-SUP-23, DN-30). Predio tiene «V» en la matriz por H-PRE-09, pero recibe el 08 desde la recepción (módulo Predio), no desde el expediente. Facturación y otra sucursal no en esta entrega: H-FAC-15 es de la Entrega 3 y DN-30 deja el expediente a quien lleva los 08; se revisa con la Entrega 3. Ver dudas.md DH-27."
     },
     {
       "id": "resumen",
@@ -42,15 +42,15 @@
         "buscador": "no",
         "vendedor": "no",
         "deposito": "no",
-        "facturacion": "sin definir",
+        "facturacion": "no",
         "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
-        "otra-sucursal": "sin definir",
+        "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Se toma como el resumen de la lista de los 08: los mismos que la ven. Supervisión lo ve porque decide la vuelta a la baja (H-SUP-23, DN-30). Predio tiene «V» en la matriz por H-PRE-09, pero recibe el 08 desde la recepción (módulo Predio), no desde el expediente. facturacion y otra-sucursal: la matriz marca a Facturación «T» en Casos08 por H-FAC-15, cuya pantalla es el Circuito del 08, pero esa historia es de la Entrega 3 (facturacion.emitir) y DN-30 deja el expediente a quien lleva los 08, quien decide la vuelta a la baja y quien ve los costos, sin Facturación. Buscado en SDR §5.1, §6.11 y §11, H-FAC-15, backlog E1-C08-01 y E3-C08-01/02, DN-03, DN-30. Ver dudas.md DH-27."
+      "nota": "Se toma como el resumen de la lista de los 08: los mismos que la ven. Supervisión lo ve porque decide la vuelta a la baja (H-SUP-23, DN-30). Predio tiene «V» en la matriz por H-PRE-09, pero recibe el 08 desde la recepción (módulo Predio), no desde el expediente. Facturación y otra sucursal no en esta entrega: H-FAC-15 es de la Entrega 3 y DN-30 deja el expediente a quien lleva los 08; se revisa con la Entrega 3. Ver dudas.md DH-27."
     },
     {
       "id": "show",
@@ -66,15 +66,15 @@
         "buscador": "no",
         "vendedor": "no",
         "deposito": "no",
-        "facturacion": "sin definir",
+        "facturacion": "no",
         "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
-        "otra-sucursal": "sin definir",
+        "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Supervisión lo ve porque decide la vuelta a la baja (H-SUP-23, DN-30). Predio tiene «V» en la matriz por H-PRE-09, pero recibe el 08 desde la recepción (módulo Predio), no desde el expediente. facturacion y otra-sucursal: la matriz marca a Facturación «T» en Casos08 por H-FAC-15, cuya pantalla es el Circuito del 08, pero esa historia es de la Entrega 3 (facturacion.emitir) y DN-30 deja el expediente a quien lleva los 08, quien decide la vuelta a la baja y quien ve los costos, sin Facturación. Buscado en SDR §5.1, §6.11 y §11, H-FAC-15, backlog E1-C08-01 y E3-C08-01/02, DN-03, DN-30. Ver dudas.md DH-27."
+      "nota": "Supervisión lo ve porque decide la vuelta a la baja (H-SUP-23, DN-30). Predio tiene «V» en la matriz por H-PRE-09, pero recibe el 08 desde la recepción (módulo Predio), no desde el expediente. Facturación y otra sucursal no en esta entrega: H-FAC-15 es de la Entrega 3 y DN-30 deja el expediente a quien lleva los 08; se revisa con la Entrega 3. Ver dudas.md DH-27."
     },
     {
       "id": "guardar-datos",

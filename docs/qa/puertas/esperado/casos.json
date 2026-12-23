@@ -235,14 +235,14 @@
         "vendedor": "no",
         "deposito": "no",
         "facturacion": "no",
-        "supervision": "sin definir",
+        "supervision": "no",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "supervision: DN-22 le abre la lista y la ficha, pero no dice nada de exportar, y el único listado exportable del caso que nombra el material es el de impagos o sin factura, que es parte económica (sdr-final.md:143). Buscado en SDR §5.2, §6.1 y C.1, historias H-SUP-*, backlog E1-CAS-03 y E1-CAS-09, DN-22. Ver dudas.md DH-25."
+      "nota": "Supervisión no: ninguna fuente se lo da y lo económico es de Compras (sdr-final.md:143). Ver dudas.md DH-25."
     },
     {
       "id": "update",
@@ -553,7 +553,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "El backlog (E1-CAS-07) marca Log ●, pero quien emite el traslado es Administración (H-LOG-11): manda la historia."
+      "nota": "Emitir, corregir y anular es de Administración (H-ADM-05/06; H-LOG-11: «el traslado emitido por administración»). Ver dudas.md DH-26."
     },
     {
       "id": "traslados-index",
@@ -570,14 +570,14 @@
         "vendedor": "no",
         "deposito": "si",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Depósito los ve para organizar los movimientos (H-LOG-13), sin la parte económica (H-LOG-19): si la respuesta le trae el costo, se informa. Supervisión: el backlog (E1-CAS-16) le marca consulta de la pantalla de logística, pero la matriz no le da casos.logistica ni casos.trasladar y ninguna historia suya de la Entrega 1 la usa: manda la matriz."
+      "nota": "Supervisión los mira, sin cambiar nada: sigue el trabajo (sdr-final.md:127). Depósito, sin la parte económica (H-LOG-19). Ver dudas.md DH-29."
     },
     {
       "id": "traslados-show",
@@ -594,14 +594,14 @@
         "vendedor": "no",
         "deposito": "si",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Depósito lo ve sin la parte económica (H-LOG-19): si la respuesta le trae el costo, se informa. Supervisión: el backlog (E1-CAS-16) le marca consulta de la pantalla de logística, pero la matriz no le da casos.logistica ni casos.trasladar y ninguna historia suya de la Entrega 1 la usa: manda la matriz."
+      "nota": "Supervisión los mira, sin cambiar nada: sigue el trabajo (sdr-final.md:127). Depósito, sin la parte económica (H-LOG-19). Ver dudas.md DH-29."
     },
     {
       "id": "traslados-tramos-store",
@@ -624,7 +624,8 @@
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
-      }
+      },
+      "nota": "Emitir, corregir y anular es de Administración (H-ADM-05/06; H-LOG-11: «el traslado emitido por administración»). Ver dudas.md DH-26."
     },
     {
       "id": "tramos-update",
@@ -647,7 +648,8 @@
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
-      }
+      },
+      "nota": "Emitir, corregir y anular es de Administración (H-ADM-05/06; H-LOG-11: «el traslado emitido por administración»). Ver dudas.md DH-26."
     },
     {
       "id": "tramos-cancelar",
@@ -671,7 +673,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "El material no nombra cancelar un tramo: se toma como parte de llevar el traslado."
+      "nota": "Emitir, corregir y anular es de Administración (H-ADM-05/06; H-LOG-11: «el traslado emitido por administración»). Ver dudas.md DH-26."
     },
     {
       "id": "tramos-salida",
@@ -686,7 +688,7 @@
         "predio": "no",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "si",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
@@ -695,7 +697,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "deposito: el chofer de grúa «hace el traslado emitido por administración» y registra dónde deja el vehículo (H-LOG-11), pero eso es en el predio (predio.cambiar_ubicacion). El catálogo da casos.trasladar solo a Administración y casos.logistica a Depósito, sin decir si incluye marcar la salida o la llegada. Buscado en SDR §5.1, §6.1 y C.1, H-LOG-11, H-LOG-13, backlog E1-CAS-07 y E1-CAS-16, DH-09, DH-17, DN-06. Ver dudas.md DH-26."
+      "nota": "Depósito sí: los choferes de grúa cambian la ubicación del vehículo (sdr-final.md:129) en cada tramo (sdr-final.md:160); backlog E1-CAS-07/08, Log ●. Ver dudas.md DH-26."
     },
     {
       "id": "tramos-llegada",
@@ -710,7 +712,7 @@
         "predio": "no",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "si",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
@@ -719,7 +721,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "deposito: igual que en tramos-salida. Ver dudas.md DH-26."
+      "nota": "Depósito sí: los choferes de grúa cambian la ubicación del vehículo (sdr-final.md:129) en cada tramo (sdr-final.md:160); backlog E1-CAS-07/08, Log ●. Ver dudas.md DH-26."
     },
     {
       "id": "bateas-index",
@@ -736,14 +738,14 @@
         "vendedor": "no",
         "deposito": "si",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Depósito las ve para organizar los movimientos (H-LOG-13). Supervisión: el backlog (E1-CAS-16) le marca consulta de la pantalla de logística, pero la matriz no le da casos.logistica ni casos.trasladar y ninguna historia suya de la Entrega 1 la usa: manda la matriz."
+      "nota": "Supervisión los mira, sin cambiar nada: sigue el trabajo (sdr-final.md:127). Depósito, sin la parte económica (H-LOG-19). Ver dudas.md DH-29."
     },
     {
       "id": "bateas-show",
@@ -760,14 +762,14 @@
         "vendedor": "no",
         "deposito": "si",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "El contenido del remito lleva el costo de cada unidad (sdr-final.md:160), y H-LOG-19 deja la parte económica fuera de Depósito: si a Depósito le llega el costo, se informa. Supervisión: el backlog (E1-CAS-16) le marca consulta de la pantalla de logística, pero la matriz no le da casos.logistica ni casos.trasladar y ninguna historia suya de la Entrega 1 la usa: manda la matriz."
+      "nota": "Supervisión los mira, sin cambiar nada: sigue el trabajo (sdr-final.md:127). Depósito, sin la parte económica (H-LOG-19). Ver dudas.md DH-29."
     },
     {
       "id": "bateas-store",
@@ -791,7 +793,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Se verifica el reparto en partes iguales sin perder ni agregar centavos. El backlog (E1-CAS-08) marca Log ●; ninguna historia de Depósito arma bateas: manda la historia."
+      "nota": "Emitir, corregir y anular es de Administración (H-ADM-05/06; H-LOG-11: «el traslado emitido por administración»). Ver dudas.md DH-26."
     },
     {
       "id": "bateas-update",
@@ -814,7 +816,8 @@
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
-      }
+      },
+      "nota": "Emitir, corregir y anular es de Administración (H-ADM-05/06; H-LOG-11: «el traslado emitido por administración»). Ver dudas.md DH-26."
     },
     {
       "id": "bateas-cancelar",
@@ -838,7 +841,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "El material no nombra cancelar una batea: se toma como parte de llevar el traslado."
+      "nota": "Emitir, corregir y anular es de Administración (H-ADM-05/06; H-LOG-11: «el traslado emitido por administración»). Ver dudas.md DH-26."
     },
     {
       "id": "bateas-salida",
@@ -853,7 +856,7 @@
         "predio": "no",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "si",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
@@ -862,7 +865,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "deposito: igual que en tramos-salida. Ver dudas.md DH-26."
+      "nota": "Depósito sí: los choferes de grúa cambian la ubicación del vehículo (sdr-final.md:129) en cada tramo (sdr-final.md:160); backlog E1-CAS-07/08, Log ●. Ver dudas.md DH-26."
     },
     {
       "id": "bateas-llegada",
@@ -877,7 +880,7 @@
         "predio": "no",
         "buscador": "no",
         "vendedor": "no",
-        "deposito": "sin definir",
+        "deposito": "si",
         "facturacion": "no",
         "supervision": "no",
         "sistema": "no",
@@ -886,7 +889,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "deposito: igual que en tramos-salida. Ver dudas.md DH-26."
+      "nota": "Depósito sí: los choferes de grúa cambian la ubicación del vehículo (sdr-final.md:129) en cada tramo (sdr-final.md:160); backlog E1-CAS-07/08, Log ●. Ver dudas.md DH-26."
     },
     {
       "id": "logistica-vehiculos",
@@ -897,20 +900,20 @@
       "pantalla": true,
       "fuente": "sdr-final.md:161 · H-LOG-13 · matriz-roles-modulos.md § Catálogo de permisos, casos.logistica · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
       "puede": {
-        "administracion": "no",
+        "administracion": "si",
         "predio": "no",
         "buscador": "no",
         "vendedor": "no",
         "deposito": "si",
         "facturacion": "no",
-        "supervision": "no",
+        "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
         "multirol": "no",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Contradicción con el backlog: E1-CAS-16 marca Adm ● y Sup ○, pero el catálogo da casos.logistica solo a Depósito y la única historia de esta pantalla es H-LOG-13. El SDR (:161) dice «quien organiza los movimientos, con su permiso», sin nombrar rol. Manda la matriz."
+      "nota": "Administración emite los traslados (E1-CAS-16; sdr-final.md:161); Supervisión sigue el trabajo (sdr-final.md:127), solo lectura. Ver dudas.md DH-28."
     },
     {
       "id": "companias-index",
@@ -1072,7 +1075,7 @@
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "El catálogo no tiene un casillero para transportes; las listas del caso son de Administración (E1-CAS-01, Adm ●) y es quien elige la grúa en el traslado."
+      "nota": "El catálogo no tiene un casillero para transportes; las listas del caso son de Administración (E1-CAS-01, Adm ●) y es quien elige la grúa en el traslado. Depósito no: la salida y la llegada muestran quién lleva el vehículo dentro del traslado o la batea (DH-26)."
     },
     {
       "id": "transportes-store",
