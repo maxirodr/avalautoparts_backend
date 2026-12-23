@@ -319,10 +319,11 @@ it('Supervisión decide que vuelve a la baja; administración no', function (): 
     cargarEn08($caso, 'compras', ['tipo' => 'factura_compania', 'numero' => 'A-1'])->assertOk();
     $this->postJson($ruta, ['motivo' => 'La deuda supera el valor'])->assertForbidden();
 
-    actingAsRolInicial('Supervisión y dirección');
+    $supervisora = actingAsRolInicial('Supervisión y dirección');
     $this->postJson($ruta)->assertUnprocessable();
     $this->postJson($ruta, ['motivo' => 'La deuda supera el valor'])->assertOk()
-        ->assertJsonPath('data.vuelve_a_la_baja.motivo', 'La deuda supera el valor')->assertJsonCount(1, 'data.compras');
+        ->assertJsonPath('data.vuelve_a_la_baja.motivo', 'La deuda supera el valor')->assertJsonCount(1, 'data.compras')
+        ->assertJsonPath('data.vuelve_a_la_baja.quien', $supervisora->name);
 
     expect(app(CasoBloqueos::class)->seDesarma($caso->id))->toBeTrue()->and($caso->refresh()->estado)->toBe(CasoEstado::Activo);
     Event::assertDispatchedTimes(CasoVolvioALaBaja::class, 1);
@@ -375,4 +376,17 @@ it('el valor general de la exención es configurable y, sin definir, no acusa na
     controlarExencion($caso, $dos)->assertJsonPath('data.exencion.cierra', true);
     definirParametro(Casos08Parametro::ExencionAvisaHastaCuotas, null);
     controlarExencion($caso, $dos)->assertJsonPath('data.exencion.cierra', null)->assertJsonPath('data.exencion.avisa_hasta_centesimas', null);
+});
+
+it('la lista muestra primero los que falta transferir a nombre de Aval', function (): void {
+    actingAsRolInicial('Administración');
+    aNombreDeAval();
+    $enEspera = caso08DePrueba(Variante08::PagoDiferencia, 'ZZ998ZZ');
+    datosDeEntrada($enEspera, ['lleva_factura' => false])->assertOk();
+    caso08DePrueba(Variante08::RecuperoRobo, 'ZZ997ZZ');
+    $nuevo = caso08DePrueba(Variante08::PagoDiferencia, 'ZZ996ZZ');
+    datosDeEntrada($nuevo, ['lleva_factura' => false])->assertOk();
+
+    expect(collect($this->getJson('/api/v1/casos08')->assertOk()->json('data'))->pluck('caso.dominio')->all())
+        ->toBe(['ZZ997ZZ', 'ZZ996ZZ', 'ZZ998ZZ', 'ZZ999ZZ']);
 });

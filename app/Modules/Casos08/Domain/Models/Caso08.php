@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Casos08\Domain\Models;
 
+use App\Models\User;
 use App\Modules\Casos08\Domain\Enums\ACargoDe;
 use App\Modules\Casos08\Domain\Enums\Camino;
 use App\Modules\Casos08\Domain\Enums\EntePatente;
@@ -40,6 +41,7 @@ use Illuminate\Support\Carbon;
  * @property bool|null $denuncia_requerida
  * @property Carbon|null $decidido_desarmar_at
  * @property int|null $decidido_desarmar_por
+ * @property-read User|null $decididoDesarmarPor
  * @property string|null $decidido_desarmar_motivo
  * @property Carbon|null $cerrado_at
  * @property int|null $updated_by
@@ -80,6 +82,12 @@ final class Caso08 extends Model
             'decidido_desarmar_at' => 'datetime',
             'cerrado_at' => 'datetime',
         ];
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function decididoDesarmarPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'decidido_desarmar_por');
     }
 
     /** @return HasMany<Transferencia08, $this> */
