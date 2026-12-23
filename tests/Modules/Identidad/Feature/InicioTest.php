@@ -117,3 +117,24 @@ it('los números los pone cada módulo con el dato, para la persona que mira', f
 it('sin sesión no hay inicio', function (): void {
     $this->getJson('/api/v1/identidad/inicio')->assertUnauthorized();
 });
+
+it('si sobran accesos, entra uno de cada módulo antes que el segundo de uno que ya tiene', function (): void {
+    $catalogo = new CatalogoDeInicio;
+    $catalogo->registrar(new AccesoDeInicio('a1', 'A uno', [CasosPermiso::Ver], orden: 100), 'A');
+    $catalogo->registrar(new AccesoDeInicio('a2', 'A dos', [CasosPermiso::Ver], orden: 110), 'A');
+    $catalogo->registrar(new AccesoDeInicio('a3', 'A tres', [CasosPermiso::Ver], orden: 120), 'A');
+    $catalogo->registrar(new AccesoDeInicio('b1', 'B uno', [CasosPermiso::Ver], orden: 200), 'B');
+    $catalogo->registrar(new AccesoDeInicio('c1', 'C uno', [CasosPermiso::Ver], orden: 300), 'C');
+    app()->instance(CatalogoDeInicio::class, $catalogo);
+    actingAsWithPermissions(['casos.ver']);
+
+    expect(collect($this->getJson('/api/v1/identidad/inicio')->assertOk()->json('data.accesos'))->pluck('clave')->all())
+        ->toBe(['a1', 'a2', 'b1', 'c1']);
+});
+
+it('quien mira todas las áreas ve una entrada por área (DH-30)', function (): void {
+    actingAsWithPermissions(['casos.ver', 'tramites.consultar', 'stock.consultar', 'identidad.ver_actividad']);
+
+    expect(collect($this->getJson('/api/v1/identidad/inicio')->assertOk()->json('data.accesos'))->pluck('nombre')->all())
+        ->toBe(['Casos', 'Bajas en trámite', 'Consulta de stock', 'Registro de actividad']);
+});
