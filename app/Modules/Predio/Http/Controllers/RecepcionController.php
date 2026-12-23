@@ -17,16 +17,17 @@ use App\Modules\Predio\Application\Queries\RecepcionesDelDiaQuery;
 use App\Modules\Predio\Application\Queries\VehiculosEsperadosQuery;
 use App\Modules\Predio\Application\Services\MarcaDelVehiculo;
 use App\Modules\Predio\Application\Services\VeredictoDeRecepcion;
+use App\Modules\Predio\Contracts\UbicacionActual;
 use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Predio\Domain\Enums\SituacionVehiculo;
 use App\Modules\Predio\Domain\Models\Recepcion;
 use App\Modules\Predio\Http\Requests\BuscarVehiculoRequest;
 use App\Modules\Predio\Http\Requests\CambioDeUbicacionRequest;
-use App\Modules\Predio\Http\Requests\FotoDeRecepcionRequest;
 use App\Modules\Predio\Http\Requests\PorIdentificarRequest;
 use App\Modules\Predio\Http\Requests\RecepcionesDelDiaRequest;
 use App\Modules\Predio\Http\Requests\RecepcionRequest;
 use App\Shared\Auth\Actor;
+use App\Shared\Http\Requests\FotoSubidaRequest;
 use App\Shared\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 
@@ -49,9 +50,8 @@ final readonly class RecepcionController
         $recibidos = $recepciones->de($casoIds);
 
         return ApiResponse::success(array_map(
-            fn (CasoResumen $caso): array => $this->vehiculo($caso, ($lugares[$caso->id] ?? null)?->etiqueta, $fotos[$caso->id] ?? [])
-                // Solo la del que está en el predio: el que viaja se puede volver a recibir.
-                + ['recepcion_uuid' => ($lugares[$caso->id] ?? null)?->situacion === SituacionVehiculo::EnPredio->value ? ($recibidos[$caso->id] ?? null) : null],
+            fn (CasoResumen $caso): array => $this->vehiculo($caso, $lugares[$caso->id] ?? null, $fotos[$caso->id] ?? [])
+                + ['recepcion_uuid' => $recibidos[$caso->id] ?? null],
             $casos,
         ));
     }
@@ -89,7 +89,7 @@ final readonly class RecepcionController
     }
 
     /** Se pueden seguir sumando después de recibido (§6.2). La misma foto dos veces no se duplica. */
-    public function sumarFoto(FotoDeRecepcionRequest $request, Recepcion $recepcion): JsonResponse
+    public function sumarFoto(FotoSubidaRequest $request, Recepcion $recepcion): JsonResponse
     {
         $foto = $request->foto();
         $uuid = $this->fotos->agregarDeRecepcion(
@@ -133,7 +133,7 @@ final readonly class RecepcionController
      * @param  list<FotoDelVehiculo>  $fotos  contra las que el receptor compara (§6.2)
      * @return array<string, mixed>
      */
-    private function vehiculo(CasoResumen $caso, ?string $ubicacion, array $fotos): array
+    private function vehiculo(CasoResumen $caso, ?UbicacionActual $lugar, array $fotos): array
     {
         $aptitud = $this->veredicto->de($caso);
 
@@ -150,7 +150,9 @@ final readonly class RecepcionController
             'marca_fisica' => $this->marca->de($caso->tipoCaso)?->value,
             'apto' => $aptitud->apto,
             'motivo_no_apto' => $aptitud->motivo,
-            'ubicacion' => $ubicacion,
+            // El que está parado en un predio no se recibe de nuevo; el que viaja de uno a otro, sí.
+            'en_predio' => $lugar?->situacion === SituacionVehiculo::EnPredio->value,
+            'ubicacion' => $lugar?->etiqueta,
             'fotos' => array_map(fn (FotoDelVehiculo $foto): array => $foto->paraMostrar(), $fotos),
         ];
     }

@@ -38,4 +38,4 @@ Tests del módulo: `tests/Modules/Stock/{Unit,Feature}`, con nombres que digan l
 - `php artisan mostrador:verificar`: cada noche; si corrige algo lo deja en el log, porque falta un evento.
 - `php scripts/medir-mostrador.php`: carga 175.000 piezas inventadas y mide; local y fuera de la suite. El 21-dic-2026, con 440 búsquedas de a una y sin concurrencia: p95 541 ms; la peor, solo por año (564 ms, recorre toda la tabla). Falta medir en staging.
 
-Todavía sin dato: la oblea y el paso del trámite (`Tramites\Contracts\ObleasDePiezas`, E1-TRA) y las fotos.
+La oblea la dice Tramites (`Contracts\ObleasDePiezas`). La foto es la propia de la pieza (`fotos_pieza`, hasta tres) o, si no tiene, la primera de su vehículo.
