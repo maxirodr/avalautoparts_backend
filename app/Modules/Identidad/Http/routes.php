@@ -14,6 +14,7 @@ use App\Modules\Identidad\Http\Controllers\MiCuentaController;
 use App\Modules\Identidad\Http\Controllers\PersonasController;
 use App\Modules\Identidad\Http\Controllers\SesionController;
 use App\Modules\Identidad\Http\Middleware\AdministraPersonas;
+use App\Modules\Identidad\Http\Middleware\PanelDePermisos;
 use App\Shared\Permisos\Permiso;
 use Illuminate\Support\Facades\Route;
 
@@ -37,11 +38,15 @@ Route::prefix('identidad')->name('identidad.')->group(function (): void {
         Route::put('mi-cuenta/contrasena', [MiCuentaController::class, 'cambiarContrasena'])->name('mi-cuenta.contrasena');
         Route::post('mi-cuenta/cerrar-otras-sesiones', [MiCuentaController::class, 'cerrarOtrasSesiones'])->name('mi-cuenta.cerrar-otras-sesiones');
 
-        Route::get('matriz', [MatrizController::class, 'show'])->middleware(Permiso::requiere(IdentidadPermiso::Roles, IdentidadPermiso::Consultar))->name('matriz.show');
-        Route::middleware(Permiso::requiere(IdentidadPermiso::Roles))->group(function (): void {
+        // Panel de permisos (C.11): el casillero de roles o ser administrador de un área (ADR-004 §5), que ve y cambia
+        // solo lo de sus áreas. Mirar, también con el de consultar (solo lectura, §5.1).
+        Route::get('matriz', [MatrizController::class, 'show'])->middleware(PanelDePermisos::LECTURA)->name('matriz.show');
+        Route::middleware(PanelDePermisos::ALIAS)->group(function (): void {
             Route::put('matriz', [MatrizController::class, 'update'])->name('matriz.update');
             Route::post('roles', [MatrizController::class, 'crearRol'])->name('roles.store');
             Route::patch('roles/{rol:uuid}', [MatrizController::class, 'editarRol'])->name('roles.update');
+        });
+        Route::middleware(Permiso::requiere(IdentidadPermiso::Roles))->group(function (): void {
             Route::delete('roles/{rol:uuid}', [MatrizController::class, 'borrarRol'])->name('roles.destroy');
         });
 

@@ -27,6 +27,7 @@ Route::prefix('stock')->name('stock.')->middleware('auth:sanctum')->group(functi
     Route::middleware(Permiso::requiere(StockPermiso::ConfirmarPieza))->group(function (): void {
         Route::get('piezas-sugeridas', [PiezasSugeridasController::class, 'vehiculos'])->name('sugeridas.index');
         Route::get('vehiculos/{caso}/piezas-sugeridas', [PiezasSugeridasController::class, 'delVehiculo'])->whereUuid('caso')->name('sugeridas.show');
+        Route::post('piezas/{pieza:uuid}/fotos', [PiezasController::class, 'sumarFoto'])->name('piezas.fotos.store');
         Route::post('vehiculos/{caso}/confirmaciones', [PiezasSugeridasController::class, 'confirmar'])->whereUuid('caso')->name('sugeridas.confirmar');
     });
 

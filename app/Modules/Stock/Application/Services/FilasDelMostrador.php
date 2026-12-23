@@ -65,7 +65,7 @@ final class FilasDelMostrador
      */
     public function todas(Collection $piezas): array
     {
-        $piezas->loadMissing('estanteria');
+        $piezas->loadMissing(['estanteria', 'fotos.archivo']);
         $casoIds = array_values($piezas->pluck('caso_id')->filter()->unique()->all());
         $vehiculos = $this->vehiculos->de($casoIds);
         $lugares = $this->lugares->actuales($casoIds);
@@ -79,7 +79,8 @@ final class FilasDelMostrador
         foreach ($piezas as $pieza) {
             $vehiculo = $pieza->caso_id === null ? null : ($vehiculos[$pieza->caso_id] ?? null);
             $oblea = $obleas[$pieza->id] ?? null;
-            $foto = $pieza->caso_id === null ? null : ($fotos[$pieza->caso_id][0] ?? null);
+            $propia = $pieza->fotos->first()?->archivo;
+            $delVehiculo = $pieza->caso_id === null ? null : ($fotos[$pieza->caso_id][0] ?? null);
 
             $fila = [
                 'pieza_id' => $pieza->id,
@@ -105,8 +106,8 @@ final class FilasDelMostrador
                 'con_documentacion' => $pieza->con_documentacion,
                 'estado_pieza' => $pieza->situacion->value,
                 'conservacion' => $pieza->estado_conservacion?->value,
-                'foto_archivo_uuid' => $foto?->archivoUuid,
-                'foto_es_del_caso' => $foto !== null,
+                'foto_archivo_uuid' => $propia->uuid ?? $delVehiculo?->archivoUuid,
+                'foto_es_del_caso' => $propia === null && $delVehiculo !== null,
                 'habilitada' => $pieza->habilitacion->dejaVender(),
                 // Solo mientras falta: en la habilitada ya no hay nada que esperar (§6.3).
                 'paso_tramite' => $pieza->habilitacion->dejaVender() ? null : ($pasos[$pieza->caso_id] ?? null),

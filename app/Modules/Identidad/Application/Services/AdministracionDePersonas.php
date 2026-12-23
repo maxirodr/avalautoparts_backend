@@ -12,6 +12,7 @@ use App\Modules\Identidad\Domain\Models\Permiso;
 use App\Modules\Identidad\Domain\Models\Rol;
 use App\Shared\Auth\Actor;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 
 /** Arma el alcance de quien administra personas y lo hace cumplir sobre personas, roles y permisos (ADR-004 §5). */
@@ -35,6 +36,8 @@ final readonly class AdministracionDePersonas
             tocaProtegidos: $general || $this->resolver->tiene($userId, IdentidadPermiso::PermisosProtegidos),
             areaIds: $this->areasQueAdministra($userId),
             consulta: $this->resolver->tiene($userId, IdentidadPermiso::Consultar),
+            editaTodaLaMatriz: $this->resolver->tiene($userId, IdentidadPermiso::Roles),
+            rolesPropios: array_values(array_map(intval(...), DB::table('rol_user')->where('user_id', $userId)->pluck('rol_id')->all())),
         );
     }
 
@@ -71,9 +74,11 @@ final readonly class AdministracionDePersonas
         );
     }
 
-    /** 403 sin revelar más: la persona está fuera de su alcance. */
+    /** Fuera de su alcance, 404 como si no existiera (seguridad.md §3); a la vista pero sin poder tocarla, 403. */
     public function exigirEditar(AlcanceDeAdministracion $alcance, User $persona): void
     {
+        $this->exigirVer($alcance, $persona);
+
         if (! $this->puedeEditar($alcance, $persona)) {
             throw new AuthorizationException('Esta persona no está a tu cargo.');
         }
@@ -82,7 +87,7 @@ final readonly class AdministracionDePersonas
     public function exigirVer(AlcanceDeAdministracion $alcance, User $persona): void
     {
         if (! $alcance->vePersona($persona->area_id)) {
-            throw new AuthorizationException('Esta persona no está a tu cargo.');
+            throw (new ModelNotFoundException)->setModel(User::class);
         }
     }
 

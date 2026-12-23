@@ -157,14 +157,19 @@ it('los demás roles de arranque no ven lo de Identidad que no administran', fun
         if ($rol === 'Supervisión y dirección' && str_contains($ruta, '/autorizaciones/')) {
             continue; // autoriza ese tipo de pedido: lo ve por eso, no por consultar
         }
+        if ($ruta === "/api/v1/identidad/autorizaciones/{$pedido}") {
+            $this->getJson($ruta)->assertNotFound(); // un pedido ajeno responde como uno que no existe
+
+            continue;
+        }
         $this->getJson($ruta)->assertForbidden();
     }
 })->with(['Supervisión y dirección', 'Vendedor', 'Predio', 'Buscador', 'Depósito y logística', 'Administración', 'Facturación']);
 
-it('el administrador tiene el casillero de consultar y solo lectura lo recibe; nadie más', function (): void {
+it('solo lectura recibe el casillero de consultar; nadie más', function (): void {
     $titulares = Rol::query()->whereHas('permisos', fn ($q) => $q->where('clave', 'identidad.consultar'))->orderBy('nombre')->pluck('nombre')->all();
 
-    expect($titulares)->toBe(['Administrador', MatrizInicialSeeder::SOLO_LECTURA]);
+    expect($titulares)->toBe([MatrizInicialSeeder::SOLO_LECTURA]);
 });
 
 it('un permiso de lectura nuevo llega a los roles de solo lectura, y si el cliente se lo saca no vuelve', function (): void {
@@ -181,4 +186,15 @@ it('un permiso de lectura nuevo llega a los roles de solo lectura, y si el clien
     $soloLectura->permisos()->detach(DB::table('permisos')->where('clave', 'prueba.ver_algo')->value('id'));
     $sync->execute();
     expect($soloLectura->permisos()->where('clave', 'prueba.ver_algo')->exists())->toBeFalse();
+});
+
+it('el administrador del sistema no ve los pedidos de autorización ajenos: bandeja vacía y el mismo 404 que uno que no existe', function (): void {
+    $pedido = pedidoAjeno();
+    actingAsRolInicial('Administrador');
+
+    $this->getJson('/api/v1/identidad/autorizaciones/pendientes')->assertOk()->assertJsonCount(0, 'data');
+    $ajeno = $this->getJson("/api/v1/identidad/autorizaciones/{$pedido}");
+    $inexistente = $this->getJson('/api/v1/identidad/autorizaciones/019b0000-0000-7000-8000-000000000000');
+    $ajeno->assertNotFound();
+    expect($ajeno->json())->toBe($inexistente->json())->and($inexistente->status())->toBe(404);
 });

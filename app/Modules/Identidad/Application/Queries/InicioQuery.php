@@ -52,8 +52,12 @@ final readonly class InicioQuery
             }
         }
 
-        // El administrador de un área entra a Usuarios sin tener casillero (§5.2).
-        return $acceso->clave === IdentidadInicio::Usuarios->value && $this->administracion->alcanceDe($userId)->administraPersonas();
+        // El administrador de un área entra a Usuarios y al panel de permisos sin tener casillero (§5.2, ADR-004 §5).
+        return match ($acceso->clave) {
+            IdentidadInicio::Usuarios->value => $this->administracion->alcanceDe($userId)->administraPersonas(),
+            IdentidadInicio::Permisos->value => $this->administracion->alcanceDe($userId)->abreLaMatriz(),
+            default => false,
+        };
     }
 
     /** @return array{clave: string, nombre: string} */

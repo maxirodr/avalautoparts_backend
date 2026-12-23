@@ -23,6 +23,7 @@ final class CrearRolRequest extends FormRequest
             'externo' => ['sometimes', 'boolean'],
             'basado_en' => ['sometimes', 'array', 'max:20'],
             'basado_en.*' => ['uuid', 'distinct'],
+            'area' => ['sometimes', 'nullable', 'uuid'],
         ];
     }
 
@@ -46,6 +47,7 @@ final class CrearRolRequest extends FormRequest
             $this->boolean('solo_lectura'),
             $this->boolean('externo'),
             $basadoEn,
+            $this->filled('area') ? $this->string('area')->toString() : null,
         );
     }
 }

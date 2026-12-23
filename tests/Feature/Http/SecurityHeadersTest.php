@@ -45,6 +45,7 @@ it('también filtra y agrega cabeceras en el preflight de CORS, que corta antes 
 });
 
 it('también cubre la respuesta 503 del modo mantenimiento, con el formato de la API', function (): void {
+    expect(config('app.maintenance.driver'))->toBe('array');
     $this->app->maintenanceMode()->activate([]);
 
     try {
@@ -53,7 +54,8 @@ it('también cubre la respuesta 503 del modo mantenimiento, con el formato de la
             ->assertHeader('X-Frame-Options', 'DENY')
             ->assertExactJson(['data' => null, 'message' => 'Servicio no disponible.', 'errors' => null]);
     } finally {
-        // El driver "file" deja storage/framework/down: si quedara, bajaría también el entorno local.
+        // En los tests el driver es "array" (phpunit.xml): no toca storage/framework/down, que comparten las corridas en
+        // paralelo y el entorno local. Igual se apaga, para no dejarlo prendido en el resto de este proceso.
         $this->app->maintenanceMode()->deactivate();
     }
 });

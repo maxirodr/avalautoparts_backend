@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Identidad\Http\Resources;
 
+use App\Modules\Identidad\Domain\AlcanceDeAdministracion;
 use App\Modules\Identidad\Domain\Models\Permiso;
 use App\Modules\Identidad\Domain\Models\Rol;
 use Illuminate\Database\Eloquent\Collection;
@@ -23,14 +24,18 @@ final readonly class MatrizResource
         private Collection $permisos,
         private bool $puedeTocarProtegidos,
         private bool $esAdministradorGeneral,
-        private bool $puedeEditar = true,
+        private AlcanceDeAdministracion $alcance,
     ) {}
 
     /** @return array<string, mixed> */
     public function toArray(): array
     {
+        $puedeEditar = $this->alcance->abreLaMatriz();
+        $visibles = $this->permisos->pluck('clave')->all();
+
         return [
-            'puede_editar' => $this->puedeEditar,
+            'puede_editar' => $puedeEditar,
+            'por_area' => $this->alcance->matrizPorArea(),
             'puede_tocar_protegidos' => $this->puedeTocarProtegidos,
             'es_administrador_general' => $this->esAdministradorGeneral,
             'roles' => $this->roles->map(fn (Rol $rol): array => [
@@ -41,9 +46,10 @@ final readonly class MatrizResource
                 'solo_lectura' => $rol->solo_lectura,
                 'externo' => $rol->externo,
                 'activo' => $rol->activo,
+                'editable' => $puedeEditar && $this->alcance->editaRol($rol->id, $rol->area_id, $rol->fijo),
                 'personas' => (int) $rol->getAttribute('usuarios_count'),
                 'franjas' => $rol->franja_acceso,
-                'permisos' => $rol->permisos->pluck('clave')->sort()->values()->all(),
+                'permisos' => $rol->permisos->pluck('clave')->intersect($visibles)->sort()->values()->all(),
             ])->values()->all(),
             'permisos' => $this->permisos->map(fn (Permiso $permiso): array => [
                 'clave' => $permiso->clave,
@@ -52,7 +58,7 @@ final readonly class MatrizResource
                 'tipo' => $permiso->tipo->value,
                 'protegido' => $permiso->protegido,
                 'area' => $permiso->area->nombre,
-                'editable' => $this->puedeEditar && (! $permiso->protegido || $this->puedeTocarProtegidos),
+                'editable' => $puedeEditar && (! $permiso->protegido || $this->puedeTocarProtegidos),
             ])->values()->all(),
         ];
     }
