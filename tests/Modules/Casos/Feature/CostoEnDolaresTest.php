@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Modules\Casos\Application\Actions\RegisterCasoAction;
+use App\Modules\Casos\Application\Data\FichaCasoData;
+use App\Modules\Casos\Domain\Enums\EstadoPago;
+use App\Modules\Casos\Domain\Enums\TipoCaso;
+use App\Modules\Casos\Domain\Enums\Variante08;
 use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Ports\FuenteDeCotizacion;
 use App\Modules\Casos\Domain\ValueObjects\ValorDelDolar;
@@ -108,4 +113,16 @@ it('la fuente del Banco Nación: lee el día, y si falla o responde otra cosa no
     Http::swap(new Illuminate\Http\Client\Factory);
     Http::fake(fn () => throw new ConnectionException('sin red'));
     expect($fuente->delDia($dia))->toBeNull();
+});
+
+it('un 08 guarda el costo en dólares con su cotización y la fecha del pago, y puede quedar para pagar', function (): void {
+    $ficha = fichaDePrueba(TipoCaso::Formulario08, 'ZZ995ZZ');
+    $caso = app(RegisterCasoAction::class)->execute(new FichaCasoData(...[...get_object_vars($ficha), 'variante08' => Variante08::RecuperoRobo]), actorDePrueba());
+
+    guardarCosto($caso, ['costo_usd' => 100000, 'fecha_pago' => '2026-12-18', 'estado_pago' => 'para_pagar'])->assertOk()
+        ->assertJsonPath('data.costo', 162500000)
+        ->assertJsonPath('data.estado_pago.valor', 'para_pagar')
+        ->assertJsonPath('data.cotizacion.origen', 'automatica')
+        ->assertJsonPath('data.cotizacion.fecha', '2026-12-18');
+    expect($caso->refresh()->estado_pago)->toBe(EstadoPago::ParaPagar);
 });

@@ -130,3 +130,19 @@ it('quien decide sobre un caso lee sus listas, pero no las de cargar un vehícul
     $this->getJson('/api/v1/casos/marcas/1/modelos')->assertForbidden();
     $this->getJson('/api/v1/casos/rp-propuesto')->assertForbidden();
 });
+
+it('la ficha guarda submodelo, color y combustible, y el IPV su número de trámite', function (): void {
+    actingAsRolInicial('Administración');
+    $color = (int) DB::table('colores')->value('id');
+    $combustible = (int) DB::table('combustibles')->value('id');
+
+    $this->postJson('/api/v1/casos', altaDePrueba([
+        'tipo_caso' => 'ipv',
+        'vehiculo' => ['submodelo' => 'Full', 'color_id' => $color, 'combustible_id' => $combustible],
+        'formularios' => [['parte' => 'vehiculo', 'numero_tramite' => 'IPV-E2E-0001']],
+    ]))->assertCreated()
+        ->assertJsonPath('data.vehiculo.submodelo', 'Full')
+        ->assertJsonPath('data.vehiculo.color.id', $color)
+        ->assertJsonPath('data.vehiculo.combustible.id', $combustible)
+        ->assertJsonPath('data.formularios.0.numero_tramite', 'IPV-E2E-0001');
+});

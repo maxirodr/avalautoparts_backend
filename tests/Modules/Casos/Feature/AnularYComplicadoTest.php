@@ -116,3 +116,29 @@ it('poner y levantar la marca son dos permisos distintos, y administración no t
     $this->deleteJson($url)->assertForbidden();
     expect($caso->refresh()->complicado)->toBeTrue();
 });
+
+it('al anularlo se le avisa a la compañía, y el caso queda con su pago y su factura a la vista', function (): void {
+    app(App\Modules\Avisos\Contracts\RegistroMensajesPreseteados::class)->registrarMensajePreseteado('Caso anulado', 'Anulamos el {dominio}, RP {rp}.');
+    actingAsRolInicial('Administración');
+    $compania = companiaDePrueba();
+    $tramitador = tramitadorDePrueba($compania);
+    $this->putJson("/api/v1/avisos/companias/{$compania->id}/tramitadores", ['tramitadores' => [['id' => $tramitador->id, 'avisos' => ['caso_anulado']]]])->assertOk();
+    $caso = casoDePrueba(compania: $compania);
+    $this->putJson("/api/v1/casos/{$caso->uuid}/costo", ['costo' => 300000, 'estado_pago' => 'pagado', 'fecha_pago' => '2026-12-10'])->assertOk();
+    $this->postJson('/api/v1/casos/facturas', [
+        'compania' => $compania->uuid, 'tipo_comprobante' => 'FA', 'numero' => '0001-00000009', 'fecha' => '2026-12-10', 'importe_total' => 300000,
+        'casos' => [['caso' => $caso->uuid]],
+    ])->assertCreated();
+
+    $pedido = pedirAnulacion($caso);
+    actingAsRolInicial('Supervisión y dirección');
+    $this->postJson("/api/v1/identidad/autorizaciones/{$pedido}/aprobar")->assertOk();
+
+    actingAsRolInicial('Administración');
+    $this->getJson("/api/v1/casos/{$caso->uuid}/avisos")->assertOk()
+        ->assertJsonPath('data.0.email', 'tramitador@e2e.test')
+        ->assertJsonPath('data.0.cuerpo', 'Anulamos el ZZ999ZZ, RP '.RP_DE_PRUEBA.'.');
+    $this->getJson("/api/v1/casos/{$caso->uuid}")->assertOk()
+        ->assertJsonPath('data.estado_pago.valor', 'pagado')
+        ->assertJsonPath('data.facturas.0.numero', '0001-00000009');
+});
