@@ -47,9 +47,11 @@ use App\Modules\Tramites\Infrastructure\Listeners\AvisarStockDeObleas;
 use App\Modules\Tramites\Infrastructure\Listeners\ResponderPedidosUrgentes;
 use App\Modules\Tramites\Infrastructure\Listeners\SeguirAlVehiculo;
 use App\Modules\Tramites\Infrastructure\Mail\CorreoAlRegistroPorCola;
+use App\Modules\Tramites\Infrastructure\NumerosDeTramites;
 use App\Modules\Tramites\Infrastructure\Pdf\PopplerLectorPdf;
 use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Calendario\CalendarioHabil;
+use App\Shared\Inicio\NumerosDeInicio;
 use App\Shared\Modules\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
@@ -67,6 +69,7 @@ final class TramitesServiceProvider extends ModuleServiceProvider
         $this->app->bind(TramitesDeLaBandeja::class, SemaforosDeLaBandeja::class);
         $this->app->bind(TramiteDeCaso::class, TramiteDeCasoPorEloquent::class);
         $this->app->bind(ObleasDePiezas::class, ObleasDePiezasPorEloquent::class);
+        $this->app->tag([NumerosDeTramites::class], NumerosDeInicio::TAG);
 
         $this->app->bind(CorreoAlRegistro::class, CorreoAlRegistroPorCola::class);
         $this->app->bind(LectorDeListado::class, OpenSpoutLectorDeListado::class);

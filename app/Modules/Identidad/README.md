@@ -123,7 +123,10 @@ Valores acordados para la primera entrega (DH-19). `abre` decide dónde entra qu
 | Predio | `recepcion` | Recepción | `PredioPermiso::Recibir` | 100 | 100 |
 | Predio | `ocupacion` | Ocupación del predio | `PredioPermiso::Planificar` | 200 | 200 |
 | Casos | `casos` | Casos | `CasosPermiso::Ver` | 300 | 300 |
+| Trámites | `tramites`, `obleas`, `catalogo_de_piezas` | Bajas en trámite, Stock de obleas, Catálogo de piezas | los mismos que piden sus pantallas (`TramitesInicio`) | 320 a 340 | — |
 | Casos | `logistica` | Logística de vehículos | `CasosPermiso::Logistica` | 400 | 400 |
+| Trámites | `obleas_para_pegar` | Obleas para pegar | `StockPermiso::PegarOblea` | 420 | — |
 | Stock | `consulta_stock` | Consulta de stock | `StockPermiso::Consultar` | 500 | 500 |
 | Stock | `piezas_sugeridas` | Piezas sugeridas | `StockPermiso::ConfirmarPieza` | 510 | — |
+| Trámites | `pedir_urgente` | Pedir un trámite urgente | `TramitesPermiso::PedirUrgente` | 530 | — |
 | Identidad | `usuarios`, `permisos`, `actividad` | | | 900 a 920 | 900 (`usuarios`) |
