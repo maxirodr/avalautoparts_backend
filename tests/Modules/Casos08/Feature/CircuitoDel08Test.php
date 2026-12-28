@@ -118,7 +118,7 @@ it('si el vendedor no factura queda en espera; sin plazo cargado no vence', func
     expect(Caso08::query()->sole()->a_autofacturar)->toBeFalse();
 });
 
-it('vencida la espera queda para transferir y autofacturar, avisa una sola vez, y todavía se puede vender directo', function (): void {
+it('vencida la espera queda para transferir y autofacturar, avisa una sola vez, y si igual se vende directo la marca se apaga', function (): void {
     definirParametro(Casos08Parametro::EsperaDias, 30);
     actingAsRolInicial('Administración');
     $caso = caso08DePrueba(Variante08::PagoDiferencia);
@@ -134,8 +134,9 @@ it('vencida la espera queda para transferir y autofacturar, avisa una sola vez, 
 
     $this->getJson("/api/v1/casos08/{$caso->uuid}")->assertJsonPath('data.camino.valor', 'largo')->assertJsonPath('data.a_autofacturar', true);
     expect(DB::table('avisos')->where('tipo', 'casos08_espera_vencida')->count())->toBe(1);
-    // Hoy la marca no frena la venta directa mientras no pasó a nombre de Aval. Si se frena o no lo decide el lead (DN-55).
-    transferirA($caso, 'directa_comprador', 0, datos: ['comprador' => 'Persona Ficticia'])->assertOk()->assertJsonPath('data.camino.valor', 'corto');
+    // La marca no frena la venta directa mientras no pasó a nombre de Aval, y se apaga al cerrar por el camino corto (DN-55).
+    transferirA($caso, 'directa_comprador', 0, datos: ['comprador' => 'Persona Ficticia'])->assertOk()
+        ->assertJsonPath('data.camino.valor', 'corto')->assertJsonPath('data.a_autofacturar', false);
 });
 
 it('camino corto: directo al comprador, con su trámite, y el caso se cierra', function (int $provincia, string $tramite): void {

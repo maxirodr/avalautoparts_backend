@@ -89,7 +89,7 @@ Un módulo está terminado cuando pasa la **puerta** (`npm run puerta -- --modul
 - Rotar las passphrases SSH y la contraseña de MySQL que figura en un comentario de nginx del servidor 9.
 
 ## Para pedir a Aval
-Archivos del sistema actual (maestros, casos 04D, lista de stock, mensajes del tracking); planilla de posiciones; «Piezas vendidas»; las 111 piezas que piden (o marcarlas en pantalla); stock inicial de obleas; casilla del registro y texto del reiterativo; código de inscripción para la declaración jurada; días para reclamar facturas; dólar billete o divisa; plazos de los 08 y umbral de la exención; con cuántos días de anticipación avisar el vencimiento de cada cuota de patente (DN-60); datos del seguro de flota y forma de pedir la denuncia de venta; si un cambio de municipio cuenta como otra jurisdicción; lista corta de piezas no recuperables que se stockean; textos de los avisos nuevos (orden de pago, factura faltante, caso anulado); qué vehículos llevan patente pintada; unas 30 planillas firmadas escaneadas.
+Archivos del sistema actual (maestros, casos 04D, lista de stock, mensajes del tracking); planilla de posiciones; «Piezas vendidas»; las 111 piezas que piden (o marcarlas en pantalla); stock inicial de obleas; casilla del registro y texto del reiterativo; código de inscripción para la declaración jurada; días para reclamar facturas; dólar billete o divisa; plazos de los 08 y umbral de la exención; con cuántos días de anticipación avisar el vencimiento de cada cuota de patente (DN-60); qué hacer cuando vence la espera de un 08 sin factura, si la venta directa posterior se sigue permitiendo (DN-55); qué pasa con el mantenimiento si la exención de patentes se rechaza (DN-56, con DN-28); datos del seguro de flota y forma de pedir la denuncia de venta; si un cambio de municipio cuenta como otra jurisdicción; lista corta de piezas no recuperables que se stockean; textos de los avisos nuevos (orden de pago, factura faltante, caso anulado); qué vehículos llevan patente pintada; unas 30 planillas firmadas escaneadas.
 
 ## Máquina local
 - MySQL de Laragon se arranca a mano: `mysqld.exe --defaults-file=C:/laragon/bin/mysql/mysql-8.4.3-winx64/my.ini` (tarda ~2 min).
@@ -103,9 +103,10 @@ Archivos del sistema actual (maestros, casos 04D, lista de stock, mensajes del t
 ## Plan
 - [x] Criterio por criterio de E1-CAS-01…16 y E1-C08-01…08: test o fila de la puerta que lo prueba; sumar test donde no había
 - [x] CAS-02 c6: «Dónde está hoy» en el alta (opcional), la ficha, la bandeja y logística lo muestran hasta que sale el primer tramo
-- [ ] CAS-16 c1: apto y lugares libres en logística por contrato de Predio — **esperando el contrato** (pedido al lead; Predio es de la Línea D)
-- [x] Decisiones DN-55…DN-60 en `docs/dudas.md`; DN-55 y DN-56 van al lead con opciones
+- [ ] CAS-16 c1: apto y lugares libres en logística — diseño aprobado (contrato declarado por Casos, implementado por Predio, aptitud en lote). **Esperar a que Predio esté en main**; después interfaz + implementación en Predio + binding, con tests (el lead avisa a la Línea D)
+- [x] Decisiones DN-55…DN-60 en `docs/dudas.md`; DN-55 (a): se acepta y se apaga la marca; DN-56 (a): queda como está; las dos como §8 para pedir a Aval
 - [x] Pint, Larastan, eslint, tsc, vitest de Casos y Casos08
 - [ ] Tests del backend de lo tocado (esperando que se libere el candado `puerta-e2e`)
+- [ ] `ProcesadorFotosTest` con Imagick (carga de la Línea D: `PATH` con `scratchpad/lineaD/imagick` en formato /c/… y `PHP_INI_SCAN_DIR` a su `conf`; probado que carga y lee HEIC), en el turno
 - [ ] Suite completa (`TEST_GRUPOS=2`, prefijo `b`) y verif del front: con turno del lead
 - [ ] Puertas casos y casos08: con turno del lead; después, a main
