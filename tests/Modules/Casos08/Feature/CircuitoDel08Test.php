@@ -103,8 +103,9 @@ it('el pago por diferencia entra sin determinar y administración lo resuelve', 
     $this->getJson("/api/v1/casos08/{$caso->uuid}")->assertJsonPath('data.camino', null)->assertJsonPath('data.factura_determinada', false);
 
     datosDeEntrada($caso, ['deuda_patentes' => 1500000])->assertUnprocessable()->assertJsonStructure(['errors' => ['lleva_factura']]);
-    datosDeEntrada($caso, ['lleva_factura' => true, 'deuda_patentes' => 1500000])->assertOk()
-        ->assertJsonPath('data.camino.valor', 'largo')->assertJsonPath('data.deuda_patentes', 1500000);
+    datosDeEntrada($caso, ['lleva_factura' => true, 'deuda_patentes' => 1500000, 'deuda_multas' => 20000, 'tipo_gestion' => 'Gestión ficticia'])->assertOk()
+        ->assertJsonPath('data.camino.valor', 'largo')->assertJsonPath('data.deuda_patentes', 1500000)->assertJsonPath('data.deuda_multas', 20000)
+        ->assertJsonPath('data.tipo_gestion', 'Gestión ficticia')->assertJsonPath('data.factura_determinada', true)->assertJsonPath('data.lleva_factura', true);
 });
 
 it('si el vendedor no factura queda en espera; sin plazo cargado no vence', function (): void {
@@ -117,7 +118,7 @@ it('si el vendedor no factura queda en espera; sin plazo cargado no vence', func
     expect(Caso08::query()->sole()->a_autofacturar)->toBeFalse();
 });
 
-it('vencida la espera queda para transferir y autofacturar, y avisa una sola vez', function (): void {
+it('vencida la espera queda para transferir y autofacturar, avisa una sola vez y ya no va directo al comprador', function (): void {
     definirParametro(Casos08Parametro::EsperaDias, 30);
     actingAsRolInicial('Administración');
     $caso = caso08DePrueba(Variante08::PagoDiferencia);
@@ -133,6 +134,8 @@ it('vencida la espera queda para transferir y autofacturar, y avisa una sola vez
 
     $this->getJson("/api/v1/casos08/{$caso->uuid}")->assertJsonPath('data.camino.valor', 'largo')->assertJsonPath('data.a_autofacturar', true);
     expect(DB::table('avisos')->where('tipo', 'casos08_espera_vencida')->count())->toBe(1);
+    // Vencida la espera, ya no va directo al comprador: pasa a nombre de Aval (DN-55).
+    transferirA($caso, 'directa_comprador', 0, datos: ['comprador' => 'Persona Ficticia'])->assertUnprocessable()->assertJsonPath('errors.regla', 'transferencia_no_corresponde');
 });
 
 it('camino corto: directo al comprador, con su trámite, y el caso se cierra', function (int $provincia, string $tramite): void {
@@ -184,6 +187,15 @@ it('ninguna fecha se guarda sin su comprobante', function (): void {
     }
     cargarEn08($caso, 'multas', ['importe' => 100, 'comprobante' => archivoSubido('multa.pdf', 'esto es texto')])->assertUnprocessable();
 });
+
+it('a la salida es baja si se va a otra jurisdicción y cambio si se queda, y nada más', function (int $provincia, string $tramite): void {
+    actingAsRolInicial('Administración');
+    $caso = aNombreDeAval();
+    cargarEn08($caso, 'venta', ['comprador' => 'Persona Ficticia'])->assertOk();
+
+    $tramites = transferirA($caso, 'a_cliente', $provincia)->assertOk()->json('data.tramites');
+    expect(array_map(static fn (array $t): string => $t['tipo']['valor'], $tramites))->toBe(['cambio', $tramite]);
+})->with(['misma jurisdicción' => [0, 'cambio'], 'otra jurisdicción' => [1, 'baja']]);
 
 it('el camino largo completo: compra, venta, transferencia del cliente y cierre', function (): void {
     actingAsRolInicial('Administración');
@@ -323,7 +335,7 @@ it('Supervisión decide que vuelve a la baja; administración no', function (): 
     $this->postJson($ruta)->assertUnprocessable();
     $this->postJson($ruta, ['motivo' => 'La deuda supera el valor'])->assertOk()
         ->assertJsonPath('data.vuelve_a_la_baja.motivo', 'La deuda supera el valor')->assertJsonCount(1, 'data.compras')
-        ->assertJsonPath('data.vuelve_a_la_baja.quien', $supervisora->name);
+        ->assertJsonPath('data.vuelve_a_la_baja.quien', $supervisora->name)->assertJsonPath('data.vuelve_a_la_baja.cuando', now()->toIso8601String());
 
     expect(app(CasoBloqueos::class)->seDesarma($caso->id))->toBeTrue()->and($caso->refresh()->estado)->toBe(CasoEstado::Activo);
     Event::assertDispatchedTimes(CasoVolvioALaBaja::class, 1);

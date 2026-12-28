@@ -51,6 +51,17 @@ it('administración da de alta el caso: toma el RP propuesto y guarda toda la fi
     expect(Borrador::query()->count())->toBe(0);
 });
 
+it('al dar de alta se piden las recuperables y las no recuperables que conviene stockear', function (): void {
+    actingAsRolInicial('Administración');
+    [$recuperable, $noRecuperable] = DB::table('piezas_catalogo')->orderBy('id')->limit(2)->pluck('uuid')->all();
+
+    $pedidas = $this->postJson('/api/v1/casos', altaDePrueba(['piezas_pedidas' => [
+        ['pieza' => $recuperable, 'recuperable' => true], ['pieza' => $noRecuperable, 'recuperable' => false],
+    ]]))->assertCreated()->json('data.piezas_pedidas');
+
+    expect(array_column($pedidas, 'recuperable', 'pieza'))->toBe([$recuperable => true, $noRecuperable => false]);
+});
+
 it('un 04CAM guarda sus dos formularios y se sabe cuál es cuál; un 04D no lleva formulario de motor', function (): void {
     actingAsRolInicial('Administración');
     $dos = [['parte' => 'chasis', 'numero_formulario' => 'F-CH-1'], ['parte' => 'motor', 'numero_formulario' => 'F-MO-1']];

@@ -108,6 +108,22 @@ it('una orden de pago cubre varias facturas, se imputa sola, manda un solo aviso
         ->and(DB::table('avisos')->orderBy('id')->value('cuerpo'))->toBe("Pagamos $ 500,01 por 0001-00000002: RP {$a->rp} ZZ999ZZ, RP {$b->rp} ZZ888ZZ.");
 });
 
+it('una sola orden con dos facturas sale con un solo comprobante y un solo aviso', function (): void {
+    app(RegistroMensajesPreseteados::class)->registrarMensajePreseteado('Orden de pago', 'Pagamos {importe} por {facturas}: {vehiculos}.');
+    $tramitador = tramitadorDePrueba($this->compania);
+    $this->putJson("/api/v1/avisos/companias/{$this->compania->id}/tramitadores", ['tramitadores' => [['id' => $tramitador->id, 'avisos' => ['orden_de_pago']]]])->assertOk();
+    $a = casoDePrueba(compania: $this->compania);
+    $b = casoDePrueba(dominio: 'ZZ888ZZ', compania: $this->compania);
+    $f1 = $this->postJson('/api/v1/casos/facturas', facturaDePrueba($this->compania, [$a]))->json('data.uuid');
+    $f2 = $this->postJson('/api/v1/casos/facturas', facturaDePrueba($this->compania, [$b], ['numero' => '0001-00000002', 'importe_total' => 50001]))->json('data.uuid');
+
+    pagar([$f1, $f2])->assertCreated()->assertJsonPath('data.importe_total', 350001)->assertJsonCount(2, 'data.facturas');
+
+    expect(OrdenPago::query()->count())->toBe(1)
+        ->and($a->refresh()->estado_pago)->toBe(EstadoPago::Pagado)->and($b->refresh()->estado_pago)->toBe(EstadoPago::Pagado)
+        ->and(DB::table('avisos')->pluck('tipo')->all())->toBe(['orden_de_pago']);
+});
+
 it('confirmar dos veces la misma orden no imputa dos veces, y no se paga de más', function (): void {
     $caso = casoDePrueba(compania: $this->compania);
     $factura = $this->postJson('/api/v1/casos/facturas', facturaDePrueba($this->compania, [$caso]))->json('data.uuid');
@@ -240,4 +256,32 @@ it('el listado exportado trae lo que pide el libro de compras: dominio, certific
         ->and($fila['Certificado de baja'])->toBe('CB-E2E-0001')
         ->and($fila['Vehículo'])->not->toBe('')
         ->and($fila['Compañía'])->toBe($this->compania->razon_social);
+});
+
+it('el listado exportado es el de trabajo: el anulado sale solo si se lo pide por su estado', function (): void {
+    $planilla = new class implements App\Shared\Planillas\Planilla
+    {
+        /** @var list<list<string|int|float|null>> */
+        public array $filas = [];
+
+        public function escribir(string $destino, array $encabezados, iterable $filas): void
+        {
+            $this->filas = [];
+            foreach ($filas as $fila) {
+                $this->filas[] = $fila;
+            }
+        }
+    };
+    app()->instance(App\Shared\Planillas\Planilla::class, $planilla);
+    $enCurso = casoDePrueba(compania: $this->compania);
+    $anulado = casoDePrueba(dominio: 'ZZ888ZZ', compania: $this->compania);
+    DB::table('casos')->where('id', $anulado->id)->update(['estado' => 'anulado', 'anulado_at' => now(), 'anulado_motivo' => 'Se cayó']);
+    $rps = function (string $filtro) use ($planilla): array {
+        $this->get("/api/v1/casos/exportar?{$filtro}")->assertOk()->streamedContent();
+
+        return array_column($planilla->filas, 0);
+    };
+
+    expect($rps('sin_factura=1'))->toBe([$enCurso->rp])
+        ->and($rps('estado[]=anulado'))->toBe([$anulado->rp]);
 });
