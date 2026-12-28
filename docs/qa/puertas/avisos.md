@@ -1,11 +1,11 @@
-# Puerta de avisos: NO PASÓ
+# Puerta de avisos: PASÓ
 
-- Fecha: 28/12/2026, 12:00:56
-- Front: cbaa240
-- Backend: 260895f con cambios sin commitear
+- Fecha: 28/12/2026, 01:32:09
+- Front: 46a673b
+- Backend: cd2c894
 - Usuarios: 12 · Acciones: 20
 - Llamadas directas — hizo: 87 · rechazado bien: 142 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 11 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
-- Pantallas — hizo: 85 · rechazado bien: 137 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 4 · sin probar: 0 · sin definir: 0 · sin pantalla: 2 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
+- Pantallas — hizo: 85 · rechazado bien: 141 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 2 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
 
 Lo escribe `npm run puerta` del front: no se edita a mano.
 
@@ -38,7 +38,7 @@ hizo: 87 · rechazado bien: 142 · frenado por regla: 0 · no ve nada: 0 · solo
 
 ## Usuarios por acción: pantallas
 
-hizo: 85 · rechazado bien: 137 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 4 · sin probar: 0 · sin definir: 0 · sin pantalla: 2 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
+hizo: 85 · rechazado bien: 141 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 2 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
 
 | Acción | administracion | predio | buscador | vendedor | deposito | facturacion | supervision | sistema | solo-lectura | multirol | fuera-de-horario | otra-sucursal |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -49,27 +49,18 @@ hizo: 85 · rechazado bien: 137 · frenado por regla: 0 · no ve nada: 0 · solo
 | Ver si los avisos le llegan también por correo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | rechazado bien | hizo |
 | Activar o desactivar que sus avisos le lleguen también por correo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | rechazado bien | hizo |
 | Ver a qué personas les llegan los avisos por correo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | hizo | rechazado bien | rechazado bien | rechazado bien |
-| Activarle o desactivarle a otra persona los avisos por correo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | **FALLA** | rechazado bien | rechazado bien | rechazado bien |
+| Activarle o desactivarle a otra persona los avisos por correo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien |
 | Ver a quién se le avisa un intento de entrar fuera de horario | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | hizo | rechazado bien | rechazado bien | rechazado bien |
 | Ver a quién se puede elegir para avisarle un intento de entrar fuera de horario | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | sin pantalla | rechazado bien | rechazado bien | rechazado bien |
-| Elegir a quién se le avisa un intento de entrar fuera de horario | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | **FALLA** | rechazado bien | rechazado bien | rechazado bien |
+| Elegir a quién se le avisa un intento de entrar fuera de horario | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien |
 | Ver a quién se le avisa el reclamo de facturas de compra que faltan | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien |
 | Ver a quién se puede elegir para avisarle el reclamo de facturas de compra que faltan | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | sin pantalla | rechazado bien | rechazado bien | rechazado bien |
-| Elegir a quién se le avisa el reclamo de facturas de compra que faltan | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | **FALLA** | rechazado bien | rechazado bien | rechazado bien |
+| Elegir a quién se le avisa el reclamo de facturas de compra que faltan | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien |
 | Ver los textos de los correos a la compañía | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | hizo | rechazado bien | rechazado bien | rechazado bien |
-| Cambiar el texto de un correo a la compañía | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | **FALLA** | rechazado bien | rechazado bien | rechazado bien |
+| Cambiar el texto de un correo a la compañía | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien |
 | Ver qué avisos recibe cada tramitador de una compañía | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien |
 | Elegir qué avisos recibe cada tramitador de una compañía | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien |
 | Ver qué se le avisó a una compañía, a quién y cuándo | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien |
-
-## Fallas
-
-| Acción | Usuario | Dónde | ¿Tenía que poder? | Qué pasó |
-| --- | --- | --- | --- | --- |
-| Activarle o desactivarle a otra persona los avisos por correo | solo-lectura | pantalla | no (H-SIS-09 · matriz-roles-modulos.md § Catálogo de permisos, avisos.configurar · solo lectura no modifica: sdr-final.md:127 y H-SUP-25) | yendo por la dirección, no le dice que no tiene permiso; muestra: «AVISOS POR CORREO Todos reciben sus avisos dentro del sistema; acá ves a quién le llegan además por correo. Desde acá no podés cambiar nada. Persona Correo Avisos por correo Administración de Prueba a» |
-| Elegir a quién se le avisa un intento de entrar fuera de horario | solo-lectura | pantalla | no (sdr-final.md:146 · H-SIS-06 · matriz-roles-modulos.md § Catálogo de permisos, identidad.franjas · solo lectura no modifica: sdr-final.md:127 y H-SUP-25) | le aparece «Horarios» en el menú |
-| Elegir a quién se le avisa el reclamo de facturas de compra que faltan | solo-lectura | pantalla | no (sdr-final.md:317 · H-ADM-25 · matriz-roles-modulos.md § Catálogo de permisos, casos.pagos · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · sistema: H-ADM-25 es de Administración y H-SIS-09 activa los avisos de una persona, no esta lista · decisión de quien coordina, 2026-12-22) | le aparece «Pagos» en el menú |
-| Cambiar el texto de un correo a la compañía | solo-lectura | pantalla | no (dudas.md DN-05 («editables por el administrador») · backlog.md E1-AVI-03 (3) · sdr-final.md:159 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · DN-05 («con el mismo criterio de las palabras de los estados»): los mismos roles que editan las etiquetas de estado (etiquetas-cambiar) · E1-AVI-03 es la configuración por compañía, no los textos · decisión de quien coordina, 2026-12-22) | le aparece «Textos de avisos» en el menú |
 
 ## Sin pantalla (la llamada pasó)
 
