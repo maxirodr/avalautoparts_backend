@@ -216,3 +216,25 @@ it('cuando el predio lo recibe, termina el viaje y queda que llegó', function (
     event(new VehiculoRecibido($casos[1]->id, (string) Str::uuid(), false, null));
     expect($estado())->toBe('terminada')->and(Traslado::query()->where('estado', 'completado')->count())->toBe(2);
 });
+
+it('desde el alta se sabe dónde está, aunque todavía no viajó, y deja de estar ahí cuando sale', function (): void {
+    [$origen, , $destino] = lugares();
+    actingAsRolInicial('Administración');
+    $parados = fn (string $lugar): array => $this->getJson("/api/v1/casos/logistica/vehiculos?ubicacion={$lugar}")->assertOk()->json('data.*.uuid');
+
+    $caso = $this->postJson('/api/v1/casos', ['tipo_caso' => 'baja_04d', 'vehiculo' => ['dominio' => 'ZZ999ZZ'], 'ubicacion_inicial' => $origen])
+        ->assertCreated()->assertJsonPath('data.ubicacion_inicial', $origen)
+        ->assertJsonPath('data.posicion', ['en_viaje' => false, 'ubicacion' => $origen, 'origen' => null, 'destino' => null, 'desde' => null])
+        ->json('data.uuid');
+    expect($parados($origen))->toBe([$caso])->and($parados($destino))->toBe([]);
+
+    $tramo = $this->postJson("/api/v1/casos/{$caso}/traslados", trasladoDePrueba())->assertCreated()->json('data.tramos.0.uuid');
+    expect($parados($origen))->toBe([$caso]);
+    $this->postJson("/api/v1/casos/tramos/{$tramo}/salida")->assertOk();
+    expect($parados($origen))->toBe([]);
+
+    $this->postJson('/api/v1/casos', ['tipo_caso' => 'baja_04d', 'vehiculo' => ['dominio' => 'ZZ888ZZ'], 'ubicacion_inicial' => (string) Str::uuid()])
+        ->assertUnprocessable()->assertJsonStructure(['errors' => ['ubicacion_inicial']]);
+    $this->postJson('/api/v1/casos', ['tipo_caso' => 'baja_04d', 'vehiculo' => ['dominio' => 'ZZ777ZZ']])
+        ->assertCreated()->assertJsonPath('data.posicion', null);
+});

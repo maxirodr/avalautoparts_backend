@@ -54,6 +54,7 @@ final class FichaCasoRequest extends FormRequest
             'retiro_provincia_id' => ['nullable', 'integer', 'exists:provincias,id'],
             'retiro_localidad' => ['nullable', 'string', 'max:80'],
             'datos_retiro' => ['nullable', 'string', 'max:2000'],
+            'ubicacion_inicial' => ['nullable', 'uuid', Rule::exists('ubicaciones', 'uuid')->where('activo', true)],
             'comentario' => ['nullable', 'string', 'max:2000'],
             'borrador' => ['nullable', 'string', 'max:60'],
         ];
@@ -68,6 +69,7 @@ final class FichaCasoRequest extends FormRequest
             'vehiculo.dominio.required_without' => 'Cargá el dominio o el número de chasis.',
             'vehiculo.marca_id.required_with' => 'Elegí la marca del modelo.',
             'piezas_pedidas.*.pieza.distinct' => 'Hay una pieza repetida.',
+            'ubicacion_inicial.exists' => 'Elegí un lugar de la lista.',
         ];
     }
 
@@ -113,6 +115,7 @@ final class FichaCasoRequest extends FormRequest
             datosRetiro: $this->texto($this->validated('datos_retiro')),
             comentario: $this->texto($this->validated('comentario')),
             borradorClave: $this->texto($this->validated('borrador')),
+            ubicacionInicialUuid: $this->texto($this->validated('ubicacion_inicial')),
         );
     }
 

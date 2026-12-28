@@ -58,6 +58,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $retiro_provincia_id
  * @property string|null $retiro_localidad
  * @property string|null $datos_retiro
+ * @property string|null $ubicacion_inicial_uuid
  * @property string|null $datos_envio
  * @property string|null $comentario
  * @property int|null $created_by

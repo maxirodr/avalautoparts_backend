@@ -32,5 +32,6 @@ final readonly class FichaCasoData
         public ?string $datosRetiro,
         public ?string $comentario,
         public ?string $borradorClave = null,
+        public ?string $ubicacionInicialUuid = null,
     ) {}
 }

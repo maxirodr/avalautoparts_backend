@@ -756,6 +756,7 @@ Fórmula (ADR-004 §3): `efectivos = (⋃ roles ∪ concede) − quita`.
 | `retiro_provincia_id` | BIGINT UNSIGNED | SÍ | FK `provincias` |
 | `retiro_localidad` | VARCHAR(80) | SÍ | |
 | `datos_retiro`, `datos_envio`, `comentario` | TEXT | SÍ | Del Cero4D |
+| `ubicacion_inicial_uuid` | CHAR(36) FK `ubicaciones.uuid` | SÍ | Dónde está el vehículo el día del alta, si se sabe (§6.1: "ubicación y estado desde el primer día, incluso antes de llegar"). Vale hasta que sale el primer tramo; no lleva fecha porque el sistema no sabe desde cuándo está ahí |
 
 **CHECK**
 - `chk_casos_rp`: `rp IS NOT NULL OR estado = 'por_identificar'`
