@@ -110,3 +110,11 @@ Archivos del sistema actual (maestros, casos 04D, lista de stock, mensajes del t
 - [x] `ProcesadorFotosTest` con Imagick (carga de la Línea D: `PATH` con `scratchpad/lineaD/imagick` en formato /c/… y `PHP_INI_SCAN_DIR` a su `conf`; probado que carga y lee HEIC), en el turno
 - [x] Suite completa (947 tests, 0 fallas, 1 salteado: generar HEIC de prueba) y verif del front (tsc, eslint, prettier, vitest 360, build, Playwright 97)
 - [x] A main (backend 75d28ff, front dc0a994) y puertas: casos 18/18 historias, casos08 6/6, 0 FALLA
+
+# Estado al cierre del 28-dic-2026
+- **Staging:** no se sube nada hasta que el cliente firme (Juani, 28-dic). Seguir aprobando módulos.
+- **Aprobados (puerta completa, 12 usuarios):** Identidad (llamadas y pantallas 10:57, historias 18/18 12:28), Avisos (13:32), Casos y casos08 (14:31 y 14:40, con el barrido del backlog). Trámites aprobado el 23; faltan sus filas de inicio y menú.
+- **Predio y Stock (Línea D):** arrancó su turno el 28 a la tarde y se cortó. Ver los commits de `feat/e1-predio-stock` y `feat/e1-predio-stock-ui`. Próximo: traer main, suite, a main y puertas predio y stock. Después, la fila del inicio de Identidad con el acceso de ubicar en el depósito (H-LOG-01).
+- **Después de Predio en main:** CAS-16 c1 (Línea B): contrato `PredioParaLaLogistica` declarado por Casos e implementado en Predio (aptitud en lote y lugares libres).
+- **Antes de staging:** una corrida completa final de todos los módulos sobre el mismo commit, así cada módulo tiene un informe «PASÓ» de lo que se sube.
+- **MySQL local:** arrancarlo con PowerShell `Start-Process` (desacoplado). Lanzado desde bash en segundo plano, lo mata la limpieza por falta de memoria.
