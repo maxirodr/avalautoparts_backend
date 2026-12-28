@@ -106,7 +106,7 @@ Archivos del sistema actual (maestros, casos 04D, lista de stock, mensajes del t
 - [ ] CAS-16 c1: apto y lugares libres en logística — diseño aprobado (contrato declarado por Casos, implementado por Predio, aptitud en lote). **Esperar a que Predio esté en main**; después interfaz + implementación en Predio + binding, con tests (el lead avisa a la Línea D)
 - [x] Decisiones DN-55…DN-60 en `docs/dudas.md`; DN-55 (a): se acepta y se apaga la marca; DN-56 (a): queda como está; las dos como §8 para pedir a Aval
 - [x] Pint, Larastan, eslint, tsc, vitest de Casos y Casos08
-- [ ] Tests del backend de lo tocado (esperando que se libere el candado `puerta-e2e`)
-- [ ] `ProcesadorFotosTest` con Imagick (carga de la Línea D: `PATH` con `scratchpad/lineaD/imagick` en formato /c/… y `PHP_INI_SCAN_DIR` a su `conf`; probado que carga y lee HEIC), en el turno
-- [ ] Suite completa (`TEST_GRUPOS=2`, prefijo `b`) y verif del front: con turno del lead
-- [ ] Puertas casos y casos08: con turno del lead; después, a main
+- [x] Tests del backend de lo tocado
+- [x] `ProcesadorFotosTest` con Imagick (carga de la Línea D: `PATH` con `scratchpad/lineaD/imagick` en formato /c/… y `PHP_INI_SCAN_DIR` a su `conf`; probado que carga y lee HEIC), en el turno
+- [x] Suite completa (947 tests, 0 fallas, 1 salteado: generar HEIC de prueba) y verif del front (tsc, eslint, prettier, vitest 360, build, Playwright 97)
+- [x] A main (backend 75d28ff, front dc0a994) y puertas: casos 18/18 historias, casos08 6/6, 0 FALLA
