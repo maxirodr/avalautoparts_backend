@@ -140,21 +140,22 @@
       "accion": "Ver el inicio armado con lo que su rol hace",
       "rutas": ["identidad.inicio"],
       "pantalla": true,
-      "fuente": "sdr-final.md:629 (C.0, todos) · backlog.md E1-IDE-07",
+      "fuente": "sdr-final.md:629 (C.0, todos) · backlog.md E1-IDE-07 · facturacion: DH-33 (sus historias H-FAC son todas de la Entrega 3, backlog E3-FAC-*; DN-42 la deja sin la consulta del mostrador; la matriz no le da stock.consultar)",
       "puede": {
         "administracion": "si",
         "predio": "si",
         "buscador": "si",
         "vendedor": "si",
         "deposito": "si",
-        "facturacion": "si",
+        "facturacion": "vacio",
         "supervision": "si",
         "sistema": "si",
         "solo-lectura": "si",
         "multirol": "si",
         "otra-sucursal": "si",
         "fuera-de-horario": "no"
-      }
+      },
+      "nota": "facturacion: en la Entrega 1 no tiene ninguna pantalla, así que su inicio abre sin accesos ni números, con un mensaje claro y el camino a Mi cuenta. No se le inventa ningún acceso (DH-33)."
     },
     {
       "id": "contrasena-olvido",
