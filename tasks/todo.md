@@ -104,7 +104,7 @@ Archivos del sistema actual (maestros, casos 04D, lista de stock, mensajes del t
 - [x] Criterio por criterio de E1-CAS-01…16 y E1-C08-01…08: test o fila de la puerta que lo prueba; sumar test donde no había
 - [x] CAS-02 c6: «Dónde está hoy» en el alta (opcional), la ficha, la bandeja y logística lo muestran hasta que sale el primer tramo
 - [ ] CAS-16 c1: apto y lugares libres en logística por contrato de Predio — **esperando el contrato** (pedido al lead; Predio es de la Línea D)
-- [x] Decisiones DN-55…DN-60 en `docs/dudas.md`; DN-56 va al lead con opciones
+- [x] Decisiones DN-55…DN-60 en `docs/dudas.md`; DN-55 y DN-56 van al lead con opciones
 - [x] Pint, Larastan, eslint, tsc, vitest de Casos y Casos08
 - [ ] Tests del backend de lo tocado (esperando que se libere el candado `puerta-e2e`)
 - [ ] Suite completa (`TEST_GRUPOS=2`, prefijo `b`) y verif del front: con turno del lead
