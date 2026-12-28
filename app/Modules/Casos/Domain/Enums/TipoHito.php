@@ -29,6 +29,11 @@ enum TipoHito: string implements EstadoConEtiqueta
         return 'caso.hito';
     }
 
+    public static function circuito(): string
+    {
+        return 'Movimientos del caso';
+    }
+
     public function etiquetaInicial(): string
     {
         return match ($this) {

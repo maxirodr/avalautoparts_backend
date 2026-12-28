@@ -20,6 +20,11 @@ enum TramiteEstado: string implements EstadoConEtiqueta
         return 'tramite.estado';
     }
 
+    public static function circuito(): string
+    {
+        return 'Estado del trámite';
+    }
+
     public function etiquetaInicial(): string
     {
         return match ($this) {

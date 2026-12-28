@@ -19,6 +19,11 @@ enum EstadoConservacion: string implements EstadoConEtiqueta
         return 'pieza.conservacion';
     }
 
+    public static function circuito(): string
+    {
+        return 'Conservación de la pieza';
+    }
+
     public function etiquetaInicial(): string
     {
         return match ($this) {
