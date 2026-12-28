@@ -1,17 +1,17 @@
 # Puerta de casos: PASÓ
 
-- Fecha: 23/12/2026, 02:12:37
-- Front: 116f86b
-- Backend: b1e2574
+- Fecha: 28/12/2026, 02:31:31
+- Front: dc0a994
+- Backend: 75d28ff
 - Usuarios: 12 · Acciones: 52
-- Llamadas directas — hizo: 89 · rechazado bien: 535 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0
-- Pantallas — hizo: 85 · rechazado bien: 513 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 2
+- Llamadas directas — hizo: 89 · rechazado bien: 535 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
+- Pantallas — hizo: 85 · rechazado bien: 513 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 2 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
 
 Lo escribe `npm run puerta` del front: no se edita a mano.
 
 ## Usuarios por acción: llamadas directas
 
-hizo: 89 · rechazado bien: 535 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0
+hizo: 89 · rechazado bien: 535 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
 
 | Acción | administracion | predio | buscador | vendedor | deposito | facturacion | supervision | sistema | solo-lectura | multirol | fuera-de-horario | otra-sucursal |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ hizo: 89 · rechazado bien: 535 · frenado por regla: 0 · no ve nada: 0 · solo
 
 ## Usuarios por acción: pantallas
 
-hizo: 85 · rechazado bien: 513 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 2
+hizo: 85 · rechazado bien: 513 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 2 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
 
 | Acción | administracion | predio | buscador | vendedor | deposito | facturacion | supervision | sistema | solo-lectura | multirol | fuera-de-horario | otra-sucursal |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
