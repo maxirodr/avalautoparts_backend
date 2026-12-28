@@ -1,17 +1,17 @@
 # Puerta de identidad: NO PASÓ
 
-- Fecha: 28/12/2026, 10:15:22
-- Front: da3c5f5
-- Backend: 91ec2ed
+- Fecha: 28/12/2026, 10:57:20
+- Front: cbaa240
+- Backend: ff83ec3
 - Usuarios: 13 · Acciones: 101
-- Llamadas directas — hizo: 264 · rechazado bien: 845 · frenado por regla: 55 · no ve nada: 10 · solo lo propio: 33 · no lo ve: igual que inexistente: 31 · FALLA: 2 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 1
-- Pantallas — hizo: 236 · rechazado bien: 670 · frenado por regla: 0 · no ve nada: 10 · solo lo propio: 0 · no lo ve: igual que inexistente: 30 · FALLA: 4 · sin probar: 8 · sin definir: 0 · sin pantalla: 14 · de otra entrega: 12 · fuera de esta entrega: 12 · sin acción opcional en esta entrega: 1
+- Llamadas directas — hizo: 265 · rechazado bien: 845 · frenado por regla: 55 · no ve nada: 11 · solo lo propio: 33 · no lo ve: igual que inexistente: 31 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 1
+- Pantallas — hizo: 236 · rechazado bien: 681 · frenado por regla: 0 · no ve nada: 11 · solo lo propio: 0 · no lo ve: igual que inexistente: 30 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 14 · de otra entrega: 12 · fuera de esta entrega: 12 · sin acción opcional en esta entrega: 1
 
 Lo escribe `npm run puerta` del front: no se edita a mano.
 
 ## Usuarios por acción: llamadas directas
 
-hizo: 264 · rechazado bien: 845 · frenado por regla: 55 · no ve nada: 10 · solo lo propio: 33 · no lo ve: igual que inexistente: 31 · FALLA: 2 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 1
+hizo: 265 · rechazado bien: 845 · frenado por regla: 55 · no ve nada: 11 · solo lo propio: 33 · no lo ve: igual que inexistente: 31 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 1
 
 | Acción | administracion | predio | buscador | vendedor | deposito | facturacion | supervision | sistema | solo-lectura | multirol | fuera-de-horario | otra-sucursal | administrador-de-area |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ hizo: 264 · rechazado bien: 845 · frenado por regla: 55 · no ve nada: 10 · s
 | Seguir usando el sistema con la sesión abierta después de que cerró la franja de todos sus roles | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | — |
 | Cerrar sesión | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | rechazado bien | hizo | — |
 | Ver sus propios datos, roles y permisos | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | rechazado bien | hizo | — |
-| Ver el inicio armado con lo que su rol hace | hizo | hizo | hizo | hizo | hizo | no ve nada | hizo | hizo | **FALLA** | hizo | rechazado bien | **FALLA** | — |
+| Ver el inicio armado con lo que su rol hace | hizo | hizo | hizo | hizo | hizo | no ve nada | hizo | hizo | hizo | hizo | rechazado bien | no ve nada | — |
 | Pedir por correo recuperar la contraseña | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | — |
 | Poner una contraseña nueva con el enlace que le llegó por correo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | — |
 | Usar de nuevo un enlace de recuperación ya usado o vencido | frenado por regla | frenado por regla | frenado por regla | frenado por regla | frenado por regla | frenado por regla | frenado por regla | frenado por regla | frenado por regla | frenado por regla | frenado por regla | frenado por regla | — |
@@ -119,14 +119,14 @@ hizo: 264 · rechazado bien: 845 · frenado por regla: 55 · no ve nada: 10 · s
 
 ## Usuarios por acción: pantallas
 
-hizo: 236 · rechazado bien: 670 · frenado por regla: 0 · no ve nada: 10 · solo lo propio: 0 · no lo ve: igual que inexistente: 30 · FALLA: 4 · sin probar: 8 · sin definir: 0 · sin pantalla: 14 · de otra entrega: 12 · fuera de esta entrega: 12 · sin acción opcional en esta entrega: 1
+hizo: 236 · rechazado bien: 681 · frenado por regla: 0 · no ve nada: 11 · solo lo propio: 0 · no lo ve: igual que inexistente: 30 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 14 · de otra entrega: 12 · fuera de esta entrega: 12 · sin acción opcional en esta entrega: 1
 
 | Acción | administracion | predio | buscador | vendedor | deposito | facturacion | supervision | sistema | solo-lectura | multirol | fuera-de-horario | otra-sucursal | administrador-de-area |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Entrar al sistema con usuario, contraseña y una sucursal asignada, dentro de su horario | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | rechazado bien | hizo | — |
 | Cerrar sesión | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | rechazado bien | hizo | — |
 | Ver sus propios datos, roles y permisos | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | rechazado bien | hizo | — |
-| Ver el inicio armado con lo que su rol hace | hizo | hizo | hizo | hizo | hizo | no ve nada | hizo | hizo | hizo | hizo | rechazado bien | **FALLA** | — |
+| Ver el inicio armado con lo que su rol hace | hizo | hizo | hizo | hizo | hizo | no ve nada | hizo | hizo | hizo | hizo | rechazado bien | no ve nada | — |
 | Pedir por correo recuperar la contraseña | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | — |
 | Poner una contraseña nueva con el enlace que le llegó por correo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | — |
 | Cambiar su propia contraseña desde Mi cuenta | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | hizo | rechazado bien | hizo | — |
@@ -154,7 +154,7 @@ hizo: 236 · rechazado bien: 670 · frenado por regla: 0 · no ve nada: 10 · so
 | Borrar un rol que no es fijo y que nadie usa | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | — |
 | Borrar un rol fijo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | — |
 | Ver el horario de acceso de cada rol | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | hizo | rechazado bien | rechazado bien | rechazado bien | — |
-| Ponerle a un rol una franja de horario | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | **FALLA** | rechazado bien | rechazado bien | rechazado bien | — |
+| Ponerle a un rol una franja de horario | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | — |
 | Ver las áreas y quién administra cada una | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | hizo | rechazado bien | rechazado bien | rechazado bien | — |
 | Nombrar a los administradores de un área | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | — |
 | Ver la gente de su área | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | hizo | rechazado bien | rechazado bien | rechazado bien | hizo |
@@ -178,9 +178,9 @@ hizo: 236 · rechazado bien: 670 · frenado por regla: 0 · no ve nada: 10 · so
 | Tildar un permiso de otra área | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien |
 | Crear un rol de su área | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo |
 | Cambiarle el nombre a un rol de su área | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo |
-| Borrar un rol de su área | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | **FALLA** |
+| Borrar un rol de su área | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien |
 | Nombrar a otro administrador de área | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien |
-| Ponerle una franja de horario a un rol de su área | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | **FALLA** | rechazado bien | rechazado bien | rechazado bien | rechazado bien |
+| Ponerle una franja de horario a un rol de su área | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien |
 | Ver el registro de actividad | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | hizo | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien |
 | Ver el registro de actividad | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | hizo | hizo | rechazado bien | rechazado bien | rechazado bien | — |
 | Ver los tipos de acción para filtrar el registro | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | hizo | hizo | hizo | rechazado bien | rechazado bien | rechazado bien | — |
@@ -203,31 +203,7 @@ hizo: 236 · rechazado bien: 670 · frenado por regla: 0 · no ve nada: 10 · so
 | Retomar una carga propia que quedó a medias | hizo | sin pantalla | sin pantalla | sin pantalla | sin pantalla | sin pantalla | sin pantalla | sin pantalla | sin pantalla | sin pantalla | rechazado bien | sin pantalla | — |
 | Guardar a medias la recepción de un vehículo | fuera de esta entrega | fuera de esta entrega | fuera de esta entrega | fuera de esta entrega | fuera de esta entrega | fuera de esta entrega | fuera de esta entrega | fuera de esta entrega | fuera de esta entrega | fuera de esta entrega | fuera de esta entrega | fuera de esta entrega | — |
 | Guardar a medias el alta de un caso | hizo | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | — |
-| Descartar una carga propia que quedó a medias | hizo | sin pantalla | sin probar | sin probar | sin probar | sin probar | sin probar | sin probar | sin probar | sin pantalla | rechazado bien | sin probar | — |
-
-## Fallas
-
-| Acción | Usuario | Dónde | ¿Tenía que poder? | Qué pasó |
-| --- | --- | --- | --- | --- |
-| Ver el inicio armado con lo que su rol hace | solo-lectura | llamada directa | si (sdr-final.md:629 (C.0, todos) · backlog.md E1-IDE-07 · facturacion: DH-33 (sus historias H-FAC son todas de la Entrega 3, backlog E3-FAC-*; DN-42 la deja sin la consulta del mostrador; la matriz no le da stock.consultar)) | respondió 200, pero el efecto no se comprobó. trajo 4 accesos; le tocan 4. GET /api/v1/identidad/inicio → 200 {"data":{"abre":{"clave":"casos","nombre":"Casos"},"accesos":[{"clave":"casos","nombre":"Casos"},{"clave":"tramites","nombre":"Bajas en trámite"},{"clave":"cons |
-| Ver el inicio armado con lo que su rol hace | otra-sucursal | llamada directa | si (sdr-final.md:629 (C.0, todos) · backlog.md E1-IDE-07 · facturacion: DH-33 (sus historias H-FAC son todas de la Entrega 3, backlog E3-FAC-*; DN-42 la deja sin la consulta del mostrador; la matriz no le da stock.consultar)) | respondió 200, pero el efecto no se comprobó. trajo 0 accesos; le tocan 0. GET /api/v1/identidad/inicio → 200 {"data":{"abre":null,"accesos":[],"numeros":[]},"message":null,"errors":null} |
-| Ver el inicio armado con lo que su rol hace | otra-sucursal | pantalla | si (sdr-final.md:629 (C.0, todos) · backlog.md E1-IDE-07 · facturacion: DH-33 (sus historias H-FAC son todas de la Entrega 3, backlog E3-FAC-*; DN-42 la deja sin la consulta del mostrador; la matriz no le da stock.consultar)) | en : expect(locator).toBeVisible() failed Locator: getByRole('navigation', { name: 'Lo que hago todo el día' }).getByRole('link').first() Expected: visible Timeout: 25000ms Error: element(s) not found Call log: - Expect "toBeVisible" getByRole('navigation', { name: 'Lo que hago todo el día' }).getByR |
-| Ponerle a un rol una franja de horario | solo-lectura | pantalla | no (sdr-final.md:146 · H-SIS-06 · matriz-roles-modulos.md § Catálogo de permisos, identidad.franjas · solo lectura no modifica: sdr-final.md:127 y H-SUP-25) | le aparece «Horarios» en el menú |
-| Borrar un rol de su área | administrador-de-area | pantalla | no (ADR-004-permisos-matriz-editable.md §5 («crea y edita roles de su área»; no toca permisos protegidos, roles fijos, a otros administradores ni a sí mismo) · sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · decisión de quien coordina, 2026-12-22) | le aparece en pantalla y no la puede usar |
-| Ponerle una franja de horario a un rol de su área | solo-lectura | pantalla | no (sdr-final.md:141 · H-SIS-12 · backlog.md E1-IDE-04 · ADR-004-permisos-matriz-editable.md §5 · sdr-final.md:146 · H-SIS-06 · decisión de quien coordina, 2026-12-22) | le aparece «Horarios» en el menú |
-
-## Sin probar
-
-| Acción | Usuario | Dónde | ¿Tenía que poder? | Qué pasó |
-| --- | --- | --- | --- | --- |
-| Descartar una carga propia que quedó a medias | buscador | pantalla | no (sdr-final.md:101 · ADR-006-offline-y-borradores.md:68 · modelo-datos.md:540 · matriz-roles-modulos.md § Catálogo de permisos, casos.crear y predio.recibir · seguridad.md §2 (lo que no se da no se puede) · decisión de quien coordina, 2026-12-21) | no se pudo preparar: PUT /api/v1/borradores/alta_caso/nuevo respondió 403: {"data":null,"message":"No tenés permiso para hacer esta carga.","errors":null} |
-| Descartar una carga propia que quedó a medias | vendedor | pantalla | no (sdr-final.md:101 · ADR-006-offline-y-borradores.md:68 · modelo-datos.md:540 · matriz-roles-modulos.md § Catálogo de permisos, casos.crear y predio.recibir · seguridad.md §2 (lo que no se da no se puede) · decisión de quien coordina, 2026-12-21) | no se pudo preparar: PUT /api/v1/borradores/alta_caso/nuevo respondió 403: {"data":null,"message":"No tenés permiso para hacer esta carga.","errors":null} |
-| Descartar una carga propia que quedó a medias | deposito | pantalla | no (sdr-final.md:101 · ADR-006-offline-y-borradores.md:68 · modelo-datos.md:540 · matriz-roles-modulos.md § Catálogo de permisos, casos.crear y predio.recibir · seguridad.md §2 (lo que no se da no se puede) · decisión de quien coordina, 2026-12-21) | no se pudo preparar: PUT /api/v1/borradores/alta_caso/nuevo respondió 403: {"data":null,"message":"No tenés permiso para hacer esta carga.","errors":null} |
-| Descartar una carga propia que quedó a medias | facturacion | pantalla | no (sdr-final.md:101 · ADR-006-offline-y-borradores.md:68 · modelo-datos.md:540 · matriz-roles-modulos.md § Catálogo de permisos, casos.crear y predio.recibir · seguridad.md §2 (lo que no se da no se puede) · decisión de quien coordina, 2026-12-21) | no se pudo preparar: PUT /api/v1/borradores/alta_caso/nuevo respondió 403: {"data":null,"message":"No tenés permiso para hacer esta carga.","errors":null} |
-| Descartar una carga propia que quedó a medias | supervision | pantalla | no (sdr-final.md:101 · ADR-006-offline-y-borradores.md:68 · modelo-datos.md:540 · matriz-roles-modulos.md § Catálogo de permisos, casos.crear y predio.recibir · seguridad.md §2 (lo que no se da no se puede) · decisión de quien coordina, 2026-12-21) | no se pudo preparar: PUT /api/v1/borradores/alta_caso/nuevo respondió 403: {"data":null,"message":"No tenés permiso para hacer esta carga.","errors":null} |
-| Descartar una carga propia que quedó a medias | sistema | pantalla | no (sdr-final.md:101 · ADR-006-offline-y-borradores.md:68 · modelo-datos.md:540 · matriz-roles-modulos.md § Catálogo de permisos, casos.crear y predio.recibir · seguridad.md §2 (lo que no se da no se puede) · decisión de quien coordina, 2026-12-21) | no se pudo preparar: PUT /api/v1/borradores/alta_caso/nuevo respondió 403: {"data":null,"message":"No tenés permiso para hacer esta carga.","errors":null} |
-| Descartar una carga propia que quedó a medias | solo-lectura | pantalla | no (sdr-final.md:101 · ADR-006-offline-y-borradores.md:68 · modelo-datos.md:540 · matriz-roles-modulos.md § Catálogo de permisos, casos.crear y predio.recibir · seguridad.md §2 (lo que no se da no se puede) · decisión de quien coordina, 2026-12-21) | no se pudo preparar: PUT /api/v1/borradores/alta_caso/nuevo respondió 403: {"data":null,"message":"No tenés permiso para hacer esta carga.","errors":null} |
-| Descartar una carga propia que quedó a medias | otra-sucursal | pantalla | no (sdr-final.md:101 · ADR-006-offline-y-borradores.md:68 · modelo-datos.md:540 · matriz-roles-modulos.md § Catálogo de permisos, casos.crear y predio.recibir · seguridad.md §2 (lo que no se da no se puede) · decisión de quien coordina, 2026-12-21) | no se pudo preparar: PUT /api/v1/borradores/alta_caso/nuevo respondió 403: {"data":null,"message":"No tenés permiso para hacer esta carga.","errors":null} |
+| Descartar una carga propia que quedó a medias | hizo | sin pantalla | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | rechazado bien | sin pantalla | rechazado bien | rechazado bien | — |
 
 ## Sin pantalla (la llamada pasó)
 
