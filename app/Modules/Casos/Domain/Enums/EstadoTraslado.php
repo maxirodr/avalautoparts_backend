@@ -19,6 +19,11 @@ enum EstadoTraslado: string implements EstadoConEtiqueta
         return 'traslado.estado';
     }
 
+    public static function circuito(): string
+    {
+        return 'Traslado del vehículo';
+    }
+
     public function etiquetaInicial(): string
     {
         return match ($this) {

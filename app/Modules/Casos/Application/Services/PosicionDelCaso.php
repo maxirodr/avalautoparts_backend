@@ -7,7 +7,8 @@ namespace App\Modules\Casos\Application\Services;
 use App\Modules\Casos\Domain\Models\Caso;
 
 /**
- * Dónde está parado el vehículo y desde cuándo, según sus traslados (§6.1). Una vez recibido en un predio propio, la
+ * Dónde está parado el vehículo y desde cuándo, según sus traslados (§6.1). Antes del primer traslado, el lugar que se
+ * cargó en el alta, sin fecha: el sistema no sabe desde cuándo está ahí. Una vez recibido en un predio propio, la
  * posición exacta la tiene Predio.
  */
 final class PosicionDelCaso
@@ -18,9 +19,9 @@ final class PosicionDelCaso
         $tramo = $caso->tramos->last(static fn ($t): bool => $t->salida_at !== null);
 
         if ($tramo === null) {
-            $primero = $caso->tramos->first();
+            $lugar = $caso->tramos->first()->origen_ubicacion_uuid ?? $caso->ubicacion_inicial_uuid;
 
-            return $primero === null ? null : self::parado($primero->origen_ubicacion_uuid, null);
+            return $lugar === null ? null : self::parado($lugar, null);
         }
 
         return $tramo->llegada_at !== null

@@ -22,6 +22,11 @@ enum CasoEstado: string implements EstadoConEtiqueta
         return 'caso.estado';
     }
 
+    public static function circuito(): string
+    {
+        return 'Estado del caso';
+    }
+
     public function etiquetaInicial(): string
     {
         return match ($this) {

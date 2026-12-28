@@ -60,7 +60,7 @@ final readonly class LogisticaQuery
     {
         return $this->bandeja->consulta(['buscar' => $buscar])
             ->with(['tramos'])
-            ->when($ubicacion !== null, static fn (Builder $q): Builder => $q->whereIn('casos.id', TramoTraslado::query()
+            ->when($ubicacion !== null, static fn (Builder $q): Builder => $q->where(static fn (Builder $q): Builder => $q->whereIn('casos.id', TramoTraslado::query()
                 ->join('traslados', 'traslados.id', '=', 'tramos_traslado.traslado_id')
                 ->where('tramos_traslado.destino_ubicacion_uuid', $ubicacion)
                 ->whereNotNull('tramos_traslado.llegada_at')
@@ -70,7 +70,10 @@ final readonly class LogisticaQuery
                     ->whereColumn('v2.caso_id', 'traslados.caso_id')
                     ->whereColumn('t2.id', '>', 'tramos_traslado.id')
                     ->whereNotNull('t2.salida_at'))
-                ->select('traslados.caso_id')));
+                ->select('traslados.caso_id'))
+                // Todavía no viajó: sigue donde se cargó en el alta.
+                ->orWhere(static fn (Builder $q): Builder => $q->where('casos.ubicacion_inicial_uuid', $ubicacion)
+                    ->whereDoesntHave('tramos', static fn (Builder $t): Builder => $t->whereNotNull('tramos_traslado.salida_at')))));
     }
 
     /**

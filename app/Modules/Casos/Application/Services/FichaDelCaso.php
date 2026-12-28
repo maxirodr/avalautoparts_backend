@@ -43,6 +43,7 @@ final class FichaDelCaso
             'retiro_provincia_id' => $data->retiroProvinciaId,
             'retiro_localidad' => $data->retiroLocalidad,
             'datos_retiro' => $data->datosRetiro,
+            'ubicacion_inicial_uuid' => $data->ubicacionInicialUuid,
             'comentario' => $data->comentario,
             'updated_by' => $actorId,
         ]);

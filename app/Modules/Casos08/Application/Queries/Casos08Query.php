@@ -22,7 +22,7 @@ final readonly class Casos08Query
 {
     public const array RELACIONES = [
         'archivoVenta', 'transferencias.archivo', 'compras.archivo', 'tramites.archivo', 'exencion.pasos.archivo', 'exencion.cuotas',
-        'tenencias.seguros.archivo', 'cuotas.archivoPago', 'multas.archivo', 'denuncia.archivo',
+        'tenencias.seguros.archivo', 'cuotas.archivoPago', 'multas.archivo', 'denuncia.archivo', 'decididoDesarmarPor:id,name',
     ];
 
     public function __construct(private PlazosDel08 $plazos) {}

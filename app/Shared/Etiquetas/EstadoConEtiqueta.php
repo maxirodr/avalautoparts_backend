@@ -16,6 +16,9 @@ interface EstadoConEtiqueta extends BackedEnum
     /** Nombre de la máquina de estados: `tramite.semaforo`, `pieza.habilitacion`… */
     public static function maquina(): string;
 
+    /** Nombre legible del circuito para la pantalla «Palabras de los estados»: «Estado del trámite», «Dónde está la pieza»… Sin códigos internos. */
+    public static function circuito(): string;
+
     /** La palabra con la que arranca (la que usan hoy), antes de que el cliente la edite. */
     public function etiquetaInicial(): string;
 

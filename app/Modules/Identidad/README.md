@@ -118,6 +118,8 @@ $resultado = $this->autorizaciones->solicitar(new SolicitudDeAutorizacion(
 
 Valores acordados para la primera entrega (DH-19). `abre` decide dónde entra quien tiene varios roles: gana el menor.
 
+Si a la persona le tocan más de cuatro accesos, entra primero uno de cada módulo y después el segundo de los que ya tienen uno; los que quedan se muestran por `orden` (DH-30). El módulo de cada acceso es el enum que lo declara.
+
 | Módulo | Clave | Nombre | Permiso | `orden` | `abre` |
 |---|---|---|---|---|---|
 | Predio | `recepcion` | Recepción | `PredioPermiso::Recibir` | 100 | 100 |

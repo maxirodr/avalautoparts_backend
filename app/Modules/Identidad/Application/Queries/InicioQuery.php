@@ -39,9 +39,36 @@ final readonly class InicioQuery
 
         return [
             'abre' => isset($destinos[0]) ? $this->acceso($destinos[0]) : null,
-            'accesos' => array_map($this->acceso(...), array_slice($accesos, 0, self::ACCESOS_MAX)),
+            'accesos' => array_map($this->acceso(...), $this->losQueEntran($accesos)),
             'numeros' => $this->numerosDe($actor),
         ];
+    }
+
+    /**
+     * Si sobran accesos, entra primero uno de cada módulo y después el segundo de los que ya tienen uno; se muestran
+     * en el orden acordado. Así quien mira varias áreas ve una entrada por área (DH-30).
+     *
+     * @param  list<AccesoDeInicio>  $accesos
+     * @return list<AccesoDeInicio>
+     */
+    private function losQueEntran(array $accesos): array
+    {
+        if (count($accesos) <= self::ACCESOS_MAX) {
+            return $accesos;
+        }
+        $vistos = [];
+        $turnos = [];
+        foreach ($accesos as $indice => $acceso) {
+            $modulo = $this->catalogo->moduloDe($acceso);
+            $vistos[$modulo] = ($vistos[$modulo] ?? 0) + 1;
+            $turnos[$indice] = $vistos[$modulo];
+        }
+        $indices = array_keys($accesos);
+        usort($indices, fn (int $a, int $b): int => [$turnos[$a], $a] <=> [$turnos[$b], $b]);
+        $elegidos = array_slice($indices, 0, self::ACCESOS_MAX);
+        sort($elegidos);
+
+        return array_map(fn (int $indice): AccesoDeInicio => $accesos[$indice], $elegidos);
     }
 
     private function puede(int $userId, AccesoDeInicio $acceso): bool

@@ -51,6 +51,17 @@ it('administración da de alta el caso: toma el RP propuesto y guarda toda la fi
     expect(Borrador::query()->count())->toBe(0);
 });
 
+it('al dar de alta se piden las recuperables y las no recuperables que conviene stockear', function (): void {
+    actingAsRolInicial('Administración');
+    [$recuperable, $noRecuperable] = DB::table('piezas_catalogo')->orderBy('id')->limit(2)->pluck('uuid')->all();
+
+    $pedidas = $this->postJson('/api/v1/casos', altaDePrueba(['piezas_pedidas' => [
+        ['pieza' => $recuperable, 'recuperable' => true], ['pieza' => $noRecuperable, 'recuperable' => false],
+    ]]))->assertCreated()->json('data.piezas_pedidas');
+
+    expect(array_column($pedidas, 'recuperable', 'pieza'))->toBe([$recuperable => true, $noRecuperable => false]);
+});
+
 it('un 04CAM guarda sus dos formularios y se sabe cuál es cuál; un 04D no lleva formulario de motor', function (): void {
     actingAsRolInicial('Administración');
     $dos = [['parte' => 'chasis', 'numero_formulario' => 'F-CH-1'], ['parte' => 'motor', 'numero_formulario' => 'F-MO-1']];
@@ -115,9 +126,34 @@ it('sin sesión, o con solo ver, no se da de alta ni se corrige', function (): v
 
     actingAsRolInicial('Solo lectura');
     $this->getJson("/api/v1/casos/{$caso->uuid}")->assertOk();
+    $this->getJson('/api/v1/casos/rp-propuesto')->assertOk();
     $this->postJson('/api/v1/casos', altaDePrueba())->assertForbidden();
     $this->putJson("/api/v1/casos/{$caso->uuid}", altaDePrueba())->assertForbidden();
     $this->postJson("/api/v1/casos/{$caso->uuid}/completar", altaDePrueba())->assertForbidden();
 
     expect(Caso::query()->count())->toBe(1);
+});
+
+it('quien decide sobre un caso lee sus listas, pero no las de cargar un vehículo', function (): void {
+    actingAsRolInicial('Supervisión y dirección');
+
+    $this->getJson('/api/v1/casos/opciones')->assertOk();
+    $this->getJson('/api/v1/casos/marcas/1/modelos')->assertForbidden();
+    $this->getJson('/api/v1/casos/rp-propuesto')->assertForbidden();
+});
+
+it('la ficha guarda submodelo, color y combustible, y el IPV su número de trámite', function (): void {
+    actingAsRolInicial('Administración');
+    $color = (int) DB::table('colores')->value('id');
+    $combustible = (int) DB::table('combustibles')->value('id');
+
+    $this->postJson('/api/v1/casos', altaDePrueba([
+        'tipo_caso' => 'ipv',
+        'vehiculo' => ['submodelo' => 'Full', 'color_id' => $color, 'combustible_id' => $combustible],
+        'formularios' => [['parte' => 'vehiculo', 'numero_tramite' => 'IPV-E2E-0001']],
+    ]))->assertCreated()
+        ->assertJsonPath('data.vehiculo.submodelo', 'Full')
+        ->assertJsonPath('data.vehiculo.color.id', $color)
+        ->assertJsonPath('data.vehiculo.combustible.id', $combustible)
+        ->assertJsonPath('data.formularios.0.numero_tramite', 'IPV-E2E-0001');
 });

@@ -66,7 +66,9 @@ final class Caso08Resource extends JsonResource
             'venta' => $e->venta_fecha === null ? null : ['comprador' => $e->venta_cliente, 'fecha' => $e->venta_fecha->toDateString(), 'comprobante' => self::url($e->archivoVenta)],
             'denuncia_requerida' => $e->denuncia_requerida,
             'denuncia' => $e->denuncia === null ? null : ['fecha' => $e->denuncia->fecha->toDateString(), 'comprobante' => self::url($e->denuncia->archivo)],
-            'vuelve_a_la_baja' => $e->decidido_desarmar_at === null ? null : ['cuando' => $e->decidido_desarmar_at->toIso8601String(), 'motivo' => $e->decidido_desarmar_motivo],
+            'vuelve_a_la_baja' => $e->decidido_desarmar_at === null ? null : [
+                'cuando' => $e->decidido_desarmar_at->toIso8601String(), 'motivo' => $e->decidido_desarmar_motivo, 'quien' => $e->decididoDesarmarPor?->name,
+            ],
             'cerrado_at' => $e->cerrado_at?->toIso8601String(),
             'transferencias' => $e->transferencias->map(static fn (Transferencia08 $t): array => [
                 'uuid' => $t->uuid, 'tipo' => self::opcion($t->tipo), 'fecha' => $t->fecha->toDateString(), 'comprador' => $t->cliente_nombre, 'titulo' => self::url($t->archivo),

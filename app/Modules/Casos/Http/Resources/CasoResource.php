@@ -63,6 +63,7 @@ final class CasoResource extends JsonResource
                 'localidad' => $this->retiro_localidad,
                 'datos' => $this->datos_retiro,
             ],
+            'ubicacion_inicial' => $this->ubicacion_inicial_uuid,
             'comentario' => $this->comentario,
             ...app(ColumnasDeOtrosModulos::class)->de($this->resource),
             'complicado' => $this->complicado,

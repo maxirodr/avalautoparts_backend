@@ -22,6 +22,11 @@ enum HabilitacionPieza: string implements EstadoConEtiqueta
         return 'pieza.habilitacion';
     }
 
+    public static function circuito(): string
+    {
+        return 'Habilitación de la pieza para la venta';
+    }
+
     public function etiquetaInicial(): string
     {
         return match ($this) {

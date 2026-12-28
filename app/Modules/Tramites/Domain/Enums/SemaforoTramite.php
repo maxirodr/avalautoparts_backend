@@ -18,6 +18,11 @@ enum SemaforoTramite: string implements EstadoConEtiqueta
         return 'tramite.semaforo';
     }
 
+    public static function circuito(): string
+    {
+        return 'Semáforo del trámite';
+    }
+
     public function etiquetaInicial(): string
     {
         return match ($this) {

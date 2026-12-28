@@ -121,7 +121,11 @@ final readonly class RecorridoDel08Action
                 $this->abrirExencion($e, $nueva->ente, $actorId);
             } else {
                 $this->proponerTramites($e, MomentoImpositivo::Salida, [RecorridoDel08::tramiteDeSalida($cambia)], $textoAnterior, $nueva->registro, $actorId);
-                $e->camino = $tipo === TipoTransferencia::DirectaComprador ? Camino::Corto : $e->camino;
+                if ($tipo === TipoTransferencia::DirectaComprador) {
+                    // Con la espera vencida igual se puede vender directo (DN-55): ya no hay nada que autofacturar.
+                    $e->camino = Camino::Corto;
+                    $e->a_autofacturar = false;
+                }
                 // El mantenimiento se corta solo el día que deja de estar a nombre de Aval.
                 $e->tenencias()->whereNull('hasta')->update(['hasta' => $fecha->toDateString(), 'hasta_archivo_id' => $archivoId, 'updated_by' => $actorId]);
             }
