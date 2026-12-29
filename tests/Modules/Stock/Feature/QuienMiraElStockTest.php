@@ -65,6 +65,7 @@ it('el inicio con el mostrador no pasa de cuatro accesos', function (string $rol
     $inicio = $this->getJson('/api/v1/identidad/inicio')->assertOk();
     expect(array_column($inicio->json('data.accesos'), 'clave'))->toBe($accesos);
 })->with([
-    'depósito' => ['Depósito y logística', ['obleas_para_pegar', 'consulta_stock', 'piezas_sugeridas']],
-    'supervisión' => ['Supervisión y dirección', ['ocupacion', 'tramites', 'obleas', 'consulta_stock']],
+    'depósito' => ['Depósito y logística', ['logistica', 'obleas_para_pegar', 'consulta_stock', 'piezas_sugeridas']],
+    // DH-30: le sobra uno y gana el primero de cada módulo; Stock de obleas sigue en su menú.
+    'supervisión' => ['Supervisión y dirección', ['ocupacion', 'tramites', 'consulta_stock', 'actividad']],
 ]);

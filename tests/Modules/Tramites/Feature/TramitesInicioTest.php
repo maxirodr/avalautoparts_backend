@@ -38,6 +38,7 @@ it('los roles de arranque llegan a Trámites desde su inicio sin cambiar dónde 
 
     expect(array_values(array_intersect($claves, ['tramites', 'obleas', 'catalogo_de_piezas', 'obleas_para_pegar', 'pedir_urgente'])))->toBe($deTramites);
 })->with([
-    ['Supervisión y dirección', 'ocupacion', ['tramites', 'obleas']],
+    // DH-30: con la consulta de stock le sobra un acceso; Stock de obleas sigue en su menú.
+    ['Supervisión y dirección', 'ocupacion', ['tramites']],
     ['Vendedor', 'consulta_stock', ['pedir_urgente']],
 ]);
