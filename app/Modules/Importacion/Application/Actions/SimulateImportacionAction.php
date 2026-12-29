@@ -33,7 +33,13 @@ final readonly class SimulateImportacionAction
         $acumulador = new AcumuladorInforme;
         $rechazos = [];
 
-        foreach ($this->procesador->procesar($planilla, $esquema) as $fila) {
+        foreach ($this->procesador->procesar($planilla, $esquema, $data->desde) as $fila) {
+            if ($fila->omitida) {
+                $acumulador->omitir();
+
+                continue;
+            }
+
             $acumulador->sumar($fila->numero, $fila->motivos);
 
             if ($rutaInformeRechazos !== null && ! $fila->esValida()) {

@@ -120,3 +120,22 @@ Exportación real de maestros, casos 04D y lista de stock, y la grilla de mensaj
 - **Después de Predio en main:** CAS-16 c1 (Línea B): contrato `PredioParaLaLogistica` declarado por Casos e implementado en Predio (aptitud en lote y lugares libres).
 - **Antes de staging:** una corrida completa final de todos los módulos sobre el mismo commit, así cada módulo tiene un informe «PASÓ» de lo que se sube.
 - **MySQL local:** arrancarlo con PowerShell `Start-Process` (desacoplado). Lanzado desde bash en segundo plano, lo mata la limpieza por falta de memoria.
+
+---
+
+# Línea D — Importación E1 (29-dic)
+
+Decisiones del coordinador: P1 = A (la carga diaria usa `importacion.ejecutar`; Administración «rechazado bien»); P2 = A (el día del cambio es un paso de la herramienta).
+
+## Plan
+- [~] Herramienta: contexto de la corrida (predio, quién), avisos por fila, filtro por fecha (filas omitidas) — código hecho (WIP), faltan sus tests
+- [ ] API `importacion/*` con `importacion.ejecutar`: tipos, subir (vista previa), corridas, filas, aplicar (en cola), rechazos CSV
+- [ ] E1-IMP-03 casos y vehículos (`cero4d_casos`): ficha, RP sin renumerar, tipo, estado, trámite en su estado; filtro por fecha
+- [ ] E1-IMP-04 stock (`cero4d_stock`): oblea normalizada sin ceros, conflictos al informe, estanterías por nombre, código interno, Tipo Stock crudo
+- [ ] E1-IMP-05 posiciones por sector (`posiciones_sector`), predio por predio, con las piezas sugeridas del catálogo
+- [ ] E1-IMP-07 listado diario de ventas (`ventas_sistema_viejo`): cruce por oblea o RP+pieza, pendientes a mano, idempotente, «Recuperar Venta»
+- [ ] E1-IMP-08 día del cambio: el RP sigue desde un número mayor al último cargado, con actividad
+- [ ] Pantalla «Herramienta de importación» (front) con sus tests
+- [ ] Ensayo local con los libros de actas reales (solo conteos), base `_testing` descartable
+- [ ] `dudas.md` (MIGRACIÓN / TÉCNICA / DN-01), `plan-de-pruebas.md:411`
+- [ ] Puerta: `esperado/importacion.json`, escenarios, pantallas, historia H-SIS-15; suite, puerta, gate a main

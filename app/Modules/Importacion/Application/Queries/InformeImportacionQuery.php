@@ -22,11 +22,20 @@ final class InformeImportacionQuery
 
         $filas = ImportacionFila::query()
             ->where('importacion_id', $importacion->id)
-            ->select(['id', 'numero_fila', 'estado', 'errores'])
+            ->select(['id', 'numero_fila', 'estado', 'errores', 'avisos'])
             ->lazyById();
 
         foreach ($filas as $fila) {
+            if ($fila->estado === EstadoFila::Omitida) {
+                $acumulador->omitir();
+
+                continue;
+            }
+
             $acumulador->sumar($fila->numero_fila, self::motivos($fila), $fila->estado === EstadoFila::Aplicada);
+            if ($fila->avisos !== null && $fila->avisos !== []) {
+                $acumulador->avisar();
+            }
         }
 
         return $acumulador->informe($importacion->tipo->value, $importacion->uuid, $importacion->estado->value);

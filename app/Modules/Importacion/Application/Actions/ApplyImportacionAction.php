@@ -7,10 +7,12 @@ namespace App\Modules\Importacion\Application\Actions;
 use App\Modules\Importacion\Application\Services\CatalogoImportadores;
 use App\Modules\Importacion\Domain\Enums\EstadoFila;
 use App\Modules\Importacion\Domain\Enums\EstadoImportacion;
+use App\Modules\Importacion\Domain\Esquemas\Motivo;
 use App\Modules\Importacion\Domain\Exceptions\FilaRechazadaException;
 use App\Modules\Importacion\Domain\Exceptions\ImportacionException;
 use App\Modules\Importacion\Domain\Models\Importacion;
 use App\Modules\Importacion\Domain\Models\ImportacionFila;
+use App\Modules\Importacion\Domain\Ports\ContextoDeCorrida;
 use App\Modules\Importacion\Domain\Ports\DestinoImportacion;
 use App\Modules\Importacion\Events\ImportacionAplicada;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -47,13 +49,14 @@ final readonly class ApplyImportacionAction
 
         $destino = $this->catalogo->destino($importacion->tipo);
         $this->marcarAplicando($importacion, $usuarioId);
+        $corrida = new ContextoDeCorrida($importacion->id, $importacion->ubicacion_id === null ? null : $importacion->ubicacion_id, $usuarioId);
 
         ImportacionFila::query()
             ->where('importacion_id', $importacion->id)
             ->where('estado', EstadoFila::Valida->value)
-            ->chunkById(self::FILAS_POR_LOTE, function ($filas) use ($destino, $importacion): void {
+            ->chunkById(self::FILAS_POR_LOTE, function ($filas) use ($destino, $corrida): void {
                 foreach ($filas as $fila) {
-                    $this->aplicarFila($destino, $importacion, $fila->id);
+                    $this->aplicarFila($destino, $corrida, $fila->id);
                 }
             });
 
@@ -73,10 +76,10 @@ final readonly class ApplyImportacionAction
         });
     }
 
-    private function aplicarFila(DestinoImportacion $destino, Importacion $importacion, int $filaId): void
+    private function aplicarFila(DestinoImportacion $destino, ContextoDeCorrida $corrida, int $filaId): void
     {
         try {
-            DB::transaction(function () use ($destino, $importacion, $filaId): void {
+            DB::transaction(function () use ($destino, $corrida, $filaId): void {
                 $fila = ImportacionFila::query()
                     ->whereKey($filaId)
                     ->where('estado', EstadoFila::Valida->value)
@@ -87,8 +90,13 @@ final readonly class ApplyImportacionAction
                     return;
                 }
 
-                $entidad = $destino->aplicar($fila->normalizados ?? [], $importacion->id);
-                $fila->update(['estado' => EstadoFila::Aplicada, 'entidad' => $entidad->entidad, 'entidad_id' => $entidad->id]);
+                $entidad = $destino->aplicar($fila->normalizados ?? [], $corrida);
+                $fila->update([
+                    'estado' => EstadoFila::Aplicada,
+                    'entidad' => $entidad->entidad,
+                    'entidad_id' => $entidad->id,
+                    'avisos' => $entidad->avisos === [] ? null : array_map(static fn (Motivo $m): array => $m->toArray(), $entidad->avisos),
+                ]);
             });
         } catch (FilaRechazadaException $e) {
             ImportacionFila::query()->whereKey($filaId)->update([
@@ -109,8 +117,10 @@ final readonly class ApplyImportacionAction
 
         $aplicadas = (int) ($conteos[EstadoFila::Aplicada->value] ?? 0);
         $rechazadas = (int) ($conteos[EstadoFila::Error->value] ?? 0);
+        $conAviso = ImportacionFila::query()->where('importacion_id', $importacion->id)->whereNotNull('avisos')->count();
 
         $importacion->refresh()->update([
+            'filas_con_aviso' => $conAviso,
             'estado' => EstadoImportacion::Aplicada,
             'filas_ok' => $aplicadas,
             'filas_error' => $rechazadas,

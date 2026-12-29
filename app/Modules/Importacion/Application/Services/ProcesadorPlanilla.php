@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Importacion\Application\Services;
 
 use App\Modules\Importacion\Application\Data\FilaProcesada;
+use App\Modules\Importacion\Domain\Esquemas\EsquemaConFecha;
 use App\Modules\Importacion\Domain\Esquemas\EsquemaImportacion;
 use App\Modules\Importacion\Domain\Esquemas\MapeoColumnas;
 use App\Modules\Importacion\Domain\Esquemas\Motivo;
@@ -23,7 +24,7 @@ final class ProcesadorPlanilla
     private const int FILAS_CITADAS_POR_DUPLICADO = 10;
 
     /** @return Generator<int, FilaProcesada> */
-    public function procesar(PlanillaLeida $planilla, EsquemaImportacion $esquema): Generator
+    public function procesar(PlanillaLeida $planilla, EsquemaImportacion $esquema, ?string $desde = null): Generator
     {
         $mapeo = MapeoColumnas::resolver($esquema, $planilla->encabezados);
         $filasPorClave = $this->filasPorClave($planilla, $esquema, $mapeo);
@@ -41,8 +42,25 @@ final class ProcesadorPlanilla
                 }
             }
 
-            yield new FilaProcesada($fila->numero, $fila->celdas, $resultado->normalizados, $motivos);
+            yield new FilaProcesada($fila->numero, $fila->celdas, $resultado->normalizados, $motivos, $this->fueraDelPeriodo($esquema, $resultado->normalizados, $motivos, $desde));
         }
+    }
+
+    /**
+     * Una fila válida con fecha anterior a la pedida no se trae: queda omitida (no es un error).
+     *
+     * @param  array<string, scalar|list<string>|null>  $normalizados
+     * @param  list<Motivo>  $motivos
+     */
+    private function fueraDelPeriodo(EsquemaImportacion $esquema, array $normalizados, array $motivos, ?string $desde): bool
+    {
+        if ($desde === null || $motivos !== [] || ! $esquema instanceof EsquemaConFecha) {
+            return false;
+        }
+
+        $fecha = $esquema->fechaDeLaFila($normalizados);
+
+        return $fecha !== null && $fecha < $desde;
     }
 
     /** @return array<string, array<string, list<int>>> columna → clave → números de fila */

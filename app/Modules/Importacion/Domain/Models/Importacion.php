@@ -26,6 +26,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $filas_total
  * @property int $filas_ok
  * @property int $filas_error
+ * @property int $filas_omitidas
+ * @property int $filas_con_aviso
+ * @property CarbonImmutable|null $desde
  * @property CarbonImmutable|null $aplicada_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -60,6 +63,9 @@ final class Importacion extends Model
             'filas_total' => 'integer',
             'filas_ok' => 'integer',
             'filas_error' => 'integer',
+            'filas_omitidas' => 'integer',
+            'filas_con_aviso' => 'integer',
+            'desde' => 'immutable_date',
             'aplicada_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',

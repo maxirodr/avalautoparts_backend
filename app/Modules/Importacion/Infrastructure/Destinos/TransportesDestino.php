@@ -6,6 +6,7 @@ namespace App\Modules\Importacion\Infrastructure\Destinos;
 
 use App\Modules\Casos\Contracts\RegistroTransportes;
 use App\Modules\Casos\Contracts\TransporteMigrado;
+use App\Modules\Importacion\Domain\Ports\ContextoDeCorrida;
 use App\Modules\Importacion\Domain\Ports\EntidadAplicada;
 use App\Modules\Importacion\Domain\Ports\MapeoLegadoRepository;
 
@@ -16,10 +17,10 @@ final class TransportesDestino extends DestinoConMapeoLegado
         parent::__construct($mapeo);
     }
 
-    public function aplicar(array $normalizados, int $importacionId): EntidadAplicada
+    public function aplicar(array $normalizados, ContextoDeCorrida $corrida): EntidadAplicada
     {
         $id = $this->conMapeo(
-            self::texto($normalizados, 'id_origen'), 'transporte', 'transportes', $importacionId,
+            self::texto($normalizados, 'id_origen'), 'transporte', 'transportes', $corrida->importacionId,
             fn (): int => $this->registro->registrarTransporte(new TransporteMigrado(
                 razonSocial: self::textoRequerido($normalizados, 'razon_social'),
                 cuit: self::texto($normalizados, 'cuit'),

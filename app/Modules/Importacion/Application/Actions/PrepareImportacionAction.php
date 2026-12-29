@@ -63,18 +63,21 @@ final readonly class PrepareImportacionAction
                 'archivo_nombre' => $data->nombreArchivo,
                 'hoja' => $planilla->hoja,
                 'ubicacion_id' => $data->ubicacionId,
+                'desde' => $data->desde,
                 'estado' => EstadoImportacion::Leida,
                 'updated_by' => $usuarioId,
             ])->save();
 
             $importacion->filas()->delete();
-            [$total, $errores] = $this->guardarFilas($importacion, $this->procesador->procesar($planilla, $esquema));
+            [$total, $errores, $omitidas] = $this->guardarFilas($importacion, $this->procesador->procesar($planilla, $esquema, $data->desde));
 
             $importacion->fill([
                 'estado' => $errores === 0 ? EstadoImportacion::Validada : EstadoImportacion::ConErrores,
                 'filas_total' => $total,
-                'filas_ok' => $total - $errores,
+                'filas_ok' => $total - $errores - $omitidas,
                 'filas_error' => $errores,
+                'filas_omitidas' => $omitidas,
+                'filas_con_aviso' => 0,
             ])->save();
 
             return $importacion;
@@ -83,25 +86,32 @@ final readonly class PrepareImportacionAction
 
     /**
      * @param  iterable<FilaProcesada>  $filas
-     * @return array{int, int} total y rechazadas
+     * @return array{int, int, int} total, rechazadas y omitidas
      */
     private function guardarFilas(Importacion $importacion, iterable $filas): array
     {
         $total = 0;
         $errores = 0;
+        $omitidas = 0;
         $lote = [];
         $ahora = now();
 
         foreach ($filas as $fila) {
             $total++;
-            $errores += $fila->esValida() ? 0 : 1;
+            $omitidas += $fila->omitida ? 1 : 0;
+            $errores += $fila->esValida() || $fila->omitida ? 0 : 1;
+            $estado = match (true) {
+                $fila->omitida => EstadoFila::Omitida,
+                $fila->esValida() => EstadoFila::Valida,
+                default => EstadoFila::Error,
+            };
             $lote[] = [
                 'importacion_id' => $importacion->id,
                 'numero_fila' => $fila->numero,
                 'datos' => json_encode($fila->crudos, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                 'normalizados' => $fila->esValida() ? json_encode($fila->normalizados, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null,
-                'estado' => ($fila->esValida() ? EstadoFila::Valida : EstadoFila::Error)->value,
-                'errores' => $fila->esValida() ? null : json_encode(
+                'estado' => $estado->value,
+                'errores' => $estado !== EstadoFila::Error ? null : json_encode(
                     array_map(static fn (Motivo $m): array => $m->toArray(), $fila->motivos),
                     JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR,
                 ),
@@ -119,6 +129,6 @@ final readonly class PrepareImportacionAction
             ImportacionFila::query()->insert($lote);
         }
 
-        return [$total, $errores];
+        return [$total, $errores, $omitidas];
     }
 }

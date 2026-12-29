@@ -25,6 +25,21 @@ final class AcumuladorInforme
 
     private int $rechazadas = 0;
 
+    private int $omitidas = 0;
+
+    private int $conAviso = 0;
+
+    public function omitir(): void
+    {
+        $this->leidas++;
+        $this->omitidas++;
+    }
+
+    public function avisar(): void
+    {
+        $this->conAviso++;
+    }
+
     /** @param  list<Motivo>  $motivos */
     public function sumar(int $numeroFila, array $motivos, bool $aplicada = false): void
     {
@@ -54,7 +69,7 @@ final class AcumuladorInforme
 
         return new InformeImportacion(
             $tipo, $uuid, $estado, $this->leidas, $this->validas, $this->rechazadas, $this->aplicadas,
-            $this->rechazosPorMotivo, $this->filasPorMotivo,
+            $this->rechazosPorMotivo, $this->filasPorMotivo, $this->omitidas, $this->conAviso,
         );
     }
 }

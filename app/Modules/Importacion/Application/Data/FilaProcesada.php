@@ -18,10 +18,11 @@ final readonly class FilaProcesada
         public array $crudos,
         public array $normalizados,
         public array $motivos,
+        public bool $omitida = false,
     ) {}
 
     public function esValida(): bool
     {
-        return $this->motivos === [];
+        return $this->motivos === [] && ! $this->omitida;
     }
 }

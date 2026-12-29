@@ -14,5 +14,7 @@ final readonly class ImportarArchivoData
         public string $nombreArchivo,
         public ?string $hoja = null,
         public ?int $ubicacionId = null,
+        /** Y-m-d: las filas con fecha anterior quedan omitidas (E1-IMP-03 crit. 2). */
+        public ?string $desde = null,
     ) {}
 }

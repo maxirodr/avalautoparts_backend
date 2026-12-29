@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property array<string, scalar|list<string>|null>|null $normalizados
  * @property EstadoFila $estado
  * @property list<array{codigo: string, detalle: string}>|null $errores
+ * @property list<array{codigo: string, detalle: string}>|null $avisos
  * @property string|null $entidad
  * @property int|null $entidad_id
  * @property CarbonImmutable|null $created_at
@@ -42,6 +43,7 @@ final class ImportacionFila extends Model
             'normalizados' => 'array',
             'estado' => EstadoFila::class,
             'errores' => 'array',
+            'avisos' => 'array',
             'entidad_id' => 'integer',
             'created_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',

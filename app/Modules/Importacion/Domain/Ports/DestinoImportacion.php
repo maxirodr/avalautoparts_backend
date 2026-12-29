@@ -18,5 +18,5 @@ interface DestinoImportacion
      *
      * @throws FilaRechazadaException si la fila no se puede cargar (queda en el informe)
      */
-    public function aplicar(array $normalizados, int $importacionId): EntidadAplicada;
+    public function aplicar(array $normalizados, ContextoDeCorrida $corrida): EntidadAplicada;
 }

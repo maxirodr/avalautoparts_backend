@@ -24,6 +24,10 @@ final readonly class InformeImportacion
         public int $aplicadas,
         public array $rechazosPorMotivo,
         public array $filasPorMotivo,
+        /** Fuera del período pedido: no se traen (E1-IMP-03 crit. 2). */
+        public int $omitidas = 0,
+        /** Cargadas, pero con algo para revisar. */
+        public int $conAviso = 0,
     ) {}
 
     public function porcentajeRechazado(): float
