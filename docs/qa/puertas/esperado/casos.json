@@ -895,7 +895,8 @@
       "id": "logistica-vehiculos",
       "accion": "Ver en la pantalla de logística los vehículos con su ubicación, si están aptos y los lugares libres",
       "rutas": [
-        "casos.logistica.vehiculos"
+        "casos.logistica.vehiculos",
+        "casos.logistica.lugares"
       ],
       "pantalla": true,
       "fuente": "sdr-final.md:161 · H-LOG-13 · matriz-roles-modulos.md § Catálogo de permisos, casos.logistica · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",

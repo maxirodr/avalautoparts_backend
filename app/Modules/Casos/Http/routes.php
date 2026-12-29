@@ -66,6 +66,7 @@ Route::prefix('casos')->name('casos.')->middleware('auth:sanctum')->group(functi
     // Traslados, bateas y dónde está cada vehículo (§6.1): administración y logística registran; supervisión mira.
     Route::middleware(Permiso::requiere(CasosPermiso::Trasladar, CasosPermiso::Logistica, ...CasosPermiso::queAbrenLaFicha()))->group(function (): void {
         Route::get('logistica/vehiculos', [TrasladosController::class, 'vehiculos'])->name('logistica.vehiculos');
+        Route::get('logistica/lugares-libres', [TrasladosController::class, 'lugaresLibres'])->name('logistica.lugares');
         Route::get('traslados', [TrasladosController::class, 'index'])->name('traslados.index');
         Route::get('traslados/{traslado}', [TrasladosController::class, 'show'])->whereUuid('traslado')->name('traslados.show');
         Route::get('bateas', [BateasController::class, 'index'])->name('bateas.index');

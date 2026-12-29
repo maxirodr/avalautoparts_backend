@@ -9,6 +9,14 @@ interface CasoLookup
 {
     public function porId(int $casoId): ?CasoResumen;
 
+    /**
+     * Varios casos en una sola consulta. Todos tienen que existir.
+     *
+     * @param  list<int>  $casoIds
+     * @return array<int, CasoResumen> por caso_id, en el orden pedido
+     */
+    public function porIds(array $casoIds): array;
+
     public function porUuid(string $uuid): ?CasoResumen;
 
     public function porRp(int $rp): ?CasoResumen;

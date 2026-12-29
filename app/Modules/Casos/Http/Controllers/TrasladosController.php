@@ -7,6 +7,7 @@ namespace App\Modules\Casos\Http\Controllers;
 use App\Modules\Casos\Application\Actions\GestionarTrasladoAction;
 use App\Modules\Casos\Application\Queries\LogisticaQuery;
 use App\Modules\Casos\Application\Services\PosicionDelCaso;
+use App\Modules\Casos\Contracts\PredioParaLaLogistica;
 use App\Modules\Casos\Domain\Enums\EstadoTraslado;
 use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Models\Traslado;
@@ -26,6 +27,7 @@ final readonly class TrasladosController
     public function __construct(
         private GestionarTrasladoAction $traslados,
         private LogisticaQuery $logistica,
+        private PredioParaLaLogistica $predio,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -42,11 +44,20 @@ final readonly class TrasladosController
     {
         $filtros = $request->validate(['buscar' => ['nullable', 'string', 'max:60'], 'ubicacion' => ['nullable', 'uuid']]);
         $pagina = $this->logistica->vehiculos($filtros['buscar'] ?? null, $filtros['ubicacion'] ?? null)->paginate(ApiResponse::perPage($request));
+        $aptitudes = $this->predio->aptitudes(array_values(array_map(static fn (Caso $caso): int => $caso->id, $pagina->items())));
 
         return ApiResponse::paginated($pagina->through(static fn (Caso $caso): array => [
             ...VehiculoEnLogistica::de($caso),
             'posicion' => PosicionDelCaso::de($caso),
+            'apto' => $aptitudes[$caso->id]['apto'],
+            'motivo_no_apto' => $aptitudes[$caso->id]['motivo'],
         ]));
+    }
+
+    /** Lo que queda libre en cada predio, para decidir adónde va un vehículo (E1-CAS-16 (1)). */
+    public function lugaresLibres(): JsonResponse
+    {
+        return ApiResponse::success($this->predio->lugaresLibres());
     }
 
     public function show(string $traslado): JsonResponse

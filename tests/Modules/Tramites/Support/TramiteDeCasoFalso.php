@@ -31,6 +31,16 @@ final class TramiteDeCasoFalso implements TramiteDeCaso
         return isset($this->noAptos[$casoId]) ? AptitudDelCaso::noApto($this->noAptos[$casoId]) : AptitudDelCaso::apto();
     }
 
+    public function aptitudes(array $casos): array
+    {
+        $aptitudes = [];
+        foreach ($casos as $caso) {
+            $aptitudes[$caso->id] = $this->aptitud($caso->id);
+        }
+
+        return $aptitudes;
+    }
+
     public function pasos(array $casoIds): array
     {
         return [];

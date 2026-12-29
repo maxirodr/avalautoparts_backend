@@ -22,11 +22,31 @@ final readonly class VeredictoDeRecepcion
 
     public function de(CasoResumen $caso): AptitudDelCaso
     {
-        return match (true) {
-            $caso->rp === null => AptitudDelCaso::noApto('Está sin identificar: falta que administración complete sus datos.'),
-            $this->bloqueos->estaComplicado($caso->id) => AptitudDelCaso::noApto('Está marcado como Caso Complicado: no se desarma hasta que se levante la marca.'),
-            ! $this->bloqueos->seDesarma($caso->id) => AptitudDelCaso::noApto('Es un 08: se vende entero, no se desarma.'),
-            default => $this->tramite->aptitud($caso->id),
+        return $this->deVarios([$caso])[$caso->id];
+    }
+
+    /**
+     * El de cada uno, en lote: la pantalla de logística lo muestra para todos los vehículos de la página.
+     *
+     * @param  list<CasoResumen>  $casos
+     * @return array<int, AptitudDelCaso> por caso_id
+     */
+    public function deVarios(array $casos): array
+    {
+        $noSeDesarman = array_flip($this->bloqueos->queNoSeDesarman(array_map(static fn (CasoResumen $c): int => $c->id, $casos)));
+        $bloqueado = static fn (CasoResumen $c): ?AptitudDelCaso => match (true) {
+            $c->rp === null => AptitudDelCaso::noApto('Está sin identificar: falta que administración complete sus datos.'),
+            $c->complicado => AptitudDelCaso::noApto('Está marcado como Caso Complicado: no se desarma hasta que se levante la marca.'),
+            isset($noSeDesarman[$c->id]) => AptitudDelCaso::noApto('Es un 08: se vende entero, no se desarma.'),
+            default => null,
         };
+        $porElTramite = $this->tramite->aptitudes(array_values(array_filter($casos, static fn (CasoResumen $c): bool => $bloqueado($c) === null)));
+
+        $veredictos = [];
+        foreach ($casos as $caso) {
+            $veredictos[$caso->id] = $bloqueado($caso) ?? $porElTramite[$caso->id];
+        }
+
+        return $veredictos;
     }
 }

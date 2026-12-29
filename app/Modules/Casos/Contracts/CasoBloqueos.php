@@ -19,4 +19,12 @@ interface CasoBloqueos
      * de baja (§6.11). El resto de los casos, true: el complicado y el anulado se preguntan aparte.
      */
     public function seDesarma(int $casoId): bool;
+
+    /**
+     * Lo mismo que `seDesarma`, en lote: de los casos pedidos, los que no se desarman.
+     *
+     * @param  list<int>  $casoIds
+     * @return list<int>
+     */
+    public function queNoSeDesarman(array $casoIds): array;
 }

@@ -94,6 +94,13 @@ final class CasosPorEloquent implements CasoBloqueos, CasoLookup, PiezasPedidasD
         return $caso->tipo_caso !== TipoCaso::Formulario08 || $caso->vuelto_a_baja_at !== null;
     }
 
+    public function queNoSeDesarman(array $casoIds): array
+    {
+        return $casoIds === [] ? [] : array_values(Caso::query()->whereKey($casoIds)
+            ->where('tipo_caso', TipoCaso::Formulario08)->whereNull('vuelto_a_baja_at')
+            ->pluck('id')->map(static fn (mixed $id): int => (int) $id)->all());
+    }
+
     public function de(int $casoId): array
     {
         return array_values(PiezaPedida::query()->where('caso_id', $casoId)->orderBy('pieza_catalogo_uuid')->get()
