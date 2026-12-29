@@ -439,11 +439,11 @@
         "supervision": "si",
         "sistema": "no",
         "solo-lectura": "si",
-        "multirol": "no",
+        "multirol": "si",
         "otra-sucursal": "no",
         "fuera-de-horario": "no"
       },
-      "nota": "Elegir un lugar no es configurarlo (dudas.md DN-48): la lista la leen quien registra o mira un traslado y quien recibe o mueve vehículos. No tiene pantalla propia: se usa dentro de otras (el traslado del caso, la configuración, la ocupación). Crear y editar, solo Supervisión. sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion."
+      "nota": "Elegir un lugar no es configurarlo (dudas.md DN-48): la lista la leen quien registra o mira un traslado y quien recibe o mueve vehículos. No tiene pantalla propia: se usa dentro de otras (el traslado del caso, la configuración, la ocupación). Crear y editar, solo Supervisión. sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio y los permisos se suman (plan-de-pruebas.md §4.6): lee la lista como Predio."
     },
     {
       "id": "ubicacion-crear",
