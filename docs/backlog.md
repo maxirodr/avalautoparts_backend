@@ -1262,7 +1262,7 @@ Las historias son las que corre la puerta de staging (una sesión por historia, 
 | E2-ORD-05 | H-VEN-09, H-VEN-24, H-SUP-07 |
 | E2-ORD-06 | H-VEN-08, H-VEN-05 |
 | E2-ORD-07 | H-LOG-12 |
-| E2-ORD-08 | H-VEN-10, H-SUP-14 |
+| E2-ORD-08 | H-VEN-10, H-SUP-14, H-SUP-28 |
 | E2-ORD-09 | H-PRE-11 |
 | E2-ORD-10 | H-VEN-10 |
 | E2-ORD-11 | H-SUP-08, H-VEN-25 |
@@ -1272,10 +1272,10 @@ Las historias son las que corre la puerta de staging (una sesión por historia, 
 | E2-STK-02 | H-LOG-04, H-LOG-05 |
 | E2-STK-03 | H-LOG-08, H-LOG-09 |
 | E2-STK-04 | H-LOG-10, H-BUS-06, H-SUP-19 |
-| E2-STK-05 | H-LOG-15, H-LOG-16, H-LOG-17, H-LOG-20, H-SUP-11, H-ADM-26 |
+| E2-STK-05 | H-LOG-15, H-LOG-16, H-LOG-17, H-LOG-20, H-LOG-22, H-SUP-11, H-ADM-26 |
 | E2-STK-06 | H-LOG-07 |
 | E2-STK-07 | — |
-| E2-CAS-01 | H-LOG-14, H-SUP-17 |
+| E2-CAS-01 | H-LOG-14, H-LOG-22, H-SUP-17 |
 | E2-IMP-01 | H-SIS-16 |
 | E2-IDE-01 | H-SUP-07, H-SUP-08, H-SUP-10, H-SUP-11 |
 | E3-VEN-01 | H-VEN-13 |
@@ -1288,7 +1288,7 @@ Las historias son las que corre la puerta de staging (una sesión por historia, 
 | E3-VEN-08 | H-SUP-15 |
 | E3-VEN-09 | H-VEN-17 |
 | E3-VEN-10 | H-SUP-20, H-VEN-23 |
-| E3-VEN-11 | — |
+| E3-VEN-11 | H-VEN-27 |
 | E3-VEN-12 | H-VEN-03 |
 | E3-VEN-13 | H-VEN-15, H-SUP-09 |
 | E3-FAC-01 | H-FAC-01, H-FAC-07, H-VEN-26 |
@@ -1311,7 +1311,7 @@ Las historias son las que corre la puerta de staging (una sesión por historia, 
 | E3-POS-03 | H-VEN-20, H-SUP-18, H-FAC-10 |
 | E3-POS-04 | H-VEN-20 |
 | E3-POS-05 | H-VEN-21, H-SUP-13 |
-| E3-POS-07 | H-FAC-09 |
+| E3-POS-07 | H-FAC-09, H-LOG-21 |
 | E3-LIB-01 … 04 | H-ADM-32 |
 | E3-PAN-01 | H-SUP-01, H-SUP-26 |
 | E3-PAN-02, E3-PAN-03 | H-SUP-02 |
