@@ -201,3 +201,35 @@ Ramas `feat/e2-ordenes` (backend) y `feat/e2-ordenes-ui` (front), desde `origin/
 - [ ] Resto de E2-ORD-* si queda tiempo
 - [ ] `docs/qa/puertas/esperado/ordenes.json` desde matriz e historias; escenarios y pantallas; puerta 12 usuarios
 - [ ] Gate a main: Pint, Larastan, suite; tsc, eslint, prettier, vitest, Playwright
+
+## Línea F, estado al 30-dic
+
+**Hecho (commit WIP, sin tests todavía; Pint y Larastan en verde sobre Ordenes + Stock/Infrastructure):**
+- Ordenes, backend completo en código, ORD-01/02/03/04/05/09/11/13:
+  - migraciones (consultas + mensajes, órdenes + historial, rechazos; UK de una orden abierta por pieza);
+  - enums de estado, modelos, acciones (consulta, mensaje, cerrar, pedir, tomar, lista, rechazar), queries (trabajo del día, opciones del pedido, presentador con condición de entrega);
+  - Alcance (404 fuera de alcance), Encaminamiento (ubicación del vehículo + área interior/exterior por parámetro), listener que sigue al vehículo (`VehiculoUbicado`), avisos al vendedor y a la persona dirigida;
+  - autorizaciones: trámite sin finalizar (`tramites.autorizar_excepcion`) y «cliente esperando» sobre el límite (`ordenes.autorizar_prioridad`);
+  - rutas `/api/v1/ordenes/*`, inicio (`OrdenesInicio`).
+- Parámetros: límite de «cliente esperando» = 3 (más una migración de datos donde el valor es null), piezas de interior `0060/0070/0200`, foto del rechazo no obligatoria, rechazar exige tomar antes.
+- `ordenes.consultar` pasa a escritura. Buscador suma `ordenes.rechazar` en `MatrizInicialSeeder`.
+- **Toque a Stock (compartido con línea G, avisar al lead):** `PiezasParaDesarmarPorEloquent` (contrato de Ordenes), listener `SacarPiezaDelVehiculo` (puesta → desarmada al quedar lista) y manejador `AjusteDeStockPorRechazo` (rota / no está → dada de baja con autorización). Son 10 líneas en `StockServiceProvider`.
+
+**Sigue, en orden:**
+1. Tests Pest en `tests/Modules/Ordenes/Feature`:
+   - helpers: funciones de la ubicación en `ubicaciones_funciones`, sesión con `Actor::SESION_SUCURSAL`, `Piezas::nueva`;
+   - consulta, pedido + bloqueos, encaminamiento / esperando auto, trabajo del día, tomar, lista (Stock desarmada), rechazo + ajuste, límite de prioridad, excepción de trámite, alcance 404/403.
+2. Correr Architecture + CoberturaDeAutorizacionTest y, después, la suite (`TEST_GRUPOS=2 TEST_GRUPOS_PREFIJO=b`).
+3. `docs/dudas.md`: DH-37+ / DN-75+ con cita, con las decisiones de abajo. Además, la matriz doc (Buscador + rechazar), el README del módulo y el glosario.
+4. El seeder de la matriz solo corre sin roles: definir con el lead cómo le llega `ordenes.rechazar` al Buscador en staging.
+5. Front `feat/e2-ordenes-ui`, `esperado/ordenes.json`, la puerta, el gate y el ff a main.
+
+**Dudas a anotar (todas con decisión tomada, ninguna se le pregunta al cliente):**
+- §8 «a quién le llega cada orden»: a la ubicación del vehículo y a la sucursal de sesión de quien trabaja (TÉCNICA). Sin tabla de personal.
+- §8 estados de la orden: esperando autorización / pedida / esperando el auto / en desarme / lista / rechazada.
+- §8 límite de «cliente esperando» = 3 (boceto «2 de 3»). Pasarlo pide autorización, que no se puede desactivar (D-153).
+- §8 rechazo: motivos rota / no era / no está / otro (con comentario). Rota y no está corrigen el stock con aprobación de un superior; la foto es opcional; hay que tomarla antes de rechazar.
+- CONFIG: piezas de interior = motor y cajas (§6.5).
+- CONFIG: Buscador con `ordenes.rechazar` (§5.1 «toma o rechaza»).
+- TÉCNICA: `ordenes.consultar` pasa a escritura.
+- La consulta a varios vehículos (D-279) no está en SDR v2.1: no se construye.

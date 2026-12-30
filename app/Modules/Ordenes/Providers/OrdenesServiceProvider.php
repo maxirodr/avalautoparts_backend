@@ -4,6 +4,47 @@ declare(strict_types=1);
 
 namespace App\Modules\Ordenes\Providers;
 
+use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
+use App\Modules\Ordenes\Domain\Enums\EstadoConsulta;
+use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
+use App\Modules\Ordenes\Events\ConsultaBuscadorRespondida;
+use App\Modules\Ordenes\Events\OrdenDesarmeCompletada;
+use App\Modules\Ordenes\Events\OrdenDesarmePedida;
+use App\Modules\Ordenes\Events\OrdenRechazada;
+use App\Modules\Ordenes\Infrastructure\Archivos\AutorizadorDeArchivosDeOrdenes;
+use App\Modules\Ordenes\Infrastructure\Autorizaciones\DesarmeConTramiteSinFinalizar;
+use App\Modules\Ordenes\Infrastructure\Autorizaciones\PrioridadSobreElLimite;
+use App\Modules\Ordenes\Infrastructure\Listeners\AvisarDeLasOrdenes;
+use App\Modules\Ordenes\Infrastructure\Listeners\SeguirAlVehiculo;
+use App\Modules\Predio\Events\VehiculoUbicado;
+use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Modules\ModuleServiceProvider;
+use Illuminate\Support\Facades\Event;
 
-final class OrdenesServiceProvider extends ModuleServiceProvider {}
+final class OrdenesServiceProvider extends ModuleServiceProvider
+{
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->tag([DesarmeConTramiteSinFinalizar::class, PrioridadSobreElLimite::class], ManejadorDeAutorizacion::TAG);
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        $this->app->make(AutorizadoresDeArchivos::class)->registrar('ordenes', AutorizadorDeArchivosDeOrdenes::class);
+
+        Event::listen(VehiculoUbicado::class, SeguirAlVehiculo::class);
+        Event::listen(ConsultaBuscadorRespondida::class, [AvisarDeLasOrdenes::class, 'alResponderse']);
+        Event::listen(OrdenDesarmePedida::class, [AvisarDeLasOrdenes::class, 'alPedirse']);
+        Event::listen(OrdenDesarmeCompletada::class, [AvisarDeLasOrdenes::class, 'alCompletarse']);
+        Event::listen(OrdenRechazada::class, [AvisarDeLasOrdenes::class, 'alRechazarse']);
+    }
+
+    protected function estados(): array
+    {
+        return [EstadoOrden::class, EstadoConsulta::class];
+    }
+}

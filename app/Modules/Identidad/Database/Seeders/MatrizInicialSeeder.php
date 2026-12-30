@@ -34,7 +34,7 @@ final class MatrizInicialSeeder extends Seeder
             'stock.confirmar_pieza',
         ]],
         'Buscador' => ['area' => AreaInicial::PREDIO, 'permisos' => [
-            'ordenes.responder_consulta', 'ordenes.trabajar', 'stock.confirmar_pieza', 'stock.consultar',
+            'ordenes.rechazar', 'ordenes.responder_consulta', 'ordenes.trabajar', 'stock.confirmar_pieza', 'stock.consultar',
             'stock.registrar_faltante',
         ]],
         'Vendedor' => ['area' => AreaInicial::VENTAS, 'permisos' => [

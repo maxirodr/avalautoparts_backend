@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Ordenes\Contracts\OrdenesPermiso;
+use App\Modules\Ordenes\Http\Controllers\ConsultasController;
+use App\Modules\Ordenes\Http\Controllers\OrdenesController;
+use App\Shared\Permisos\Permiso;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Ordenes (§6.5, C.5). Todo con sesión y con su permiso de la matriz; lo que queda fuera del alcance de la persona
+| (otra ubicación, otro vendedor) responde 404, igual que lo que no existe.
+*/
+
+Route::prefix('ordenes')->name('ordenes.')->middleware('auth:sanctum')->group(function (): void {
+    Route::post('consultas', [ConsultasController::class, 'crear'])
+        ->middleware(Permiso::requiere(OrdenesPermiso::Consultar))->name('consultas.store');
+    Route::post('consultas/{consulta}/cerrar', [ConsultasController::class, 'cerrar'])->whereUuid('consulta')
+        ->middleware(Permiso::requiere(OrdenesPermiso::Consultar))->name('consultas.cerrar');
+
+    Route::middleware(Permiso::requiere(OrdenesPermiso::Consultar, OrdenesPermiso::ResponderConsulta, OrdenesPermiso::VerTodas))->group(function (): void {
+        Route::get('consultas', [ConsultasController::class, 'index'])->name('consultas.index');
+        Route::get('consultas/{consulta}', [ConsultasController::class, 'mostrar'])->whereUuid('consulta')->name('consultas.show');
+    });
+    Route::post('consultas/{consulta}/mensajes', [ConsultasController::class, 'mensaje'])->whereUuid('consulta')
+        ->middleware(Permiso::requiere(OrdenesPermiso::Consultar, OrdenesPermiso::ResponderConsulta))->name('consultas.mensajes.store');
+
+    Route::get('trabajo-del-dia', [OrdenesController::class, 'trabajoDelDia'])
+        ->middleware(Permiso::requiere(OrdenesPermiso::Trabajar, OrdenesPermiso::ResponderConsulta))->name('trabajo');
+
+    Route::middleware(Permiso::requiere(OrdenesPermiso::Crear))->group(function (): void {
+        Route::get('pedido/opciones', [OrdenesController::class, 'opciones'])->name('pedido.opciones');
+        Route::post('/', [OrdenesController::class, 'pedir'])->name('store');
+    });
+
+    Route::middleware(Permiso::requiere(OrdenesPermiso::VerPropias, OrdenesPermiso::VerTodas, OrdenesPermiso::Trabajar, OrdenesPermiso::Rechazar))->group(function (): void {
+        Route::get('/', [OrdenesController::class, 'index'])->name('index');
+        Route::get('{orden}', [OrdenesController::class, 'mostrar'])->whereUuid('orden')->name('show');
+    });
+
+    Route::middleware(Permiso::requiere(OrdenesPermiso::Trabajar))->group(function (): void {
+        Route::post('{orden}/tomar', [OrdenesController::class, 'tomar'])->whereUuid('orden')->name('tomar');
+        Route::post('{orden}/lista', [OrdenesController::class, 'lista'])->whereUuid('orden')->name('lista');
+    });
+    Route::post('{orden}/rechazar', [OrdenesController::class, 'rechazar'])->whereUuid('orden')
+        ->middleware(Permiso::requiere(OrdenesPermiso::Rechazar))->name('rechazar');
+});

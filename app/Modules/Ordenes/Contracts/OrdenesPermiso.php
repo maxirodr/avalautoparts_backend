@@ -38,7 +38,8 @@ enum OrdenesPermiso: string implements PermisoDelModulo
     {
         return match ($this) {
             self::Crear => PermisoDeclarado::escritura($this->value, Area::VENTAS, 'Pedir una orden de desarme'),
-            self::Consultar => PermisoDeclarado::lectura($this->value, Area::VENTAS, 'Consultar una pieza al buscador'),
+            // Mandar la consulta escribe (el hilo con el buscador): no es de los que mira Solo lectura.
+            self::Consultar => PermisoDeclarado::escritura($this->value, Area::VENTAS, 'Consultar una pieza al buscador'),
             self::VerPropias => PermisoDeclarado::lectura($this->value, Area::VENTAS, 'Ver las órdenes y consultas propias'),
             self::VerTodas => PermisoDeclarado::lectura($this->value, Area::DIRECCION, 'Ver todas las órdenes'),
             self::Trabajar => PermisoDeclarado::escritura($this->value, Area::PREDIO, 'Tomar y cerrar una orden en el predio'),

@@ -8,6 +8,9 @@ use App\Modules\Casos\Events\CasoRegistrado;
 use App\Modules\Casos\Events\DatosDelVehiculoCambiados;
 use App\Modules\Casos\Events\DocumentoDelMotorCargado;
 use App\Modules\Casos\Events\FotosDelCasoCambiadas;
+use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
+use App\Modules\Ordenes\Contracts\PiezasParaDesarmar;
+use App\Modules\Ordenes\Events\OrdenDesarmeCompletada;
 use App\Modules\Predio\Events\VehiculoIdentificado;
 use App\Modules\Predio\Events\VehiculoRecibido;
 use App\Modules\Predio\Events\VehiculoUbicado;
@@ -22,6 +25,7 @@ use App\Modules\Stock\Events\FotoDePiezaAgregada;
 use App\Modules\Stock\Events\PiezaConfirmada;
 use App\Modules\Stock\Events\PiezaStockeada;
 use App\Modules\Stock\Infrastructure\Archivos\AutorizadorDeArchivosDeStock;
+use App\Modules\Stock\Infrastructure\Autorizaciones\AjusteDeStockPorRechazo;
 use App\Modules\Stock\Infrastructure\Console\ReconstruirMostradorCommand;
 use App\Modules\Stock\Infrastructure\Console\VerificarMostradorCommand;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasDelEntePorEloquent;
@@ -33,6 +37,8 @@ use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlIdentificar;
 use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlRecibir;
 use App\Modules\Stock\Infrastructure\Listeners\HabilitarPiezasAlFinalizar;
 use App\Modules\Stock\Infrastructure\Listeners\MarcarPiezaSinOblea;
+use App\Modules\Stock\Infrastructure\Listeners\SacarPiezaDelVehiculo;
+use App\Modules\Stock\Infrastructure\Ordenes\PiezasParaDesarmarPorEloquent;
 use App\Modules\Tramites\Contracts\PiezasDelEnte;
 use App\Modules\Tramites\Events\ObleaAsignada;
 use App\Modules\Tramites\Events\ObleaPerdida;
@@ -53,6 +59,9 @@ final class StockServiceProvider extends ModuleServiceProvider
         $this->app->bind(PiezasDelEnte::class, PiezasDelEntePorEloquent::class);
         $this->app->bind(RegistroPiezasMigradas::class, PiezasMigradasPorEloquent::class);
         $this->app->bind(VentasDelSistemaViejo::class, VentasDelSistemaViejoPorEloquent::class);
+        // Lo que Ordenes lee del stock y el ajuste que nace de un rechazo (§6.5).
+        $this->app->bind(PiezasParaDesarmar::class, PiezasParaDesarmarPorEloquent::class);
+        $this->app->tag([AjusteDeStockPorRechazo::class], ManejadorDeAutorizacion::TAG);
     }
 
     public function boot(): void
@@ -67,6 +76,7 @@ final class StockServiceProvider extends ModuleServiceProvider
         Event::listen([CasoRegistrado::class, DocumentoDelMotorCargado::class], CargarMotorDel04cam::class);
         Event::listen(ObleaPerdida::class, MarcarPiezaSinOblea::class);
         Event::listen(TramiteFinalizado::class, HabilitarPiezasAlFinalizar::class);
+        Event::listen(OrdenDesarmeCompletada::class, SacarPiezaDelVehiculo::class);
 
         foreach ([PiezaStockeada::class, PiezaConfirmada::class, EstadoComercialDePiezaCambiado::class, FotoDePiezaAgregada::class, VehiculoUbicado::class, ObleaAsignada::class, FotosDelCasoCambiadas::class, DatosDelVehiculoCambiados::class, TramiteCambioDePaso::class] as $evento) {
             Event::listen($evento, ActualizarMostrador::class);

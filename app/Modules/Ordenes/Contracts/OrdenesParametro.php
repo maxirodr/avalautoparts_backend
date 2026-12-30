@@ -10,8 +10,8 @@ use App\Shared\Parametros\TipoParametro;
 
 /**
  * Valores de negocio configurables del módulo (modelo de datos §12), con su valor inicial.
- * null = a definir con el cliente (§8): el parámetro existe, la lectura avisa que falta cargarlo.
- * Lectura: `app(Parametros::class)->dias(OrdenesParametro::X)`. Dinero en centavos.
+ * Los de §8 arrancan con el valor anotado en docs/dudas.md y el cliente los cambia desde el panel.
+ * Lectura: `app(Parametros::class)->entero(OrdenesParametro::X)`.
  */
 enum OrdenesParametro: string implements ParametroDelModulo
 {
@@ -19,11 +19,21 @@ enum OrdenesParametro: string implements ParametroDelModulo
 
     case DemoraMinutosAviso = 'ordenes.demora.minutos_aviso';
 
+    case PiezasDeInterior = 'ordenes.interior.piezas';
+
+    case RechazoFotoObligatoria = 'ordenes.rechazo.foto_obligatoria';
+
+    case RechazoRequiereTomar = 'ordenes.rechazo.requiere_tomar';
+
     public function definicion(): ParametroDeclarado
     {
         return match ($this) {
-            self::ClienteEsperandoLimitePorVendedor => new ParametroDeclarado($this->value, TipoParametro::Entero, null, 'Órdenes con cliente esperando que puede tener abiertas cada vendedor'),
+            self::ClienteEsperandoLimitePorVendedor => new ParametroDeclarado($this->value, TipoParametro::Entero, 3, 'Órdenes con cliente esperando que puede tener abiertas cada vendedor'),
             self::DemoraMinutosAviso => new ParametroDeclarado($this->value, TipoParametro::Entero, null, 'Minutos de demora de una orden para avisar'),
+            // §6.5: motores y cajas van al desarme de interior (el sector con elevador). Códigos del catálogo oficial.
+            self::PiezasDeInterior => new ParametroDeclarado($this->value, TipoParametro::Lista, ['0060', '0070', '0200'], 'Piezas del catálogo que se sacan en el desarme de interior (motores y cajas)'),
+            self::RechazoFotoObligatoria => new ParametroDeclarado($this->value, TipoParametro::Booleano, false, 'El rechazo de una orden exige una foto'),
+            self::RechazoRequiereTomar => new ParametroDeclarado($this->value, TipoParametro::Booleano, true, 'Para rechazar una orden primero hay que tomarla'),
         };
     }
 }

@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Ordenes\Application\Queries;
+
+use App\Models\User;
+use App\Modules\Casos\Contracts\CasoBloqueos;
+use App\Modules\Casos\Contracts\CasoLookup;
+use App\Modules\Identidad\Contracts\DirectorioDePersonas;
+use App\Modules\Ordenes\Application\Services\Encaminamiento;
+use App\Modules\Ordenes\Application\Services\Prioridad;
+use App\Modules\Ordenes\Contracts\OrdenesPermiso;
+use App\Modules\Ordenes\Contracts\PiezaParaDesarmar;
+use App\Modules\Ordenes\Contracts\PiezasParaDesarmar;
+use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
+use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
+use App\Modules\Predio\Contracts\FuncionUbicacion;
+use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
+use App\Modules\Predio\Contracts\Ubicaciones;
+use App\Modules\Predio\Contracts\UbicacionResumen;
+use App\Modules\Tramites\Contracts\CatalogoPiezas;
+use App\Shared\Auth\Actor;
+use App\Shared\Exceptions\ReglaDeNegocioException;
+
+/**
+ * Lo que necesita el formulario del pedido (C.5): las piezas puestas del vehículo que todavía se pueden pedir, adónde
+ * llegaría cada una, el límite de «cliente esperando» que le queda al vendedor y a quién se le puede dirigir.
+ */
+final readonly class OpcionesDelPedido
+{
+    public function __construct(
+        private CasoLookup $casos,
+        private CasoBloqueos $bloqueos,
+        private PiezasParaDesarmar $piezas,
+        private CatalogoPiezas $catalogo,
+        private Encaminamiento $encaminamiento,
+        private UbicacionDeVehiculos $dondeEstan,
+        private Ubicaciones $ubicaciones,
+        private Prioridad $prioridad,
+        private DirectorioDePersonas $directorio,
+    ) {}
+
+    /** @return array<string, mixed> */
+    public function para(string $casoUuid, Actor $actor): array
+    {
+        $caso = $this->casos->porUuid($casoUuid) ?? throw new ReglaDeNegocioException('caso_inexistente', 'No encontramos ese vehículo.');
+        $donde = $this->dondeEstan->actual($caso->id);
+        $puestas = $this->piezas->puestasDelVehiculo($caso->id);
+        $catalogo = $this->catalogo->porIds(array_values(array_unique(array_map(fn (PiezaParaDesarmar $p): int => $p->piezaCatalogoId, $puestas))));
+        $pedidas = OrdenDesarme::query()->where('caso_id', $caso->id)->whereIn('estado', EstadoOrden::abiertas())->pluck('pieza_id')->all();
+        $limite = $this->prioridad->limite();
+
+        return [
+            'vehiculo' => ['caso_uuid' => $caso->uuid, 'rp' => $caso->rp, 'marca' => $caso->marca, 'modelo' => $caso->modelo, 'anio' => $caso->anio],
+            'donde_esta' => $donde?->etiqueta,
+            'ubicacion' => $donde?->ubicacionNombre,
+            'bloqueo' => $this->bloqueo($caso->id, $donde?->ubicacionId),
+            'piezas' => array_map(function (PiezaParaDesarmar $pieza) use ($catalogo, $pedidas, $donde): array {
+                $area = $this->encaminamiento->area($pieza->piezaCatalogoId);
+                $datos = $catalogo[$pieza->piezaCatalogoId] ?? null;
+
+                return [
+                    'uuid' => $pieza->uuid,
+                    'catalogo_uuid' => $datos?->uuid,
+                    'codigo' => $datos?->codigoOficial,
+                    'descripcion' => $datos?->descripcion,
+                    'condicion_entrega' => $datos?->condicionEntrega,
+                    'area' => $area->value,
+                    'area_etiqueta' => $area->etiqueta(),
+                    'se_desarma_ahi' => $donde?->ubicacionId !== null && $this->encaminamiento->seDesarmaAhi($donde->ubicacionId, $area),
+                    'a_confirmar' => $pieza->estaAConfirmar(),
+                    'con_documentacion' => $pieza->conDocumentacion,
+                    'necesita_autorizacion' => $pieza->conDocumentacion && ! $pieza->habilitada,
+                    'ya_pedida' => in_array($pieza->id, $pedidas, true),
+                ];
+            }, $puestas),
+            'cliente_esperando' => ['usadas' => $this->prioridad->usadas($actor->userId()), 'limite' => $limite],
+            'sucursales_retiro' => array_map(fn (UbicacionResumen $u): array => ['uuid' => $u->uuid, 'nombre' => $u->nombre], $this->ubicaciones->conFuncion(FuncionUbicacion::Vende)),
+            'sucursal_retiro_uuid' => $actor->sucursalId === null ? null : $this->ubicaciones->porId($actor->sucursalId)?->uuid,
+            'personas' => $donde?->ubicacionId === null ? [] : $this->quienesDesarman(),
+        ];
+    }
+
+    private function bloqueo(int $casoId, ?int $ubicacionId): ?string
+    {
+        return match (true) {
+            $this->bloqueos->estaAnulado($casoId) => 'El caso de ese vehículo está anulado: no se desarma.',
+            $this->bloqueos->estaComplicado($casoId) => 'El vehículo es un Caso Complicado: está bloqueado para desarmar.',
+            ! $this->bloqueos->seDesarma($casoId) => 'Ese vehículo no se desarma.',
+            $ubicacionId === null => 'El vehículo todavía no está en ningún lugar: pedilo cuando llegue.',
+            default => null,
+        };
+    }
+
+    /** @return list<array{uuid: string, nombre: string}> */
+    private function quienesDesarman(): array
+    {
+        return array_values(User::query()->whereIn('id', $this->directorio->conPermiso(OrdenesPermiso::Trabajar->value))->orderBy('name')->get(['id', 'uuid', 'name'])
+            ->map(fn (User $u): array => ['uuid' => $u->uuid, 'nombre' => $u->name])->values()->all());
+    }
+}
