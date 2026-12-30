@@ -89,7 +89,7 @@ Un módulo está terminado cuando pasa la **puerta** (`npm run puerta -- --modul
 - Rotar las passphrases SSH y la contraseña de MySQL que figura en un comentario de nginx del servidor 9.
 
 ## Para pedir a Aval
-**Aval firmó el 30-dic-2026.** Lista enviada a Juani para pasarle al cliente ese día.
+**Aval firmó el 30-dic-2026.** Juani: al cliente solo se le piden archivos; lo configurable (días, montos, textos, mails, permisos, listas) lo cargan ellos desde el sistema, y las reglas abiertas quedan con el valor de arranque ya elegido en `docs/dudas.md`.
 
 Revisado contra el material del cliente el 29-dic-2026 (`avalautoparts/docs/referencias` y `reuniones`). Las 111 piezas ya están (`referencias/2026-08-22-catalogo-sistema-actual/piezas-tildadas.md`), no se piden. Los 3 libros de actas exportados (compras, remitos internos, ventas) ya están en `referencias/2026-08-25-entregables-cliente/`. Drive sin revisar: falta autorizar el conector.
 
@@ -142,6 +142,14 @@ Decisiones del 29-dic (anotadas en `docs/dudas.md` DN-61, DN-62 y DN-74):
 - **E1-IMP-08** (desde qué número sigue el RP): paso «día del cambio» de la herramienta con `importacion.ejecutar`; rechaza un número ≤ al mayor RP cargado y queda en la actividad (antes/después, quién, cuándo). TÉCNICA, cita E1-IMP-03 crit. 3.
 
 **Nada se le pide a Aval hasta que firme** (ni archivos ni decisiones), y staging también espera la firma. El Drive de Juani son las mismas 8 carpetas que ya están en `avalautoparts/docs/referencias`.
+
+### Pedido final al cliente (30-dic-2026, solo esto)
+1. Exportación a Excel del sistema actual: marcas y modelos, clientes, casos 04D, stock.
+2. Excel de posiciones de los vehículos por sector.
+3. Un ejemplo del listado de piezas vendidas de un día (formato de la carga diaria, sdr:498).
+4. Obleas sin usar, con su número.
+5. 4 o 5 planillas firmadas escaneadas.
+Lo demás (catálogo, 111 piezas, libros de actas) ya está; lo configurable lo cargan ellos desde el sistema.
 
 ---
 
