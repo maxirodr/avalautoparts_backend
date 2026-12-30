@@ -178,3 +178,26 @@ Pendiente:
 - Detalles de migración: trámites migrados sin fecha de recepción del vehículo; obleas migradas sin trámite.
 - Playwright `sin-conexion.spec.ts` en celular falló una vez con la suite completa (pasa solo).
 - `/bug-report` contra staging cuando haya uso real.
+
+---
+
+# Línea F — Entrega 2 · Órdenes (30-dic)
+
+Ramas `feat/e2-ordenes` (backend) y `feat/e2-ordenes-ui` (front), desde `origin/main` (backend `c7171c9`, front `9bfcc69`). Base de tests `avalautoparts_b{1,2}_testing` (`TEST_GRUPOS=2 TEST_GRUPOS_PREFIJO=b`).
+
+## Diseño
+- Tablas de Ordenes: `consultas_buscador` + `consultas_buscador_mensajes`, `ordenes_desarme` (+ `abierta_clave` UK: una orden abierta por pieza) + `ordenes_desarme_historial`, `rechazos_orden` (motivo obligatorio por CHECK).
+- Reparto: la orden y la consulta van a la ubicación donde está el vehículo (la siguen si se mueve) y al área por la pieza (interior: motor y cajas, configurable); las ve quien trabaja hoy en esa ubicación (la sucursal de su sesión), o solo la persona a la que se dirigió.
+- Stock (compartido con la Línea G, avisar al lead): contrato `PiezasParaDesarmar` declarado en Ordenes e implementado en Stock (lectura); al quedar lista, Stock saca la pieza del vehículo (listener de `OrdenDesarmeCompletada`); el ajuste por rechazo es el pedido `ajuste_stock_rechazo` que aprueba `stock.aprobar_ajuste` (manejador en Stock).
+
+## Plan (cada bloque: tests + suite)
+- [ ] ORD-01 consulta al buscador: hilo con foto y tiempo de respuesta, al buscador de donde está el vehículo, cerrar o pedir el desarme
+- [ ] ORD-02 orden de desarme: pedida → en desarme → lista, encaminada sola, dirigida a una persona, nota, la orden sigue al vehículo, bloqueos (complicado, anulado, 08), trámite sin finalizar con autorización (ORD-11)
+- [ ] ORD-03 Mi trabajo de hoy (buscador y desarmador) + inicio del buscador
+- [ ] ORD-04 rechazo con motivo; ajuste de stock con aprobación
+- [ ] ORD-05 cliente esperando con límite por vendedor y autorización
+- [ ] ORD-09 condición de entrega en la orden
+- [ ] ORD-13 el buscador confirma la pieza sugerida desde la consulta
+- [ ] Resto de E2-ORD-* si queda tiempo
+- [ ] `docs/qa/puertas/esperado/ordenes.json` desde matriz e historias; escenarios y pantallas; puerta 12 usuarios
+- [ ] Gate a main: Pint, Larastan, suite; tsc, eslint, prettier, vitest, Playwright
