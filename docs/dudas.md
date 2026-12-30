@@ -215,7 +215,7 @@ Rutas: `sdr-final.md` y `decisiones.md` en `avalautoparts/docs/sdr/`; transcripc
 
 Rutas: `sdr-final.md` en `avalautoparts/docs/sdr/`; el formato del sistema actual en `avalautoparts/docs/referencias/2026-08-28-sistema-cero4d/estructura-sistema.md` (§ entre paréntesis). Los supuestos MIGRACIÓN se confirman en el ensayo con las planillas reales (§10) y no cambian lo que el cliente ve: cambian cómo se lee una columna.
 
-Conteo: **§8 1 (DN-61, junto a DN-01) · TÉCNICA 2 · MIGRACIÓN 10**.
+Conteo: **§8 1 (DN-61, junto a DN-01) · TÉCNICA 2 · MIGRACIÓN 10 · RESUELTA 1**.
 
 | id | duda (1 línea) | clasificación | resolución (la regla que queda) | fuente | documento del repo backend a corregir y qué cambiar |
 |---|---|---|---|---|---|
@@ -231,3 +231,4 @@ Conteo: **§8 1 (DN-61, junto a DN-01) · TÉCNICA 2 · MIGRACIÓN 10**.
 | DN-71 | Posiciones: el formato de la planilla de posiciones por sector | **MIGRACIÓN** | No está en el material. Supuesto: columnas RP, Zona (letra), Sector (número), Dominio (opcional, solo para avisar si no coincide) y Desde (opcional). La arma NexoSmart con Aval si viene de otra forma (E1-IMP-06 crit. 4: «las hojas que no entran derecho las prepara NexoSmart») | backlog E1-IMP-05, E1-IMP-06 crit. 4 | — |
 | DN-72 | Posiciones: orden de la carga | **MIGRACIÓN** | Casos → stock → posiciones. Si las posiciones entran antes que el stock, el vehículo queda con la pieza sugerida y la real a la vez | backlog E1-IMP-05 crit. 2 | `app/Modules/Importacion/README.md` (hecho) |
 | DN-73 | Ventas diarias: el listado «Piezas Vendidas» | **MIGRACIÓN** | Supuesto: cada día se sube **el listado completo** del tramo, no solo el del día. Una venta que estaba en el listado anterior y ya no está se toma como «Recuperar Venta» y la pieza vuelve (E1-IMP-07 crit. 3). Subir un listado más viejo que el último devolvería piezas: se sube siempre el último | backlog E1-IMP-07 crit. 1 y 3 | — |
+| DN-74 | Importación: ¿el rol de solo lectura («ve todo») ve la herramienta y sus corridas? | **RESUELTA** (decisión del lead, 29-dic) | **No.** El módulo tiene un solo casillero, `importacion.ejecutar`, que es de escritura; no hay permiso de lectura que tildarle. Las corridas y sus informes son parte de la herramienta, no un reporte del negocio. Lo mismo para Supervisión: los «Sup ○» del backlog (E1-IMP-05, E1-IMP-07, E3-IMP-03) no tienen permiso en la matriz y manda la matriz | `matriz-roles-modulos.md:222` y `:262`; SDR:127 («ve todo»); backlog E1-IMP-05/07 | `docs/qa/puertas/esperado/importacion.json` lo refleja |

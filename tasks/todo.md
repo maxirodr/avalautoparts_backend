@@ -137,7 +137,7 @@ Orden para retomar:
 6. `docs/qa/puertas/esperado/importacion.json` desde la matriz e historias, puerta con los 12 usuarios, gate a main.
 7. Corrida final de todos los módulos sobre un mismo commit: recién antes de staging.
 
-Decisiones del 29-dic, todavía sin anotar en `docs/dudas.md`:
+Decisiones del 29-dic (anotadas en `docs/dudas.md` DN-61, DN-62 y DN-74):
 - **E1-IMP-07** (carga diaria de ventas, quién sube y quién resuelve lo que no cruza): `importacion.ejecutar` (Sistema de arranque, el resto desde el panel), sin permiso nuevo. Corregir `plan-de-pruebas.md:411` a la matriz; anotar como §8 junto a DN-01 (citas backlog:929, plan:411, matriz:262). En la puerta Administración sale «rechazado bien».
 - **E1-IMP-08** (desde qué número sigue el RP): paso «día del cambio» de la herramienta con `importacion.ejecutar`; rechaza un número ≤ al mayor RP cargado y queda en la actividad (antes/después, quién, cuándo). TÉCNICA, cita E1-IMP-03 crit. 3.
 
@@ -150,14 +150,14 @@ Decisiones del 29-dic, todavía sin anotar en `docs/dudas.md`:
 Decisiones del coordinador: P1 = A (la carga diaria usa `importacion.ejecutar`; Administración «rechazado bien»); P2 = A (el día del cambio es un paso de la herramienta).
 
 ## Plan
-- [~] Herramienta: contexto de la corrida (predio, quién), avisos por fila, filtro por fecha (filas omitidas) — código hecho (WIP), faltan sus tests
-- [ ] API `importacion/*` con `importacion.ejecutar`: tipos, subir (vista previa), corridas, filas, aplicar (en cola), rechazos CSV
-- [ ] E1-IMP-03 casos y vehículos (`cero4d_casos`): ficha, RP sin renumerar, tipo, estado, trámite en su estado; filtro por fecha
-- [ ] E1-IMP-04 stock (`cero4d_stock`): oblea normalizada sin ceros, conflictos al informe, estanterías por nombre, código interno, Tipo Stock crudo
-- [ ] E1-IMP-05 posiciones por sector (`posiciones_sector`), predio por predio, con las piezas sugeridas del catálogo
-- [ ] E1-IMP-07 listado diario de ventas (`ventas_sistema_viejo`): cruce por oblea o RP+pieza, pendientes a mano, idempotente, «Recuperar Venta»
-- [ ] E1-IMP-08 día del cambio: el RP sigue desde un número mayor al último cargado, con actividad
-- [ ] Pantalla «Herramienta de importación» (front) con sus tests
-- [ ] Ensayo local con los libros de actas reales (solo conteos), base `_testing` descartable
-- [ ] `dudas.md` (MIGRACIÓN / TÉCNICA / DN-01), `plan-de-pruebas.md:411`
+- [x] Herramienta: contexto de la corrida (predio, quién), avisos por fila, filtro por fecha (filas omitidas), con sus tests
+- [x] API `importacion/*` con `importacion.ejecutar`: tipos, subir (vista previa), corridas, filas, aplicar (sincrónico, fila por fila), rechazos CSV
+- [x] E1-IMP-03 casos y vehículos (`cero4d_casos`): ficha, RP sin renumerar, tipo, estado, trámite en su estado; filtro por fecha
+- [x] E1-IMP-04 stock (`cero4d_stock`): oblea normalizada sin ceros, conflictos al informe, estanterías por nombre, código interno, Tipo Stock crudo
+- [x] E1-IMP-05 posiciones por sector (`posiciones_sector`), predio por predio, con las piezas sugeridas del catálogo
+- [x] E1-IMP-07 listado diario de ventas (`ventas_sistema_viejo`): cruce por oblea o RP+pieza, pendientes a mano, idempotente, «Recuperar Venta»
+- [x] E1-IMP-08 día del cambio: el RP sigue desde un número mayor al último cargado, con actividad
+- [x] Pantalla «Herramienta de importación» (front) con sus tests
+- [x] Ensayo local con los libros de actas reales (solo conteos), base `_testing` descartable
+- [x] `dudas.md` (MIGRACIÓN / TÉCNICA / DN-01), `plan-de-pruebas.md:411`
 - [ ] Puerta: `esperado/importacion.json`, escenarios, pantallas, historia H-SIS-15; suite, puerta, gate a main
