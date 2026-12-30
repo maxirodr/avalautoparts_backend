@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Stock\Http\Controllers;
+
+use App\Modules\Predio\Contracts\UbicacionResumen;
+use App\Modules\Predio\Contracts\Ubicaciones;
+use App\Modules\Stock\Application\Actions\ArmarRemitoAction;
+use App\Modules\Stock\Application\Actions\DespacharRemitoAction;
+use App\Modules\Stock\Application\Actions\RecibirRemitoAction;
+use App\Modules\Stock\Application\Queries\RemitosQuery;
+use App\Modules\Stock\Domain\Models\RemitoInterno;
+use App\Modules\Stock\Http\Requests\ArmarRemitoRequest;
+use App\Modules\Stock\Http\Requests\RecibirPiezasRequest;
+use App\Modules\Stock\Http\Requests\RecibirRemitoRequest;
+use App\Shared\Http\ApiResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+/** El movimiento entre sucursales con su remito interno (§6.4, C.4). */
+final readonly class RemitosController
+{
+    public function __construct(
+        private RemitosQuery $remitos,
+        private Ubicaciones $ubicaciones,
+    ) {}
+
+    public function index(Request $request): JsonResponse
+    {
+        $request->validate(['direccion' => ['nullable', Rule::in(['salen', 'llegan'])], 'ubicacion' => ['nullable', 'uuid']]);
+        $ubicacion = $request->filled('ubicacion') ? $this->ubicacion($request->string('ubicacion')->toString()) : null;
+
+        return ApiResponse::paginated($this->remitos->listado($request->input('direccion'), $ubicacion?->id, ApiResponse::perPage($request)));
+    }
+
+    public function show(RemitoInterno $remito): JsonResponse
+    {
+        return ApiResponse::success($this->remitos->detalle($remito));
+    }
+
+    /** Qué se puede mandar desde ese lugar, si se quiere por el RP del vehículo. */
+    public function piezasParaMover(Request $request): JsonResponse
+    {
+        $request->validate(['origen' => ['required', 'uuid'], 'rp' => ['nullable', 'integer', 'min:1']], ['origen.required' => 'Elegí de dónde sale.']);
+        $origen = $this->ubicacion($request->string('origen')->toString());
+
+        return ApiResponse::success($this->remitos->paraMover($origen->id, $request->filled('rp') ? $request->integer('rp') : null));
+    }
+
+    public function store(ArmarRemitoRequest $request, ArmarRemitoAction $armar): JsonResponse
+    {
+        $origen = $this->ubicacion($request->string('origen')->toString());
+        $destino = $this->ubicacion($request->string('destino')->toString());
+        $remito = $armar->crear($request->string('uuid')->toString(), $origen->id, $destino->id, $request->piezas(), (int) $request->user()?->getAuthIdentifier());
+
+        return ApiResponse::success($this->remitos->detalle($remito), 'Remito armado: queda en preparación hasta que se despache.', 201);
+    }
+
+    public function cambiarPiezas(RecibirPiezasRequest $request, RemitoInterno $remito, ArmarRemitoAction $armar): JsonResponse
+    {
+        $remito = $armar->cambiarPiezas($remito, $request->piezas(), (int) $request->user()?->getAuthIdentifier());
+
+        return ApiResponse::success($this->remitos->detalle($remito), 'Piezas del remito actualizadas.');
+    }
+
+    public function despachar(Request $request, RemitoInterno $remito, DespacharRemitoAction $despachar): JsonResponse
+    {
+        $remito = $despachar->execute($remito, (int) $request->user()?->getAuthIdentifier());
+
+        return ApiResponse::success($this->remitos->detalle($remito), "Remito {$remito->etiqueta()} generado: las piezas salieron.");
+    }
+
+    public function recibir(RecibirRemitoRequest $request, RemitoInterno $remito, RecibirRemitoAction $recibir): JsonResponse
+    {
+        $remito = $recibir->execute($remito, $request->lineas(), (int) $request->user()?->getAuthIdentifier());
+
+        return ApiResponse::success($this->remitos->detalle($remito), 'Recepción confirmada.');
+    }
+
+    private function ubicacion(string $uuid): UbicacionResumen
+    {
+        return $this->ubicaciones->porUuid($uuid) ?? throw new NotFoundHttpException;
+    }
+}

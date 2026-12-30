@@ -195,3 +195,42 @@ Ramas: backend `feat/e2-stock-deposito`, front `feat/e2-stock-deposito-ui` (desd
 - [ ] Front: pantallas Depósito, Movimiento entre sucursales, Control de faltantes, alta de pieza; vitest + Playwright
 - [ ] `esperado/stock.json` desde matriz e historias; escenarios, pantallas e historias de la puerta; puerta stock y predio con los 12
 - [ ] Gate a main: Pint, Larastan, suite, tsc, eslint, prettier, vitest, Playwright; ff + push
+
+## Línea G, estado al 30-dic
+
+**Hecho** (rama `feat/e2-stock-deposito`, commit `8ff42f7`, pusheado):
+- B1 E2-STK-01 + B2 E2-STK-07, en el backend:
+  - El depósito recibe las sueltas y el lote de un vehículo por RP.
+  - La oblea se pega por el contrato nuevo `Tramites\Contracts\PegadoDeObleas`: la oblea no se mueve ni se reasigna.
+  - La pieza se ubica en su estantería; la capacidad informa, no frena.
+  - Oblea perdida: la pieza queda solo para venta directa y sale de la estantería (DM-17).
+  - La corrección por pieza equivocada queda anotada en el historial.
+  - Contrato para Órdenes (línea F): `Stock\Contracts\DesarmeDePiezas::desarmada()`.
+  - `DepositoTest` (11) y `ObleasEnDepositoTest` (5) en verde; Pint en verde; Larastan de Stock y Tramites con 0 errores.
+- **La suite completa NO terminó:** la corté al cerrar. B1+B2 no está cerrado.
+- `docs/dudas.md`: sección «Stock del depósito», DN-75 a DN-82.
+- Borradores de B3 (alta), B4 (remitos) y B5 (faltantes) en `tasks/wip-linea-g/`, como `.php.draft`. Sin probar y sin cablear: migración, modelos, enums, actions, queries y el controller de remitos.
+- Front (rama `feat/e2-stock-deposito-ui`): un agente construía las pantallas Depósito, Movimientos y Faltantes y el registro de faltante en la ficha. Ver sus commits WIP.
+
+**Sigue, en orden:**
+1. Correr la suite completa sobre `8ff42f7` (`TEST_GRUPOS_PREFIJO=c TEST_GRUPOS=2`) y cerrar B1+B2.
+2. B3 alta de pieza: mover el borrador a `app/`; hacer el controller del alta, request, rutas `GET stock/deposito/alta/opciones?rp=` y `POST stock/deposito/{deposito}/piezas`; tests.
+3. Extraer `FilasDelDeposito` y `LugarDePieza` de `DepositoQuery`.
+4. B4 remitos: cablear lo que falta.
+   - Rutas: `stock/remitos` (index, show, `piezas-para-mover`, store, `PUT piezas`, `despacho`, `recepcion`).
+   - `MaquinaPieza::Faltante`; registrar los enums en `estados()` del provider.
+   - Eventos al provider y a `ActualizarMostrador`.
+   - Tests: numeración sin huecos y pieza en dos remitos.
+5. B5 faltantes: hacer `FaltantesController` (resumen, listado, `POST` multipart con foto, resolución) y el evento `FaltanteRegistrado`; revisar el nombre real del parámetro en `StockParametro`; tests.
+6. Front contra los endpoints reales, después `esperado/stock.json` desde la matriz y las historias, y los escenarios de la puerta.
+7. Puertas stock y predio hasta 0 FALLA y 0 sin probar; después gate a main.
+
+**Dudas anotadas** (`docs/dudas.md`):
+- DN-75 (CONFIG): el alta de pieza la hace solo Depósito y logística.
+- DN-76 (CONFIG): el despacho lo arma Depósito y logística, no Administración.
+- DN-77 (§8): la oblea en la pieza equivocada se corrige físicamente y queda anotada.
+- DN-78 (TÉCNICA): el lote puesto se recibe y queda confirmado.
+- DN-79 (TÉCNICA): el remito toma número al despacharse.
+- DN-80 (§8): los faltantes se aplican en el momento; solo el ajuste por rechazo de orden espera aprobación.
+- DN-81 (CONFIG): Depósito y logística marca la oblea perdida.
+- DN-82 (TÉCNICA): el contrato `DesarmeDePiezas` para Órdenes.

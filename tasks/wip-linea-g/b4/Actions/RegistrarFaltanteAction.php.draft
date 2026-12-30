@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Stock\Application\Actions;
+
+use App\Modules\Stock\Application\Services\HistorialDePieza;
+use App\Modules\Stock\Application\Services\LugarDePieza;
+use App\Modules\Stock\Domain\Enums\EstadoFaltante;
+use App\Modules\Stock\Domain\Enums\MaquinaPieza;
+use App\Modules\Stock\Domain\Enums\OrigenFaltante;
+use App\Modules\Stock\Domain\Models\Faltante;
+use App\Modules\Stock\Domain\Models\Pieza;
+use App\Modules\Stock\Events\FaltanteRegistrado;
+use App\Shared\Exceptions\ReglaDeNegocioException;
+
+/**
+ * La pieza no está donde el sistema dice (§6.4): queda anotada con su motivo, la foto si corresponde, dónde decía el
+ * sistema que estaba y quién la cargó. El `uuid` lo genera el celular: un reenvío sin respuesta no la carga dos veces.
+ */
+final readonly class RegistrarFaltanteAction
+{
+    public function __construct(
+        private LugarDePieza $lugares,
+        private HistorialDePieza $historial,
+    ) {}
+
+    public function registrar(
+        Pieza $pieza,
+        OrigenFaltante $origen,
+        string $motivo,
+        int $actorId,
+        ?string $elSistemaDecia = null,
+        ?int $archivoId = null,
+        ?int $remitoId = null,
+        ?string $uuid = null,
+    ): Faltante {
+        if ($uuid !== null && ($existente = Faltante::query()->where('uuid', $uuid)->first()) !== null) {
+            return $existente;
+        }
+        if (! $pieza->situacion->visibleEnMostrador()) {
+            throw new ReglaDeNegocioException('pieza_fuera_del_stock', 'Esa pieza ya no está en el stock.');
+        }
+        $abierto = Faltante::query()->where('pieza_id', $pieza->id)->where('estado', '!=', EstadoFaltante::Resuelto)->first();
+        if ($abierto !== null) {
+            return $abierto;
+        }
+
+        $faltante = Faltante::query()->create(array_filter([
+            'uuid' => $uuid,
+            'pieza_id' => $pieza->id,
+            'origen' => $origen,
+            'remito_interno_id' => $remitoId,
+            'motivo' => trim($motivo),
+            'archivo_id' => $archivoId,
+            'el_sistema_decia' => $elSistemaDecia ?? mb_substr($this->lugares->texto($pieza), 0, 160),
+            'estado' => EstadoFaltante::Abierto,
+            'created_by' => $actorId,
+        ], static fn (mixed $valor): bool => $valor !== null));
+
+        $this->historial->anotar($pieza, MaquinaPieza::Faltante, null, 'registrado', $actorId, mb_substr($motivo, 0, 255), 'faltante', $faltante->uuid);
+        event(new FaltanteRegistrado($faltante->id, $pieza->id));
+
+        return $faltante;
+    }
+}
