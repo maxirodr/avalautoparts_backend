@@ -210,7 +210,11 @@ Ramas: backend `feat/e2-stock-deposito`, front `feat/e2-stock-deposito-ui` (desd
 - **La suite completa NO terminó:** la corté al cerrar. B1+B2 no está cerrado.
 - `docs/dudas.md`: sección «Stock del depósito», DN-75 a DN-82.
 - Borradores de B3 (alta), B4 (remitos) y B5 (faltantes) en `tasks/wip-linea-g/`, como `.php.draft`. Sin probar y sin cablear: migración, modelos, enums, actions, queries y el controller de remitos.
-- Front (rama `feat/e2-stock-deposito-ui`): un agente construía las pantallas Depósito, Movimientos y Faltantes y el registro de faltante en la ficha. Ver sus commits WIP.
+- Front: la pantalla Depósito escrita en WIP, en `feat/e2-stock-deposito-ui` `63ea1b0`, pusheada. Todavía falta:
+  - la entrada «Depósito» en `navigation.ts`;
+  - Movimientos, Faltantes y «Registrar un faltante» en la ficha;
+  - vitest y Playwright, y lint, prettier, build y e2e (no se corrieron).
+  - El `GET /stock/depositos` tiene que admitir también `stock.pegar_oblea` y `stock.resolver_faltante` (corregir la ubicación desde Faltantes).
 
 **Sigue, en orden:**
 1. Correr la suite completa sobre `8ff42f7` (`TEST_GRUPOS_PREFIJO=c TEST_GRUPOS=2`) y cerrar B1+B2.
