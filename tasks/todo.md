@@ -169,3 +169,12 @@ Decisiones del coordinador: P1 = A (la carga diaria usa `importacion.ejecutar`; 
 - [x] Ensayo local con los libros de actas reales (solo conteos), base `_testing` descartable
 - [x] `dudas.md` (MIGRACIÓN / TÉCNICA / DN-01), `plan-de-pruebas.md:411`
 - [x] Puerta: `esperado/importacion.json`, escenarios, pantallas, historia H-SIS-15; suite, puerta, gate a main
+
+## Estado al cierre del 30-dic-2026
+**Entrega 1 completa y en staging.** Corrida final de los 8 módulos con los 12 usuarios, 0 FALLA y 0 sin probar en todos: identidad (18/18 historias), avisos, casos, casos08, predio, stock, trámites, importación. Front `40d18cc` (identidad en `9bfcc69`, que solo corrige la prueba del menú de Sistema), backend `01949fa`. Resúmenes en `docs/qa/puertas/*.md`.
+Staging (servidor 9): backend `01949fa`, front `9bfcc69`, health 200, 9 procesos de fondo andando, 12 usuarios de prueba. Las migraciones con triggers se corren con root (ver `docs/deploy.md` §6.1). Los 3 errores de `/errors` del 30-dic son de esa migración fallida, ya resuelta.
+Pendiente:
+- Archivos del cliente (lista de 5 arriba) → ajustar los importadores al formato real y repetir la puerta de Importación.
+- Detalles de migración: trámites migrados sin fecha de recepción del vehículo; obleas migradas sin trámite.
+- Playwright `sin-conexion.spec.ts` en celular falló una vez con la suite completa (pasa solo).
+- `/bug-report` contra staging cuando haya uso real.

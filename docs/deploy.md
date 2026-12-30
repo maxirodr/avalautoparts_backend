@@ -184,6 +184,8 @@ php artisan up
 2. Front: `git pull` · `npm ci` · `VITE_API_BASE_URL=/aval npx vite build --base=/aval/`.
 3. Verificar: `curl -s https://clientes.nexosmart.com.ar/aval/api/health` (200, todo `true`) y `/aval/api/errors` con el token (sin errores nuevos).
 
+**Migraciones con triggers:** el servidor tiene el binlog activo y el usuario `avalautoparts_stg` no puede crear triggers (error 1419). Las migraciones se corren con root por socket (`config:clear` antes, porque con la config cacheada no toma las variables): `DB_HOST=localhost DB_SOCKET=$(mysql -N -e "select @@socket") DB_USERNAME=root DB_PASSWORD= php artisan migrate --force`, y después se vuelve a cachear. MySQL no revierte el DDL: si una migración falla a mitad, deja creadas sus tablas sin registrarla, y hay que borrarlas (vacías) antes de reintentar. Así fue el deploy del 30-dic-2026 (respaldo previo en `/var/backups/nx-20261230-aval`).
+
 El seeder principal (`DatabaseSeeder`) corre con `--no-dev`: no puede usar factories ni Faker. Los usuarios e2e van en un seeder aparte.
 
 Checklist de lo que necesita cada entorno en el primer deploy:

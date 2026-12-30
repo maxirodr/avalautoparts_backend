@@ -1,8 +1,8 @@
 # Puerta de avisos: PASÓ
 
-- Fecha: 28/12/2026, 01:32:09
-- Front: 46a673b
-- Backend: cd2c894
+- Fecha: 30/12/2026, 12:54:46
+- Front: 40d18cc
+- Backend: 01949fa con cambios sin commitear
 - Usuarios: 12 · Acciones: 20
 - Llamadas directas — hizo: 87 · rechazado bien: 142 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 11 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
 - Pantallas — hizo: 85 · rechazado bien: 141 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 2 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0

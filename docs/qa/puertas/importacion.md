@@ -1,8 +1,8 @@
 # Puerta de importacion: PASÓ
 
-- Fecha: 30/12/2026, 11:11:32
+- Fecha: 30/12/2026, 01:48:05
 - Front: 40d18cc
-- Backend: 49d8f0d
+- Backend: 01949fa con cambios sin commitear
 - Usuarios: 12 · Acciones: 10
 - Llamadas directas — hizo: 9 · rechazado bien: 110 · frenado por regla: 1 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
 - Pantallas — hizo: 7 · rechazado bien: 77 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0

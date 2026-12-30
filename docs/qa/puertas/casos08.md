@@ -1,8 +1,8 @@
 # Puerta de casos08: PASÓ
 
-- Fecha: 29/12/2026, 01:41:11
-- Front: 36d8397
-- Backend: c01a19d
+- Fecha: 30/12/2026, 01:19:22
+- Front: 40d18cc
+- Backend: 01949fa con cambios sin commitear
 - Usuarios: 12 · Acciones: 19
 - Llamadas directas — hizo: 25 · rechazado bien: 203 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
 - Pantallas — hizo: 25 · rechazado bien: 203 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0

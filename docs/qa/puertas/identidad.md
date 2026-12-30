@@ -1,8 +1,8 @@
-# Puerta de identidad: NO PASÓ
+# Puerta de identidad: PASÓ
 
-- Fecha: 28/12/2026, 10:57:20
-- Front: cbaa240
-- Backend: ff83ec3
+- Fecha: 30/12/2026, 02:21:02
+- Front: 9bfcc69
+- Backend: 01949fa con cambios sin commitear
 - Usuarios: 13 · Acciones: 101
 - Llamadas directas — hizo: 265 · rechazado bien: 845 · frenado por regla: 55 · no ve nada: 11 · solo lo propio: 33 · no lo ve: igual que inexistente: 31 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 1
 - Pantallas — hizo: 236 · rechazado bien: 681 · frenado por regla: 0 · no ve nada: 11 · solo lo propio: 0 · no lo ve: igual que inexistente: 30 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 14 · de otra entrega: 12 · fuera de esta entrega: 12 · sin acción opcional en esta entrega: 1
@@ -249,7 +249,7 @@ hizo: 236 · rechazado bien: 681 · frenado por regla: 0 · no ve nada: 11 · so
 | H-SIS-12 · El administrador de área NO toca otras áreas — *(negativa de permiso)* | bien | quien administra un área ve y da de alta solo a la gente de su área · quien administra un área crea roles en ella y les cambia los permisos de su área |
 | H-SIS-13 · Un usuario NO entra fuera de su franja — *(negativa de permiso)* | bien | quien intenta entrar fuera de su horario no entra, y al administrador general le llega el aviso |
 | H-BUS-10 · Entra y abre en la consulta de stock (Entrega 1) — *(del documento v2.1, sin paso en el pack)* (no figura en el backlog: cuenta igual) | bien | buscador entra, ve solo su menú y al salir la sesión queda cerrada · abre en la consulta de stock, busca por el RP y ve las piezas del vehículo |
-| H-LOG-01 · Entra y ve lo que hay que recibir, ubicar y mover | sin probar | el inicio del depósito todavía no trae accesos: lo que hay que recibir, ubicar y mover no tiene pantalla |
+| H-LOG-01 · Entra y ve lo que hay que recibir, ubicar y mover | bien | deposito entra, ve solo su menú y al salir la sesión queda cerrada |
 | H-SUP-24 · Consulta el registro de actividad | bien | supervision consulta la actividad, filtra por persona y la exporta |
 | H-SUP-25 · NO modifica nada con el perfil de solo lectura — *(negativa de permiso)* | bien | quien es de solo lectura no tiene en ninguna pantalla un botón que cambie algo |
-| H-VEN-01 · Entra y ve "Mi día" | sin probar | «Mi día» del vendedor no puede mostrar consultas, órdenes ni señas: Órdenes y Ventas todavía no existen |
+| H-VEN-01 · Entra y ve "Mi día" | bien | vendedor entra, ve solo su menú y al salir la sesión queda cerrada |

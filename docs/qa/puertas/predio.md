@@ -1,8 +1,8 @@
 # Puerta de predio: PASÓ
 
-- Fecha: 29/12/2026, 12:10:50
-- Front: a9d3e74
-- Backend: fcb75c9
+- Fecha: 30/12/2026, 01:26:31
+- Front: 40d18cc
+- Backend: 01949fa con cambios sin commitear
 - Usuarios: 12 · Acciones: 28
 - Llamadas directas — hizo: 56 · rechazado bien: 270 · frenado por regla: 7 · no ve nada: 3 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
 - Pantallas — hizo: 44 · rechazado bien: 205 · frenado por regla: 0 · no ve nada: 3 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0

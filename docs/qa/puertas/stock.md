@@ -1,8 +1,8 @@
 # Puerta de stock: PASÓ
 
-- Fecha: 29/12/2026, 12:02:30
-- Front: a9d3e74
-- Backend: 08cb66d
+- Fecha: 30/12/2026, 01:31:02
+- Front: 40d18cc
+- Backend: 01949fa con cambios sin commitear
 - Usuarios: 12 · Acciones: 10
 - Llamadas directas — hizo: 30 · rechazado bien: 82 · frenado por regla: 8 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
 - Pantallas — hizo: 30 · rechazado bien: 66 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0

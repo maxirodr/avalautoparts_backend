@@ -1,8 +1,8 @@
 # Puerta de tramites: PASÓ
 
-- Fecha: 29/12/2026, 12:49:09
-- Front: a9d3e74
-- Backend: 10e3fb5
+- Fecha: 30/12/2026, 01:44:03
+- Front: 40d18cc
+- Backend: 01949fa con cambios sin commitear
 - Usuarios: 12 · Acciones: 49
 - Llamadas directas — hizo: 67 · rechazado bien: 513 · frenado por regla: 8 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
 - Pantallas — hizo: 60 · rechazado bien: 384 · frenado por regla: 0 · no ve nada: 0 · solo lo propio: 0 · no lo ve: igual que inexistente: 0 · FALLA: 0 · sin probar: 0 · sin definir: 0 · sin pantalla: 0 · de otra entrega: 0 · fuera de esta entrega: 0 · sin acción opcional en esta entrega: 0
