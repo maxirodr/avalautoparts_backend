@@ -74,7 +74,7 @@ Un módulo está terminado cuando pasa la **puerta** (`npm run puerta -- --modul
 | Avisos | Verificado completo; falta la puerta con los 12 usuarios | main |
 | Identidad | Llamadas 0 FALLA; pantallas con arreglos sin terminar de verificar | `wip/linea-a-identidad` (front) |
 | Predio y Stock | Decisiones de permisos aplicadas; falta la puerta | `feat/e1-predio-stock` / `feat/e1-predio-stock-ui` |
-| Importación | IMP-03/04/05/07/08 pendientes; faltan los archivos reales de Aval | — |
+| Importación | **Pasó** (30-dic: llamadas 0 FALLA, pantallas 0 FALLA, H-SIS-15 1/1). Los importadores de casos, stock, posiciones y ventas esperan el export real de Aval | main |
 
 ## Próximo paso, en orden
 1. Decidir el inicio de Facturación en E1 (sus pantallas son de E3; DN-42 la dejó sin mostrador) antes de la puerta de Identidad.
@@ -160,4 +160,4 @@ Decisiones del coordinador: P1 = A (la carga diaria usa `importacion.ejecutar`; 
 - [x] Pantalla «Herramienta de importación» (front) con sus tests
 - [x] Ensayo local con los libros de actas reales (solo conteos), base `_testing` descartable
 - [x] `dudas.md` (MIGRACIÓN / TÉCNICA / DN-01), `plan-de-pruebas.md:411`
-- [ ] Puerta: `esperado/importacion.json`, escenarios, pantallas, historia H-SIS-15; suite, puerta, gate a main
+- [x] Puerta: `esperado/importacion.json`, escenarios, pantallas, historia H-SIS-15; suite, puerta, gate a main
