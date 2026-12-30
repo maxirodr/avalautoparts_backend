@@ -11,6 +11,7 @@ use App\Modules\Casos\Events\FotosDelCasoCambiadas;
 use App\Modules\Predio\Events\VehiculoIdentificado;
 use App\Modules\Predio\Events\VehiculoRecibido;
 use App\Modules\Predio\Events\VehiculoUbicado;
+use App\Modules\Stock\Contracts\DesarmeDePiezas;
 use App\Modules\Stock\Contracts\RegistroPiezasMigradas;
 use App\Modules\Stock\Contracts\VentasDelSistemaViejo;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
@@ -20,10 +21,12 @@ use App\Modules\Stock\Domain\Enums\SituacionPieza;
 use App\Modules\Stock\Events\EstadoComercialDePiezaCambiado;
 use App\Modules\Stock\Events\FotoDePiezaAgregada;
 use App\Modules\Stock\Events\PiezaConfirmada;
+use App\Modules\Stock\Events\PiezaMovida;
 use App\Modules\Stock\Events\PiezaStockeada;
 use App\Modules\Stock\Infrastructure\Archivos\AutorizadorDeArchivosDeStock;
 use App\Modules\Stock\Infrastructure\Console\ReconstruirMostradorCommand;
 use App\Modules\Stock\Infrastructure\Console\VerificarMostradorCommand;
+use App\Modules\Stock\Infrastructure\Contracts\DesarmeDePiezasPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasDelEntePorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasMigradasPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\VentasDelSistemaViejoPorEloquent;
@@ -53,6 +56,7 @@ final class StockServiceProvider extends ModuleServiceProvider
         $this->app->bind(PiezasDelEnte::class, PiezasDelEntePorEloquent::class);
         $this->app->bind(RegistroPiezasMigradas::class, PiezasMigradasPorEloquent::class);
         $this->app->bind(VentasDelSistemaViejo::class, VentasDelSistemaViejoPorEloquent::class);
+        $this->app->bind(DesarmeDePiezas::class, DesarmeDePiezasPorEloquent::class);
     }
 
     public function boot(): void
@@ -68,7 +72,7 @@ final class StockServiceProvider extends ModuleServiceProvider
         Event::listen(ObleaPerdida::class, MarcarPiezaSinOblea::class);
         Event::listen(TramiteFinalizado::class, HabilitarPiezasAlFinalizar::class);
 
-        foreach ([PiezaStockeada::class, PiezaConfirmada::class, EstadoComercialDePiezaCambiado::class, FotoDePiezaAgregada::class, VehiculoUbicado::class, ObleaAsignada::class, FotosDelCasoCambiadas::class, DatosDelVehiculoCambiados::class, TramiteCambioDePaso::class] as $evento) {
+        foreach ([PiezaStockeada::class, PiezaMovida::class, PiezaConfirmada::class, EstadoComercialDePiezaCambiado::class, FotoDePiezaAgregada::class, VehiculoUbicado::class, ObleaAsignada::class, FotosDelCasoCambiadas::class, DatosDelVehiculoCambiados::class, TramiteCambioDePaso::class] as $evento) {
             Event::listen($evento, ActualizarMostrador::class);
         }
 

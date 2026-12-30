@@ -47,6 +47,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $recepcion_uuid
  * @property CarbonImmutable|null $confirmada_at
  * @property int|null $confirmada_por
+ * @property CarbonImmutable|null $stockeada_at
+ * @property int|null $stockeada_por
+ * @property CarbonImmutable|null $recibida_at
+ * @property int|null $recibida_por
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  * @property-read Estanteria|null $estanteria
@@ -117,6 +121,8 @@ final class Pieza extends Model
             'solo_venta_directa' => 'boolean',
             'rp' => 'integer',
             'confirmada_at' => 'immutable_datetime',
+            'stockeada_at' => 'immutable_datetime',
+            'recibida_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',
         ];

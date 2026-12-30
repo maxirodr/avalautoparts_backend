@@ -178,3 +178,20 @@ Pendiente:
 - Detalles de migración: trámites migrados sin fecha de recepción del vehículo; obleas migradas sin trámite.
 - Playwright `sin-conexion.spec.ts` en celular falló una vez con la suite completa (pasa solo).
 - `/bug-report` contra staging cuando haya uso real.
+
+---
+
+# Línea G — Entrega 2: Stock del depósito (30-dic)
+
+Ramas: backend `feat/e2-stock-deposito`, front `feat/e2-stock-deposito-ui` (desde `origin/main`). Base de tests `avalautoparts_c_testing`, grupos con prefijo `c`.
+
+## Plan (orden del lead; cada bloque cierra con tests y suite)
+- [ ] B1 · E2-STK-01 depósito: piezas por recibir (sueltas y lote de un vehículo), recibir, pegar la oblea que el ente le asignó (contrato de Tramites), ubicar en estantería; quién hizo cada paso. Contrato `DesarmeDePiezas` para Órdenes (línea F)
+- [ ] B2 · E2-STK-07 oblea perdida desde el depósito (solo venta directa, no va a estantería), oblea que no es de la pieza no se toma, corrección en la pieza registrada; nunca se reasigna
+- [ ] B3 · E2-STK-02 alta de pieza con o sin documentación (vehículo + catálogo + foto + estado + ubicación)
+- [ ] B4 · E2-STK-03 remito interno automático: armar, despachar (numera), imprimir, confirmar en destino pieza por pieza; lo que no llega va a faltantes
+- [ ] B5 · E2-STK-04 faltantes: registrar (motivo, foto), control y resolución (corregir ubicación, baja, apareció) con ajuste de stock
+- [ ] B6 · E2-STK-05/06 (solo si lo anterior quedó cerrado)
+- [ ] Front: pantallas Depósito, Movimiento entre sucursales, Control de faltantes, alta de pieza; vitest + Playwright
+- [ ] `esperado/stock.json` desde matriz e historias; escenarios, pantallas e historias de la puerta; puerta stock y predio con los 12
+- [ ] Gate a main: Pint, Larastan, suite, tsc, eslint, prettier, vitest, Playwright; ff + push

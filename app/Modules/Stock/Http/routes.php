@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Stock\Contracts\StockPermiso;
+use App\Modules\Stock\Http\Controllers\DepositoController;
 use App\Modules\Stock\Http\Controllers\DepositosController;
 use App\Modules\Stock\Http\Controllers\MostradorController;
 use App\Modules\Stock\Http\Controllers\PiezasController;
@@ -29,8 +30,11 @@ Route::prefix('stock')->name('stock.')->middleware('auth:sanctum')->group(functi
         Route::get('piezas-sugeridas', [PiezasSugeridasController::class, 'vehiculos'])->name('sugeridas.index');
         Route::get('vehiculos/{caso}/piezas-sugeridas', [PiezasSugeridasController::class, 'delVehiculo'])->whereUuid('caso')->name('sugeridas.show');
     });
+    // Las fotos se suman al confirmarla o al stockearla en el depósito (§6.4).
+    Route::post('piezas/{pieza:uuid}/fotos', [PiezasController::class, 'sumarFoto'])
+        ->middleware(Permiso::requiere(StockPermiso::ConfirmarPieza, StockPermiso::Deposito))->name('piezas.fotos.store');
+
     Route::middleware(Permiso::requiere(StockPermiso::ConfirmarPieza))->group(function (): void {
-        Route::post('piezas/{pieza:uuid}/fotos', [PiezasController::class, 'sumarFoto'])->name('piezas.fotos.store');
         Route::post('vehiculos/{caso}/confirmaciones', [PiezasSugeridasController::class, 'confirmar'])->whereUuid('caso')->name('sugeridas.confirmar');
     });
 
@@ -42,4 +46,22 @@ Route::prefix('stock')->name('stock.')->middleware('auth:sanctum')->group(functi
         Route::post('depositos/{ubicacion}/estanterias', [DepositosController::class, 'crearEstanteria'])->whereUuid('ubicacion')->name('estanterias.store');
         Route::put('estanterias/{estanteria:uuid}', [DepositosController::class, 'editarEstanteria'])->name('estanterias.update');
     });
+    // El depósito (§6.4, C.4 *Depósito*): recibir, pegar la oblea y ubicar. Mirar, también con el de lectura.
+    Route::prefix('deposito')->name('deposito.')->group(function (): void {
+        Route::middleware(Permiso::requiere(StockPermiso::Deposito, StockPermiso::PegarOblea, StockPermiso::ConsultarTodo))->group(function (): void {
+            Route::get('sueltas', [DepositoController::class, 'sueltas'])->name('sueltas');
+            Route::get('lote', [DepositoController::class, 'lote'])->name('lote');
+            Route::get('{deposito}/por-ubicar', [DepositoController::class, 'porUbicar'])->whereUuid('deposito')->name('por-ubicar');
+        });
+        Route::post('{deposito}/recepciones', [DepositoController::class, 'recibir'])->whereUuid('deposito')
+            ->middleware(Permiso::requiere(StockPermiso::Deposito))->name('recepciones.store');
+    });
+    Route::middleware(Permiso::requiere(StockPermiso::PegarOblea))->group(function (): void {
+        Route::post('piezas/{pieza:uuid}/oblea', [DepositoController::class, 'pegar'])->name('piezas.oblea.store');
+        // Las políticas de oblea (§6.3): perdida, o pegada en otra pieza. No hay ruta para pasarla a otra pieza.
+        Route::post('piezas/{pieza:uuid}/oblea/perdida', [DepositoController::class, 'obleaPerdida'])->name('piezas.oblea.perdida');
+        Route::post('piezas/{pieza:uuid}/oblea/correccion', [DepositoController::class, 'obleaCorregida'])->name('piezas.oblea.correccion');
+    });
+    Route::post('piezas/{pieza:uuid}/ubicacion', [DepositoController::class, 'ubicar'])
+        ->middleware(Permiso::requiere(StockPermiso::Deposito))->name('piezas.ubicacion.store');
 });
