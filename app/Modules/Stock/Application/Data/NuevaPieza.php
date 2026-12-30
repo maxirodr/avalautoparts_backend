@@ -30,5 +30,11 @@ final readonly class NuevaPieza
         public ?string $recepcionUuid = null,
         public ?string $uuid = null,
         public ?string $motivo = null,
+        public ?string $numeroGrabado = null,
+        /**
+         * La pieza del stock del sistema actual que ya tiene su oblea (el ente la autorizó): true si el trámite de su
+         * caso ya terminó, false si todavía no. null en el resto: lo dice la planilla del ente cuando llega.
+         */
+        public ?bool $tramiteFinalizado = null,
     ) {}
 }

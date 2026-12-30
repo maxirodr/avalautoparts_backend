@@ -47,3 +47,5 @@ Tests del módulo: `tests/Modules/Casos/{Unit,Feature}`, con nombres que digan l
 | `FotosDelCaso` | Sumar al caso las fotos que saca el receptor |
 | `CircuitoDel08` | Cerrar un 08 o devolverlo al circuito de baja (solo Casos08) |
 | `DirectorioTramitadores`, `RegistroCompanias`, `RegistroTransportes`, `RegistroMarcasModelos` | Avisos y la migración |
+| `RegistroCasosMigrados` | La migración (§10): alta del caso del sistema actual con su RP tal cual, idempotente por RP. No publica `CasoRegistrado` y deja la secuencia del RP por encima |
+| `NumeracionDelRp` | El día del cambio: desde qué número sigue el RP. Nunca por debajo de un RP cargado o ya entregado (`rp_ya_usado`) |

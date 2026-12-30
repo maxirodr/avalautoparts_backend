@@ -21,10 +21,13 @@ final readonly class GuardarEstanteriaAction
 
     public function crear(int $ubicacionId, string $nombre, TipoEstanteria $tipo, ?int $capacidad, Actor $actor): Estanteria
     {
-        if (! in_array(FuncionUbicacion::GuardaAutopartes, $this->ubicaciones->funciones($ubicacionId), true)) {
-            throw new ReglaDeNegocioException('no_es_deposito', 'Esa ubicación no está marcada como depósito de autopartes.');
-        }
+        return $this->alta($ubicacionId, $nombre, $tipo, $capacidad, $actor->userId());
+    }
 
+    /** Lo mismo sin una persona en sesión: la carga del stock del sistema actual puede no tener actor. */
+    public function alta(int $ubicacionId, string $nombre, TipoEstanteria $tipo, ?int $capacidad, ?int $actorId): Estanteria
+    {
+        $this->verificarDeposito($ubicacionId);
         $this->verificarNombreLibre($ubicacionId, $nombre);
 
         return Estanteria::query()->create([
@@ -33,9 +36,17 @@ final readonly class GuardarEstanteriaAction
             'tipo' => $tipo,
             'capacidad' => $capacidad,
             'activo' => true,
-            'created_by' => $actor->userId(),
-            'updated_by' => $actor->userId(),
+            'created_by' => $actorId,
+            'updated_by' => $actorId,
         ]);
+    }
+
+    /** @throws ReglaDeNegocioException `no_es_deposito` */
+    public function verificarDeposito(int $ubicacionId): void
+    {
+        if (! in_array(FuncionUbicacion::GuardaAutopartes, $this->ubicaciones->funciones($ubicacionId), true)) {
+            throw new ReglaDeNegocioException('no_es_deposito', 'Esa ubicación no está marcada como depósito de autopartes.');
+        }
     }
 
     public function editar(Estanteria $estanteria, string $nombre, ?int $capacidad, bool $activo, Actor $actor): Estanteria

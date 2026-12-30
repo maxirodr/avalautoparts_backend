@@ -12,6 +12,7 @@ use App\Modules\Importacion\Domain\Exceptions\FilaRechazadaException;
 use App\Modules\Importacion\Domain\Exceptions\ImportacionException;
 use App\Modules\Importacion\Domain\Models\Importacion;
 use App\Modules\Importacion\Domain\Models\ImportacionFila;
+use App\Modules\Importacion\Domain\Ports\CierreDeCorrida;
 use App\Modules\Importacion\Domain\Ports\ContextoDeCorrida;
 use App\Modules\Importacion\Domain\Ports\DestinoImportacion;
 use App\Modules\Importacion\Events\ImportacionAplicada;
@@ -59,6 +60,10 @@ final readonly class ApplyImportacionAction
                     $this->aplicarFila($destino, $corrida, $fila->id);
                 }
             });
+
+        if ($destino instanceof CierreDeCorrida) {
+            $destino->alCerrar($corrida);
+        }
 
         return $this->cerrar($importacion, $usuarioId);
     }

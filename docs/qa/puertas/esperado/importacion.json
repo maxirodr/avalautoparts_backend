@@ -1,0 +1,227 @@
+{
+  "modulo": "importacion",
+  "rutas": ["importacion."],
+  "acciones": [
+    {
+      "id": "tipos-ver",
+      "accion": "Ver qué planillas se pueden subir y los predios para elegir (posiciones, predio por predio)",
+      "rutas": ["importacion.tipos.index"],
+      "pantalla": false,
+      "fuente": "sdr-final.md:493 («se sube el Excel y el sistema lo procesa, predio por predio») · H-SIS-15 (administrador-sistema.md:199, «Subir Excel · procesar predio por predio») · H-SIS-16 · H-SIS-17 · backlog.md E1-IMP-05 (1) y E1-IMP-06 (3) (Sis ●; Adm ● solo por ajuste puntual) · matriz-roles-modulos.md:27, :210 y :262 (importacion.ejecutar → SIS) · dudas.md DH-01 y :68 · sin permiso de lectura en el módulo: matriz-roles-modulos.md:222 y decisión del 29-dic, se anota en dudas.md",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "No tiene pantalla propia: es la lista que llena el selector de la herramienta de importación. Cada planilla entra con su entrega: posiciones con la E1, la del buscador con la E2 y la lista de precios con la E3 (backlog.md E1-IMP-06 (3), dudas.md DH-01). administracion: el rol completo no la tiene; la persona designada por Aval la recibe por ajuste puntual (H-SIS-15, dudas.md DH-01), que el usuario de prueba no tiene. solo-lectura: el módulo no tiene permiso de lectura; el único casillero es de escritura (decisión del 29-dic, se anota en dudas.md). multirol es Buscador + Predio y ninguno de los dos tiene importacion.ejecutar. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. fuera-de-horario no entra."
+    },
+    {
+      "id": "corridas-ver",
+      "accion": "Ver el registro de corridas y una corrida con su vista previa y el informe por fila",
+      "rutas": ["importacion.corridas.index", "importacion.corridas.show", "importacion.corridas.filas"],
+      "pantalla": true,
+      "fuente": "backlog.md:921 E1-IMP-06 (1) («con vista previa, informe de errores por fila y confirmación») · backlog.md E1-IMP-01 (2) (informe de la corrida: leídos, cargados, rechazados con su motivo) · H-SIS-15 (administrador-sistema.md:205, «lo que no entra derecho queda señalado para revisar») · seguridad.md §4 A08 (reporte de lo rechazado) · matriz-roles-modulos.md:262 (importacion.ejecutar → SIS) · dudas.md DH-01 · sin permiso de lectura en el módulo: decisión del 29-dic, se anota en dudas.md",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: una corrida sembrada con filas válidas y rechazadas. supervision: backlog.md E1-IMP-05 y E3-IMP-03 la marcan Sup ○, pero ninguna historia de Supervisión mira corridas y el catálogo no le da permiso en Importación (matriz-roles-modulos.md:262): manda la matriz. administracion: solo por ajuste puntual (dudas.md DH-01), que el usuario de prueba no tiene. solo-lectura: aunque «ve todo» (sdr-final.md:127), el módulo no tiene permiso de lectura que tildarle (matriz-roles-modulos.md:222; decisión del 29-dic, se anota en dudas.md). multirol es Buscador + Predio y ninguno de los dos tiene importacion.ejecutar. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. fuera-de-horario no entra."
+    },
+    {
+      "id": "corrida-subir",
+      "accion": "Subir el Excel: queda la vista previa con el resultado de cada fila, sin cargar nada",
+      "rutas": ["importacion.corridas.store"],
+      "pantalla": true,
+      "fuente": "sdr-final.md:493 · H-SIS-15 (administrador-sistema.md:199 y :205) · backlog.md:921 E1-IMP-06 (1) y (2) · backlog.md E1-IMP-05 (1) · seguridad.md §4 A08 (tipo real del archivo, en cola, transaccional) y §6 (subida de archivos e importaciones: 20/min por usuario) · matriz-roles-modulos.md:262 (importacion.ejecutar → SIS) · dudas.md DH-01 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Se prueba con la planilla de posiciones (E1), ficticia (plan-de-pruebas.md §2.6 y §5.1). Se verifica que queda la corrida con su vista previa fila por fila y que no se cargó ningún vehículo ni pieza. La lista de precios (E3) exige además ventas.modificar_precios (H-SIS-17); el usuario de prueba de Sistema no lo tiene y esa variante no se corre acá. administracion: solo por ajuste puntual a la persona designada (H-SIS-15, dudas.md DH-01). solo-lectura no modifica. multirol es Buscador + Predio y ninguno de los dos tiene importacion.ejecutar. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. fuera-de-horario no entra."
+    },
+    {
+      "id": "corrida-confirmar",
+      "accion": "Confirmar la corrida: se cargan las filas válidas; las rechazadas quedan en el informe",
+      "rutas": ["importacion.corridas.aplicar"],
+      "pantalla": true,
+      "fuente": "sdr-final.md:493 y :490 (las piezas de cada vehículo entran como sugeridas) · H-SIS-15 (administrador-sistema.md:205, «lo que no entra derecho queda señalado para revisar, sin cortar la carga») · backlog.md:921-922 E1-IMP-06 (1) y (2) («ninguna fila con error se carga a medias») · backlog.md E1-IMP-05 (2) · matriz-roles-modulos.md:262 (importacion.ejecutar → SIS) · dudas.md DH-01 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: una corrida subida y sin confirmar, con filas válidas y rechazadas. Se verifica el resultado: las filas válidas quedan cargadas (cada vehículo en su sector, con sus piezas como sugeridas), ninguna rechazada entra a medias y todas quedan en el informe con su motivo. administracion: solo por ajuste puntual a la persona designada (H-SIS-15, dudas.md DH-01). solo-lectura no modifica. multirol es Buscador + Predio y ninguno de los dos tiene importacion.ejecutar. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. fuera-de-horario no entra."
+    },
+    {
+      "id": "corrida-rechazos",
+      "accion": "Descargar el informe de errores por fila para corregir la planilla",
+      "rutas": ["importacion.corridas.rechazos"],
+      "pantalla": false,
+      "fuente": "backlog.md:921 E1-IMP-06 (1) («informe de errores por fila») · backlog.md E1-IMP-01 (2) · H-SIS-16 («lo que no se puede leer queda señalado para revisar») · seguridad.md §4 A03 (escapar celdas que empiezan con = + - @ en toda exportación) · matriz-roles-modulos.md:262 (importacion.ejecutar → SIS) · dudas.md DH-01 · sin permiso de lectura en el módulo: decisión del 29-dic, se anota en dudas.md",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: una corrida con al menos una fila rechazada. Se verifica que el archivo trae cada fila rechazada con su motivo y que ninguna celda sale sin escapar (seguridad.md §4 A03). Es una descarga desde la corrida, no un control propio de la pantalla. administracion: solo por ajuste puntual (dudas.md DH-01). solo-lectura: el módulo no tiene permiso de lectura (decisión del 29-dic, se anota en dudas.md). multirol es Buscador + Predio y ninguno de los dos tiene importacion.ejecutar. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. fuera-de-horario no entra."
+    },
+    {
+      "id": "ventas-pendientes-ver",
+      "accion": "Ver la lista de ventas del sistema viejo que no cruzaron con ninguna pieza o cruzaron con más de una",
+      "rutas": ["importacion.ventas-pendientes.index"],
+      "pantalla": true,
+      "fuente": "sdr-final.md:498 («lo que se venda por el sistema viejo hay que descontarlo del stock nuevo… con la carga diaria del listado de ventas») · backlog.md:929 E1-IMP-07 (1) y (2) · dudas.md DN-01 · plan-de-pruebas.md:411 (Listado diario de ventas del sistema viejo) · matriz-roles-modulos.md:262 (importacion.ejecutar → SIS) · E1-IMP-07 usa importacion.ejecutar, sin permiso nuevo: decisión del 29-dic, se anota en dudas.md",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: el listado ficticio de plan-de-pruebas.md:411 ya subido (una fila con oblea 0009900007 que cruza sin ceros, una sin oblea por RP + pieza, cuatro cubiertas del mismo RP, una que no cruza). Se espera en la lista solo la de las cuatro cubiertas (cruza con más de una) y la que no cruza; las que cruzan con una sola pieza ya se descontaron. administracion: backlog.md E1-IMP-07 dice «Adm ●» y plan-de-pruebas.md:411 dice «adm», pero manda la matriz (matriz-roles-modulos.md:262): la carga diaria va con importacion.ejecutar, la tiene de arranque Sistema y a otros se les suma por ajuste puntual desde el panel; plan-de-pruebas.md:411 se corrige a la matriz (decisión del 29-dic, se anota en dudas.md). supervision: E1-IMP-07 la marca Sup ○, sin historia ni permiso en el catálogo. solo-lectura: el módulo no tiene permiso de lectura. multirol es Buscador + Predio y ninguno de los dos tiene importacion.ejecutar. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. fuera-de-horario no entra."
+    },
+    {
+      "id": "venta-pendiente-resolver",
+      "accion": "Resolver a mano una venta de esa lista: elegir la pieza que se vendió, o descartarla",
+      "rutas": ["importacion.ventas-pendientes.resolver"],
+      "pantalla": true,
+      "fuente": "sdr-final.md:498 · backlog.md:929 E1-IMP-07 (2) («queda en una lista para resolver a mano: el mismo patrón de pendientes de asignar de §6.7») y (3) (idempotente por archivo y por fila) · dudas.md DN-01 · plan-de-pruebas.md:411 · matriz-roles-modulos.md:262 (importacion.ejecutar → SIS) · E1-IMP-07 usa importacion.ejecutar, sin permiso nuevo: decisión del 29-dic, se anota en dudas.md · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: la fila de las cuatro cubiertas del mismo RP pendiente. Se verifica el resultado: eligiendo una pieza, se descuenta esa sola y la fila sale de la lista; descartándola, no se descuenta nada y sale de la lista. Resolverla otra vez no descuenta dos veces (E1-IMP-07 (3)). administracion: manda la matriz sobre «Adm ●» de backlog.md E1-IMP-07 y sobre «adm» de plan-de-pruebas.md:411; a quien la haga se le suma por ajuste puntual desde el panel (decisión del 29-dic, se anota en dudas.md). solo-lectura no modifica. multirol es Buscador + Predio y ninguno de los dos tiene importacion.ejecutar. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. fuera-de-horario no entra."
+    },
+    {
+      "id": "rp-ver",
+      "accion": "Ver desde qué número sigue el RP y el mayor RP ya cargado",
+      "rutas": ["importacion.rp.show"],
+      "pantalla": true,
+      "fuente": "sdr-final.md:496 («El día del cambio queda acordado por escrito… desde qué número sigue el RP») · backlog.md:946 E1-IMP-08 (1) · backlog.md:889 E1-IMP-03 (3) («Ningún RP migrado se renumera; el siguiente RP nuevo sigue desde el número acordado») · matriz-roles-modulos.md:262 (importacion.ejecutar → SIS) · es un paso «día del cambio» de la herramienta con importacion.ejecutar: decisión del 29-dic, se anota en dudas.md · sin permiso de lectura en el módulo: misma decisión",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: casos migrados con RP sembrados. Se verifica que el mayor RP coincide con el sembrado. administracion y supervision: backlog.md E1-IMP-08 dice «Adm ●, Sup ●», pero el paso va con importacion.ejecutar, que es de Sistema (matriz-roles-modulos.md:262; decisión del 29-dic, se anota en dudas.md). solo-lectura: el módulo no tiene permiso de lectura. multirol es Buscador + Predio y ninguno de los dos tiene importacion.ejecutar. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. fuera-de-horario no entra."
+    },
+    {
+      "id": "rp-continuar",
+      "accion": "Día del cambio: fijar desde qué número sigue el RP, con un número mayor al último cargado",
+      "rutas": ["importacion.rp.update"],
+      "pantalla": true,
+      "fuente": "sdr-final.md:496 · backlog.md:946 E1-IMP-08 (1) · backlog.md:889 E1-IMP-03 (3) · matriz-roles-modulos.md:262 (importacion.ejecutar → SIS) · es un paso «día del cambio» de la herramienta con importacion.ejecutar y queda en la actividad: decisión del 29-dic, se anota en dudas.md · seguridad.md §11 (registro de actividad) · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "si",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Se verifica el resultado: queda el número nuevo, el registro de actividad dice quién, cuándo y de qué número a qué número, y el próximo caso dado de alta toma ese RP. administracion y supervision: manda la matriz sobre «Adm ●, Sup ●» de backlog.md E1-IMP-08 (decisión del 29-dic, se anota en dudas.md). solo-lectura no modifica. multirol es Buscador + Predio y ninguno de los dos tiene importacion.ejecutar. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. fuera-de-horario no entra."
+    },
+    {
+      "id": "rp-continuar-ya-usado",
+      "accion": "Fijar desde qué número sigue el RP con un número menor o igual al mayor RP ya cargado",
+      "rutas": ["importacion.rp.update"],
+      "pantalla": false,
+      "regla": "rp_ya_usado",
+      "fuente": "backlog.md:889 E1-IMP-03 (3) («Ningún RP migrado se renumera») · backlog.md:946 E1-IMP-08 (1) · sdr-final.md:496 · seguridad.md §2.1 · matriz-roles-modulos.md:262 (importacion.ejecutar → SIS) · código rp_ya_usado: decisión del 29-dic, se anota en dudas.md",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "regla",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Se prueba con el mayor RP cargado y con uno menor: los dos se rechazan con rp_ya_usado y el número desde el que sigue el RP queda como estaba. Ningún RP se renumera ni se reutiliza (E1-IMP-03 (3)). El código es nuestro (decisión del 29-dic, se anota en dudas.md); todavía no figura en la tabla de seguridad.md §2.1. Quien no tiene el permiso recibe 403."
+    }
+  ]
+}

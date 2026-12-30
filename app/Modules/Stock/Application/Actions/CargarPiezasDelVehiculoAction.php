@@ -21,6 +21,7 @@ use App\Modules\Tramites\Contracts\CatalogoPiezas;
  * recuperables con documentación y las otras sin. Lo que el receptor vio queda confirmado; lo que falta o está
  * roto, descartado con su motivo; el resto, sugerido. El 08 se vende entero: no carga nada.
  * No carga dos veces: una pieza que el vehículo ya tiene en el stock (migrada, o de un reintento) se respeta.
+ * La carga del arranque (vehículos que ya están en el predio) usa lo mismo, sin recepción y con sus propias piezas.
  */
 final readonly class CargarPiezasDelVehiculoAction
 {
@@ -34,24 +35,37 @@ final readonly class CargarPiezasDelVehiculoAction
     ) {}
 
     /**
+     * @param  string|null  $recepcionUuid  null en la carga del arranque, que no tiene recepción
      * @param  list<DiferenciaDeRecepcion>  $diferencias
      * @param  list<string>  $confirmadas  uuid del catálogo
+     * @param  list<PiezaPedidaData>|null  $propuestas  las piezas a proponer; null = las que pidió administración
+     * @return int cuántas piezas cargó
      */
-    public function execute(int $casoId, string $recepcionUuid, array $diferencias, array $confirmadas, ?int $actorId): void
-    {
+    public function execute(
+        int $casoId,
+        ?string $recepcionUuid,
+        array $diferencias,
+        array $confirmadas,
+        ?int $actorId,
+        ?array $propuestas = null,
+        OrigenPieza $origen = OrigenPieza::Recepcion,
+    ): int {
         $caso = $this->casos->porId($casoId);
         if ($caso === null || $caso->rp === null || ! $this->bloqueos->seDesarma($casoId)) {
-            return;
+            return 0;
         }
 
-        $pedidas = $this->pedidas->de($casoId);
+        $pedidas = $propuestas ?? $this->pedidas->de($casoId);
         $catalogo = $this->catalogo->porUuids(array_map(fn (PiezaPedidaData $p): string => $p->piezaCatalogoUuid, $pedidas));
         $yaCargadas = Pieza::query()->where('caso_id', $casoId)->distinct()->pluck('pieza_catalogo_id')->all();
-        Pieza::query()->where('caso_id', $casoId)->where('origen', OrigenPieza::PlanillaEnte)->whereNull('recepcion_uuid')
-            ->update(['recepcion_uuid' => $recepcionUuid]);
+        if ($recepcionUuid !== null) {
+            Pieza::query()->where('caso_id', $casoId)->where('origen', OrigenPieza::PlanillaEnte)->whereNull('recepcion_uuid')
+                ->update(['recepcion_uuid' => $recepcionUuid]);
+        }
         $marcadas = $this->porPieza($diferencias);
         $this->revisarLasQueYaEstaban($casoId, $marcadas, $confirmadas, $actorId);
 
+        $cargadas = 0;
         foreach ($pedidas as $pedida) {
             $pieza = $catalogo[$pedida->piezaCatalogoUuid] ?? null;
             if ($pieza === null || in_array($pieza->id, $yaCargadas, true)) {
@@ -72,13 +86,16 @@ final readonly class CargarPiezasDelVehiculoAction
                     rp: $caso->rp,
                     piezaCatalogoId: $pieza->id,
                     conDocumentacion: $pedida->recuperable,
-                    origen: OrigenPieza::Recepcion,
+                    origen: $origen,
                     confirmacion: $confirmacion,
                     recepcionUuid: $recepcionUuid,
                     motivo: $diferencia === null ? null : $this->motivo($diferencia),
                 ), $actorId);
+                $cargadas++;
             }
         }
+
+        return $cargadas;
     }
 
     /**

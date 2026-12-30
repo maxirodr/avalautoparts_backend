@@ -8,6 +8,8 @@ use App\Modules\Importacion\Domain\Rules\Cuit;
 use App\Modules\Importacion\Domain\Rules\Emails;
 use App\Modules\Importacion\Domain\Rules\Fecha;
 use App\Modules\Importacion\Domain\Rules\Texto;
+use App\Shared\Obleas\FormatoObleaDesconocido;
+use App\Shared\Obleas\NumeroOblea;
 
 /** Valida y normaliza las celdas de una fila columna por columna, juntando todos los motivos. */
 final class ValidadorFila
@@ -134,6 +136,68 @@ final class ValidadorFila
         }
 
         $this->normalizados[$clave] = $fecha;
+
+        return $this;
+    }
+
+    /** Un número entero positivo (el RP, un sector). Acepta los puntos de miles que deja la planilla. */
+    public function entero(string $clave, bool $requerido = false): self
+    {
+        $valor = str_replace(['.', ' '], '', Texto::limpio($this->valores[$clave] ?? ''));
+
+        if ($valor === '') {
+            return $this->vacio($clave, $requerido);
+        }
+
+        if (preg_match('/^\d{1,9}$/', $valor) !== 1 || (int) $valor === 0) {
+            $this->motivos[] = Motivo::invalido($clave, 'se espera un número entero');
+            $this->normalizados[$clave] = null;
+
+            return $this;
+        }
+
+        $this->normalizados[$clave] = (int) $valor;
+
+        return $this;
+    }
+
+    /**
+     * La oblea tal como vino (se conserva) y su identidad sin ceros a la izquierda en `{clave}_identidad`: 8, 10 dígitos
+     * y sin ceros son la misma oblea (E1-IMP-04 crit. 2).
+     */
+    public function oblea(string $clave, bool $requerido = false): self
+    {
+        $valor = Texto::limpio($this->valores[$clave] ?? '');
+        $this->normalizados["{$clave}_identidad"] = null;
+
+        if ($valor === '') {
+            return $this->vacio($clave, $requerido);
+        }
+
+        try {
+            // Sin ceros no tiene un formato completo, pero es la misma oblea: se compara por su identidad.
+            $this->normalizados["{$clave}_identidad"] = NumeroOblea::identidadDeLectura($valor);
+            $this->normalizados[$clave] = $valor;
+        } catch (FormatoObleaDesconocido) {
+            $this->motivos[] = Motivo::invalido($clave, 'no es un número de oblea');
+            $this->normalizados[$clave] = null;
+        }
+
+        return $this;
+    }
+
+    /** @param  list<string>  $claves  marcas Sí/No de las que tiene que haber exactamente una */
+    public function unaMarcada(string $nombre, array $claves, bool $requerida = true): self
+    {
+        $marcadas = array_values(array_filter($claves, fn (string $clave): bool => ($this->normalizados[$clave] ?? null) === true));
+
+        if (count($marcadas) > 1) {
+            $this->motivos[] = Motivo::invalido($nombre, 'hay más de una marcada');
+        } elseif ($marcadas === [] && $requerida) {
+            $this->motivos[] = Motivo::faltaDato($nombre);
+        }
+
+        $this->normalizados[$nombre] = count($marcadas) === 1 ? $marcadas[0] : null;
 
         return $this;
     }

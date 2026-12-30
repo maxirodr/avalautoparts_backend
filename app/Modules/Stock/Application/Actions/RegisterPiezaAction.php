@@ -58,6 +58,7 @@ final readonly class RegisterPiezaAction
             'ubicacion_id' => $nueva->ubicacionId,
             'estado_conservacion' => $nueva->estadoConservacion,
             'observacion' => $nueva->observacion,
+            'numero_grabado' => $nueva->numeroGrabado,
             'origen' => $nueva->origen,
             'codigo_interno_legado' => $nueva->codigoInternoLegado,
             'codigo_interno_auto_legado' => $nueva->codigoInternoAutoLegado,
@@ -82,6 +83,10 @@ final readonly class RegisterPiezaAction
         return match (true) {
             ! $nueva->conDocumentacion => HabilitacionPieza::NoAplica,
             $nueva->origen === OrigenPieza::Motor04cam => HabilitacionPieza::Habilitada,
+            // La migrada sin caso se compró a otro desarmadero ya habilitada: no tiene un trámite propio que esperar.
+            $nueva->origen === OrigenPieza::Migracion && $nueva->casoId === null => HabilitacionPieza::Habilitada,
+            // Con su oblea, el ente ya la autorizó: como en la planilla, habilitada si el trámite terminó.
+            $nueva->tramiteFinalizado !== null => $nueva->tramiteFinalizado ? HabilitacionPieza::Habilitada : HabilitacionPieza::Autorizada,
             default => HabilitacionPieza::Pendiente,
         };
     }

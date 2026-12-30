@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Tramites\Application\Actions;
 
+use App\Modules\Tramites\Application\Services\FinDelTramite;
 use App\Modules\Tramites\Application\Services\TramiteBloqueado;
-use App\Modules\Tramites\Contracts\TramitesParametro;
 use App\Modules\Tramites\Domain\Models\Tramite;
 use App\Shared\Auth\Actor;
-use App\Shared\Calendario\CalendarioHabil;
-use App\Shared\Parametros\Parametros;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -21,7 +19,7 @@ final readonly class SetFechaFinTramiteAction
 {
     public function __construct(
         private TramiteBloqueado $tramites,
-        private Parametros $parametros,
+        private FinDelTramite $fin,
     ) {}
 
     public function execute(string $tramiteUuid, CarbonImmutable $fecha, Actor $actor): Tramite
@@ -33,13 +31,7 @@ final readonly class SetFechaFinTramiteAction
                 return $tramite;
             }
 
-            $plazo = $this->parametros->dias(TramitesParametro::PlazoFinTramiteDias);
-            $tramite->forceFill([
-                'fecha_fin_tramite' => $fecha->toDateString(),
-                'vence_tramite_at' => CarbonImmutable::parse($fecha->toDateString(), CalendarioHabil::ZONA_HORARIA)->addDays($plazo)->utc(),
-                'plazo_dias_aplicado' => $plazo,
-                'updated_by' => $actor->userId(),
-            ])->save();
+            $tramite->forceFill([...$this->fin->columnas($fecha), 'updated_by' => $actor->userId()])->save();
 
             return $tramite;
         });

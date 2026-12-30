@@ -24,4 +24,25 @@ enum TipoImportacion: string
     case BajasConcluidas = 'bajas_concluidas';
     case SaldosCuentaCorriente = 'saldos_cuenta_corriente';
     case VentasGarantiaVigente = 'ventas_garantia_vigente';
+
+    /** Cómo la ve el cliente en la herramienta. */
+    public function nombre(): string
+    {
+        return match ($this) {
+            self::MarcasModelos => 'Marcas y modelos',
+            self::Companias => 'Compañías',
+            self::Tramitadores => 'Tramitadores de las compañías',
+            self::Transportes => 'Transportes y grúas',
+            self::MensajesTracking => 'Mensajes del seguimiento',
+            self::Casos => 'Casos y vehículos',
+            self::Stock => 'Stock cargado en el sistema actual',
+            self::PosicionesSector => 'Posiciones de los vehículos por sector',
+            self::PlanillaBuscador => 'Planilla del buscador',
+            self::ListaPrecios => 'Lista de precios',
+            self::VentasSistemaViejo => 'Listado diario de ventas del sistema viejo',
+            self::BajasConcluidas => 'Bajas concluidas',
+            self::SaldosCuentaCorriente => 'Saldos de cuenta corriente',
+            self::VentasGarantiaVigente => 'Ventas con garantía vigente',
+        };
+    }
 }

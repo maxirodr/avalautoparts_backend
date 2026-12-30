@@ -45,10 +45,25 @@ Fuente: §10 del documento, backlog E1-IMP-06 (herramienta), E1-IMP-01/02 (maest
 | `cero4d_tramitadores` | E1-IMP-02 | **Compañía** (razón social o CUIT), **Nombre**, **Mail** (uno), Teléfono, Id | `Casos\Contracts\RegistroCompanias` |
 | `cero4d_transportes` | E1-IMP-02 | **Razón Social**, Cuit, Mail, Teléfono, Dirección, Propio (Sí/No), Id | `Casos\Contracts\RegistroTransportes` |
 | `cero4d_mensajes_tracking` | E1-IMP-02 crit. 3 | **Movimiento**, **Mensaje** | `Avisos\Contracts\RegistroMensajesPreseteados` |
+| `cero4d_casos` | E1-IMP-03 | **Alta 04d** (RP), Fecha, Recupero, Tracking, Nº 04D, Siniestro, Marca, Modelo, Submodelo, Dominio, Empresa, Localidad, Datos retiro, Tipo, Motor/Chasis, Comentario, marcas F04D/IPV/Baja definitiva/Alta motor/08 (Sí/No), Recupero robo, Pago diferencia, Caso complicado. **Admite filtro por fecha** | `Casos\Contracts\RegistroCasosMigrados` + `Tramites\Contracts\RegistroTramitesMigrados` |
+| `cero4d_stock` | E1-IMP-04 | **Pieza**, Marca, Modelo, Submodelo, Oblea, Ubicación (→ estantería), RP, Tipo Stock, Código interno. **Se elige el depósito** | `Stock\Contracts\RegistroPiezasMigradas` + `Tramites\Contracts\RegistroObleasMigradas` |
+| `posiciones_sector` | E1-IMP-05 | **RP**, **Zona**, **Sector**, Dominio, Desde. **Se elige el predio** | `Predio\Contracts\CargaDeUbicaciones` + `Stock\Contracts\RegistroPiezasMigradas::cargarSugeridas` |
+| `ventas_sistema_viejo` | E1-IMP-07 | **Pieza**, Marca, Modelo, Submodelo, Oblea, Ubicación, RP, Tipo Stock («Piezas Vendidas» tal como sale) | `Stock\Contracts\VentasDelSistemaViejo` |
 
-Los Contracts de destino de Casos tienen un `TODO` para su línea: mientras no estén implementados, el ensayo funciona y la corrida real responde `destino_no_disponible` sin tocar nada. `RegistroMensajesPreseteados` ya lo implementa Avisos: cada mensaje queda como `PlantillaAviso` (correo al tramitador) y no pisa lo editado por el administrador. Los nombres de columna son los de los listados del sistema actual (`estructura-sistema.md` §2.6); se ajustan los alias cuando lleguen las exportaciones reales. El submodelo no es un maestro (es texto de cada vehículo) y entra con los casos (E1-IMP-03).
+**Orden de la carga inicial:** marcas → compañías/tramitadores/transportes → casos → stock → posiciones (si las posiciones entran antes que el stock, el vehículo queda con la sugerida y la real a la vez). Los supuestos de formato están en `docs/dudas.md` DN-61 a DN-73.
 
-### Comandos (hasta que la Línea A habilite permisos y el panel)
+### Ventas del sistema viejo (E1-IMP-07)
+
+- Cada fila se identifica por `oblea:{sin ceros}` o `rp:{RP}|{pieza}`, más su orden dentro del listado (cuatro cubiertas del mismo RP son cuatro ventas). Tabla `ventas_sistema_viejo`, UK `(clave, orden)`.
+- Cruza con **una sola** pieza disponible → se descuenta. No cruza, cruza con más de una, o la pieza ya no está disponible → queda **pendiente** y se resuelve a mano en la herramienta (eligiendo entre las que coinciden, o descartándola).
+- Al cerrar la corrida (`Domain\Ports\CierreDeCorrida`), lo que estaba en el listado anterior y ya no está se toma como «Recuperar Venta»: la pieza vuelve y la venta queda `recuperada`.
+
+### API (`importacion.ejecutar`, H-SIS-15)
+
+`GET tipos` · `GET|POST corridas` · `GET corridas/{uuid}` · `GET corridas/{uuid}/filas?estado=` · `POST corridas/{uuid}/aplicar` · `GET corridas/{uuid}/rechazos` (CSV) · `GET ventas-pendientes` · `POST ventas-pendientes/{uuid}/resolver` · `GET|PUT rp` (el día del cambio: desde qué número sigue el RP, `rp_ya_usado`, queda en la actividad). Bajo `/api/v1/importacion/`. El archivo subido se guarda en `archivos` (tipo `planilla`).
+
+
+### Comandos (para el ensayo y la carga desde consola)
 
 ```bash
 php artisan importacion:inspeccionar <archivo> [--hoja=]          # formato, columnas y conteos, sin datos

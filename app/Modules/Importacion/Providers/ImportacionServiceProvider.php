@@ -6,11 +6,15 @@ namespace App\Modules\Importacion\Providers;
 
 use App\Modules\Importacion\Application\Services\CatalogoImportadores;
 use App\Modules\Importacion\Domain\Enums\TipoImportacion;
+use App\Modules\Importacion\Domain\Esquemas\CasosEsquema;
 use App\Modules\Importacion\Domain\Esquemas\CompaniasEsquema;
 use App\Modules\Importacion\Domain\Esquemas\MarcasModelosEsquema;
 use App\Modules\Importacion\Domain\Esquemas\MensajesTrackingEsquema;
+use App\Modules\Importacion\Domain\Esquemas\PosicionesEsquema;
+use App\Modules\Importacion\Domain\Esquemas\StockEsquema;
 use App\Modules\Importacion\Domain\Esquemas\TramitadoresEsquema;
 use App\Modules\Importacion\Domain\Esquemas\TransportesEsquema;
+use App\Modules\Importacion\Domain\Esquemas\VentasSistemaViejoEsquema;
 use App\Modules\Importacion\Domain\Planilla\LectorPlanilla;
 use App\Modules\Importacion\Domain\Ports\EscritorInformeRechazos;
 use App\Modules\Importacion\Domain\Ports\MapeoLegadoRepository;
@@ -20,11 +24,15 @@ use App\Modules\Importacion\Infrastructure\Console\EjecutarImportacionCommand;
 use App\Modules\Importacion\Infrastructure\Console\EnsayarImportacionCommand;
 use App\Modules\Importacion\Infrastructure\Console\InformeImportacionCommand;
 use App\Modules\Importacion\Infrastructure\Console\InspeccionarPlanillaCommand;
+use App\Modules\Importacion\Infrastructure\Destinos\CasosDestino;
 use App\Modules\Importacion\Infrastructure\Destinos\CompaniasDestino;
 use App\Modules\Importacion\Infrastructure\Destinos\MarcasModelosDestino;
 use App\Modules\Importacion\Infrastructure\Destinos\MensajesTrackingDestino;
+use App\Modules\Importacion\Infrastructure\Destinos\PosicionesDestino;
+use App\Modules\Importacion\Infrastructure\Destinos\StockDestino;
 use App\Modules\Importacion\Infrastructure\Destinos\TramitadoresDestino;
 use App\Modules\Importacion\Infrastructure\Destinos\TransportesDestino;
+use App\Modules\Importacion\Infrastructure\Destinos\VentasSistemaViejoDestino;
 use App\Modules\Importacion\Infrastructure\Informe\InformeRechazosCsv;
 use App\Modules\Importacion\Infrastructure\Persistence\EloquentMapeoLegadoRepository;
 use App\Modules\Importacion\Infrastructure\Planilla\LectorPlanillaArchivo;
@@ -43,6 +51,10 @@ final class ImportacionServiceProvider extends ModuleServiceProvider
         TipoImportacion::Tramitadores->value => ['esquema' => TramitadoresEsquema::class, 'destino' => TramitadoresDestino::class],
         TipoImportacion::Transportes->value => ['esquema' => TransportesEsquema::class, 'destino' => TransportesDestino::class],
         TipoImportacion::MensajesTracking->value => ['esquema' => MensajesTrackingEsquema::class, 'destino' => MensajesTrackingDestino::class],
+        TipoImportacion::Casos->value => ['esquema' => CasosEsquema::class, 'destino' => CasosDestino::class],
+        TipoImportacion::Stock->value => ['esquema' => StockEsquema::class, 'destino' => StockDestino::class],
+        TipoImportacion::PosicionesSector->value => ['esquema' => PosicionesEsquema::class, 'destino' => PosicionesDestino::class],
+        TipoImportacion::VentasSistemaViejo->value => ['esquema' => VentasSistemaViejoEsquema::class, 'destino' => VentasSistemaViejoDestino::class],
     ];
 
     public function register(): void

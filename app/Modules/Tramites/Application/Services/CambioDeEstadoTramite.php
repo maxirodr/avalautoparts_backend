@@ -30,9 +30,9 @@ final class CambioDeEstadoTramite
         $tramite->refresh();
     }
 
-    public function nacio(Tramite $tramite, ?int $actorId): void
+    public function nacio(Tramite $tramite, ?int $actorId, ?string $motivo = null): void
     {
-        $this->anotar($tramite, null, $tramite->estado, $actorId, null);
+        $this->anotar($tramite, null, $tramite->estado, $actorId, $motivo);
     }
 
     private function anotar(Tramite $tramite, ?TramiteEstado $desde, TramiteEstado $hacia, ?int $actorId, ?string $motivo): void

@@ -56,6 +56,12 @@
 | `vehiculo_ya_recibido` | Recibir otra vez, con otra clave, un vehículo que ya está en el predio: no duplica ni lo mueve (DN-40) |
 | `pieza_ya_revisada` | Confirmar o descartar una pieza sugerida que otra persona ya revisó: no se pisa (DN-43) |
 | `tope_de_fotos` | Sumarle una foto a una pieza que ya tiene las tres (DN-44) |
+| `rp_ya_usado` | El día del cambio, seguir el RP desde un número menor o igual al mayor RP cargado, o menor al que ya iba a salir: ningún RP se renumera ni se reutiliza (DN-62) |
+| `ubicacion_requerida` | Subir la planilla de posiciones sin elegir el predio, o la del stock sin elegir el depósito (DN-63) |
+| `columnas_faltantes`, `formato_no_soportado`, `archivo_ilegible`, `hoja_inexistente` | La planilla subida no tiene las columnas obligatorias o no se puede leer: no se registra nada |
+| `estado_no_admite` | Confirmar una importación que no está validada (ya cancelada) |
+| `venta_ya_resuelta` | Resolver una venta del sistema viejo que ya no está pendiente (DN-61) |
+| `pieza_no_corresponde` | Resolver una venta del sistema viejo con una pieza que no es de las que coinciden, o ya no está disponible (DN-61) |
 
 ## 3. Alcance de los datos (IDOR)
 

@@ -17,4 +17,10 @@ final class Dominio
 
         return $limpio === '' ? null : $limpio;
     }
+
+    /** Ya normalizado: solo letras y números, y que entre en la ficha (hasta 10). */
+    public static function esValido(string $normalizado): bool
+    {
+        return mb_strlen($normalizado) <= 10 && preg_match('/^[\p{Lu}\d]+$/u', $normalizado) === 1;
+    }
 }

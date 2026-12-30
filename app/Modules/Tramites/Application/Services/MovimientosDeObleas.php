@@ -105,6 +105,36 @@ final readonly class MovimientosDeObleas
     }
 
     /**
+     * La oblea que la pieza ya tenía en el sistema anterior: entra asignada, sin compra ni trámite (no se sabe de
+     * cuál salió). Quien llama controla antes que no sea de otra pieza ni que la pieza tenga otra.
+     */
+    public function migrada(NumeroOblea $numero, string $leido, TipoOblea $tipo, int $piezaId, ?int $actorId, string $motivo): Oblea
+    {
+        try {
+            $oblea = Oblea::query()->create([
+                'numero' => $numero->valor(),
+                'numero_leido' => mb_substr($leido, 0, 40),
+                'formato' => $numero->formato()->clave(),
+                'tipo' => $tipo,
+                'origen' => OrigenOblea::Migracion,
+                'estado' => ObleaEstado::Asignada,
+                'pieza_id' => $piezaId,
+                'asignada_at' => CarbonImmutable::now(),
+                'asignada_por' => $actorId,
+                'created_by' => $actorId,
+                'updated_by' => $actorId,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw new ReglaDeNegocioException('oblea_ya_existe', 'Esa oblea, o la de esa pieza, la acaba de cargar otra persona. Volvé a intentarlo.');
+        }
+
+        $this->anotar($oblea, null, $actorId, $motivo);
+        $this->eventos->dispatch(new ObleaAsignada($piezaId, null, $oblea->uuid, $actorId));
+
+        return $oblea;
+    }
+
+    /**
      * Ninguna puede estar ya en el sistema, escrita con más o con menos ceros.
      *
      * @param  list<NumeroOblea>  $numeros

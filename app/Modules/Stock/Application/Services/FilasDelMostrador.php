@@ -10,6 +10,7 @@ use App\Modules\Predio\Contracts\UbicacionActual;
 use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Predio\Contracts\Ubicaciones;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
+use App\Modules\Stock\Domain\Enums\EstadoComercialPieza;
 use App\Modules\Stock\Domain\Enums\OrigenPieza;
 use App\Modules\Stock\Domain\Enums\SituacionPieza;
 use App\Modules\Stock\Domain\Models\Estanteria;
@@ -121,7 +122,10 @@ final class FilasDelMostrador
 
     private static function seMuestra(Pieza $pieza): bool
     {
-        return $pieza->confirmacion !== ConfirmacionPieza::Descartada && $pieza->situacion->visibleEnMostrador();
+        // Lo vendido por el sistema anterior ya se descontó del stock (§10): el mostrador no lo ofrece.
+        return $pieza->confirmacion !== ConfirmacionPieza::Descartada
+            && $pieza->estado_comercial !== EstadoComercialPieza::Vendida
+            && $pieza->situacion->visibleEnMostrador();
     }
 
     /** @return array<string, mixed> */
