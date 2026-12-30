@@ -89,7 +89,7 @@ Un módulo está terminado cuando pasa la **puerta** (`npm run puerta -- --modul
 - Rotar las passphrases SSH y la contraseña de MySQL que figura en un comentario de nginx del servidor 9.
 
 ## Para pedir a Aval
-**Aval firmó el 30-dic-2026.** Lista enviada a Juani para pasarle al cliente ese día.
+**Aval firmó el 30-dic-2026.** Juani: al cliente solo se le piden archivos; lo configurable (días, montos, textos, mails, permisos, listas) lo cargan ellos desde el sistema, y las reglas abiertas quedan con el valor de arranque ya elegido en `docs/dudas.md`.
 
 Revisado contra el material del cliente el 29-dic-2026 (`avalautoparts/docs/referencias` y `reuniones`). Las 111 piezas ya están (`referencias/2026-08-22-catalogo-sistema-actual/piezas-tildadas.md`), no se piden. Los 3 libros de actas exportados (compras, remitos internos, ventas) ya están en `referencias/2026-08-25-entregables-cliente/`. Drive sin revisar: falta autorizar el conector.
 
