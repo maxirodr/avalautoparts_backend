@@ -178,3 +178,9 @@ Pendiente:
 - Detalles de migración: trámites migrados sin fecha de recepción del vehículo; obleas migradas sin trámite.
 - Playwright `sin-conexion.spec.ts` en celular falló una vez con la suite completa (pasa solo).
 - `/bug-report` contra staging cuando haya uso real.
+
+### Entrega 2 arrancada (30-dic-2026)
+- Línea F, Órdenes (E2-ORD-01→05, 09, 13): worktrees `_lineaB`, ramas `feat/e2-ordenes` / `feat/e2-ordenes-ui`.
+- Línea G, Stock del depósito (E2-STK-01, 07, 02, 03, 04): worktrees `_lineaC`, ramas `feat/e2-stock-deposito` / `feat/e2-stock-deposito-ui`.
+- El estado de cada una queda en el `tasks/todo.md` de su rama.
+- Staging: falta confirmar o poner la contraseña de los usuarios de prueba (`E2E_PASSWORD` del `.env` del servidor; la local no coincide) para pasárselos al cliente; mejor crear usuarios con sus nombres desde Usuarios.
