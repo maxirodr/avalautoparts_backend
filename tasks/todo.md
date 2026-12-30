@@ -142,3 +142,11 @@ Decisiones del 29-dic, todavía sin anotar en `docs/dudas.md`:
 - **E1-IMP-08** (desde qué número sigue el RP): paso «día del cambio» de la herramienta con `importacion.ejecutar`; rechaza un número ≤ al mayor RP cargado y queda en la actividad (antes/después, quién, cuándo). TÉCNICA, cita E1-IMP-03 crit. 3.
 
 **Nada se le pide a Aval hasta que firme** (ni archivos ni decisiones), y staging también espera la firma. El Drive de Juani son las mismas 8 carpetas que ya están en `avalautoparts/docs/referencias`.
+
+### Pedido final al cliente (30-dic-2026, solo esto)
+1. Exportación a Excel del sistema actual: marcas y modelos, clientes, casos 04D, stock.
+2. Excel de posiciones de los vehículos por sector.
+3. Un ejemplo del listado de piezas vendidas de un día (formato de la carga diaria, sdr:498).
+4. Obleas sin usar, con su número.
+5. 4 o 5 planillas firmadas escaneadas.
+Lo demás (catálogo, 111 piezas, libros de actas) ya está; lo configurable lo cargan ellos desde el sistema.
