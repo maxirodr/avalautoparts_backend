@@ -89,6 +89,8 @@ Un módulo está terminado cuando pasa la **puerta** (`npm run puerta -- --modul
 - Rotar las passphrases SSH y la contraseña de MySQL que figura en un comentario de nginx del servidor 9.
 
 ## Para pedir a Aval
+**Aval firmó el 30-dic-2026.** Lista enviada a Juani para pasarle al cliente ese día.
+
 Revisado contra el material del cliente el 29-dic-2026 (`avalautoparts/docs/referencias` y `reuniones`). Las 111 piezas ya están (`referencias/2026-08-22-catalogo-sistema-actual/piezas-tildadas.md`), no se piden. Los 3 libros de actas exportados (compras, remitos internos, ventas) ya están en `referencias/2026-08-25-entregables-cliente/`. Drive sin revisar: falta autorizar el conector.
 
 Exportación real de maestros, casos 04D y lista de stock, y la grilla de mensajes del tracking (hoy solo tenemos la estructura); el catálogo de piezas en Excel (prometido, no llegó); planilla de posiciones (pedida 3 veces); «Piezas vendidas»; stock inicial de obleas (series y cantidades: solo hay 3 fotos); dirección del registro y texto del reiterativo; código de inscripción (o su letra de categoría) para la declaración jurada; días para reclamar facturas; dólar billete o divisa; plazos de los 08 y umbral de la exención; con cuántos días de anticipación avisar el vencimiento de cada cuota de patente (DN-60); qué hacer cuando vence la espera de un 08 sin factura, si la venta directa posterior se sigue permitiendo (DN-55); qué pasa con el mantenimiento si la exención de patentes se rechaza (DN-56, con DN-28); datos del seguro de flota y forma de pedir la denuncia de venta; si un cambio de municipio cuenta como otra jurisdicción; lista corta de piezas no recuperables que se stockean; textos de los avisos nuevos (orden de pago, factura faltante, caso anulado); qué vehículos llevan patente pintada; unas 30 planillas firmadas escaneadas.
@@ -120,6 +122,26 @@ Exportación real de maestros, casos 04D y lista de stock, y la grilla de mensaj
 - **Después de Predio en main:** CAS-16 c1 (Línea B): contrato `PredioParaLaLogistica` declarado por Casos e implementado en Predio (aptitud en lote y lugares libres).
 - **Antes de staging:** una corrida completa final de todos los módulos sobre el mismo commit, así cada módulo tiene un informe «PASÓ» de lo que se sube.
 - **MySQL local:** arrancarlo con PowerShell `Start-Process` (desacoplado). Lanzado desde bash en segundo plano, lo mata la limpieza por falta de memoria.
+
+## Estado al cierre del 29-dic-2026
+**Aprobados con los 12 usuarios (en main, front `25ff1f3`, backend `2846e25`):** Identidad, Avisos, Casos, 08, Predio, Stock y Trámites. Suite 982 tests, 0 fallas. CAS-16 c1 hecho (apto/no apto y lugares libres en logística, contrato `PredioParaLaLogistica`). DH-36: H-LOG-22, H-SUP-28, H-VEN-27 y H-LOG-21 van a la entrega donde se construyen.
+
+**Falta: Importación** (único módulo de la E1 sin aprobar). Rama backend `feat/e1-importacion` (`6a01156`, WIP: contexto de corrida, avisos por fila, filtro por fecha; faltan sus tests). Rama front `feat/e1-importacion-ui` sin commits todavía. Ojo: la rama trae cambios a `tasks/todo.md`; al mergear, conservar esta sección.
+
+Orden para retomar:
+1. Tests del WIP de `6a01156`.
+2. API + pantalla «Herramienta de importación» (subir Excel, vista previa, confirmar) con `importacion.ejecutar` (H-SIS-15, E1-IMP-06 crit. 1).
+3. E1-IMP-03, 04, 05 con fixtures inventados según `avalautoparts/docs/referencias/2026-08-28-sistema-cero4d/estructura-sistema.md`.
+4. E1-IMP-07 y 08 con las decisiones de abajo.
+5. Ensayo local con los libros de actas reales (`avalautoparts/docs/referencias/2026-08-25-entregables-cliente/`): solo conteos, nunca al repo ni a logs/informes; no tienen la forma de ningún importador de la E1, sirven para lector grande y normalización.
+6. `docs/qa/puertas/esperado/importacion.json` desde la matriz e historias, puerta con los 12 usuarios, gate a main.
+7. Corrida final de todos los módulos sobre un mismo commit: recién antes de staging.
+
+Decisiones del 29-dic, todavía sin anotar en `docs/dudas.md`:
+- **E1-IMP-07** (carga diaria de ventas, quién sube y quién resuelve lo que no cruza): `importacion.ejecutar` (Sistema de arranque, el resto desde el panel), sin permiso nuevo. Corregir `plan-de-pruebas.md:411` a la matriz; anotar como §8 junto a DN-01 (citas backlog:929, plan:411, matriz:262). En la puerta Administración sale «rechazado bien».
+- **E1-IMP-08** (desde qué número sigue el RP): paso «día del cambio» de la herramienta con `importacion.ejecutar`; rechaza un número ≤ al mayor RP cargado y queda en la actividad (antes/después, quién, cuándo). TÉCNICA, cita E1-IMP-03 crit. 3.
+
+**Nada se le pide a Aval hasta que firme** (ni archivos ni decisiones), y staging también espera la firma. El Drive de Juani son las mismas 8 carpetas que ya están en `avalautoparts/docs/referencias`.
 
 ---
 
