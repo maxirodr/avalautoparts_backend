@@ -6,6 +6,7 @@ namespace App\Modules\Importacion\Domain\Esquemas;
 
 use App\Modules\Importacion\Domain\Rules\Cuit;
 use App\Modules\Importacion\Domain\Rules\Emails;
+use App\Modules\Importacion\Domain\Rules\Fecha;
 use App\Modules\Importacion\Domain\Rules\Texto;
 
 /** Valida y normaliza las celdas de una fila columna por columna, juntando todos los motivos. */
@@ -113,6 +114,26 @@ final class ValidadorFila
             'no', 'n', '0', 'false', 'falso' => false,
             default => $this->siNoInvalido($clave),
         };
+
+        return $this;
+    }
+
+    /** Una fecha (AAAA-MM-DD o DD/MM/AAAA): se guarda AAAA-MM-DD. */
+    public function fecha(string $clave, bool $requerido = false): self
+    {
+        $valor = Texto::limpio($this->valores[$clave] ?? '');
+
+        if ($valor === '') {
+            return $this->vacio($clave, $requerido);
+        }
+
+        $fecha = Fecha::normalizar($valor);
+
+        if ($fecha === null) {
+            $this->motivos[] = Motivo::invalido($clave, 'se espera una fecha como 31/12/2026');
+        }
+
+        $this->normalizados[$clave] = $fecha;
 
         return $this;
     }
