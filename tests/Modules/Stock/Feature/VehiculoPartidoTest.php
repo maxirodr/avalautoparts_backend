@@ -293,3 +293,27 @@ it('la parte que ya se compactó o se vendió como corte no se ubica', function 
     ($this->ubicar)($chasis, ['sector' => $this->sector->uuid])->assertUnprocessable()->assertJsonPath('errors.regla', 'estructura_ya_no_esta');
     $this->getJson('/api/v1/stock/estructuras')->assertOk()->assertJsonCount(0, 'data');
 });
+
+it('a un vehículo partido no se le cambia el tipo: la ficha lo rechaza con la regla en palabras y el resto se sigue corrigiendo', function (): void {
+    $caso = Partidos::vehiculo(20, 'camioneta', $this->sector);
+    Partidos::partir(20);
+    actingAsRolInicial('Administración');
+    $ficha = fn (string $tipo, int $anio): array => ['tipo_caso' => 'baja_04d', 'vehiculo' => ['dominio' => 'ZZ 920 ZZ', 'anio' => $anio, 'tipo_vehiculo' => $tipo]];
+
+    $this->putJson("/api/v1/casos/{$caso->uuid}", $ficha('auto', 2016))->assertUnprocessable()
+        ->assertJsonPath('errors.regla', 'vehiculo_partido')
+        ->assertJsonPath('message', 'Ese vehículo ya está partido en chasis y cabina: no se le puede cambiar el tipo. La cabina solo existe en camionetas y camiones.');
+    expect(DB::table('vehiculos')->where('caso_id', $caso->id)->value('tipo_vehiculo'))->toBe('camioneta');
+
+    $this->putJson("/api/v1/casos/{$caso->uuid}", $ficha('camioneta', 2016))->assertOk();
+    expect((int) $caso->vehiculo()->value('anio'))->toBe(2016);
+});
+
+it('al vehículo sin partir se le corrige el tipo como siempre', function (): void {
+    $caso = Partidos::vehiculo(21, 'auto', $this->sector);
+    actingAsRolInicial('Administración');
+
+    $this->putJson("/api/v1/casos/{$caso->uuid}", ['tipo_caso' => 'baja_04d', 'vehiculo' => ['dominio' => 'ZZ 921 ZZ', 'anio' => 2015, 'tipo_vehiculo' => 'camioneta']])->assertOk();
+
+    expect(DB::table('vehiculos')->where('caso_id', $caso->id)->value('tipo_vehiculo'))->toBe('camioneta');
+});

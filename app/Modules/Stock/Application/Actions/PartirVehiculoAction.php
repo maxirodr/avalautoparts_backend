@@ -83,14 +83,14 @@ final readonly class PartirVehiculoAction
         if ($cabina !== null) {
             $partes[$cabina->id] = TipoEstructura::Cabina->value;
         }
-        $this->ubicaciones->partir($casoId, $partes, $actorId);
-
         foreach ($puestas as $pieza) {
             $parte = $cabina !== null && in_array($pieza->uuid, $piezasDeCabina, true) ? $cabina : $chasis;
             $pieza->forceFill(['estructura_id' => $parte->id, 'updated_by' => $actorId])->save();
             $this->historial->anotar($pieza, MaquinaPieza::Grupo, null, $parte->tipo->value, $actorId,
                 "El vehículo se partió: quedó puesta en {$parte->tipo->enDonde()}", 'estructura', $parte->uuid);
         }
+        // Al final: quien escucha el cambio de lugar (las órdenes) ya encuentra cada pieza en su parte.
+        $this->ubicaciones->partir($casoId, $partes, $actorId);
 
         return $this->partes($casoId);
     }

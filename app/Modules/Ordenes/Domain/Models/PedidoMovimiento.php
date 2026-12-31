@@ -11,11 +11,13 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Lo que las órdenes le piden al equipo de grúas (§6.5): llevar el vehículo adonde se hace ese desarme.
+ * Lo que las órdenes le piden al equipo de grúas (§6.5): llevar el vehículo adonde se hace ese desarme. Del vehículo
+ * partido se pide mover una parte (`estructura_id`): el chasis o la cabina (§6.4, D-281).
  *
  * @property int $id
  * @property string $uuid
  * @property int $caso_id
+ * @property int|null $estructura_id
  * @property AreaDesarme $area
  * @property EstadoPedidoMovimiento $estado
  * @property int $origen_ubicacion_id

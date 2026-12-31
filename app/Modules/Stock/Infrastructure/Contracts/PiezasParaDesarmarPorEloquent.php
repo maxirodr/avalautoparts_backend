@@ -95,6 +95,7 @@ final class PiezasParaDesarmarPorEloquent implements PiezasParaDesarmar
             conDocumentacion: $pieza->con_documentacion,
             habilitada: ! $pieza->con_documentacion || $pieza->habilitacion === HabilitacionPieza::Habilitada,
             ajustePendiente: isset($esperando[$pieza->id]),
+            estructuraId: $pieza->situacion === SituacionPieza::Puesta ? $pieza->estructura_id : null,
         );
     }
 }

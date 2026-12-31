@@ -33,7 +33,7 @@ final readonly class HistoriaDeLaOrden
         ]);
 
         if ($desde === EstadoOrden::EsperandoAuto || $hacia === EstadoOrden::EsperandoAuto) {
-            $this->movimientos->sincronizar($orden->caso_id, $orden->area, $actorId);
+            $this->movimientos->sincronizar($orden->caso_id, $orden->area, $orden->estructura_id, $actorId);
         }
     }
 }

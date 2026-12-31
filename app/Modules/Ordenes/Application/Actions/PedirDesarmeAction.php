@@ -28,8 +28,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * El pedido de desarme (§6.5, C.5): del mostrador al predio, sin aprobaciones en el medio salvo que la pieza tenga el
- * trámite sin finalizar (§6.3). El vendedor no elige a quién: el sistema la encamina por dónde está el vehículo y qué
- * pieza es. Reenviar el mismo pedido (mismo uuid) devuelve la orden que ya estaba; una pieza tiene una sola orden abierta.
+ * trámite sin finalizar (§6.3). El vendedor no elige a quién: el sistema la encamina por dónde está el vehículo (del partido, la parte
+ * donde está la pieza) y qué pieza es. Reenviar el mismo pedido (mismo uuid) devuelve la orden que ya estaba; una pieza tiene una sola orden abierta.
  */
 final readonly class PedirDesarmeAction
 {
@@ -61,7 +61,7 @@ final readonly class PedirDesarmeAction
         $pieza = $this->reglas->piezaQueSePuedePedir($pedido->piezaUuid);
         $casoId = (int) $pieza->casoId;
         $this->reglas->vehiculoQueSeDesarma($casoId);
-        $ubicacionId = (int) $this->encaminamiento->dondeEsta($casoId)->ubicacionId;
+        $ubicacionId = (int) $this->encaminamiento->dondeEstaLaPieza($pieza)->ubicacionId;
         $area = $this->encaminamiento->area($pieza->piezaCatalogoId);
         $tramitePendiente = $pieza->conDocumentacion && ! $pieza->habilitada;
         $yaEnDeposito = $this->avisoDeStock->cuantas($pieza->id);
@@ -78,6 +78,7 @@ final readonly class PedirDesarmeAction
             'uuid' => $pedido->uuid,
             'pieza_id' => $pieza->id,
             'caso_id' => $casoId,
+            'estructura_id' => $pieza->estructuraId,
             'pieza_catalogo_id' => $pieza->piezaCatalogoId,
             'vendedor_id' => $actor->userId(),
             'area' => $area,

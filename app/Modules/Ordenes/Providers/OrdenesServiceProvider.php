@@ -29,6 +29,7 @@ use App\Modules\Ordenes\Infrastructure\Listeners\AvisarLlegadaALaSucursal;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarPedidoDeMovimiento;
 use App\Modules\Ordenes\Infrastructure\Listeners\SeguirAlVehiculo;
 use App\Modules\Predio\Events\VehiculoUbicado;
+use App\Modules\Stock\Events\PiezaMovida;
 use App\Modules\Stock\Events\PiezaRecibidaEnDestino;
 use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Modules\ModuleServiceProvider;
@@ -53,6 +54,7 @@ final class OrdenesServiceProvider extends ModuleServiceProvider
         $this->app->make(AutorizadoresDeArchivos::class)->registrar('ordenes', AutorizadorDeArchivosDeOrdenes::class);
 
         Event::listen(VehiculoUbicado::class, SeguirAlVehiculo::class);
+        Event::listen(PiezaMovida::class, [SeguirAlVehiculo::class, 'alMoverseLaPieza']);
         Event::listen(ConsultaBuscadorRespondida::class, [AvisarDeLasOrdenes::class, 'alResponderse']);
         Event::listen(OrdenDesarmePedida::class, [AvisarDeLasOrdenes::class, 'alPedirse']);
         Event::listen(OrdenDesarmeCompletada::class, [AvisarDeLasOrdenes::class, 'alCompletarse']);

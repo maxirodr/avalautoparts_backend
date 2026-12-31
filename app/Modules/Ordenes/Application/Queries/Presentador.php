@@ -9,12 +9,12 @@ use App\Modules\Identidad\Contracts\Autorizaciones;
 use App\Modules\Identidad\Contracts\AutorizacionPendiente;
 use App\Modules\Ordenes\Application\Actions\PedirDesarmeAction;
 use App\Modules\Ordenes\Application\Services\Demoras;
+use App\Modules\Ordenes\Application\Services\LugarDeLasPartes;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
 use App\Modules\Ordenes\Domain\Enums\PrioridadOrden;
 use App\Modules\Ordenes\Domain\Models\ConsultaBuscador;
 use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
 use App\Modules\Ordenes\Domain\Models\RechazoOrden;
-use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Stock\Contracts\PiezasParaDesarmar;
 use App\Modules\Tramites\Contracts\CatalogoPiezas;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -30,7 +30,7 @@ final readonly class Presentador
         private CasoLookup $casos,
         private CatalogoPiezas $catalogo,
         private PiezasParaDesarmar $piezas,
-        private UbicacionDeVehiculos $dondeEstan,
+        private LugarDeLasPartes $dondeEstan,
         private DatosDePresentacion $datos,
         private Demoras $demoras,
         private MovimientoDeLaOrden $movimientos,
@@ -51,7 +51,7 @@ final readonly class Presentador
         $casos = $this->casos->porIds($casoIds);
         $catalogo = $this->catalogo->porIds(DatosDePresentacion::ids($ordenes->pluck('pieza_catalogo_id')));
         $piezas = $this->piezas->porIds(DatosDePresentacion::ids($ordenes->pluck('pieza_id')));
-        $donde = $this->dondeEstan->actuales($casoIds);
+        $donde = $this->dondeEstan->enLote(array_values($ordenes->map(fn (OrdenDesarme $o): array => [$o->caso_id, $o->estructura_id])->all()));
         $personas = $this->datos->personas($ordenes->flatMap(fn (OrdenDesarme $o): array => [$o->vendedor_id, $o->asignada_a, $o->dirigida_a]));
         $fotos = $this->datos->fotos($ordenes->map(fn (OrdenDesarme $o): ?int => $o->rechazo?->archivo_id));
         $limite = $this->demoras->limite();
@@ -73,7 +73,9 @@ final readonly class Presentador
                 'uuid' => $piezas[$orden->pieza_id]->uuid ?? null,
                 ...$this->datos->pieza($catalogo[$orden->pieza_catalogo_id] ?? null),
             ],
-            'vehiculo' => $this->datos->vehiculo($casos[$orden->caso_id] ?? null, $donde[$orden->caso_id]->etiqueta ?? null),
+            // Del vehículo partido, dónde está la parte que tiene la pieza y cuál es (chasis o cabina); si no, null.
+            'vehiculo' => $this->datos->vehiculo($casos[$orden->caso_id] ?? null, ($donde[LugarDeLasPartes::clave($orden->caso_id, $orden->estructura_id)] ?? null)?->etiqueta),
+            'parte' => $orden->estructura_id === null ? null : ($donde[LugarDeLasPartes::clave($orden->caso_id, $orden->estructura_id)] ?? null)?->parte,
             'ubicacion' => $this->datos->ubicacionNombre($orden->ubicacion_id),
             'sucursal_retiro' => $this->datos->ubicacionNombre($orden->sucursal_retiro_id),
             'vendedor' => $personas[$orden->vendedor_id] ?? null,

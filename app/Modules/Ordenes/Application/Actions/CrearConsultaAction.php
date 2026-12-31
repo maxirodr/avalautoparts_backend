@@ -41,14 +41,17 @@ final readonly class CrearConsultaAction
         $caso = $this->casos->porUuid($casoUuid) ?? throw new ReglaDeNegocioException('caso_inexistente', 'No encontramos ese vehículo.');
         $catalogo = $this->catalogo->porUuids([$piezaCatalogoUuid])[$piezaCatalogoUuid] ?? throw new ReglaDeNegocioException('pieza_inexistente', 'Esa pieza no está en el catálogo.');
         $piezaId = null;
+        $estructuraId = null;
         if ($piezaUuid !== null) {
             $pieza = $this->piezas->porUuid($piezaUuid);
             if ($pieza === null || $pieza->casoId !== $caso->id) {
                 throw new ReglaDeNegocioException('pieza_de_otro_vehiculo', 'Esa pieza no es de ese vehículo.');
             }
             $piezaId = $pieza->id;
+            $estructuraId = $pieza->estructuraId;
         }
-        $donde = $this->encaminamiento->dondeEsta($caso->id);
+        // Al buscador de donde está la pieza: del vehículo partido, la parte donde sigue puesta (§6.4, D-281).
+        $donde = $this->encaminamiento->dondeEsta($caso->id, $estructuraId);
 
         return DB::transaction(function () use ($uuid, $caso, $catalogo, $piezaId, $donde, $texto, $actor): ConsultaBuscador {
             $consulta = ConsultaBuscador::query()->create([

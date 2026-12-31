@@ -7,6 +7,7 @@ namespace App\Modules\Casos\Application\Services;
 use App\Modules\Casos\Application\Data\FichaCasoData;
 use App\Modules\Casos\Application\Data\FormularioData;
 use App\Modules\Casos\Application\Data\VehiculoData;
+use App\Modules\Casos\Contracts\VehiculosPartidos;
 use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Models\Compania;
 use App\Modules\Casos\Domain\Models\FormularioBaja;
@@ -28,6 +29,10 @@ final class FichaDelCaso
 {
     /** MySQL: fila hija sin padre (FK). */
     private const int FK_SIN_PADRE = 1452;
+
+    public const string TIPO_DE_UN_PARTIDO = 'Ese vehículo ya está partido en chasis y cabina: no se le puede cambiar el tipo. La cabina solo existe en camionetas y camiones.';
+
+    public function __construct(private readonly VehiculosPartidos $partidos) {}
 
     public function aplicar(Caso $caso, FichaCasoData $data, ?int $actorId, bool $conPiezas): void
     {
@@ -109,6 +114,10 @@ final class FichaDelCaso
         }
 
         $vehiculo = Vehiculo::query()->firstOrNew(['caso_id' => $caso->id]);
+        // Las partes copian el tipo del vehículo (§6.4, D-281): con el vehículo partido, el tipo ya no se toca.
+        if ($vehiculo->exists && $vehiculo->tipo_vehiculo !== $data->tipoVehiculo && $this->partidos->estaPartido($caso->id)) {
+            throw new ReglaDeNegocioException('vehiculo_partido', self::TIPO_DE_UN_PARTIDO);
+        }
         $vehiculo->fill([
             'dominio' => Dominio::normalizar($data->dominio),
             'marca_id' => $data->marcaId,

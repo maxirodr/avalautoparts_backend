@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Stock\Providers;
 
+use App\Modules\Casos\Contracts\VehiculosPartidos;
 use App\Modules\Casos\Events\CasoRegistrado;
 use App\Modules\Casos\Events\DatosDelVehiculoCambiados;
 use App\Modules\Casos\Events\DocumentoDelMotorCargado;
@@ -43,6 +44,7 @@ use App\Modules\Stock\Infrastructure\Contracts\PiezasMigradasPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasParaDesarmarPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\RevisionDelBuscadorPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\StockExistentePorEloquent;
+use App\Modules\Stock\Infrastructure\Contracts\VehiculosPartidosPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\VentasDelSistemaViejoPorEloquent;
 use App\Modules\Stock\Infrastructure\Listeners\ActualizarMostrador;
 use App\Modules\Stock\Infrastructure\Listeners\CargarMotorDel04cam;
@@ -78,6 +80,8 @@ final class StockServiceProvider extends ModuleServiceProvider
         $this->app->bind(ConfirmacionDePiezas::class, ConfirmacionDePiezasPorEloquent::class);
         $this->app->bind(StockExistente::class, StockExistentePorEloquent::class);
         $this->app->bind(DesarmeDeVehiculos::class, DesarmeDeVehiculosPorEloquent::class);
+        // Lo que Casos pregunta sin depender de Stock (§6.4): si el vehículo ya está partido.
+        $this->app->bind(VehiculosPartidos::class, VehiculosPartidosPorEloquent::class);
     }
 
     public function boot(): void

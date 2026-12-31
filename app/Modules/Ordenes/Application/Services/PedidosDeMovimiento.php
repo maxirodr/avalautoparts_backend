@@ -11,7 +11,6 @@ use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
 use App\Modules\Ordenes\Domain\Models\PedidoMovimiento;
 use App\Modules\Ordenes\Events\PedidoMovimientoCerrado;
 use App\Modules\Ordenes\Events\PedidoMovimientoGenerado;
-use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -20,44 +19,45 @@ use Illuminate\Support\Facades\DB;
  * «La orden genera sola el pedido de movimiento al equipo de grúas» (§6.5): mientras alguna orden espere el auto hay un
  * pedido abierto por vehículo y destino, uno solo; cuando ninguna lo espera, se cierra solo: cumplido si el vehículo
  * quedó donde se hace ese desarme, o porque ya no hace falta. El traslado en sí es el cambio de ubicación de Predio.
+ * Del vehículo partido el pedido es por parte (§6.4, D-281): se mueve el chasis o la cabina, el que tiene la pieza.
  */
 final readonly class PedidosDeMovimiento
 {
-    public function __construct(
-        private UbicacionDeVehiculos $ubicaciones,
-        private Encaminamiento $encaminamiento,
-    ) {}
+    public function __construct(private Encaminamiento $encaminamiento) {}
 
     /** Después de cada cambio de una orden que espera el auto (o deja de esperarlo). Llamarlo de más no hace nada. */
-    public function sincronizar(int $casoId, AreaDesarme $area, ?int $actorId): void
+    public function sincronizar(int $casoId, AreaDesarme $area, ?int $estructuraId, ?int $actorId): void
     {
-        DB::transaction(function () use ($casoId, $area, $actorId): void {
-            $abierto = $this->abierto($casoId, $area, bloquear: true);
+        DB::transaction(function () use ($casoId, $area, $estructuraId, $actorId): void {
+            $abierto = $this->abierto($casoId, $area, $estructuraId, bloquear: true);
             $esperan = OrdenDesarme::query()->where('caso_id', $casoId)->where('area', $area->value)
+                ->where('estructura_id', $estructuraId)
                 ->where('estado', EstadoOrden::EsperandoAuto->value)->exists();
-            $ubicacionId = $this->ubicaciones->actual($casoId)?->ubicacionId;
+            $ubicacionId = $this->encaminamiento->ubicacionDe($casoId, $estructuraId);
 
             match (true) {
-                $esperan && $abierto === null && $ubicacionId !== null => $this->generar($casoId, $area, $ubicacionId, $actorId),
+                $esperan && $abierto === null && $ubicacionId !== null => $this->generar($casoId, $area, $estructuraId, $ubicacionId, $actorId),
                 ! $esperan && $abierto !== null => $this->cerrar($abierto, $ubicacionId, $actorId),
                 default => null,
             };
         });
     }
 
-    public function abierto(int $casoId, AreaDesarme $area, bool $bloquear = false): ?PedidoMovimiento
+    public function abierto(int $casoId, AreaDesarme $area, ?int $estructuraId, bool $bloquear = false): ?PedidoMovimiento
     {
         $query = PedidoMovimiento::query()->where('caso_id', $casoId)->where('area', $area->value)
+            ->where('estructura_id', $estructuraId)
             ->whereIn('estado', EstadoPedidoMovimiento::abiertos());
 
         return $bloquear ? $query->lockForUpdate()->first() : $query->first();
     }
 
-    private function generar(int $casoId, AreaDesarme $area, int $ubicacionId, ?int $actorId): void
+    private function generar(int $casoId, AreaDesarme $area, ?int $estructuraId, int $ubicacionId, ?int $actorId): void
     {
         try {
             $pedido = DB::transaction(fn (): PedidoMovimiento => PedidoMovimiento::query()->create([
                 'caso_id' => $casoId,
+                'estructura_id' => $estructuraId,
                 'area' => $area,
                 'estado' => EstadoPedidoMovimiento::Pendiente,
                 'origen_ubicacion_id' => $ubicacionId,

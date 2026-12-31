@@ -32,12 +32,12 @@ final readonly class MovimientoDeLaOrden
 
         $pedidos = PedidoMovimiento::query()->whereIn('caso_id', $esperan->pluck('caso_id')->unique()->values()->all())
             ->whereIn('estado', EstadoPedidoMovimiento::abiertos())->get()
-            ->keyBy(fn (PedidoMovimiento $p): string => "{$p->caso_id}:{$p->area->value}");
+            ->keyBy(fn (PedidoMovimiento $p): string => "{$p->caso_id}:{$p->area->value}:".($p->estructura_id ?? 0));
         $personas = $this->datos->personas($pedidos->pluck('responsable_id'));
         $porOrden = [];
 
         foreach ($esperan as $orden) {
-            $pedido = $pedidos->get("{$orden->caso_id}:{$orden->area->value}");
+            $pedido = $pedidos->get("{$orden->caso_id}:{$orden->area->value}:".($orden->estructura_id ?? 0));
             if ($pedido === null) {
                 continue;
             }

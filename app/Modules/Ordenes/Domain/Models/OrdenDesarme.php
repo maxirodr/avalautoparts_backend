@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $uuid
  * @property int $pieza_id
  * @property int $caso_id
+ * @property int|null $estructura_id
  * @property int $pieza_catalogo_id
  * @property int $vendedor_id
  * @property int|null $consulta_id

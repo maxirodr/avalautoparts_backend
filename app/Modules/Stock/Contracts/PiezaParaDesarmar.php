@@ -9,6 +9,8 @@ namespace App\Modules\Stock\Contracts;
  * `estadoComercial` son los valores estables de Stock (`puesta`, `sugerida`, `disponible`). `habilitada` es false
  * mientras el trámite de una pieza con documentación no está finalizado (§6.3); sin documentación, true.
  * `ajustePendiente`: el rechazo de una orden la dejó en el control de faltantes y el ajuste espera a un superior (§6.4).
+ * `estructuraId`: la parte del vehículo partido (chasis o cabina) donde sigue puesta; null si el vehículo está entero o
+ * la pieza ya se sacó. La orden va adonde está esa parte, no adonde está la otra (§6.4, D-281).
  */
 final readonly class PiezaParaDesarmar
 {
@@ -24,6 +26,7 @@ final readonly class PiezaParaDesarmar
         public bool $conDocumentacion,
         public bool $habilitada,
         public bool $ajustePendiente = false,
+        public ?int $estructuraId = null,
     ) {}
 
     public function estaPuesta(): bool

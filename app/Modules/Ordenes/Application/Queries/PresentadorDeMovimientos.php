@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Modules\Ordenes\Application\Queries;
 
 use App\Modules\Casos\Contracts\CasoLookup;
+use App\Modules\Ordenes\Application\Services\LugarDeLasPartes;
 use App\Modules\Ordenes\Domain\Enums\AreaDesarme;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
 use App\Modules\Ordenes\Domain\Enums\EstadoPedidoMovimiento;
 use App\Modules\Ordenes\Domain\Enums\PrioridadOrden;
 use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
 use App\Modules\Ordenes\Domain\Models\PedidoMovimiento;
-use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Predio\Contracts\Ubicaciones;
 use App\Modules\Predio\Contracts\UbicacionResumen;
 use App\Shared\Etiquetas\EtiquetasEstado;
@@ -25,7 +25,7 @@ final readonly class PresentadorDeMovimientos
 {
     public function __construct(
         private CasoLookup $casos,
-        private UbicacionDeVehiculos $dondeEstan,
+        private LugarDeLasPartes $dondeEstan,
         private Ubicaciones $ubicaciones,
         private DatosDePresentacion $datos,
         private EtiquetasEstado $etiquetas,
@@ -43,20 +43,23 @@ final readonly class PresentadorDeMovimientos
 
         $casoIds = DatosDePresentacion::ids($pedidos->pluck('caso_id'));
         $casos = $this->casos->porIds($casoIds);
-        $donde = $this->dondeEstan->actuales($casoIds);
+        $donde = $this->dondeEstan->enLote(array_values($pedidos->map(fn (PedidoMovimiento $p): array => [$p->caso_id, $p->estructura_id])->all()));
         $personas = $this->datos->personas($pedidos->pluck('responsable_id'));
         $esperan = $this->ordenesQueEsperan($casoIds);
         $destinos = [];
 
         return array_values($pedidos->map(function (PedidoMovimiento $pedido) use ($casos, $donde, $personas, $esperan, $paraUserId, &$destinos): array {
-            $ordenes = $esperan["{$pedido->caso_id}:{$pedido->area->value}"] ?? ['cantidad' => 0, 'urgentes' => 0];
+            $ordenes = $esperan[self::clave($pedido->caso_id, $pedido->area, $pedido->estructura_id)] ?? ['cantidad' => 0, 'urgentes' => 0];
+            $lugar = $donde[LugarDeLasPartes::clave($pedido->caso_id, $pedido->estructura_id)] ?? null;
 
             return [
                 'uuid' => $pedido->uuid,
                 'estado' => $pedido->estado->value,
                 'estado_etiqueta' => $this->etiquetas->de($pedido->estado)['etiqueta'],
                 'abierto' => $pedido->estado->abierto(),
-                'vehiculo' => $this->datos->vehiculo($casos[$pedido->caso_id] ?? null, $donde[$pedido->caso_id]->etiqueta ?? null),
+                'vehiculo' => $this->datos->vehiculo($casos[$pedido->caso_id] ?? null, $lugar?->etiqueta),
+                // Del vehículo partido, qué parte hay que mover: `chasis` o `cabina`. Null = el vehículo entero.
+                'parte' => $pedido->estructura_id === null ? null : $lugar?->parte,
                 'origen' => $this->datos->ubicacionNombre($pedido->origen_ubicacion_id),
                 'destino' => [
                     'area' => $pedido->area->value,
@@ -79,21 +82,26 @@ final readonly class PresentadorDeMovimientos
 
     /**
      * @param  list<int>  $casoIds
-     * @return array<string, array{cantidad: int, urgentes: int}> por «caso:área»
+     * @return array<string, array{cantidad: int, urgentes: int}> por «caso:área:parte»
      */
     private function ordenesQueEsperan(array $casoIds): array
     {
         $porClave = [];
-        $ordenes = OrdenDesarme::query()->whereIn('caso_id', $casoIds)->where('estado', EstadoOrden::EsperandoAuto->value)->get(['caso_id', 'area', 'prioridad']);
+        $ordenes = OrdenDesarme::query()->whereIn('caso_id', $casoIds)->where('estado', EstadoOrden::EsperandoAuto->value)->get(['caso_id', 'estructura_id', 'area', 'prioridad']);
 
         foreach ($ordenes as $orden) {
-            $clave = "{$orden->caso_id}:{$orden->area->value}";
+            $clave = self::clave($orden->caso_id, $orden->area, $orden->estructura_id);
             $porClave[$clave] ??= ['cantidad' => 0, 'urgentes' => 0];
             $porClave[$clave]['cantidad']++;
             $porClave[$clave]['urgentes'] += $orden->prioridad === PrioridadOrden::ClienteEsperando ? 1 : 0;
         }
 
         return $porClave;
+    }
+
+    private static function clave(int $casoId, AreaDesarme $area, ?int $estructuraId): string
+    {
+        return "{$casoId}:{$area->value}:".($estructuraId ?? 0);
     }
 
     /** @return list<array{uuid: string, nombre: string}> */
