@@ -3,11 +3,14 @@
 declare(strict_types=1);
 
 use App\Modules\Stock\Contracts\StockPermiso;
+use App\Modules\Stock\Http\Controllers\AltaDePiezaController;
 use App\Modules\Stock\Http\Controllers\DepositoController;
 use App\Modules\Stock\Http\Controllers\DepositosController;
+use App\Modules\Stock\Http\Controllers\FaltantesController;
 use App\Modules\Stock\Http\Controllers\MostradorController;
 use App\Modules\Stock\Http\Controllers\PiezasController;
 use App\Modules\Stock\Http\Controllers\PiezasSugeridasController;
+use App\Modules\Stock\Http\Controllers\RemitosController;
 use App\Shared\Permisos\Permiso;
 use Illuminate\Support\Facades\Route;
 
@@ -39,7 +42,7 @@ Route::prefix('stock')->name('stock.')->middleware('auth:sanctum')->group(functi
     });
 
     Route::get('depositos', [DepositosController::class, 'index'])
-        ->middleware(Permiso::requiere(StockPermiso::ConfigurarDeposito, StockPermiso::Deposito, StockPermiso::ConsultarTodo))
+        ->middleware(Permiso::requiere(StockPermiso::ConfigurarDeposito, StockPermiso::Deposito, StockPermiso::PegarOblea, StockPermiso::ResolverFaltante, StockPermiso::ConsultarTodo))
         ->name('depositos.index');
 
     Route::middleware(Permiso::requiere(StockPermiso::ConfigurarDeposito))->group(function (): void {
@@ -55,6 +58,11 @@ Route::prefix('stock')->name('stock.')->middleware('auth:sanctum')->group(functi
         });
         Route::post('{deposito}/recepciones', [DepositoController::class, 'recibir'])->whereUuid('deposito')
             ->middleware(Permiso::requiere(StockPermiso::Deposito))->name('recepciones.store');
+        // El alta de una pieza con o sin documentación, desde la misma pantalla (§6.4, E2-STK-02).
+        Route::middleware(Permiso::requiere(StockPermiso::Deposito))->group(function (): void {
+            Route::get('alta/opciones', [AltaDePiezaController::class, 'opciones'])->name('alta.opciones');
+            Route::post('{deposito}/piezas', [AltaDePiezaController::class, 'store'])->whereUuid('deposito')->name('piezas.store');
+        });
     });
     Route::middleware(Permiso::requiere(StockPermiso::PegarOblea))->group(function (): void {
         Route::post('piezas/{pieza:uuid}/oblea', [DepositoController::class, 'pegar'])->name('piezas.oblea.store');
@@ -64,4 +72,34 @@ Route::prefix('stock')->name('stock.')->middleware('auth:sanctum')->group(functi
     });
     Route::post('piezas/{pieza:uuid}/ubicacion', [DepositoController::class, 'ubicar'])
         ->middleware(Permiso::requiere(StockPermiso::Deposito))->name('piezas.ubicacion.store');
+
+    // El movimiento entre sucursales con su remito interno (§6.4, C.4): lo arma y despacha quien mueve; en destino, quien recibe.
+    Route::prefix('remitos')->name('remitos.')->group(function (): void {
+        Route::middleware(Permiso::requiere(StockPermiso::Mover, StockPermiso::RecibirMovimiento, StockPermiso::ConsultarTodo))->group(function (): void {
+            Route::get('/', [RemitosController::class, 'index'])->name('index');
+            Route::get('opciones', [RemitosController::class, 'opciones'])->name('opciones');
+            Route::get('{remito:uuid}', [RemitosController::class, 'show'])->whereUuid('remito')->name('show');
+        });
+        Route::middleware(Permiso::requiere(StockPermiso::Mover))->group(function (): void {
+            Route::get('piezas-para-mover', [RemitosController::class, 'piezasParaMover'])->name('piezas-para-mover');
+            Route::post('/', [RemitosController::class, 'store'])->name('store');
+            Route::put('{remito:uuid}/piezas', [RemitosController::class, 'cambiarPiezas'])->name('piezas.update');
+            Route::delete('{remito:uuid}', [RemitosController::class, 'descartar'])->name('destroy');
+            Route::post('{remito:uuid}/despacho', [RemitosController::class, 'despachar'])->name('despacho');
+        });
+        Route::post('{remito:uuid}/recepcion', [RemitosController::class, 'recibir'])
+            ->middleware(Permiso::requiere(StockPermiso::RecibirMovimiento))->name('recepcion');
+    });
+
+    // El control de faltantes (§6.4, C.4): lo registra quien lo encuentra; lo mira y lo resuelve supervisión.
+    Route::prefix('faltantes')->name('faltantes.')->group(function (): void {
+        Route::middleware(Permiso::requiere(StockPermiso::ResolverFaltante, StockPermiso::ConsultarTodo))->group(function (): void {
+            Route::get('/', [FaltantesController::class, 'index'])->name('index');
+            Route::get('resumen', [FaltantesController::class, 'resumen'])->name('resumen');
+        });
+        Route::post('/', [FaltantesController::class, 'store'])
+            ->middleware(Permiso::requiere(StockPermiso::RegistrarFaltante))->name('store');
+        Route::post('{faltante:uuid}/resolucion', [FaltantesController::class, 'resolver'])
+            ->middleware(Permiso::requiere(StockPermiso::ResolverFaltante))->name('resolucion');
+    });
 });

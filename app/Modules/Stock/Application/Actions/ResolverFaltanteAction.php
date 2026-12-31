@@ -8,9 +8,11 @@ use App\Modules\Stock\Application\Services\HistorialDePieza;
 use App\Modules\Stock\Contracts\StockParametro;
 use App\Modules\Stock\Domain\Enums\EstadoFaltante;
 use App\Modules\Stock\Domain\Enums\MaquinaPieza;
+use App\Modules\Stock\Domain\Enums\OrigenAjusteStock;
 use App\Modules\Stock\Domain\Enums\OrigenFaltante;
 use App\Modules\Stock\Domain\Enums\ResolucionFaltante;
 use App\Modules\Stock\Domain\Enums\SituacionPieza;
+use App\Modules\Stock\Domain\Enums\TipoAjusteStock;
 use App\Modules\Stock\Domain\Models\AjusteStock;
 use App\Modules\Stock\Domain\Models\Estanteria;
 use App\Modules\Stock\Domain\Models\Faltante;
@@ -38,6 +40,9 @@ final readonly class ResolverFaltanteAction
     {
         return DB::transaction(function () use ($faltante, $resolucion, $estanteria, $nota, $actorId): Faltante {
             $faltante = Faltante::query()->whereKey($faltante->id)->lockForUpdate()->sole();
+            if ($faltante->estado === EstadoFaltante::Resuelto && $faltante->resolucion === $resolucion && $faltante->resuelto_por === $actorId) {
+                return $faltante;
+            }
             if ($faltante->estado === EstadoFaltante::Resuelto) {
                 throw new ReglaDeNegocioException('faltante_ya_resuelto', 'Otra persona ya resolvió esta diferencia.');
             }
@@ -81,9 +86,9 @@ final readonly class ResolverFaltanteAction
             'estructura_id' => null, 'recibida_at' => $pieza->recibida_at ?? CarbonImmutable::now(), 'recibida_por' => $pieza->recibida_por ?? $actorId,
             'updated_by' => $actorId])->save();
         $this->historial->anotar($pieza, MaquinaPieza::Situacion, $desde->value, SituacionPieza::EnEstanteria->value, $actorId,
-            "Ubicación corregida: estaba en {$estanteria->nombre}", 'faltante', $faltante->uuid, $estanteriaDesde, $estanteria->id);
+            "Ubicación corregida: está en {$estanteria->nombre}", 'faltante', $faltante->uuid, $estanteriaDesde, $estanteria->id);
 
-        return $this->ajuste($pieza, 'ubicacion', "Ubicación corregida a {$estanteria->nombre}", $actorId);
+        return $this->ajuste($pieza, TipoAjusteStock::Ubicacion, "Ubicación corregida a {$estanteria->nombre}", $actorId);
     }
 
     private function darDeBaja(Pieza $pieza, Faltante $faltante, int $actorId): AjusteStock
@@ -93,7 +98,7 @@ final readonly class ResolverFaltanteAction
         $this->historial->anotar($pieza, MaquinaPieza::Situacion, $desde->value, SituacionPieza::DadaDeBaja->value, $actorId,
             mb_substr("Baja del stock: {$faltante->motivo}", 0, 255), 'faltante', $faltante->uuid);
 
-        return $this->ajuste($pieza, 'baja', mb_substr($faltante->motivo, 0, 255), $actorId);
+        return $this->ajuste($pieza, TipoAjusteStock::Baja, mb_substr($faltante->motivo, 0, 255), $actorId);
     }
 
     /** Si estaba viajando, apareció donde iba; si no, sigue donde el sistema decía. */
@@ -111,16 +116,16 @@ final readonly class ResolverFaltanteAction
         $this->historial->anotar($pieza, MaquinaPieza::Situacion, SituacionPieza::EnTransito->value, SituacionPieza::Desarmada->value, $actorId,
             'Apareció en el destino del remito', 'faltante', $faltante->uuid);
 
-        return $this->ajuste($pieza, 'ubicacion', 'Apareció en el destino del remito', $actorId);
+        return $this->ajuste($pieza, TipoAjusteStock::Ubicacion, 'Apareció en el destino del remito', $actorId);
     }
 
-    private function ajuste(Pieza $pieza, string $tipo, string $motivo, int $actorId): AjusteStock
+    private function ajuste(Pieza $pieza, TipoAjusteStock $tipo, string $motivo, int $actorId): AjusteStock
     {
         return AjusteStock::query()->create([
             'pieza_id' => $pieza->id,
             'tipo' => $tipo,
             'motivo' => $motivo,
-            'origen' => 'faltante',
+            'origen' => OrigenAjusteStock::Faltante,
             'aplicado_at' => CarbonImmutable::now(),
             'aplicado_por' => $actorId,
             'created_by' => $actorId,

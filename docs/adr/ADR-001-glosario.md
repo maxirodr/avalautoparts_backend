@@ -76,6 +76,7 @@ El cliente habla con palabras propias (RP, oblea, seña, batea, semáforo, corte
 | Ajuste de stock | `AjusteStock` | Requiere autorización cuando nace de un rechazo. | 6.4 |
 | Autorización de un superior | `Autorizacion` | Transversal: toda excepción que pide aprobación deja su traza. | 6.5 |
 | Remito interno | `RemitoInterno` | Se genera solo al mover piezas. | 6.4 |
+| Renglón del remito interno | `RemitoInternoLinea` | Una pieza del remito, con lo que decía al salir (RP, oblea, estado, estante); en destino se confirma si llegó. | 6.4 |
 | Remito de entrega | `RemitoEntrega` | Al cliente; base de la facturación parcial. | 6.7 |
 | Compactación | `Compactacion` | Marca "listo para compactar" (no libera el lugar) + constancia. | 6.4 |
 | Corte | `Pieza` de tipo corte | Sección del vehículo que se vende. | 6.4 |

@@ -11,6 +11,7 @@ final readonly class RemitoInternoGenerado implements ShouldDispatchAfterCommit
 {
     public function __construct(
         public int $remitoId,
+        public string $remitoUuid,
         public int $numero,
     ) {}
 }

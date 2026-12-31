@@ -35,6 +35,11 @@ final class LugarDePieza
         return $this->nombres[$ubicacionId] ??= $this->ubicaciones->porId($ubicacionId)->nombre ?? 'Sin ubicación cargada';
     }
 
+    public function uuid(int $ubicacionId): ?string
+    {
+        return $this->ubicaciones->porId($ubicacionId)?->uuid;
+    }
+
     /** ¿Está en ese lugar y se puede mover de ahí? En una estantería de ese lugar, o recibida ahí sin estantería. */
     public function estaEn(Pieza $pieza, int $ubicacionId): bool
     {

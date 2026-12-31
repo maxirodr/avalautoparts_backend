@@ -24,7 +24,7 @@ final readonly class FilasDelDeposito
     ) {}
 
     /**
-     * @param  Collection<int, Pieza>|\Illuminate\Database\Eloquent\Collection<int, Pieza>  $piezas
+     * @param  Collection<int, Pieza>  $piezas
      * @return list<array<string, mixed>>
      */
     public function de(Collection $piezas): array

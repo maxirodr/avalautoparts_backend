@@ -288,7 +288,7 @@ Sale de las historias **positivas**: qué rol de arranque tiene cada casillero e
 | `stock.configurar_deposito` | SUP | H-SUP-27 |
 | `stock.confirmar_pieza` | PRE, BUS, LOG | H-PRE-19, H-BUS-05, H-BUS-07 · LOG: «el receptor y el depósito corroboran qué llegó» (sdr-final.md:176, DN-38) |
 | `stock.consultar` | BUS, VEN, LOG, SUP | H-BUS-10, H-VEN-01, H-VEN-02, H-VEN-04, H-VEN-05 · LOG sin precios (H-LOG-18, sdr-final.md:231) y SUP para llegar a la ficha (sdr-final.md:717): DN-42 y DN-45 |
-| `stock.consultar_todo` | Solo lectura | H-SUP-25 · lectura (DN-46): mira las piezas sugeridas y los depósitos, sin cambiar nada |
+| `stock.consultar_todo` | Solo lectura | H-SUP-25 · lectura (DN-46): mira las piezas sugeridas y los depósitos, sin cambiar nada; desde la Entrega 2 también los remitos internos y el control de faltantes (DN-94) |
 | `stock.deposito` | LOG | H-LOG-01, H-LOG-02, H-LOG-04, H-LOG-05, H-LOG-06, H-LOG-07 |
 | `stock.mover` | LOG | H-LOG-08 |
 | `stock.pegar_oblea` | LOG | H-LOG-03 |

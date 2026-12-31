@@ -20,6 +20,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 /** El movimiento entre sucursales (§6.4, C.4): los remitos que salen y los que llegan, y qué se puede mandar. */
 final readonly class RemitosQuery
 {
+    /** Tope técnico de la lista para elegir: más que eso se busca por el RP del vehículo. */
+    private const int MAXIMO_PARA_ELEGIR = 100;
+
     public function __construct(
         private LugarDePieza $lugares,
         private FilasDelDeposito $filas,
@@ -85,7 +88,7 @@ final readonly class RemitosQuery
                 ->where(fn (Builder $q): Builder => $q->where('situacion', SituacionPieza::Desarmada)->where('ubicacion_id', $origenId))
                 ->orWhere(fn (Builder $q): Builder => $q->where('situacion', SituacionPieza::EnEstanteria)
                     ->whereIn('estanteria_id', Estanteria::query()->select('id')->where('ubicacion_id', $origenId))))
-            ->orderBy('rp')->orderBy('id')->limit(100)->get();
+            ->orderBy('rp')->orderBy('id')->limit(self::MAXIMO_PARA_ELEGIR)->get();
 
         return $this->filas->de($piezas);
     }
@@ -102,6 +105,8 @@ final readonly class RemitosQuery
             'origen' => $this->lugares->nombre($remito->origen_ubicacion_id),
             'destino' => $this->lugares->nombre($remito->destino_ubicacion_id),
             'piezas' => (int) $remito->getAttribute('lineas_count'),
+            'origen_uuid' => $this->lugares->uuid($remito->origen_ubicacion_id),
+            'destino_uuid' => $this->lugares->uuid($remito->destino_ubicacion_id),
             'despachado_at' => $remito->despachado_at?->toIso8601String(),
             'recibido_at' => $remito->recibido_at?->toIso8601String(),
         ];
