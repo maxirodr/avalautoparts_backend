@@ -190,60 +190,69 @@ Pendiente:
 
 ---
 
-# Línea F — Entrega 2 · Órdenes (30-dic)
+# Línea F — Entrega 2 · Órdenes (backend al 31-dic)
 
-Ramas `feat/e2-ordenes` (backend) y `feat/e2-ordenes-ui` (front), desde `origin/main` (backend `c7171c9`, front `9bfcc69`). Base de tests `avalautoparts_b{1,2}_testing` (`TEST_GRUPOS=2 TEST_GRUPOS_PREFIJO=b`).
+Rama `feat/e2-ordenes` (worktree `avalautoparts_backend_lineaF`), con `origin/main` y `origin/feat/e2-stock-deposito` (`8df9f4a`) mergeados. Tests del módulo: `vendor/bin/pest -c phpunit.linea.xml tests/Modules/Ordenes`. Suite: `TEST_GRUPOS_PREFIJO=b TEST_GRUPOS=3 composer test:grupos`.
 
-## Diseño
-- Tablas de Ordenes: `consultas_buscador` + `consultas_buscador_mensajes`, `ordenes_desarme` (+ `abierta_clave` UK: una orden abierta por pieza) + `ordenes_desarme_historial`, `rechazos_orden` (motivo obligatorio por CHECK).
-- Reparto: la orden y la consulta van a la ubicación donde está el vehículo (la siguen si se mueve) y al área por la pieza (interior: motor y cajas, configurable); las ve quien trabaja hoy en esa ubicación (la sucursal de su sesión), o solo la persona a la que se dirigió.
-- Stock (compartido con la Línea G, avisar al lead): contrato `PiezasParaDesarmar` declarado en Ordenes e implementado en Stock (lectura); al quedar lista, Stock saca la pieza del vehículo (listener de `OrdenDesarmeCompletada`); el ajuste por rechazo es el pedido `ajuste_stock_rechazo` que aprueba `stock.aprobar_ajuste` (manejador en Stock).
+## Hecho (backend, con tests)
+- [x] E2-ORD-01 consulta al buscador: hilo con foto y tiempo de respuesta, al buscador de donde está el vehículo, cerrar o pedir el desarme
+- [x] E2-ORD-02 orden de desarme: estados, encaminada por ubicación y área, «esperando el auto», dirigida a una persona, la orden sigue al vehículo, una sola abierta por pieza, bloqueos (Caso Complicado, anulado, 08)
+- [x] E2-ORD-03 Mi trabajo de hoy (buscador y desarmador): tomar, marcar lista (Stock: `DesarmeDePiezas::desarmada`)
+- [x] E2-ORD-04 rechazo con motivo; ajuste de stock con aprobación sobre `faltantes` / `ajustes_stock` de la Línea G
+- [x] E2-ORD-05 «cliente esperando» con límite por vendedor y autorización
+- [x] E2-ORD-08 tablero: reasignar, órdenes demoradas y aviso por demora al vendedor
+- [x] E2-ORD-09 condición de entrega en la orden y en la consulta
+- [x] E2-ORD-10 aviso «llegó a tu sucursal» (escucha `Stock\Events\PiezaRecibidaEnDestino`)
+- [x] E2-ORD-11 desarmar con el trámite sin finalizar, con autorización
+- [x] E2-ORD-13 el buscador confirma la pieza sugerida desde la consulta
+- [x] Buscador con `ordenes.rechazar` en bases que ya tienen roles: migración de datos idempotente (`Identidad/Database/Migrations/2026_12_31_100000_…`)
+- [x] `docs/dudas.md` DN-83…DN-89 y DH-37…DH-40; matriz, README de Órdenes y de Stock, glosario
 
-## Plan (cada bloque: tests + suite)
-- [ ] ORD-01 consulta al buscador: hilo con foto y tiempo de respuesta, al buscador de donde está el vehículo, cerrar o pedir el desarme
-- [ ] ORD-02 orden de desarme: pedida → en desarme → lista, encaminada sola, dirigida a una persona, nota, la orden sigue al vehículo, bloqueos (complicado, anulado, 08), trámite sin finalizar con autorización (ORD-11)
-- [ ] ORD-03 Mi trabajo de hoy (buscador y desarmador) + inicio del buscador
-- [ ] ORD-04 rechazo con motivo; ajuste de stock con aprobación
-- [ ] ORD-05 cliente esperando con límite por vendedor y autorización
-- [ ] ORD-09 condición de entrega en la orden
-- [ ] ORD-13 el buscador confirma la pieza sugerida desde la consulta
-- [ ] Resto de E2-ORD-* si queda tiempo
-- [ ] `docs/qa/puertas/esperado/ordenes.json` desde matriz e historias; escenarios y pantallas; puerta 12 usuarios
-- [ ] Gate a main: Pint, Larastan, suite; tsc, eslint, prettier, vitest, Playwright
+## Pendiente
+- [ ] E2-ORD-07 pedido de movimiento a las grúas: hoy la orden queda «esperando el auto» y pasa sola a pedida cuando el vehículo llega a donde se hace ese desarme (`SeguirAlVehiculo`); falta generar el pedido a las grúas con estado y responsable (va con E2-CAS-01, pantalla de logística)
+- [ ] E2-ORD-06 aviso de stock existente con equivalencias (L; la tabla de equivalencias es de §8)
+- [ ] E2-ORD-12 lista de los vehículos más desarmados
+- [ ] `docs/qa/puertas/esperado/ordenes.json`, escenarios y puerta de 12 usuarios
+- [ ] Front `feat/e2-ordenes-ui`
+- [ ] Para decidir (lead): una pieza con un ajuste por rechazo esperando aprobación se puede volver a pedir (sigue puesta hasta que se apruebe); la demora se cuenta en minutos corridos
 
-## Línea F, estado al 30-dic
+## Toque a Stock (aditivo, archivos nuevos)
+- `Stock/Contracts`: `PiezasParaDesarmar` + `PiezaParaDesarmar` (lectura), `AjusteDeStockPorRechazo` (`pedir` / `aplicar` / `descartar`), `ConfirmacionDePiezas`; sus implementaciones en `Stock/Infrastructure/Contracts`.
+- `StockServiceProvider`: tres `bind` agrupados bajo «Lo que usa Órdenes» y sus `use`. Sin migraciones ni tablas nuevas en Stock.
 
-**Hecho (commit WIP, sin tests todavía; Pint y Larastan en verde sobre Ordenes + Stock/Infrastructure):**
-- Ordenes, backend completo en código, ORD-01/02/03/04/05/09/11/13:
-  - migraciones (consultas + mensajes, órdenes + historial, rechazos; UK de una orden abierta por pieza);
-  - enums de estado, modelos, acciones (consulta, mensaje, cerrar, pedir, tomar, lista, rechazar), queries (trabajo del día, opciones del pedido, presentador con condición de entrega);
-  - Alcance (404 fuera de alcance), Encaminamiento (ubicación del vehículo + área interior/exterior por parámetro), listener que sigue al vehículo (`VehiculoUbicado`), avisos al vendedor y a la persona dirigida;
-  - autorizaciones: trámite sin finalizar (`tramites.autorizar_excepcion`) y «cliente esperando» sobre el límite (`ordenes.autorizar_prioridad`);
-  - rutas `/api/v1/ordenes/*`, inicio (`OrdenesInicio`).
-- Parámetros: límite de «cliente esperando» = 3 (más una migración de datos donde el valor es null), piezas de interior `0060/0070/0200`, foto del rechazo no obligatoria, rechazar exige tomar antes.
-- `ordenes.consultar` pasa a escritura. Buscador suma `ordenes.rechazar` en `MatrizInicialSeeder`.
-- **Toque a Stock (compartido con línea G, avisar al lead):** `PiezasParaDesarmarPorEloquent` (contrato de Ordenes), listener `SacarPiezaDelVehiculo` (puesta → desarmada al quedar lista) y manejador `AjusteDeStockPorRechazo` (rota / no está → dada de baja con autorización). Son 10 líneas en `StockServiceProvider`.
+## Endpoints de Órdenes (prefijo `/api/v1`, sesión Sanctum, respuesta `{ data, message, errors }`)
 
-**Sigue, en orden:**
-1. Tests Pest en `tests/Modules/Ordenes/Feature`:
-   - helpers: funciones de la ubicación en `ubicaciones_funciones`, sesión con `Actor::SESION_SUCURSAL`, `Piezas::nueva`;
-   - consulta, pedido + bloqueos, encaminamiento / esperando auto, trabajo del día, tomar, lista (Stock desarmada), rechazo + ajuste, límite de prioridad, excepción de trámite, alcance 404/403.
-2. Correr Architecture + CoberturaDeAutorizacionTest y, después, la suite (`TEST_GRUPOS=2 TEST_GRUPOS_PREFIJO=b`).
-3. `docs/dudas.md`: DH-37+ / DN-75+ con cita, con las decisiones de abajo. Además, la matriz doc (Buscador + rechazar), el README del módulo y el glosario.
-4. El seeder de la matriz solo corre sin roles: definir con el lead cómo le llega `ordenes.rechazar` al Buscador en staging.
-5. Front `feat/e2-ordenes-ui`, `esperado/ordenes.json`, la puerta, el gate y el ff a main.
+Fuera del alcance de la persona → 404. Sin el casillero → 403. Regla de negocio → 422 `{ errors: { regla, detalle } }`.
 
-**Dudas a anotar (todas con decisión tomada, ninguna se le pregunta al cliente):**
-- §8 «a quién le llega cada orden»: a la ubicación del vehículo y a la sucursal de sesión de quien trabaja (TÉCNICA). Sin tabla de personal.
-- §8 estados de la orden: esperando autorización / pedida / esperando el auto / en desarme / lista / rechazada.
-- §8 límite de «cliente esperando» = 3 (boceto «2 de 3»). Pasarlo pide autorización, que no se puede desactivar (D-153).
-- §8 rechazo: motivos rota / no era / no está / otro (con comentario). Rota y no está corrigen el stock con aprobación de un superior; la foto es opcional; hay que tomarla antes de rechazar.
-- CONFIG: piezas de interior = motor y cajas (§6.5).
-- CONFIG: Buscador con `ordenes.rechazar` (§5.1 «toma o rechaza»).
-- TÉCNICA: `ordenes.consultar` pasa a escritura.
-- La consulta a varios vehículos (D-279) no está en SDR v2.1: no se construye.
+| Método · ruta | Permiso | Envía | Devuelve |
+|---|---|---|---|
+| `POST ordenes/consultas` | `ordenes.consultar` | `{ uuid, caso_uuid, pieza_catalogo_uuid, pieza_uuid?, texto }` | 201 `Consulta` |
+| `GET ordenes/consultas?estado=abierta\|respondida\|cerrada` | `ordenes.consultar` \| `ordenes.responder_consulta` \| `ordenes.ver_todas` | — | paginado `Consulta[]` (sin `mensajes`) |
+| `GET ordenes/consultas/{uuid}` | ídem | — | `Consulta` con `mensajes` |
+| `POST ordenes/consultas/{uuid}/mensajes` | `ordenes.consultar` \| `ordenes.responder_consulta` | multipart `{ texto?, foto? }` (uno de los dos) | `Consulta` con `mensajes` |
+| `POST ordenes/consultas/{uuid}/cerrar` | `ordenes.consultar` | — | `Consulta` |
+| `POST ordenes/consultas/{uuid}/confirmar-pieza` | `stock.confirmar_pieza` | — | `Consulta` (`pieza.a_confirmar` en false) |
+| `GET ordenes/trabajo-del-dia` | `ordenes.trabajar` \| `ordenes.responder_consulta` | — | `{ consultas: Consulta[], ordenes: Orden[], en_curso: Orden[], cliente_esperando: n, terminadas_hoy: n }` |
+| `GET ordenes/pedido/opciones?caso_uuid=` | `ordenes.crear` | — | `{ vehiculo, donde_esta, ubicacion, bloqueo, piezas: [{ uuid, catalogo_uuid, codigo, descripcion, condicion_entrega, area, area_etiqueta, se_desarma_ahi, a_confirmar, con_documentacion, necesita_autorizacion, ya_pedida }], cliente_esperando: { usadas, limite }, sucursales_retiro: [{ uuid, nombre }], sucursal_retiro_uuid, personas: [{ uuid, nombre }] }` |
+| `POST ordenes` | `ordenes.crear` | `{ uuid, pieza_uuid, cliente_esperando?, nota?, cliente_nombre?, sucursal_retiro_uuid?, dirigida_a_uuid?, consulta_uuid?, motivo_excepcion? }` | 201 `Orden` (repetir el `uuid` devuelve la misma) |
+| `GET ordenes?estado=abiertas\|cerradas&caso_uuid=&demoradas=1` | `ordenes.ver_propias` \| `ordenes.ver_todas` \| `ordenes.trabajar` \| `ordenes.rechazar` | — | paginado `Orden[]` |
+| `GET ordenes/{uuid}` | ídem | — | `Orden` |
+| `POST ordenes/{uuid}/tomar` | `ordenes.trabajar` | — | `Orden` |
+| `POST ordenes/{uuid}/lista` | `ordenes.trabajar` | — | `Orden` |
+| `POST ordenes/{uuid}/rechazar` | `ordenes.rechazar` | multipart `{ motivo: rota\|no_era\|no_esta\|otro, comentario? (obligatorio con otro), foto? }` | `Orden` con `rechazo` |
+| `GET ordenes/personas-que-desarman` | `ordenes.reasignar` | — | `[{ uuid, nombre }]` |
+| `POST ordenes/{uuid}/reasignar` | `ordenes.reasignar` (+ ver la orden) | `{ persona_uuid: uuid \| null }` (null = al equipo) | `Orden` |
+
+`Orden`: `{ uuid, estado (esperando_autorizacion|pedida|esperando_auto|en_desarme|lista|rechazada), abierta, demorada, area, area_etiqueta, cliente_esperando, pieza: { uuid, codigo, descripcion, condicion_entrega… }, vehiculo, ubicacion, sucursal_retiro, vendedor, cliente_nombre, dirigida_a, asignada_a, nota, consulta_uuid, esperando_autorizacion, pedida_at, en_desarme_at, lista_at, llego_a_sucursal_at, rechazada_at, rechazo: { motivo, motivo_etiqueta, comentario, foto: { uuid, url, url_miniatura }, corrige_stock, ajuste (pendiente|aplicado|no_aprobado), ajuste_etiqueta, autorizacion_uuid } | null }`. Las personas van como `{ uuid, nombre }`.
+
+`Consulta`: `{ uuid, estado, pregunta, pieza: { uuid, …, a_confirmar }, vehiculo, ubicacion, vendedor, buscador, creada_at, respondida_at, minutos_de_respuesta, cerrada_at, orden_uuid, mensajes: [{ uuid, autor, de_buscador, texto, foto, created_at }] | null }`.
+
+Autorizaciones (endpoints comunes de Identidad: `GET identidad/autorizaciones/pendientes`, `POST identidad/autorizaciones/{uuid}/aprobar|rechazar` con `motivo` al rechazar): tipos `ajuste_stock_rechazo` (`stock.aprobar_ajuste`, no se apaga), `prioridad_sobre_limite` (`ordenes.autorizar_prioridad`, no se apaga) y el del desarme con trámite sin finalizar (`tramites.autorizar_excepcion`).
+
+Avisos del módulo: `consulta_respondida`, `orden_dirigida`, `orden_lista`, `orden_rechazada`, `orden_demorada`, `orden_llego_a_sucursal`.
 
 ---
+
 
 # Línea G — Entrega 2: Stock del depósito
 
