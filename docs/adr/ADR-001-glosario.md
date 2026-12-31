@@ -74,6 +74,11 @@ El cliente habla con palabras propias (RP, oblea, seña, batea, semáforo, corte
 | Cliente esperando | `OrdenDesarme.prioridad = ClienteEsperando` | Con límite por vendedor (configurable) y autorización para pasarlo. | 6.5 |
 | Rechazo | `RechazoOrden` | Con motivo obligatorio (`MotivoRechazo`: rota, no era, no está, otro). Si corrige el stock lleva `EstadoAjusteDeStock`: `Pendiente → Aplicado` / `NoAprobado`. | 6.5 |
 | Faltante | `Faltante` | La pieza que no está donde el sistema dice. | 6.4 |
+| Compactación | `Compactacion` (`EstadoCompactacion`, `ViaCompactacion`) | La marca «listo para compactar» de un vehículo o de una parte del partido, con lo que el sistema controló al marcarlo. No libera el lugar: eso pasa con el retiro. | 6.4 |
+| Candidato a compactar | `UnidadACompactar` | Un vehículo dado de baja (o una parte del partido) que sigue parado en un predio o en el depósito. | 6.4 |
+| Retiro | `RetiroDeVehiculos`, `VehiculoRetirado` | El vehículo salió del predio: recién ahí su zona y su sector quedan libres. | 6.1, 6.4 |
+| Dado de baja | `BajaRegistral` | El vehículo ya no está a nombre de su titular: la baja registral está cargada en el caso. | 6.4 |
+| Envío a desarme | `EnvioADesarme` (`EstadoEnvioADesarme`) | La decisión de logística de mandar un vehículo al desarme de interior, con el pedido a las grúas si hace falta. | 6.1 |
 | Ajuste de stock | `AjusteStock` | Requiere autorización cuando nace de un rechazo. | 6.4 |
 | Autorización de un superior | `Autorizacion` | Transversal: toda excepción que pide aprobación deja su traza. | 6.5 |
 | Remito interno | `RemitoInterno` | Se genera solo al mover piezas. | 6.4 |

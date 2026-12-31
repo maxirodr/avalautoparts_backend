@@ -1248,12 +1248,13 @@ Regla transversal del 08 (§6.11): "cada fecha que se registra lleva su comproba
 | `ordenes_desarme_estados_historial` | Ordenes | `[H]`, `orden_id` FK, `estado_desde`, `estado_hacia`, `motivo` | índice `(orden_id, created_at)`; "cuánto tarda cada orden" | 6.10 |
 | `rechazos_orden` | Ordenes | `[E]`, `orden_id` FK, `motivo` VARCHAR(500) **NOT NULL**, `archivo_id` NULL, `ajuste_stock_id` FK NULL | **CHECK** `CHAR_LENGTH(TRIM(motivo)) > 0` — motivo obligatorio en la base | 6.5 |
 | `personal_desarme` | Ordenes | `user_id`, `ubicacion_id`, `area`, `especialidades` JSON (diferenciales, cremalleras) | PK `(user_id, ubicacion_id, area)`; reparto por ubicación y área | 6.5 |
-| `pedidos_movimiento` | Órdenes (dudas.md DN-110: lo genera la orden, uno abierto por vehículo y área; estados `pendiente`, `tomado`, `cumplido`, `cancelado`; sin `orden_desarme_id`) — fila original: Predio | `[E]`, `caso_id` FK, `estructura_id` NULL, `orden_desarme_id` FK NULL, `destino_ubicacion_id`, `responsable_id`, `estado` (`pedido`, `en_curso`, `hecho`, `cancelado`), `hecho_at` | al completarse abre la nueva `ubicaciones_vehiculo` | 6.1, 6.5 |
+| `pedidos_movimiento` | Órdenes (dudas.md DN-110: lo genera la orden, uno abierto por vehículo y área; estados `pendiente`, `tomado`, `cumplido`, `cancelado`; sin `orden_desarme_id`; desde el vehículo partido lleva `estructura_id` y es uno abierto por vehículo, área **y parte**, DN-120; también lo sostiene un `envios_a_desarme` pendiente, DN-133) — fila original: Predio | `[E]`, `caso_id` FK, `estructura_id` NULL, `orden_desarme_id` FK NULL, `destino_ubicacion_id`, `responsable_id`, `estado` (`pedido`, `en_curso`, `hecho`, `cancelado`), `hecho_at` | al completarse abre la nueva `ubicaciones_vehiculo` | 6.1, 6.5 |
 | `remitos_internos` | Stock | `[E]`, `numero` INT UNSIGNED **UK** (secuencia `remito_interno`), `origen_ubicacion_id`, `destino_ubicacion_id`, `estado` (`armado`, `despachado`, `recibido`, `con_diferencias`), `despachado_at`, `recibido_at` | se genera solo al mover piezas | 6.4, 6.9 |
 | `remitos_internos_lineas` | Stock | `id`, `remito_interno_id` FK, `pieza_id` FK, `rp`, `oblea_numero` NULL, `estado_conservacion`, `origen_texto` (estante o zona), `recibida` TINYINT NULL, `diferencia_motivo` NULL | UK `(remito_interno_id, pieza_id)`; "en destino se confirma pieza por pieza" | 6.4 |
 | `faltantes` | Stock | `[E]`, `pieza_id` FK, `registrado_por`, `motivo`, `archivo_id` NULL, `resolucion` (`ubicacion_corregida`, `baja`, `apareció`), `ajuste_stock_id` NULL | | 6.4 |
 | `ajustes_stock` | Stock | `[E]`, `pieza_id` FK, `tipo`, `motivo`, `origen` (`rechazo_orden`, `faltante`, `otro`), `autorizacion_id` FK NULL, `aplicado_at` NULL | **CHECK** `origen <> 'rechazo_orden' OR aplicado_at IS NULL OR autorizacion_id IS NOT NULL` — el ajuste por rechazo no se aplica sin autorización | 6.4, 6.5 |
-| `compactaciones` | Stock | `[E]`, `caso_id` FK, `estructura_id` NULL (chasis), `via` (`desarme_interior`, `patio`, `logistica`), `motivo` VARCHAR(500) NOT NULL, `confirmada` TINYINT, instantánea: `dado_de_baja` TINYINT, `tramite_finalizado` TINYINT, `piezas_puestas_comprometidas` INT, `ordenes_abiertas` INT, `autorizacion_id` NULL, `marcada_at`, `constancia_documento_id` NULL, `retirado_at` NULL, `venta_chatarra_id` NULL (E3) | ver §7.6: **CHECK** de la instantánea | 6.4 |
+| `compactaciones` | Stock | `[E]`, `caso_id` FK, `estructura_id` FK NULL (la parte del partido), `estado` (`esperando_autorizacion`, `marcada`, `retirada`, `no_autorizada`), `via` (`lista`, `patio`, `logistica`), `motivo` VARCHAR(500) NULL, `confirmada` TINYINT, instantánea: `dado_de_baja`, `tramite_finalizado`, `piezas_puestas`, `piezas_comprometidas`, `ordenes_abiertas`; `autorizacion_id` FK NULL, `autorizacion_uuid`, `motivo_no_autorizada`, `marcada_at`/`marcada_por`, `retirado_at`/`retirado_por`. La constancia es un documento del caso (`constancia_compactacion`); la venta de chatarra (E3) le suma su columna | ver §7.5 y §7.6: **CHECK** de la baja, de los pendientes sin autorización, del motivo (directa o con piezas puestas) y del retiro; **UK** `vigente_clave` = una vigente por vehículo y parte (dudas.md DN-124 a DN-126) | 6.4 |
+| `envios_a_desarme` | Órdenes | `[E]`, `caso_id` FK, `estructura_id` FK NULL, `estado` (`pendiente`, `cumplido`, `cancelado`), `origen_ubicacion_id`, `destino_ubicacion_id` NULL, `nota` NULL, `cerrado_at`/`cerrado_por`, `created_by` | la decisión de logística de mandar un vehículo al desarme de interior (dudas.md DN-133); **UK** `abierto_clave` = uno pendiente por vehículo y parte; mientras espera sostiene el `pedidos_movimiento` al interior | 6.1 |
 | `codigos_equivalencia` | Stock | `[E]`, `codigo` VARCHAR(20) **UK**, `pieza_catalogo_id` FK, `descripcion` | "la misma pieza en varios modelos lleva el mismo código" | 6.5 |
 | `codigos_equivalencia_items` | Stock | `id`, `codigo_equivalencia_id` FK, `marca_id`, `modelo_id`, `anio_desde`, `anio_hasta`, `nota` (por adaptación) | índice `(marca_id, modelo_id, anio_desde, anio_hasta)`; **CHECK** `anio_desde <= anio_hasta` | 6.5 |
 
@@ -1347,6 +1348,8 @@ UPDATE casos SET rp = :siguiente, estado = 'activo' WHERE id = :caso AND rp IS N
 
 - `estructuras_vehiculo.caso_id` → **el mismo caso, el mismo RP**. No se crea caso ni secuencia.
 - **Una de cada**: `UNIQUE (caso_id, tipo)`.
+- **La orden y el pedido a las grúas van a la parte** (DN-120): `ordenes_desarme.estructura_id` y `pedidos_movimiento.estructura_id` (FK a `estructuras_vehiculo`, NULL = vehículo entero). Se mantienen al día cuando la parte se mueve, se parte el vehículo o la pieza cambia de grupo. `pedidos_movimiento.abierto_clave` = `caso:área:parte`.
+- **El tipo de un vehículo partido no se cambia** (DN-121): Casos lo rechaza con una regla de negocio antes de llegar a la FK compuesta.
 - **Cabina solo en camioneta y camión, en la base**: `estructuras_vehiculo` copia `tipo_vehiculo` y lo ata con **FK compuesta** `(caso_id, tipo_vehiculo) → vehiculos(caso_id, tipo_vehiculo)` (no puede mentir sobre el tipo) + `CHECK (tipo = 'chasis' OR tipo_vehiculo IN ('camioneta','camion'))`. Un auto no puede tener cabina aunque el código se equivoque. (Verificar en la primera migración que MySQL acepta el `CHECK` sobre una columna de FK con `RESTRICT`; si no, pasa a trigger `BEFORE INSERT`.)
 - **La pieza apunta a una estructura de su propio vehículo**: FK compuesta `piezas(estructura_id, caso_id) → estructuras_vehiculo(id, caso_id)`. Imposible poner una pieza en el chasis de otro RP.
 - **Ubicación propia por estructura**: `ubicaciones_vehiculo.estructura_id` con una posición vigente por estructura (`vigente_clave` UK). La cabina puede estar en un sector del predio y el chasis en un `sector_deposito` (estantería tipo lugar).
@@ -1357,8 +1360,9 @@ UPDATE casos SET rp = :siguiente, estado = 'activo' WHERE id = :caso AND rp IS N
 ### 7.5 Marcar para compactar no libera el lugar (§6.4)
 
 - La ocupación es **función de la ubicación, no del estado**: `ocupados(sector) = COUNT(*) FROM ubicaciones_vehiculo WHERE sector_id = ? AND retirado_at IS NULL`.
-- `MarcarParaCompactar` escribe en `compactaciones` (y el estado del caso); **no toca `ubicaciones_vehiculo`**. Es estructuralmente imposible que marcar libere el lugar.
-- El lugar se libera **solo** cuando `RegistrarRetiroVehiculo` cierra la fila vigente (`retirado_at`, `motivo_retiro = retiro`) y `compactaciones.retirado_at` se completa en la misma transacción.
+- `MarcarParaCompactarAction` (Stock) escribe en `compactaciones`; **no toca `ubicaciones_vehiculo`** ni el estado del caso. Es estructuralmente imposible que marcar libere el lugar.
+- El lugar se libera **solo** cuando `RegistrarRetiroParaCompactarAction` cierra la fila vigente por `Predio\Contracts\RetiroDeVehiculos` (`retirado_at`, `motivo_retiro = retiro`) y `compactaciones.retirado_at` se completa en la misma transacción. Ahí mismo las piezas que seguían puestas pasan a `compactada` y, si era una parte del partido, la estructura también (DN-129).
+- El caso pasa al histórico por otro camino: al cargarse la constancia de compactación, si no le queda nada abierto (`PaseAlHistorico`, DN-130).
 
 ### 7.6 Solo se compacta un vehículo dado de baja; autorización si hay señado o comprometido (§6.4, §6.5)
 
@@ -1369,7 +1373,8 @@ La regla vive en el dominio (`CompactacionPermitida`), porque mira tablas de cua
 CHECK (dado_de_baja = 1),
 CHECK ( (tramite_finalizado = 1 AND piezas_puestas_comprometidas = 0 AND ordenes_abiertas = 0)
         OR autorizacion_id IS NOT NULL ),
-CHECK (CHAR_LENGTH(TRIM(motivo)) > 0)          -- D-308: motivo obligatorio
+CHECK ( (via = 'lista' AND piezas_puestas = 0)
+        OR (confirmada = 1 AND CHAR_LENGTH(TRIM(motivo)) > 0) )   -- D-308: directa o con piezas puestas, confirmación y motivo (DN-125)
 ```
 
 - **"Dado de baja"** = el vehículo ya no está a nombre del titular registral porque la baja registral está hecha (D-150). En datos: existe `formularios_baja` con la baja registrada para el caso (certificado de baja del 04D, baja del IPV, o el formulario de baja del 04C/04CAM; en el 04CAM, la `parte = chasis`) **y** `tipo_caso <> 'formulario_08'`, salvo un 08 vuelto al circuito de baja (`casos_08.decidido_desarmar_at`). El trámite de **piezas** sin finalizar no lo impide: pide autorización de un superior (§6.4; DM-13).
@@ -1762,17 +1767,17 @@ Todas resueltas: ver `docs/dudas.md` (DM-01…DM-22 y DN-01…DN-17, con su fuen
 | **E1** | Importacion | `importaciones`, `importaciones_filas`, `mapeo_legado` | 3 |
 | **E1** | Casos08 (seguimiento) | `casos_08`, `transferencias_08`, `comprobantes_compra_08`, `tramites_impositivos`, `exenciones_patentes`, `exenciones_pasos`, `exenciones_cuotas`, `tenencias_08`, `seguros_flota`, `cuotas_patente`, `multas`, `denuncias_venta` | 12 |
 | | | **Subtotal Entrega 1** | **93** |
-| **E2** | Ordenes | `consultas_buscador`, `consultas_buscador_mensajes`, `ordenes_desarme`, `ordenes_desarme_estados_historial`, `rechazos_orden`, `personal_desarme` | 6 |
+| **E2** | Ordenes | `consultas_buscador`, `consultas_buscador_mensajes`, `ordenes_desarme`, `ordenes_desarme_estados_historial`, `rechazos_orden`, `personal_desarme`, `envios_a_desarme` | 7 |
 | **E2** | Predio | `pedidos_movimiento` | 1 |
 | **E2** | Stock | `remitos_internos`, `remitos_internos_lineas`, `faltantes`, `ajustes_stock`, `compactaciones`, `codigos_equivalencia`, `codigos_equivalencia_items` | 7 |
-| | | **Subtotal Entrega 2** | **14** |
+| | | **Subtotal Entrega 2** | **15** |
 | **E3** | Ventas | `clientes`, `ventas`, `renglones_venta`, `senias`, `reservas`, `consultas_cliente`, `precios`, `variantes_pieza` | 8 |
 | **E3** | Facturacion | `razones_sociales`, `puntos_venta`, `comprobantes`, `comprobantes_renglones`, `medios_pago`, `cobros`, `piezas_pendientes_facturar`, `remitos_entrega`, `remitos_entrega_lineas`, `cuentas_corrientes`, `movimientos_cuenta_corriente`, `recibos`, `cierres_caja`, `cierres_caja_medios`, `extractos_bancarios`, `acreditaciones`, `gastos_generales`, `conceptos_gasto`, `conceptos_fuera_comprobante`, `cuonti_webhooks_recibidos` | 20 |
 | **E3** | Posventa | `garantias`, `reclamos`, `reclamos_estados_historial`, `conformidades_entrega` | 4 |
 | **E3** | Libros | `libros_emisiones` (+ 3 consultas, no tablas) | 1 |
 | **E3** | Panel | `panel_conversion_diaria` | 1 |
 | | | **Subtotal Entrega 3** | **34** |
-| | | **Total** | **141** |
+| | | **Total** | **142** |
 
 Sin contar las tablas del framework (`password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`).
 

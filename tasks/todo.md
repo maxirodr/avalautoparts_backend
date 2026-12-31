@@ -407,6 +407,77 @@ Rama `feat/e2-partido-planilla` (sale de `feat/e2-ordenes` `6a50920`). Backend s
 
 ### Queda abierto
 - **Archivo real del buscador**: ajustar encabezados y lectura (lista en `app/Modules/Importacion/README.md`).
-- **Órdenes** (otra línea): con chasis y cabina en predios distintos, la orden debería ir a donde está la parte de la pieza; hoy recibe el lugar de la cabina (DN-109).
-- **Compactación** (E2-STK-05) no entra en esta tanda: el `estado` de cada parte ya la contempla.
+- **Órdenes** (otra línea): con chasis y cabina en predios distintos, la orden debería ir a donde está la parte de la pieza; hoy recibe el lugar de la cabina (DN-109). **Resuelto en el tercer lote (DN-120).**
+- **Compactación** (E2-STK-05) no entra en esta tanda: el `estado` de cada parte ya la contempla. **Hecha en el tercer lote (ver «Entrega 2 — estado de la integración»).**
 - Front: pantallas del vehículo partido y entrada de la planilla en la herramienta de importación.
+
+## Entrega 2 — estado de la integración
+
+Rama `feat/e2-integracion` (merge de las líneas F y G, `078b6a8`) + el tercer lote de backend (31-dic). Suite completa sobre el merge, antes de tocar nada: **1455 tests, 10605 assertions, 0 fallas, 9 salteados** (Imagick): el merge no rompió nada. Suite al cierre del lote: **1528 tests, 11174 assertions, 0 fallas, 9 salteados** (`TEST_GRUPOS_PREFIJO=b TEST_GRUPOS=2 composer test:grupos`); Pint y Larastan sin errores.
+
+### Historias de la Entrega 2 cerradas en backend (23 de 23)
+
+- [x] E2-ORD-01 a E2-ORD-13 (Órdenes completo: consulta, orden, trabajo del día, rechazo, cliente esperando, aviso de stock, pedido a las grúas, tablero, condición de entrega, llegó a tu sucursal, trámite sin finalizar, más desarmados, confirmar pieza sugerida).
+- [x] E2-STK-01 a E2-STK-04 y E2-STK-07 (depósito, alta de pieza, remito interno, faltantes, políticas de oblea).
+- [x] E2-STK-05 Compactación (este lote).
+- [x] E2-STK-06 Vehículo partido, con sus dos pendientes (este lote): la orden y el pedido a las grúas van a la parte que tiene la pieza; cambiar el tipo de un partido se rechaza con `vehiculo_partido`.
+- [x] E2-CAS-01 Pantalla de logística completa (este lote; el front la compone, ver abajo).
+- [x] E2-IMP-01 Planilla del buscador (contra un formato supuesto: falta el archivo de Aval).
+- [x] E2-IDE-01 Autorizaciones de la E2 por el mecanismo común: prioridad sobre el límite, ajuste por rechazo, desarme con trámite sin finalizar y, desde este lote, `compactar_con_pendientes`.
+
+Trazabilidad historia → test: `docs/qa/matriz-trazabilidad.md` §9. Dudas del lote: `docs/dudas.md` DN-120 a DN-133 y DH-60 a DH-63 (ninguna abierta).
+
+### Endpoints nuevos de este lote (prefijo `/api/v1`, respuesta `{ data, message, errors }`; regla de negocio = 422 con `errors.regla`)
+
+| Método · ruta | Permiso (uno alcanza) | Payload → respuesta |
+|---|---|---|
+| `GET stock/compactaciones/candidatos` | `stock.compactar`, `stock.autorizar_compactacion` | `?page&per_page` → paginado de filas: `caso_uuid`, `rp`, `dominio`, `vehiculo`, `parte` (`null`/`chasis`/`cabina`), `estructura_uuid`, `donde_esta`, `piezas {cargadas, pedidas, vendidas, en_deposito, en_el_vehiculo, faltantes}`, `controles {dado_de_baja, tramite_finalizado, piezas_comprometidas, ordenes_abiertas, pendientes[], pide_autorizacion, pide_confirmacion_y_motivo}`, `compactacion` (o `null`) |
+| `GET stock/compactaciones/vehiculos/{caso}` | ídem | → `dado_de_baja`, `partido`, `a_compactar[]` (la fila de arriba + `sigue_puesto[]`: cada pieza con `estado_comercial` y `con_orden_abierta`), `faltantes[]`, `en_deposito[]` |
+| `POST stock/compactaciones/vehiculos/{caso}` | `stock.compactar` | `{ desde?: lista|patio|logistica, estructura?: uuid, confirmada?: bool, motivo?: string }` → `compactacion {uuid, estado, via, motivo, autorizacion_uuid, motivo_no_autorizada, marcada_at, retirado_at, ocupa_su_lugar}`. `estado` = `marcada` o `esperando_autorizacion`. Reglas: `vehiculo_sin_baja`, `falta_confirmar`, `falta_el_motivo`, `vehiculo_partido` (falta `estructura`), `estructura_de_otro_vehiculo`, `estructura_ya_no_esta`, `caso_complicado`, `caso_anulado`, `no_se_compacta`, `vehiculo_sin_recibir`. Repetirlo devuelve la misma marca |
+| `GET stock/compactaciones` | `stock.compactar`, `stock.autorizar_compactacion`, `predio.cambiar_ubicacion` | `?estado=marcada|esperando_autorizacion|retirada|no_autorizada` (por omisión `marcada`) → paginado, misma fila |
+| `POST stock/compactaciones/{uuid}/retiro` | `predio.cambiar_ubicacion`, `stock.compactar` | sin cuerpo → `compactacion` + `lugar_liberado`. Regla: `vehiculo_sin_marcar`. Repetirlo no cambia nada |
+| `GET ordenes/logistica/vehiculos` | `casos.logistica`, `casos.mandar_desarmar`, `ordenes.ver_todas` | `?casos[]=uuid` (1 a 50) → por vehículo: `caso_uuid`, `rp`, `partido`, `desarme {cargadas, le_quedan, ya_salieron, porcentaje}` (o `null`), `ordenes_abiertas`, `unidades[]` (`parte`, `estructura_uuid`, `donde_esta`, `se_desarma_el_interior_ahi`, `pedidos_a_las_gruas[] {uuid, estado, estado_etiqueta, area, area_etiqueta, responsable, pedido_at, tomado_at}`, `envio_a_desarme {uuid, estado, estado_etiqueta, mandado_por, mandado_at, nota}`, `compactacion`, `se_puede_mandar_a_desarmar`) |
+| `POST ordenes/logistica/vehiculos/{caso}/desarme-interior` | `casos.mandar_desarmar` | `{ estructura?: uuid, nota?: string }` → la fila del vehículo. Reglas: `vehiculo_partido`, `estructura_de_otro_vehiculo`, `estructura_ya_no_esta`, `vehiculo_para_compactar`, `caso_complicado`, `caso_anulado`, `no_se_desarma`, `vehiculo_sin_ubicacion`. Repetirlo no cambia nada |
+
+Las autorizaciones de compactación se resuelven en las rutas de siempre (`POST identidad/autorizaciones/{uuid}/aprobar|rechazar`); el pedido trae `datos {compactacion_uuid, caso_uuid, rp, parte, pendientes[], piezas_comprometidas[]}`.
+
+### Endpoints que cambiaron en este lote
+
+| Método · ruta | Qué cambió |
+|---|---|
+| `GET ordenes/movimientos` | cada pedido suma `parte` y `mandado_a_desarmar` (los permisos no cambian) |
+| `GET ordenes/mas-desarmados` | el vehículo marcado para compactar ya no figura (los permisos no cambian) |
+| `GET ordenes`, `GET ordenes/{orden}`, tablero y trabajo del día | la orden suma `parte`; `vehiculo.donde_esta` es el lugar de esa parte |
+| `GET ordenes/pedido/opciones` | cada pieza suma `parte` y `donde_esta`; `se_desarma_ahi` y `motivo` salen del lugar de su parte; motivo nuevo «ya está marcado listo para compactar» |
+| `POST ordenes` | regla nueva `vehiculo_para_compactar` |
+| `PUT casos/{caso}` | regla nueva `vehiculo_partido` al cambiar el tipo de un vehículo ya partido |
+| `POST casos/{caso}/documentos` | con `tipo: constancia_compactacion` el caso pasa al histórico si no le queda nada abierto |
+
+### La pantalla de logística (E2-CAS-01): qué llamadas compone el front
+
+Casos no puede leer piezas ni órdenes (DN-110, DN-115, DN-132), así que no hay un endpoint único:
+
+1. `GET casos/logistica/vehiculos` y `GET casos/logistica/lugares-libres` (E1): los vehículos y los lugares libres.
+2. `GET ordenes/logistica/vehiculos?casos[]=…` con los `uuid` de la página: cuánto le queda a cada uno, pedidos a las grúas, envío al interior y compactación.
+3. `GET ordenes/mas-desarmados`. La cola completa de pedidos a las grúas (`GET ordenes/movimientos`) sigue siendo de quien mueve los vehículos o ve todas las órdenes; a la pantalla de logística los pedidos le llegan por vehículo en el paso 2.
+4. Decidir: `POST ordenes/logistica/vehiculos/{caso}/desarme-interior` o `POST stock/compactaciones/vehiculos/{caso}` con `desde: "logistica"`, `confirmada: true` y `motivo`.
+
+### Pasos de deploy de la Entrega 2
+
+1. `php artisan migrate --force`. Migraciones de este lote: `2026_12_31_800000` (Órdenes: `estructura_id` en `ordenes_desarme` y `pedidos_movimiento`, clave del pedido abierto por parte), `2026_12_31_810000` (Stock: `compactaciones`), `2026_12_31_820000` (Órdenes: `envios_a_desarme`). Todas reversibles.
+2. Migraciones de datos de permisos (corren con el `migrate`; idempotentes; en una base sin roles no hacen nada): `2026_12_31_100000` (rechazar órdenes), `2026_12_31_110000` (`stock.equivalencias`), `2026_12_31_120000` (`casos.mandar_desarmar` a quien tiene `stock.compactar`). El catálogo de permisos se sincroniza en el deploy como siempre.
+3. `php artisan mostrador:reconstruir` después de migrar (y después de cada importación): la proyección suma `grupo` del vehículo partido y deja de mostrar lo compactado.
+4. Reiniciar los workers (`queue:restart`): hay listeners nuevos (aviso de vehículo para compactar, cierre de órdenes del compactado, envío al interior).
+5. Sin parámetros nuevos ni variables de entorno nuevas en este lote. Casillero que cambió de arranque: `casos.mandar_desarmar` (ahora en Supervisión y dirección).
+
+### Qué espera archivos o definiciones de Aval
+
+- **Planilla del buscador** (E2-IMP-01): construida contra un formato supuesto (DN-104); con el archivo real se ajustan encabezados y lectura.
+- **Tabla de equivalencias**: arranca vacía; la carga el cliente (`stock.equivalencias`).
+- **§8 con valores de arranque** que el cliente puede cambiar sin código: a quién le llega el aviso de «listo para compactar» (DH-61), quién marca y quién manda a desarmar (permisos), las palabras de los estados nuevos (compactación, envío a desarme).
+- **Venta de chatarra** (E3-FAC-17): no construida; cuelga de `compactaciones`.
+
+### Queda para el front y la puerta
+
+- Pantallas: Compactación (candidatos, detalle, marcar, lo marcado y retiro), la opción «compactar» en el patio (`desde: patio`), la pantalla de logística completa y la parte (`chasis`/`cabina`) en órdenes y pedidos a las grúas.
+- Los endpoints de este lote están cubiertos por tests de Feature; no se probaron con `curl` contra un servidor.

@@ -233,7 +233,7 @@ Sale de las historias **positivas**: qué rol de arranque tiene cada casillero e
 | `casos.editar` | ADM | H-ADM-09 |
 | `casos.levantar_complicado` | SUP | H-SUP-22 |
 | `casos.logistica` | LOG | H-LOG-13 |
-| `casos.mandar_desarmar` | LOG (ajuste puntual) | H-LOG-14 |
+| `casos.mandar_desarmar` | SUP, LOG (ajuste puntual) | H-LOG-14, H-SUP-17 |
 | `casos.marcar_complicado` | SUP | H-SUP-22 |
 | `casos.pagos` | ADM | H-ADM-08, H-ADM-25 |
 | `casos.trasladar` | ADM | H-ADM-05, H-ADM-06 |
@@ -284,7 +284,7 @@ Sale de las historias **positivas**: qué rol de arranque tiene cada casillero e
 | `predio.ubicar` | PRE | H-PRE-03 |
 | `stock.aprobar_ajuste` | SUP | H-SUP-10 |
 | `stock.autorizar_compactacion` | SUP | H-SUP-11 |
-| `stock.compactar` | LOG (ajuste puntual), SUP | H-LOG-15, H-LOG-16, H-SUP-17 |
+| `stock.compactar` | LOG (ajuste puntual), SUP | H-LOG-15, H-LOG-16, H-LOG-20, H-SUP-17 |
 | `stock.configurar_deposito` | SUP | H-SUP-27 |
 | `stock.equivalencias` | SUP | H-VEN-05, H-VEN-10 (armar la tabla de códigos de equivalencia, §6.5; verla va con `stock.consultar`) |
 | `stock.confirmar_pieza` | PRE, BUS, LOG | H-PRE-19, H-BUS-05, H-BUS-07 · LOG: «el receptor y el depósito corroboran qué llegó» (sdr-final.md:176, DN-38) |
@@ -315,3 +315,21 @@ Sale de las historias **positivas**: qué rol de arranque tiene cada casillero e
 | `ventas.vehiculo_entero` | ADM | H-ADM-38 |
 
 Permisos que **ningún** rol de arranque tiene por defecto y se prueban en negativo: ver las historias marcadas *(negativa de permiso)* en cada archivo de rol.
+
+## Entrega 2 — compactación y pantalla de logística: qué abre cada casillero (dudas.md DH-60 a DH-63)
+
+Verificado por `tests/Modules/Stock/Feature/CompactacionTest.php` y `tests/Modules/Ordenes/Feature/LogisticaDeVehiculosTest.php` (permitido y denegado por ruta).
+
+| Ruta | Casilleros que la abren (uno alcanza) | De arranque |
+|---|---|---|
+| `GET stock/compactaciones/candidatos` · `GET stock/compactaciones/vehiculos/{caso}` | `stock.compactar`, `stock.autorizar_compactacion` | SUP |
+| `POST stock/compactaciones/vehiculos/{caso}` (marcar) | `stock.compactar` | SUP (+ ajuste puntual a quien organiza los movimientos) |
+| `GET stock/compactaciones` (lo marcado) | `stock.compactar`, `stock.autorizar_compactacion`, `predio.cambiar_ubicacion` | SUP, PRE, LOG |
+| `POST stock/compactaciones/{uuid}/retiro` (se lo llevaron) | `predio.cambiar_ubicacion`, `stock.compactar` | PRE, LOG, SUP |
+| Resolver `compactar_con_pendientes` en las autorizaciones | `stock.autorizar_compactacion` (nunca quien lo pidió) | SUP |
+| `GET ordenes/logistica/vehiculos` | `casos.logistica`, `casos.mandar_desarmar`, `ordenes.ver_todas` | LOG, SUP |
+| `GET ordenes/movimientos` | `ordenes.mover_vehiculo`, `ordenes.ver_todas` (sin cambios) | LOG, SUP |
+| `GET ordenes/mas-desarmados` | `ordenes.ver_todas`, `casos.logistica` (sin cambios) | SUP, LOG |
+| `POST ordenes/logistica/vehiculos/{caso}/desarme-interior` | `casos.mandar_desarmar` | SUP (+ ajuste puntual) |
+
+El rol **Depósito y logística** completo (incluye a los choferes) ve la pantalla, toma los pedidos a las grúas y registra el retiro, pero **no** marca para compactar ni manda a desarmar.

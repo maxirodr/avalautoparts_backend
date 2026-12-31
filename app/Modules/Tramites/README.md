@@ -105,3 +105,7 @@ Tramites no depende de Stock: le pide las piezas por `Contracts\PiezasDelEnte`, 
 
 - `TramitesInicio` suma las pantallas de Trámites con los mismos permisos que piden sus consultas: la bandeja (gestionar, finalizar, importar, `seguir`, `consultar`), las obleas (`obleas`, `seguir`, `consultar`), el catálogo (`catalogo`, `consultar`), las obleas para pegar (`stock.pegar_oblea`) y el pedido urgente. Ninguna es donde abre alguien.
 - `NumerosDeTramites`: a quien gestiona los trámites, los mismos números de su bandeja (por vencer, vehículos sin finalizar en el depósito y reiterativos por confirmar).
+
+### El pase al histórico del caso (E2-STK-05, `docs/dudas.md` DN-130)
+
+- `TramiteDeLasPiezasPorEloquent` implementa el puerto `Casos\Contracts\TramiteDeLasPiezas`: le contesta a Casos si el trámite de las piezas de un vehículo sigue sin finalizar. Casos escucha `TramiteFinalizado` para volver a evaluar el pase al histórico del vehículo ya compactado.

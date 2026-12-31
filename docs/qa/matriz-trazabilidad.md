@@ -147,11 +147,11 @@ Son reglas que **hace cumplir el código**, no la UI: cada una se prueba en domi
 | R-6.4-07 | Hasta tres fotos por pieza; si no tiene, se muestran las del caso; descargar o compartir. | 1 | H-LOG-?, H-VEN-? | F + H | pendiente | pendiente |
 | R-6.4-08 | Estado de la pieza calificado al stockearla (muy bueno / bueno / regular / malo) con observación. | 1 | H-LOG-? | F | pendiente | pendiente |
 | R-6.4-09 | Recorrido físico: se desarma sin oblea, viaja con remito, en el depósito se pega la oblea si el trámite lo habilita y se ubica; registra quién hizo cada paso; piezas sueltas y lote de un vehículo en la misma pantalla. | 2 | H-LOG-02, H-LOG-03, H-LOG-06 | F + H | `tests/Modules/Stock/Feature/DepositoTest.php`, `tests/Modules/Stock/Feature/ObleasEnDepositoTest.php` | escrito (backend verde, suite local 31-dic; falta H) |
-| R-6.4-10 | Vehículo partido chasis / cabina (I-4): tres grupos en el stock; el chasis ocupa lugar del depósito; sus piezas puestas se mueven con él. | 1 | H-LOG-?, H-VEN-? | U + F + H | pendiente | pendiente |
+| R-6.4-10 | Vehículo partido chasis / cabina (I-4): tres grupos en el stock; el chasis ocupa lugar del depósito; sus piezas puestas se mueven con él; la orden y el pedido a las grúas van a la parte que tiene la pieza; el tipo de un partido no se cambia. | 2 | H-LOG-07 | U + F + H | `tests/Modules/Stock/Feature/VehiculoPartidoTest.php`, `tests/Modules/Ordenes/Feature/VehiculoPartidoEnOrdenesTest.php` | escrito (backend verde, suite local 31-dic; falta H) |
 | R-6.4-11 | Mover mercadería genera el remito interno solo; en destino se confirma pieza por pieza; lo que no llega va a faltantes. | 2 | H-LOG-08, H-LOG-09 | F + H (remito de 32 líneas) | `tests/Modules/Stock/Feature/RemitosInternosTest.php` | escrito (backend verde, suite local 31-dic; falta H) |
 | R-6.4-12 | Faltante registrado desde el celular con motivo; ajuste que nace de un rechazo pasa por aprobación de superior. | 2 | H-BUS-06, H-LOG-10, H-SUP-19 | F + H | `tests/Modules/Stock/Feature/FaltantesTest.php` (el ajuste por rechazo solo queda bloqueado: lo arma Órdenes) | escrito (backend verde, suite local 31-dic; falta H) |
-| R-6.4-13 | Compactación: marcar no libera el lugar (I-5); solo vehículos dados de baja y control de lo señado/comprometido (I-6); confirmación y motivo; pasa al histórico salvo algo abierto. Marcar para compactar: Supervisión y dirección + ajuste puntual; un chofer no lo hace. | 2 | H-LOG-?, H-SUP-? | U + F + H | pendiente | pendiente |
-| R-6.4-14 | Venta de chatarra como una venta más con su comprobante. | 3 | H-FAC-? | F | pendiente | pendiente |
+| R-6.4-13 | Compactación: marcar no libera el lugar (I-5); solo vehículos dados de baja y control de lo señado/comprometido (I-6); confirmación y motivo; pasa al histórico salvo algo abierto. Marcar para compactar: Supervisión y dirección + ajuste puntual; un chofer no lo hace. | 2 | H-LOG-15, H-LOG-16, H-LOG-17, H-LOG-20, H-LOG-22, H-SUP-11, H-ADM-26 | F + H | `tests/Modules/Stock/Feature/CompactacionTest.php`, `tests/Modules/Casos/Feature/PaseAlHistoricoTest.php` | escrito (backend verde, suite local 31-dic; falta H) |
+| R-6.4-14 | Venta de chatarra como una venta más con su comprobante. | 3 | H-FAC-? | F | pendiente (Entrega 3; cuelga de `compactaciones`, dudas.md DN-131) | pendiente |
 
 ## 8. §10 — Importador diario de ventas del sistema viejo (Entrega 1)
 
@@ -161,8 +161,40 @@ Son reglas que **hace cumplir el código**, no la UI: cada una se prueba en domi
 
 ---
 
-## 9. Lo que falta cargar
+## 9. Entrega 2 — cada historia del backlog con sus tests de backend (al 31-dic)
 
-- §6.5 a §6.11, §10 (importación) y §4 completo, a medida que el Analista escriba `docs/especificacion/<modulo>.md`.
+Todas las del backlog §3.1 «Entrega 2». Los tests están en `tests/Modules/<Módulo>/Feature/`. Estado: **verde** = escrito y pasando en la suite local; la corrida humana (H) y la del front quedan para la puerta de la entrega. Transversales: `Ordenes/AlcanceYPermisosTest.php` (permitido y denegado por ruta), `Ordenes/PalabrasDeLosEstadosTest.php`, `tests/Feature/Http/CoberturaDeAutorizacionTest.php` (ninguna ruta sin casillero).
+
+| Historia | Regla (§) | Historias de usuario | Tests | Estado |
+|---|---|---|---|---|
+| E2-ORD-01 | §6.5 consulta al buscador: hilo con foto y tiempo de respuesta | H-BUS-02, H-BUS-03, H-VEN-06 | `Ordenes/ConsultaAlBuscadorTest.php` | verde |
+| E2-ORD-02 | §6.5 orden de desarme: estados y encaminamiento; la orden sigue al vehículo | H-VEN-07, H-PRE-15, H-PRE-17, H-BUS-08 | `Ordenes/PedidoDeDesarmeTest.php`, `Ordenes/VehiculoPartidoEnOrdenesTest.php` | verde |
+| E2-ORD-03 | §6.5 mi trabajo de hoy, buscador y desarmador | H-PRE-11, H-PRE-12, H-PRE-13, H-BUS-01, H-BUS-04 | `Ordenes/TrabajoDelDiaTest.php` | verde |
+| E2-ORD-04 | §6.5 rechazo con motivo obligatorio; el ajuste de stock pasa por un superior | H-PRE-14, H-PRE-16, H-BUS-09, H-SUP-10 | `Ordenes/RechazoDeOrdenTest.php`, `Ordenes/BuscadorRechazaEnBasesConRolesTest.php`, `Stock/FaltantesTest.php` | verde |
+| E2-ORD-05 | §6.5 prioridad «cliente esperando» con límite por vendedor | H-VEN-09, H-VEN-24, H-SUP-07 | `Ordenes/ClienteEsperandoTest.php` | verde |
+| E2-ORD-06 | §6.5 aviso de stock existente con equivalencias, sin bloquear | H-VEN-08, H-VEN-05 | `Ordenes/AvisoDeStockExistenteTest.php`, `Stock/EquivalenciasTest.php` | verde |
+| E2-ORD-07 | §6.5, §6.1 pedido de movimiento a las grúas con estado y responsable | H-LOG-12 | `Ordenes/PedidoDeMovimientoTest.php`, `Ordenes/VehiculoPartidoEnOrdenesTest.php` | verde |
+| E2-ORD-08 | §6.5 tablero de órdenes y aviso por demora | H-VEN-10, H-SUP-14, H-SUP-28 | `Ordenes/TableroDeOrdenesTest.php` | verde |
+| E2-ORD-09 | §6.5 condición de entrega a la vista del desarmador | H-PRE-11 | `Ordenes/TrabajoDelDiaTest.php` | verde |
+| E2-ORD-10 | §6.5 aviso «llegó a tu sucursal» | H-VEN-10 | `Ordenes/LlegoATuSucursalTest.php` | verde |
+| E2-ORD-11 | §6.3, §6.5 desarmar con el trámite sin finalizar pasa por el supervisor | H-SUP-08, H-VEN-25 | `Ordenes/DesarmeConTramiteSinFinalizarTest.php` | verde |
+| E2-ORD-12 | §6.5 lista de los vehículos más desarmados | H-SUP-17 | `Ordenes/MasDesarmadosTest.php` | verde |
+| E2-ORD-13 | §10 el buscador confirma la pieza sugerida al verla | H-BUS-05 | `Ordenes/ConsultaAlBuscadorTest.php`, `Stock/ConfirmarPiezasTest.php` | verde |
+| E2-STK-01 | §6.4 depósito: recibir, pegar la oblea y ubicar | H-LOG-02, H-LOG-03, H-LOG-06 | `Stock/DepositoTest.php`, `Stock/DepositosTest.php`, `Stock/ObleasEnDepositoTest.php` | verde |
+| E2-STK-02 | §6.4 alta de pieza con o sin documentación | H-LOG-04, H-LOG-05 | `Stock/AltaDePiezaTest.php` | verde |
+| E2-STK-03 | §6.4 movimiento entre sucursales con remito interno automático | H-LOG-08, H-LOG-09 | `Stock/RemitosInternosTest.php` | verde |
+| E2-STK-04 | §6.4 control de faltantes | H-LOG-10, H-BUS-06, H-SUP-19 | `Stock/FaltantesTest.php` | verde |
+| E2-STK-05 | §6.4 compactación: candidatos, marcar sin liberar el lugar, autorizaciones, retiro, pase al histórico | H-LOG-15, H-LOG-16, H-LOG-17, H-LOG-20, H-LOG-22, H-SUP-11, H-ADM-26 | `Stock/CompactacionTest.php`, `Casos/PaseAlHistoricoTest.php` | verde |
+| E2-STK-06 | §6.4 vehículo partido: un RP, chasis y cabina con ubicación propia | H-LOG-07 | `Stock/VehiculoPartidoTest.php`, `Ordenes/VehiculoPartidoEnOrdenesTest.php` | verde |
+| E2-STK-07 | §6.3 políticas de oblea en el depósito | — | `Stock/ObleasEnDepositoTest.php` | verde |
+| E2-CAS-01 | §6.1 pantalla de logística completa: pedidos a las grúas, cuánto queda por desarmar, mandar a desarmar o a compactar | H-LOG-14, H-LOG-22, H-SUP-17 | `Ordenes/LogisticaDeVehiculosTest.php`, `Casos/LogisticaConElPredioTest.php` (lo de la E1), `Stock/CompactacionTest.php` (`desde: logistica`) | verde |
+| E2-IMP-01 | §10 carga de la planilla del buscador | H-SIS-16 | `Importacion/PlanillaDelBuscadorTest.php` | verde contra un formato supuesto (dudas.md DN-104): falta el archivo de Aval |
+| E2-IDE-01 | §6.5 las autorizaciones de la E2 por el mecanismo común, con traza | H-SUP-07, H-SUP-08, H-SUP-10, H-SUP-11 | `Ordenes/AutorizacionesDeLaOrdenTest.php`, `Ordenes/ClienteEsperandoTest.php`, `Ordenes/RechazoDeOrdenTest.php`, `Ordenes/DesarmeConTramiteSinFinalizarTest.php`, `Stock/CompactacionTest.php` | verde |
+
+---
+
+## 10. Lo que falta cargar
+
+- §6.5 a §6.11, §10 (importación) y §4 completo **regla por regla**, a medida que el Analista escriba `docs/especificacion/<modulo>.md` (la Entrega 2 está cubierta historia por historia en la sección 9).
 - Las historias reales en cada fila, cuando `docs/historias/*.md` esté cerrado.
 - La columna de test, a medida que se escriben (nombre del test o del spec).
