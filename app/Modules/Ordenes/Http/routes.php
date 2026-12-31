@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Ordenes\Contracts\OrdenesPermiso;
 use App\Modules\Ordenes\Http\Controllers\ConsultasController;
+use App\Modules\Ordenes\Http\Controllers\MovimientosController;
 use App\Modules\Ordenes\Http\Controllers\OrdenesController;
 use App\Modules\Ordenes\Http\Controllers\TableroController;
 use App\Modules\Stock\Contracts\StockPermiso;
@@ -39,6 +40,12 @@ Route::prefix('ordenes')->name('ordenes.')->middleware('auth:sanctum')->group(fu
         Route::get('pedido/opciones', [OrdenesController::class, 'opciones'])->name('pedido.opciones');
         Route::post('/', [OrdenesController::class, 'pedir'])->name('store');
     });
+
+    // El pedido de movimiento a las grúas que genera la orden que espera el auto (§6.5, E2-ORD-07).
+    Route::get('movimientos', [MovimientosController::class, 'index'])
+        ->middleware(Permiso::requiere(OrdenesPermiso::MoverVehiculo, OrdenesPermiso::VerTodas))->name('movimientos.index');
+    Route::post('movimientos/{pedido}/tomar', [MovimientosController::class, 'tomar'])->whereUuid('pedido')
+        ->middleware(Permiso::requiere(OrdenesPermiso::MoverVehiculo))->name('movimientos.tomar');
 
     Route::middleware(Permiso::requiere(OrdenesPermiso::VerPropias, OrdenesPermiso::VerTodas, OrdenesPermiso::Trabajar, OrdenesPermiso::Rechazar))->group(function (): void {
         Route::get('/', [OrdenesController::class, 'index'])->name('index');

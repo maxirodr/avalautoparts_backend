@@ -30,6 +30,7 @@ final readonly class Presentador
         private UbicacionDeVehiculos $dondeEstan,
         private DatosDePresentacion $datos,
         private Demoras $demoras,
+        private MovimientoDeLaOrden $movimientos,
     ) {}
 
     /**
@@ -50,6 +51,7 @@ final readonly class Presentador
         $personas = $this->datos->personas($ordenes->flatMap(fn (OrdenDesarme $o): array => [$o->vendedor_id, $o->asignada_a, $o->dirigida_a]));
         $fotos = $this->datos->fotos($ordenes->map(fn (OrdenDesarme $o): ?int => $o->rechazo?->archivo_id));
         $limite = $this->demoras->limite();
+        $movimientos = $this->movimientos->de($ordenes);
         $consultas = ConsultaBuscador::query()->whereIn('id', $ordenes->pluck('consulta_id')->filter()->all())->pluck('uuid', 'id');
 
         return array_values($ordenes->map(fn (OrdenDesarme $orden): array => [
@@ -75,6 +77,8 @@ final readonly class Presentador
             'nota' => $orden->nota,
             'consulta_uuid' => $orden->consulta_id === null ? null : $consultas[$orden->consulta_id] ?? null,
             'esperando_autorizacion' => $orden->estado === EstadoOrden::EsperandoAutorizacion,
+            // Por qué no avanza la que espera el auto (§6.5): el pedido a las grúas, con su estado y su responsable.
+            'movimiento' => $movimientos[$orden->id] ?? null,
             'pedida_at' => $orden->pedida_at->toIso8601String(),
             'en_desarme_at' => $orden->en_desarme_at?->toIso8601String(),
             'lista_at' => $orden->lista_at?->toIso8601String(),

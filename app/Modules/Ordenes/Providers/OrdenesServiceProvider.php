@@ -7,12 +7,14 @@ namespace App\Modules\Ordenes\Providers;
 use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
 use App\Modules\Ordenes\Domain\Enums\EstadoConsulta;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
+use App\Modules\Ordenes\Domain\Enums\EstadoPedidoMovimiento;
 use App\Modules\Ordenes\Events\ConsultaBuscadorRespondida;
 use App\Modules\Ordenes\Events\OrdenDemorada;
 use App\Modules\Ordenes\Events\OrdenDesarmeCompletada;
 use App\Modules\Ordenes\Events\OrdenDesarmePedida;
 use App\Modules\Ordenes\Events\OrdenReasignada;
 use App\Modules\Ordenes\Events\OrdenRechazada;
+use App\Modules\Ordenes\Events\PedidoMovimientoGenerado;
 use App\Modules\Ordenes\Infrastructure\Archivos\AutorizadorDeArchivosDeOrdenes;
 use App\Modules\Ordenes\Infrastructure\Autorizaciones\AjusteDeStockDelRechazo;
 use App\Modules\Ordenes\Infrastructure\Autorizaciones\DesarmeConTramiteSinFinalizar;
@@ -20,6 +22,7 @@ use App\Modules\Ordenes\Infrastructure\Autorizaciones\PrioridadSobreElLimite;
 use App\Modules\Ordenes\Infrastructure\Console\AvisarDemorasCommand;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarDeLasOrdenes;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarLlegadaALaSucursal;
+use App\Modules\Ordenes\Infrastructure\Listeners\AvisarPedidoDeMovimiento;
 use App\Modules\Ordenes\Infrastructure\Listeners\SeguirAlVehiculo;
 use App\Modules\Predio\Events\VehiculoUbicado;
 use App\Modules\Stock\Events\PiezaRecibidaEnDestino;
@@ -51,6 +54,7 @@ final class OrdenesServiceProvider extends ModuleServiceProvider
         Event::listen(OrdenReasignada::class, [AvisarDeLasOrdenes::class, 'alReasignarse']);
         Event::listen(OrdenDemorada::class, [AvisarDeLasOrdenes::class, 'alDemorarse']);
         Event::listen(PiezaRecibidaEnDestino::class, AvisarLlegadaALaSucursal::class);
+        Event::listen(PedidoMovimientoGenerado::class, AvisarPedidoDeMovimiento::class);
 
         $this->commands([AvisarDemorasCommand::class]);
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
@@ -60,6 +64,6 @@ final class OrdenesServiceProvider extends ModuleServiceProvider
 
     protected function estados(): array
     {
-        return [EstadoOrden::class, EstadoConsulta::class];
+        return [EstadoOrden::class, EstadoConsulta::class, EstadoPedidoMovimiento::class];
     }
 }
