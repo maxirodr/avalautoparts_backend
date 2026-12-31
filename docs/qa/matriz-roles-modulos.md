@@ -266,7 +266,7 @@ Sale de las historias **positivas**: qué rol de arranque tiene cada casillero e
 | `ordenes.crear` | VEN | H-VEN-07, H-VEN-08, H-VEN-09 |
 | `ordenes.mover_vehiculo` | LOG | H-LOG-12 |
 | `ordenes.reasignar` | SUP | H-SUP-14 |
-| `ordenes.rechazar` | PRE | H-PRE-14 |
+| `ordenes.rechazar` | PRE, BUS | H-PRE-14, H-BUS-04 (dudas.md DH-37) |
 | `ordenes.responder_consulta` | BUS | H-BUS-02, H-BUS-03 |
 | `ordenes.trabajar` | PRE, BUS | H-PRE-11, H-PRE-12, H-PRE-13, H-BUS-01, H-BUS-04 |
 | `ordenes.ver_propias` | VEN | H-VEN-10 |

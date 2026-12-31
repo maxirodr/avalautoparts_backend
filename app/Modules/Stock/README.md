@@ -30,6 +30,15 @@ Tests del módulo: `tests/Modules/Stock/{Unit,Feature}`, con nombres que digan l
 - **Confirmar por tandas** (§10): solo cambia las sugeridas. Lo que otra persona ya revisó no se pisa.
 - **Estanterías**: nombre único por depósito, capacidad opcional que informa y no limita.
 
+### Lo que usa Órdenes (§6.5, DN-82 y DN-86)
+
+Órdenes depende de Stock, nunca al revés. Cuatro contratos, implementados en `Infrastructure/Contracts`:
+
+- `PiezasParaDesarmar`: lo que Órdenes necesita leer de una pieza para pedirla (situación, confirmación, documentación, RP).
+- `DesarmeDePiezas::desarmada(pieza, orden)`: la pieza salió del vehículo al quedar lista la orden.
+- `AjusteDeStockPorRechazo::aplicar(...)`: da de baja la pieza que el desarmador encontró rota o que no estaba, ya aprobado el ajuste; deja en la historia el motivo, la orden y la autorización. Repetirlo para la misma orden no hace nada.
+- `ConfirmacionDePiezas::confirmarAlVerla(pieza)`: el buscador confirma una sugerida desde la consulta; solo cambia las sugeridas.
+
 ### La consulta del mostrador (ADR-008)
 
 `mostrador_piezas` es una copia para mostrar; ninguna regla se decide con ella. `ProyectarPiezaEnMostrador` rehace la fila entera desde la fuente, así que repetirla no cambia nada. Se dispara por eventos, después del commit y en la cola `proyecciones` (`ActualizarMostrador`). **Quien cambie algo que el mostrador muestra tiene que publicar un evento y sumarlo ahí.**

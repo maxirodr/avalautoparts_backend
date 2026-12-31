@@ -67,9 +67,11 @@ El cliente habla con palabras propias (RP, oblea, seña, batea, semáforo, corte
 | Número grabado | `Pieza.numero_grabado` | Motor / chasis: obligatorio para recuperar esas piezas. | 6.3 |
 | Consulta al buscador | `ConsultaBuscador` | El ida y vuelta vendedor ↔ buscador. **No confundir con la consulta del cliente.** | 6.5 |
 | Consulta del cliente | `ConsultaCliente` | El borrador que deja el vendedor desde la búsqueda; alimenta el indicador de conversión. | 6.6, 6.10 |
-| Orden de desarme | `OrdenDesarme` | `Pedida → EnDesarme → Lista` (+ rechazada, esperando el auto). Área: `Exterior` / `Interior`. | 6.5 |
+| Orden de desarme | `OrdenDesarme` | `EstadoOrden`: `Pedida → EnDesarme → Lista` (+ `EsperandoAutorizacion`, `EsperandoAuto`, `Rechazada`; dudas.md DN-84). Abierta = todavía no está lista ni rechazada: una sola por pieza. `AreaDesarme`: `Exterior` / `Interior`. | 6.5 |
+| Mi trabajo de hoy | `TrabajoDelDia` (query) | La pantalla que comparten el buscador y el desarmador: las consultas y las órdenes que les llegan hoy, donde trabajan. | 6.5 |
+| Mensaje de la consulta | `MensajeConsulta` | Cada ida o vuelta del hilo vendedor ↔ buscador, con su foto. | 6.5 |
 | Cliente esperando | `OrdenDesarme.prioridad = ClienteEsperando` | Con límite por vendedor (configurable) y autorización para pasarlo. | 6.5 |
-| Rechazo | `RechazoOrden` | Con motivo obligatorio. | 6.5 |
+| Rechazo | `RechazoOrden` | Con motivo obligatorio (`MotivoRechazo`: rota, no era, no está, otro). Si corrige el stock lleva `EstadoAjusteDeStock`: `Pendiente → Aplicado` / `NoAprobado`. | 6.5 |
 | Faltante | `Faltante` | La pieza que no está donde el sistema dice. | 6.4 |
 | Ajuste de stock | `AjusteStock` | Requiere autorización cuando nace de un rechazo. | 6.4 |
 | Autorización de un superior | `Autorizacion` | Transversal: toda excepción que pide aprobación deja su traza. | 6.5 |
