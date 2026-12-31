@@ -1,11 +1,16 @@
 {
   "modulo": "stock",
-  "rutas": ["stock."],
+  "rutas": [
+    "stock."
+  ],
   "acciones": [
     {
       "id": "mostrador-buscar",
       "accion": "Buscar en la consulta del mostrador («¿lo tenés?») y ver sus filtros",
-      "rutas": ["stock.mostrador.index", "stock.mostrador.opciones"],
+      "rutas": [
+        "stock.mostrador.index",
+        "stock.mostrador.opciones"
+      ],
       "pantalla": true,
       "fuente": "sdr-final.md:231 · C.4 :713 («Vendedor, y quien tenga permiso para consultar stock») · H-VEN-02 · H-BUS-10 · H-LOG-18 · backlog.md E1-STK-02 (Ven ●, Bus ●, Log ○, Sup ○, Fac ○) · matriz-roles-modulos.md § Catálogo de permisos, stock.consultar (BUS, VEN) · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · dudas.md DN-42 y DN-45",
       "puede": {
@@ -27,7 +32,9 @@
     {
       "id": "pieza-ficha",
       "accion": "Ver la ficha de una pieza: de qué vehículo salió, dónde está, su historia y sus fotos",
-      "rutas": ["stock.piezas.show"],
+      "rutas": [
+        "stock.piezas.show"
+      ],
       "pantalla": true,
       "fuente": "C.4 :717 («Vendedor, Depósito y logística, y Supervisión y dirección; el precio, solo quien tenga ese permiso») · sdr-final.md:233 · H-VEN-04 (stock.consultar) · H-BUS-10 · H-LOG-18 · backlog.md E1-STK-03 · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2",
       "puede": {
@@ -49,7 +56,10 @@
     {
       "id": "sugeridas-ver",
       "accion": "Ver los vehículos con piezas sugeridas y las piezas sugeridas de un vehículo",
-      "rutas": ["stock.sugeridas.index", "stock.sugeridas.show"],
+      "rutas": [
+        "stock.sugeridas.index",
+        "stock.sugeridas.show"
+      ],
       "pantalla": true,
       "fuente": "sdr-final.md:177 y :490 · H-PRE-19 · H-BUS-07 · H-BUS-10 · backlog.md E1-STK-04 (Bus ●, Pre ●, Sup ○) · dudas.md DH-12 · matriz-roles-modulos.md § Catálogo de permisos, stock.confirmar_pieza · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · sdr-final.md:176 · dudas.md DN-38 y DN-42",
       "puede": {
@@ -71,7 +81,9 @@
     {
       "id": "sugeridas-confirmar",
       "accion": "Confirmar o descartar en tanda las piezas sugeridas de un vehículo",
-      "rutas": ["stock.sugeridas.confirmar"],
+      "rutas": [
+        "stock.sugeridas.confirmar"
+      ],
       "pantalla": true,
       "fuente": "sdr-final.md:177 y :490 · H-PRE-19 · H-BUS-07 · H-BUS-10 · backlog.md E1-STK-04 (Bus ●, Pre ●, Sup ○) · dudas.md DH-12 · matriz-roles-modulos.md § Catálogo de permisos, stock.confirmar_pieza · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · sdr-final.md:176 · dudas.md DN-38",
       "puede": {
@@ -93,7 +105,9 @@
     {
       "id": "sugeridas-confirmar-ya-revisada",
       "accion": "Confirmar o descartar una pieza que otra persona ya confirmó o descartó",
-      "rutas": ["stock.sugeridas.confirmar"],
+      "rutas": [
+        "stock.sugeridas.confirmar"
+      ],
       "pantalla": false,
       "regla": "pieza_ya_revisada",
       "fuente": "sdr-final.md:177 y :490 · H-PRE-19 · H-BUS-07 · H-BUS-10 · backlog.md E1-STK-04 (Bus ●, Pre ●, Sup ○) · dudas.md DH-12 · matriz-roles-modulos.md § Catálogo de permisos, stock.confirmar_pieza · seguridad.md §2.1 · dudas.md DN-38 y DN-43",
@@ -116,7 +130,9 @@
     {
       "id": "pieza-foto",
       "accion": "Sumarle una foto propia a una pieza (hasta tres)",
-      "rutas": ["stock.piezas.fotos.store"],
+      "rutas": [
+        "stock.piezas.fotos.store"
+      ],
       "pantalla": true,
       "fuente": "sdr-final.md:233 («hasta tres fotos… sacadas al stockearla») · H-LOG-04 (stock.deposito) · backlog.md E2-STK-02 (Log ●, Pre ●) y E1-STK-04 (1) (confirmación «con foto opcional», Bus y Pre) · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
       "puede": {
@@ -138,7 +154,9 @@
     {
       "id": "pieza-cuarta-foto",
       "accion": "Sumarle una cuarta foto a una pieza que ya tiene tres",
-      "rutas": ["stock.piezas.fotos.store"],
+      "rutas": [
+        "stock.piezas.fotos.store"
+      ],
       "pantalla": false,
       "regla": "tope_de_fotos",
       "fuente": "sdr-final.md:233 · backlog.md E1-STK-01 (3) · modelo-datos.md:1532 (stock.fotos_pieza.max = 3) · seguridad.md §2.1 · dudas.md DN-44",
@@ -161,7 +179,9 @@
     {
       "id": "depositos-ver",
       "accion": "Ver los depósitos de autopartes con sus estanterías y lugares libres",
-      "rutas": ["stock.depositos.index"],
+      "rutas": [
+        "stock.depositos.index"
+      ],
       "pantalla": true,
       "fuente": "sdr-final.md:230 · C.4 :721 · H-LOG-06 · H-SUP-27 · backlog.md E1-STK-05 (Sis ●, Log ○) · dudas.md DH-07 · matriz-roles-modulos.md § Catálogo de permisos, stock.deposito y stock.configurar_deposito · solo lectura ve todo: sdr-final.md:127 y plan-de-pruebas.md §2.2 · dudas.md DN-41",
       "puede": {
@@ -183,7 +203,9 @@
     {
       "id": "estanteria-crear",
       "accion": "Crear una estantería con nombre y, si se quiere, capacidad",
-      "rutas": ["stock.estanterias.store"],
+      "rutas": [
+        "stock.estanterias.store"
+      ],
       "pantalla": true,
       "fuente": "sdr-final.md:230 («cada estantería puede llevar su capacidad, que se carga al crearla») · H-SUP-27 · backlog.md E1-STK-05 (2) · dudas.md DH-07 · matriz-roles-modulos.md § Catálogo de permisos, stock.configurar_deposito · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DN-41",
       "puede": {
@@ -205,7 +227,9 @@
     {
       "id": "estanteria-editar",
       "accion": "Cambiar una estantería: nombre, capacidad o si está en uso",
-      "rutas": ["stock.estanterias.update"],
+      "rutas": [
+        "stock.estanterias.update"
+      ],
       "pantalla": true,
       "fuente": "sdr-final.md:230 («cada estantería puede llevar su capacidad, que se carga al crearla») · H-SUP-27 · backlog.md E1-STK-05 (2) · dudas.md DH-07 · matriz-roles-modulos.md § Catálogo de permisos, stock.configurar_deposito · sdr-final.md:230 (estanterías «con nombre, editables») · solo lectura no modifica: sdr-final.md:127 y H-SUP-25 · dudas.md DN-41",
       "puede": {
@@ -223,6 +247,806 @@
         "fuera-de-horario": "no"
       },
       "nota": "Los documentos dicen que el nombre es editable y que la capacidad se carga al crear; no hablan de cambiar la capacidad después ni de «en uso». sistema: no configura; la matriz se lo da a Supervisión y ninguna historia de Sistema lo hace (dudas.md DN-41). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion: ningún documento pone alcance por sucursal en este módulo (seguridad.md §3 lo define solo para lo que factura Facturación)."
+    },
+    {
+      "id": "deposito-ver",
+      "accion": "Ver el depósito: las piezas sueltas que bajaron del predio, el lote de un vehículo y lo recibido que espera estantería",
+      "rutas": [
+        "stock.deposito.sueltas",
+        "stock.deposito.lote",
+        "stock.deposito.por-ubicar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:235 (§6.4, dos maneras en la misma pantalla) · C.4 :721 («Quién la usa: Depósito y logística») · H-LOG-02 · H-LOG-06 · backlog.md E2-STK-01 (Log ●) · matriz-roles-modulos.md § Catálogo de permisos, stock.deposito (LOG) · solo lectura ve todo y no modifica nada: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision: ningún documento la pone en la pantalla del depósito (C.4 la da a Depósito y logística); llega a la pieza por la consulta y la ficha. predio: no trabaja en el depósito (dudas.md DN-75). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "deposito-recibir",
+      "accion": "Recibir en el depósito piezas sueltas o el lote de un vehículo",
+      "rutas": [
+        "stock.deposito.recepciones.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:235 · H-LOG-02 (stock.deposito) · backlog.md E2-STK-01 (Log ●) · matriz-roles-modulos.md § Catálogo de permisos, stock.deposito (LOG) · dudas.md DN-78 · solo lectura no modifica: sdr-final.md:127 y H-SUP-25",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "La pieza que figuraba puesta queda desarmada en ese depósito (dudas.md DN-78). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "pieza-ubicar",
+      "accion": "Ubicar en una estantería del depósito una pieza recibida, con su estado y observación",
+      "rutas": [
+        "stock.piezas.ubicacion.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:230 y :234-235 · H-LOG-06 y H-LOG-04 (stock.deposito) · backlog.md E2-STK-01 (Log ●) · matriz-roles-modulos.md § Catálogo de permisos, stock.deposito (LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: una pieza recibida en el depósito y una estantería de ese depósito. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "oblea-pegar",
+      "accion": "Pegar en la pieza la oblea que el ente le asignó, cuando el trámite lo habilita",
+      "rutas": [
+        "stock.piezas.oblea.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:235 («ahí se les pegan las obleas cuando el trámite lo habilita») · H-LOG-03 (stock.pegar_oblea) · backlog.md E2-STK-01 (Log ●) · matriz-roles-modulos.md § Catálogo de permisos, stock.pegar_oblea (LOG) · decisiones.md D-304 · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: una baja finalizada con su planilla cargada y la pieza recibida en el depósito. administracion lleva el stock de obleas (tramites.obleas) pero no las pega: lo hace quien las tiene en la mano en el depósito (H-LOG-03). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "oblea-correccion",
+      "accion": "Anotar en la pieza la corrección de una oblea pegada en la pieza equivocada, con su motivo",
+      "rutas": [
+        "stock.piezas.oblea.correccion"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:219 (§6.3) · backlog.md E2-STK-07 (Log ●, Adm ●) · dudas.md DN-77 y DN-103 · decisiones.md D-143 · matriz-roles-modulos.md § Catálogo de permisos, stock.pegar_oblea (LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "La corrección es física y se anota en la historia de la pieza; la oblea no se reasigna (dudas.md DN-77, DN-103). administracion: el backlog la marca en E2-STK-07, pero su parte es el stock de obleas (tramites.obleas, Entrega 1, dudas.md DN-81); en el depósito actúa quien tiene stock.pegar_oblea. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "oblea-perdida",
+      "accion": "Marcar desde el depósito que la oblea de una pieza se perdió: la pieza queda solo para venta directa",
+      "rutas": [
+        "stock.piezas.oblea.perdida"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:221 (§6.3) · backlog.md E2-STK-07 (Log ●, Adm ●) · dudas.md DN-81 («Sí, con stock.pegar_oblea… Administración lo sigue haciendo desde Obleas») y DM-17 · matriz-roles-modulos.md § Catálogo de permisos, stock.pegar_oblea (LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "administracion la marca desde Obleas con tramites.obleas (puerta de tramites, fila oblea-perdida), no desde el depósito (dudas.md DN-81). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "alta-opciones",
+      "accion": "Buscar por RP el vehículo y sus piezas del catálogo para dar de alta una pieza",
+      "rutas": [
+        "stock.deposito.alta.opciones"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:232 («se elige el vehículo, la pieza del catálogo…») · H-LOG-05 (stock.deposito) · backlog.md E2-STK-02 (Log ●, Pre ●) · dudas.md DN-75 y DN-90 · matriz-roles-modulos.md § Catálogo de permisos, stock.deposito (LOG)",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Es el primer paso del alta, no una consulta: va con el mismo permiso que el alta (dudas.md DN-75). predio: no de arranque (dudas.md DN-75). solo-lectura: no da de alta, así que no tiene este paso; las piezas las ve en la consulta y en el depósito. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "alta-pieza",
+      "accion": "Dar de alta una pieza, con o sin documentación, desde el depósito",
+      "rutas": [
+        "stock.deposito.piezas.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:232 («Las dos se dan de alta desde la misma pantalla») · H-LOG-05 y H-LOG-04 (stock.deposito) · backlog.md E2-STK-02 (Log ●, Pre ●) · dudas.md DN-75 («No… solo a Depósito y logística») y DN-90 · matriz-roles-modulos.md § Catálogo de permisos, stock.deposito (LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "predio: el backlog lo marca, pero de arranque no la hace (dudas.md DN-75): se le tilda desde el panel. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "remitos-ver",
+      "accion": "Ver los remitos internos (lo que sale y lo que llega), sus lugares y el detalle de un remito",
+      "rutas": [
+        "stock.remitos.index",
+        "stock.remitos.opciones",
+        "stock.remitos.show"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:237 (§6.4) · C.4 :725 («Depósito y logística, o Administración, según el permiso; en destino, quien recibe») · H-LOG-08 (stock.mover) · H-LOG-09 (stock.recibir_movimiento) · backlog.md E2-STK-03 (Log ●, Adm ●) · dudas.md DN-76 y DN-94 · matriz-roles-modulos.md § Catálogo de permisos, stock.mover, stock.recibir_movimiento (LOG) y stock.consultar_todo · solo lectura ve todo y no modifica nada: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "administracion: no de arranque, se suma desde el panel (dudas.md DN-76). solo-lectura los ve con stock.consultar_todo (dudas.md DN-94). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "remito-piezas-para-mover",
+      "accion": "Buscar en el origen las piezas que se pueden sumar a un remito",
+      "rutas": [
+        "stock.remitos.piezas-para-mover"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:237 · H-LOG-08 (stock.mover) · backlog.md E2-STK-03 · dudas.md DN-76 y DN-91 · matriz-roles-modulos.md § Catálogo de permisos, stock.mover (LOG)",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Es el paso de armar el remito: va con stock.mover. solo-lectura no arma remitos (dudas.md DN-94 le da la lista y el detalle). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "remito-armar",
+      "accion": "Armar un remito interno en preparación con las piezas que van de un lugar a otro",
+      "rutas": [
+        "stock.remitos.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:237 («Quién arma el despacho… se define con el permiso») · C.4 :725 · H-LOG-08 (stock.mover) · backlog.md E2-STK-03 (Log ●, Adm ●) · dudas.md DN-76, DN-79 y DN-91 · matriz-roles-modulos.md § Catálogo de permisos, stock.mover (LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "administracion: no de arranque (dudas.md DN-76). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "remito-cambiar-piezas",
+      "accion": "Cambiar las piezas de un remito que todavía está en preparación",
+      "rutas": [
+        "stock.remitos.piezas.update"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:237 · H-LOG-08 (stock.mover) · dudas.md DN-76, DN-79 y DN-91 · matriz-roles-modulos.md § Catálogo de permisos, stock.mover (LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "administracion: no de arranque (dudas.md DN-76). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "remito-descartar",
+      "accion": "Descartar un remito en preparación que no va a salir",
+      "rutas": [
+        "stock.remitos.destroy"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:237 · H-LOG-08 (stock.mover) · dudas.md DN-91 («El remito en preparación se puede descartar») y DN-76 · matriz-roles-modulos.md § Catálogo de permisos, stock.mover (LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "administracion: no de arranque (dudas.md DN-76). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "remito-despachar",
+      "accion": "Despachar el remito: toma su número y las piezas quedan viajando",
+      "rutas": [
+        "stock.remitos.despacho"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:237 («Mover mercadería genera el remito solo») · H-LOG-08 (stock.mover, botón Despachar) · backlog.md E2-STK-03 · dudas.md DN-79 y DN-76 · matriz-roles-modulos.md § Catálogo de permisos, stock.mover (LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "administracion: no de arranque (dudas.md DN-76). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "remito-recibir",
+      "accion": "Confirmar en destino, pieza por pieza, lo que llegó de un remito",
+      "rutas": [
+        "stock.remitos.recepcion"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:237 («en destino se confirma pieza por pieza») · C.4 :725 («en destino, quien recibe») · H-LOG-09 (stock.recibir_movimiento) · backlog.md E2-STK-03 · dudas.md DN-92 · matriz-roles-modulos.md § Catálogo de permisos, stock.recibir_movimiento (LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: un remito despachado. Se confirma entero de una vez (dudas.md DN-92). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "faltantes-ver",
+      "accion": "Ver el control de faltantes: el resumen y cada diferencia con su motivo y quién la cargó",
+      "rutas": [
+        "stock.faltantes.index",
+        "stock.faltantes.resumen"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:238 (§6.4) · C.4 :729 («Quién la usa: Supervisión y dirección; el faltante lo registra quien lo encuentra») · H-SUP-19 (stock.resolver_faltante) · backlog.md E2-STK-04 (Bus ●, Log ●, Sup ●) · dudas.md DN-80, DN-93 y DN-94 · matriz-roles-modulos.md § Catálogo de permisos, stock.resolver_faltante (SUP) y stock.consultar_todo · solo lectura ve todo y no modifica nada: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "buscador y deposito registran el faltante pero no miran el control: es de Supervisión (C.4 :729, dudas.md DN-93). solo-lectura lo ve con stock.consultar_todo (dudas.md DN-94). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "faltante-registrar",
+      "accion": "Registrar que una pieza no está donde dice el sistema, con su motivo",
+      "rutas": [
+        "stock.faltantes.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:238 («quien la busca lo registra desde el celular») · C.4 :729 («lo registra quien lo encuentra (Buscador, Depósito y logística)») · H-BUS-06 y H-LOG-10 (stock.registrar_faltante) · backlog.md E2-STK-04 · dudas.md DN-80 y DN-93 · matriz-roles-modulos.md § Catálogo de permisos, stock.registrar_faltante (BUS, LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "si",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision resuelve, no registra (matriz: stock.registrar_faltante es de BUS y LOG). vendedor: ningún documento se lo da. No mueve la pieza ni manda aviso (dudas.md DN-93, DN-100). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "faltante-resolver",
+      "accion": "Resolver una diferencia del control de faltantes: corregir la ubicación, dar de baja o «apareció»",
+      "rutas": [
+        "stock.faltantes.resolucion"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:238 · C.4 :729 · H-SUP-19 (stock.resolver_faltante) · backlog.md E2-STK-04 (Sup ●) · dudas.md DN-80 («lo resuelve Supervisión… se aplica en el momento») · matriz-roles-modulos.md § Catálogo de permisos, stock.resolver_faltante (SUP) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: una diferencia abierta registrada por otra persona. El ajuste que nace del rechazo de una orden no se resuelve acá (dudas.md DN-99). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "equivalencias-ver",
+      "accion": "Ver la tabla de códigos de equivalencia y sus opciones (piezas y modelos)",
+      "rutas": [
+        "stock.equivalencias.index",
+        "stock.equivalencias.opciones"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:254 (§6.5: «queda a la vista de los vendedores») · H-VEN-05 (stock.consultar) · backlog.md E2-ORD-06 (Ven ●, Sup ●) · dudas.md DH-41 («Verla va con stock.consultar / stock.consultar_todo») y DN-113 · matriz-roles-modulos.md § Catálogo de permisos, stock.consultar (BUS, VEN, LOG, SUP) y stock.equivalencias (SUP) · solo lectura ve todo y no modifica nada: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "si",
+        "vendedor": "si",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "La ve quien consulta el stock (dudas.md DH-41): los cuatro roles con stock.consultar de la matriz, y solo-lectura. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "equivalencia-crear",
+      "accion": "Crear un código de equivalencia con sus modelos y rangos de años",
+      "rutas": [
+        "stock.equivalencias.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:254 («la tabla la arman ustedes con su experiencia… hoy vive en la cabeza de los supervisores») · sdr-final.md:398 (§8) · backlog.md E2-ORD-06 (Sup ●) · dudas.md DH-41 (stock.equivalencias, de arranque Supervisión y dirección) y DN-113 · matriz-roles-modulos.md § Catálogo de permisos, stock.equivalencias (SUP) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "vendedor la ve y no la arma (dudas.md DH-41). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "equivalencia-editar",
+      "accion": "Cambiar un código de equivalencia: su descripción y sus modelos",
+      "rutas": [
+        "stock.equivalencias.update"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:254 («la tabla la arman ustedes con su experiencia… hoy vive en la cabeza de los supervisores») · sdr-final.md:398 (§8) · backlog.md E2-ORD-06 (Sup ●) · dudas.md DH-41 (stock.equivalencias, de arranque Supervisión y dirección) y DN-113 · matriz-roles-modulos.md § Catálogo de permisos, stock.equivalencias (SUP) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "vendedor la ve y no la arma (dudas.md DH-41). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "equivalencia-borrar",
+      "accion": "Borrar un código de equivalencia",
+      "rutas": [
+        "stock.equivalencias.destroy"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:254 («la tabla la arman ustedes con su experiencia… hoy vive en la cabeza de los supervisores») · sdr-final.md:398 (§8) · backlog.md E2-ORD-06 (Sup ●) · dudas.md DH-41 (stock.equivalencias, de arranque Supervisión y dirección) y DN-113 · matriz-roles-modulos.md § Catálogo de permisos, stock.equivalencias (SUP) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "vendedor la ve y no la arma (dudas.md DH-41). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "mostrador-equivalentes",
+      "accion": "Ver en la consulta del mostrador las piezas de otros modelos que sirven igual",
+      "rutas": [
+        "stock.mostrador.equivalentes"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:254 («al buscar se muestran las equivalentes») · H-VEN-05 (stock.consultar) · backlog.md E2-ORD-06 («también en el mostrador») · dudas.md DN-113 · matriz-roles-modulos.md § Catálogo de permisos, stock.consultar (BUS, VEN, LOG, SUP) · solo lectura ve todo y no modifica nada: sdr-final.md:127 · mismas personas que la consulta del mostrador (fila mostrador-buscar)",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "si",
+        "vendedor": "si",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Es parte de la consulta del mostrador: la ven los mismos que mostrador-buscar. Ninguna respuesta trae precios. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "vehiculo-piezas",
+      "accion": "Ver las piezas de un vehículo en sus tres grupos (sueltas, chasis, cabina) y dónde está cada parte",
+      "rutas": [
+        "stock.vehiculos.piezas"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:236 («En el stock, las piezas del vehículo se ven en tres grupos») · H-LOG-07 · H-VEN-02 · backlog.md E2-STK-06 (Log ●, Ven ○) · dudas.md DN-106 · matriz-roles-modulos.md § Catálogo de permisos, stock.consultar (BUS, VEN, LOG, SUP) y stock.deposito (LOG) · solo lectura ve todo y no modifica nada: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "si",
+        "vendedor": "si",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "La ve quien consulta el stock y quien trabaja en el depósito (dudas.md DN-106). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "vehiculo-partir",
+      "accion": "Partir un vehículo en chasis y cabina, diciendo qué piezas quedan en la cabina",
+      "rutas": [
+        "stock.vehiculos.particion"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:236 · sdr-final.md:438 (§8) · H-LOG-07 (stock.deposito, «Partir vehículo») · backlog.md E2-STK-06 (Log ●) · dudas.md DN-106 («Desde el depósito, con stock.deposito») y DN-108 · matriz-roles-modulos.md § Catálogo de permisos, stock.deposito (LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: un vehículo recibido y ubicado en el predio, que se desarma (dudas.md DN-106). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "estructuras-ver",
+      "accion": "Ver las partes (chasis y cabina) guardadas, cada una con su lugar",
+      "rutas": [
+        "stock.estructuras.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:236 («cada una tiene su propia ubicación») · H-LOG-07 · backlog.md E2-STK-06 (Log ●) · dudas.md DN-106 («El depósito ve las partes guardadas en GET stock/estructuras») · matriz-roles-modulos.md § Catálogo de permisos, stock.deposito (LOG) y stock.consultar_todo · solo lectura ve todo y no modifica nada: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Es la lista de trabajo del depósito; quien consulta el stock ve las partes desde las piezas del vehículo (fila vehiculo-piezas). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "estructura-ubicar",
+      "accion": "Darle su lugar a una parte del vehículo partido: un sector del predio o un lugar del depósito",
+      "rutas": [
+        "stock.estructuras.ubicacion"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:236 · H-LOG-07 (stock.deposito, «Ubicar chasis · Ubicar cabina») · backlog.md E2-STK-06 · dudas.md DN-106 y DN-107 · matriz-roles-modulos.md § Catálogo de permisos, stock.deposito (LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: un vehículo partido y un sector con lugar. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "pieza-grupo",
+      "accion": "Corregir en qué parte quedó una pieza puesta de un vehículo partido (chasis o cabina)",
+      "rutas": [
+        "stock.piezas.grupo"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:236 · H-LOG-07 (stock.deposito) · backlog.md E2-STK-06 · dudas.md DN-108 («Después se corrige pieza por pieza») · decisiones.md D-307 · matriz-roles-modulos.md § Catálogo de permisos, stock.deposito (LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: una camioneta partida (la cabina solo existe en camioneta y camión, dudas.md DN-108). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "compactacion-candidatos",
+      "accion": "Ver los vehículos candidatos a compactar y el detalle de uno antes de marcarlo",
+      "rutas": [
+        "stock.compactaciones.candidatos",
+        "stock.compactaciones.vehiculos.show"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:240 («se parte de la lista de vehículos candidatos y se entra al detalle de cada uno») · H-SUP-17 · H-LOG-16 · H-LOG-22 · backlog.md E2-STK-05 · dudas.md DH-63 («Quien marca y quien autoriza. El rol Depósito y logística completo no») y DN-123 · matriz-roles-modulos.md § Entrega 2 (stock.compactar, stock.autorizar_compactacion: SUP) · solo lectura ve todo y no modifica nada: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "deposito: el rol completo, que incluye a los choferes, no ve los candidatos (dudas.md DH-63, H-LOG-22); el usuario de prueba no tiene el ajuste puntual. solo-lectura: la tabla de la Entrega 2 de la matriz no lo nombra, pero el documento del cliente dice que ve todo sin modificar (sdr-final.md:127) y la matriz dice que «ve todo» vale para lo que llega en otras entregas: manda el documento. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "compactacion-marcar",
+      "accion": "Marcar un vehículo dado de baja como listo para compactar",
+      "rutas": [
+        "stock.compactaciones.vehiculos.marcar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:239 («quién puede marcarlo lo definen ustedes desde el panel de permisos») · H-SUP-17 (stock.compactar) · H-LOG-16 y H-LOG-15 (con ajuste puntual) · H-LOG-22 (negativa) · backlog.md E2-STK-05 («de arranque Supervisión y dirección + ajuste puntual… no el rol Depósito y logística completo») · dudas.md DN-124 y DN-125 · matriz-roles-modulos.md § Catálogo de permisos, stock.compactar (LOG ajuste puntual, SUP) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: un vehículo dado de baja, recibido, sin nada puesto pendiente. deposito: solo con el ajuste puntual, que el usuario de prueba no tiene (H-LOG-22). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "compactacion-marcar-sin-baja",
+      "accion": "Marcar para compactar un vehículo que no está dado de baja",
+      "rutas": [
+        "stock.compactaciones.vehiculos.marcar"
+      ],
+      "pantalla": false,
+      "fuente": "sdr-final.md:239 («Solo se compacta un vehículo dado de baja») · decisiones.md D-150 · dudas.md DN-122 · H-LOG-20 · backlog.md E2-STK-05 · seguridad.md §2.1 · tasks/todo.md «Endpoints nuevos de este lote» (regla vehiculo_sin_baja)",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "regla",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "regla": "vehiculo_sin_baja",
+      "nota": "El vehículo no queda marcado. Quien no tiene el permiso recibe 403: el permiso va antes que la regla. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "compactacion-marcados-ver",
+      "accion": "Ver los vehículos marcados para compactar (y los que esperan autorización o ya se llevaron)",
+      "rutas": [
+        "stock.compactaciones.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:239-240 («al marcarlo, le llega el aviso a quien se encarga») · H-LOG-17 · H-SUP-11 · dudas.md DH-60 («Esas personas ven la lista de lo marcado, no los candidatos») · matriz-roles-modulos.md § Entrega 2 (stock.compactar, stock.autorizar_compactacion, predio.cambiar_ubicacion: SUP, PRE, LOG) · solo lectura ve todo y no modifica nada: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "si",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "predio y deposito la ven para registrar el retiro (dudas.md DH-60). solo-lectura: sdr-final.md:127, como en compactacion-candidatos. otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
+    },
+    {
+      "id": "compactacion-retiro",
+      "accion": "Registrar que se llevaron el vehículo marcado: recién ahí su lugar queda libre",
+      "rutas": [
+        "stock.compactaciones.retiro"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:239 («sigue ocupando su zona y sector hasta que se lo llevan, y recién ahí el lugar queda libre») · H-LOG-17 (predio.cambiar_ubicacion) · dudas.md DH-60 y DN-124 · matriz-roles-modulos.md § Entrega 2 (predio.cambiar_ubicacion, stock.compactar: PRE, LOG, SUP) y § Catálogo de permisos, predio.cambiar_ubicacion (PRE, LOG) · solo lectura no modifica: sdr-final.md:127",
+      "puede": {
+        "administracion": "no",
+        "predio": "si",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "Precondición: un vehículo marcado. Lo registra quien cambia la ubicación de un vehículo o quien marca (dudas.md DH-60). otra-sucursal es Facturación de otra sucursal (plan-de-pruebas.md §4.6) y vale lo mismo que facturacion. multirol es Buscador + Predio: los permisos se suman."
     }
   ]
 }

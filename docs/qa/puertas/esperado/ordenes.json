@@ -1,0 +1,455 @@
+{
+  "modulo": "ordenes",
+  "rutas": [
+    "ordenes."
+  ],
+  "acciones": [
+    {
+      "id": "consulta-crear",
+      "accion": "Mandarle una consulta al buscador por una pieza de un vehículo",
+      "rutas": [
+        "ordenes.consultas.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:246 (§6.5, la consulta al buscador) · H-VEN-06 (ordenes.consultar) · matriz-roles-modulos.md § Catálogo de permisos, ordenes.consultar (VEN) · dudas.md DN-88 (es de escritura: solo lectura no la manda) y DN-89 · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "si",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "consultas-ver",
+      "accion": "Ver las consultas al buscador y el hilo de una",
+      "rutas": [
+        "ordenes.consultas.index",
+        "ordenes.consultas.show"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:246 («La consulta le llega al buscador que corresponde, esté donde esté el vehículo»; el ida y vuelta queda como un hilo) · H-VEN-06 · H-BUS-02 (ordenes.responder_consulta) · matriz-roles-modulos.md § Catálogo de permisos, ordenes.consultar (VEN), ordenes.responder_consulta (BUS), ordenes.ver_todas (SUP) · dudas.md DN-83 (va al buscador de la ubicación del vehículo) y DN-88 (solo lectura ve órdenes y consultas con ordenes.ver_todas) · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "si",
+        "vendedor": "si",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "La consulta de la prueba la hace el vendedor sobre un vehículo parado en Parque Industrial, donde trabajan buscador y multirol. predio: el desarmador no recibe consultas (su casillero es ordenes.trabajar, H-PRE-11)."
+    },
+    {
+      "id": "consulta-responder",
+      "accion": "Escribir en el hilo de una consulta: el buscador responde con texto o foto, el vendedor repregunta",
+      "rutas": [
+        "ordenes.consultas.mensajes.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:246 (§6.5) · H-BUS-03 (ordenes.responder_consulta: «el ida y vuelta queda como un hilo, con su tiempo de respuesta») · H-VEN-06 · matriz-roles-modulos.md § Catálogo de permisos, ordenes.responder_consulta (BUS) y ordenes.consultar (VEN) · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "si",
+        "vendedor": "si",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision y solo-lectura ven el hilo y no escriben en él: ninguna historia suya responde consultas."
+    },
+    {
+      "id": "consulta-cerrar",
+      "accion": "Dar por cerrada una consulta propia",
+      "rutas": [
+        "ordenes.consultas.cerrar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:246 («con esa respuesta el vendedor pide el desarme o da la consulta por cerrada») · H-VEN-06 · H-BUS-03 · matriz-roles-modulos.md § Catálogo de permisos, ordenes.consultar (VEN) · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "si",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "consulta-confirmar-pieza",
+      "accion": "Confirmar desde la consulta que la pieza sugerida está",
+      "rutas": [
+        "ordenes.consultas.confirmar-pieza"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:490 (§10: «cada vez que se consulta una pieza, el buscador la confirma al ir a verla (solo esa pieza, sin frenar su trabajo)») · H-BUS-05 (stock.confirmar_pieza) · matriz-roles-modulos.md § Catálogo de permisos, stock.confirmar_pieza (PRE, BUS, LOG) · dudas.md DH-38 («solo sobre una consulta que le llega (alcance de Órdenes)») · seguridad.md §3 («Fuera de alcance → 404, no 403») · app/Modules/Ordenes/README.md («Fuera de su alcance, todo responde 404») · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "oculto",
+        "buscador": "si",
+        "vendedor": "no",
+        "deposito": "oculto",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "predio y deposito tienen stock.confirmar_pieza (tandas y recepción), pero la consulta no les llega: va al buscador de la ubicación del vehículo (DN-83, DH-38). Pedida por su id, les responde como una que no existe."
+    },
+    {
+      "id": "trabajo-ver",
+      "accion": "Abrir «Mi trabajo de hoy»: las consultas por responder y las órdenes que le tocan",
+      "rutas": [
+        "ordenes.trabajo"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:247-248 (§6.5) · H-PRE-11 (ordenes.trabajar) · H-BUS-01 (ordenes.trabajar) · H-BUS-02 · matriz-roles-modulos.md § Catálogo de permisos, ordenes.trabajar (PRE, BUS) y ordenes.responder_consulta (BUS) · dudas.md DN-83 y DH-19 · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "si",
+        "buscador": "si",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "La orden de la prueba es de una pieza del desarme de exterior de un vehículo parado en Parque Industrial, donde trabajan predio, buscador y multirol. supervision y solo-lectura ven las órdenes en el tablero (ordenes.ver_todas), no en esta pantalla de trabajo."
+    },
+    {
+      "id": "pedido-opciones",
+      "accion": "Abrir el pedido de un vehículo: sus piezas, dónde está y qué se puede pedir o consultar",
+      "rutas": [
+        "ordenes.pedido.opciones"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:246-247 (§6.5, las dos vías salen del mismo lugar) · H-VEN-06 · H-VEN-07 (ordenes.crear) · H-BUS-08 (al buscador no le aparece Pedido de desarme) · matriz-roles-modulos.md § Catálogo de permisos, ordenes.crear y ordenes.consultar (VEN) · dudas.md DH-42 · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "si",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "orden-crear",
+      "accion": "Pedir el desarme de una pieza",
+      "rutas": [
+        "ordenes.store"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:247 (§6.5) · sdr-final.md:122 (§5.1: el vendedor «genera las órdenes de desarme») · H-VEN-07 (ordenes.crear) · H-BUS-08 (negativa del buscador) · matriz-roles-modulos.md § Catálogo de permisos, ordenes.crear (VEN) · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "si",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "ordenes-ver",
+      "accion": "Ver las órdenes que le corresponden y abrir una",
+      "rutas": [
+        "ordenes.index",
+        "ordenes.show"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:252 (§6.5: «cada vendedor ve las suyas y el supervisor ve todas») · H-VEN-10 (ordenes.ver_propias) · H-SUP-28 (ordenes.ver_todas) · H-PRE-11 y H-PRE-15 (el desarmador ve las órdenes de su ubicación y su área; la de otro predio «no aparece ni se puede tomar por URL») · H-BUS-04 · matriz-roles-modulos.md § Catálogo de permisos, ordenes.ver_propias (VEN), ordenes.ver_todas (SUP), ordenes.trabajar y ordenes.rechazar (PRE, BUS) · dudas.md DN-83 y DN-88 · app/Modules/Ordenes/README.md («A quién le llega») · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "si",
+        "buscador": "si",
+        "vendedor": "si",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "La orden de la prueba la pidió el vendedor sobre un vehículo parado en Parque Industrial, por una pieza del desarme de exterior: le llega a predio, buscador y multirol, que trabajan ahí. En pantalla se mira la orden sola; el tablero es la fila «tablero-ver»."
+    },
+    {
+      "id": "tablero-ver",
+      "accion": "Abrir el tablero de órdenes",
+      "rutas": [],
+      "pantalla": true,
+      "fuente": "sdr-final.md:252 (§6.5: «El tablero de órdenes también es uno solo: cada vendedor ve las suyas y el supervisor ve todas») · H-VEN-10 · H-SUP-28 · Anexo C, C.5 · matriz-roles-modulos.md § Catálogo de permisos, ordenes.ver_propias (VEN) y ordenes.ver_todas (SUP) · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "si",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "predio, buscador y multirol trabajan en «Mi trabajo de hoy» (H-PRE-11: «es la misma pantalla que la del buscador, cada uno con lo suyo»): el tablero no es su pantalla."
+    },
+    {
+      "id": "orden-tomar",
+      "accion": "Tomar una orden («La hago»)",
+      "rutas": [
+        "ordenes.tomar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:248 (§6.5: pedida → en desarme → lista) · sdr-final.md:122 (§5.1: el buscador «toma o rechaza lo que le toca») · H-PRE-12 · H-BUS-04 (ordenes.trabajar) · matriz-roles-modulos.md § Catálogo de permisos, ordenes.trabajar (PRE, BUS) · dudas.md DN-83 y DN-84 · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "si",
+        "buscador": "si",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "orden-lista",
+      "accion": "Marcar la orden como lista",
+      "rutas": [
+        "ordenes.lista"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:248 (§6.5: pedida → en desarme → lista) · sdr-final.md:122 (§5.1: el buscador «toma o rechaza lo que le toca») · H-PRE-13 (ordenes.trabajar) · matriz-roles-modulos.md § Catálogo de permisos, ordenes.trabajar (PRE, BUS) · dudas.md DN-83 y DN-84 · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "si",
+        "buscador": "si",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "orden-rechazar",
+      "accion": "Rechazar una orden con su motivo",
+      "rutas": [
+        "ordenes.rechazar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:251 (§6.5: «la rechaza con un motivo obligatorio») · H-PRE-14 (ordenes.rechazar) · H-BUS-04 · matriz-roles-modulos.md § Catálogo de permisos, ordenes.rechazar (PRE, BUS) · dudas.md DH-37 (el buscador rechaza de arranque) y DN-86 (la rechaza quien la tomó) · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "si",
+        "buscador": "si",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "si",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "La prueba la deja tomada por quien la rechaza cuando ese usuario puede tomarla (ordenes.rechazo.requiere_tomar, DN-86)."
+    },
+    {
+      "id": "orden-reasignar",
+      "accion": "Reasignar una orden trabada: ver quiénes desarman y pasársela a una persona",
+      "rutas": [
+        "ordenes.personas",
+        "ordenes.reasignar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:252 (§6.5) · H-SUP-14 (ordenes.reasignar) · matriz-roles-modulos.md § Catálogo de permisos, ordenes.reasignar (SUP) · dudas.md DH-40 · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "movimientos-ver",
+      "accion": "Ver los pedidos de movimiento a las grúas",
+      "rutas": [
+        "ordenes.movimientos.index"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:249 (§6.5: «la orden genera sola el pedido de movimiento al equipo de grúas, con su estado y su responsable») · sdr-final.md:161 · H-LOG-12 (ordenes.mover_vehiculo) · matriz-roles-modulos.md § Catálogo de permisos, ordenes.mover_vehiculo (LOG) y § Entrega 2 («GET ordenes/movimientos: ordenes.mover_vehiculo, ordenes.ver_todas · LOG, SUP») · dudas.md DN-110 · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "movimiento-tomar",
+      "accion": "Tomar un pedido de movimiento a las grúas («Lo tomo»)",
+      "rutas": [
+        "ordenes.movimientos.tomar"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:249 (§6.5) · H-LOG-12 (ordenes.mover_vehiculo: «Tomar pedido · Dejar en destino») · matriz-roles-modulos.md § Catálogo de permisos, ordenes.mover_vehiculo (LOG) · dudas.md DN-110 · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "no",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "supervision ve la cola y no toma pedidos: el casillero es de quien mueve los vehículos."
+    },
+    {
+      "id": "mas-desarmados",
+      "accion": "Ver la lista de los vehículos más desarmados",
+      "rutas": [
+        "ordenes.mas-desarmados"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:255 (§6.5: «el sistema arma solo la lista de los vehículos más desarmados… La decisión sigue siendo de supervisores y mandos medios») · sdr-final.md:161 (logística ve «cuánto les queda por desarmar») · H-SUP-17 · H-LOG-14 · matriz-roles-modulos.md § Entrega 2 («GET ordenes/mas-desarmados: ordenes.ver_todas, casos.logistica · SUP, LOG») · dudas.md DN-114 · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "logistica-vehiculos",
+      "accion": "Ver, en la pantalla de logística, cuánto le queda por desarmar a cada vehículo y sus pedidos a las grúas",
+      "rutas": [
+        "ordenes.logistica.vehiculos"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:161 (§6.1: la pantalla de logística reúne «los pedidos a las grúas con su estado y su responsable» y «cuánto les queda por desarmar») · H-LOG-13 · H-LOG-14 · H-SUP-17 · matriz-roles-modulos.md § Entrega 2 («GET ordenes/logistica/vehiculos: casos.logistica, casos.mandar_desarmar, ordenes.ver_todas · LOG, SUP») · dudas.md DN-132 · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "si",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "si",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      }
+    },
+    {
+      "id": "logistica-desarme-interior",
+      "accion": "Mandar un vehículo al desarme de interior desde logística",
+      "rutas": [
+        "ordenes.logistica.desarme-interior"
+      ],
+      "pantalla": true,
+      "fuente": "sdr-final.md:161 (§6.1: «desde ahí se decide qué vehículo se manda a desarmar») · H-LOG-14 (casos.mandar_desarmar, con ajuste puntual) · H-LOG-22 (un chofer de grúa NO manda a desarmar) · H-SUP-17 · matriz-roles-modulos.md § Catálogo de permisos, casos.mandar_desarmar (SUP, LOG con ajuste puntual) y § Entrega 2 («El rol Depósito y logística completo… no marca para compactar ni manda a desarmar») · dudas.md DH-62 y DN-133 · solo lectura ve todo y no modifica nada: sdr-final.md:127 · multirol es Buscador + Predio y otra-sucursal es Facturación de otra sucursal: plan-de-pruebas.md §4.6",
+      "puede": {
+        "administracion": "no",
+        "predio": "no",
+        "buscador": "no",
+        "vendedor": "no",
+        "deposito": "no",
+        "facturacion": "no",
+        "supervision": "si",
+        "sistema": "no",
+        "solo-lectura": "no",
+        "multirol": "no",
+        "otra-sucursal": "no",
+        "fuera-de-horario": "no"
+      },
+      "nota": "deposito es el rol Depósito y logística completo, sin el ajuste puntual: no manda a desarmar (H-LOG-22, DH-62)."
+    }
+  ]
+}
