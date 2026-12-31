@@ -17,6 +17,8 @@ use App\Modules\Ordenes\Domain\Enums\MotivoRechazo;
 use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
 use App\Modules\Ordenes\Domain\Models\RechazoOrden;
 use App\Modules\Ordenes\Events\OrdenRechazada;
+use App\Modules\Stock\Contracts\AjusteDeStockPorRechazo;
+use App\Modules\Stock\Contracts\PiezasParaDesarmar;
 use App\Shared\Auth\Actor;
 use App\Shared\Exceptions\ReglaDeNegocioException;
 use App\Shared\Parametros\Parametros;
@@ -26,7 +28,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * El rechazo con motivo (§6.5, C.5): la orden no se puede cumplir y el vendedor se entera de por qué. Si la pieza estaba
  * rota o no está en el vehículo, el stock queda por corregir: lo aprueba un superior por el mecanismo común de
- * autorizaciones y recién ahí Stock lo aplica (E2-IDE-01). Rechazarla dos veces no hace nada nuevo.
+ * autorizaciones y recién ahí Stock lo aplica (E2-IDE-01); mientras, figura en el control de faltantes. Rechazarla dos veces no hace nada nuevo.
  */
 final readonly class RechazarOrdenAction
 {
@@ -37,6 +39,8 @@ final readonly class RechazarOrdenAction
         private Parametros $parametros,
         private FotosDeOrdenes $fotos,
         private Autorizaciones $autorizaciones,
+        private PiezasParaDesarmar $piezas,
+        private AjusteDeStockPorRechazo $ajuste,
     ) {}
 
     public function execute(OrdenDesarme $orden, MotivoRechazo $motivo, ?string $comentario, ?FotoSubida $foto, Actor $actor): OrdenDesarme
@@ -73,7 +77,11 @@ final readonly class RechazarOrdenAction
                 'created_by' => $actor->userId(),
             ]);
             if ($motivo->corrigeElStock()) {
-                // Si el cliente apagó la aprobación, el ajuste se aplica acá mismo y el manejador ya dejó el rechazo al día.
+                // La diferencia queda en el control de faltantes de Stock, esperando la aprobación del superior.
+                $pieza = $this->piezas->porIds([$orden->pieza_id])[$orden->pieza_id] ?? null;
+                if ($pieza !== null) {
+                    $this->ajuste->pedir($pieza->uuid, $orden->uuid, $motivo->etiqueta().($comentario === null ? '' : ": {$comentario}"), $actor->userId());
+                }
                 $pedido = $this->pedirAjuste($orden, $motivo, $comentario, $actor);
                 RechazoOrden::query()->whereKey($rechazo->id)->update(['autorizacion_uuid' => $pedido]);
             }

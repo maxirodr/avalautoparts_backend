@@ -10,7 +10,14 @@ use App\Modules\Ordenes\Domain\Enums\EstadoAjusteDeStock;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
 use App\Modules\Ordenes\Domain\Models\RechazoOrden;
 use App\Modules\Stock\Contracts\DesarmeDePiezas;
+use App\Modules\Stock\Domain\Enums\EstadoFaltante;
+use App\Modules\Stock\Domain\Enums\OrigenAjusteStock;
+use App\Modules\Stock\Domain\Enums\OrigenFaltante;
+use App\Modules\Stock\Domain\Enums\ResolucionFaltante;
 use App\Modules\Stock\Domain\Enums\SituacionPieza;
+use App\Modules\Stock\Domain\Enums\TipoAjusteStock;
+use App\Modules\Stock\Domain\Models\AjusteStock;
+use App\Modules\Stock\Domain\Models\Faltante;
 use App\Modules\Stock\Domain\Models\PiezaHistorial;
 use Illuminate\Support\Str;
 use Tests\Modules\Ordenes\Support\Mundo;
@@ -83,6 +90,10 @@ it('si la pieza estaba rota o no está en el vehículo, el stock queda por corre
     expect($autorizacion)->uuid->toBe($pedido)->estado->toBe(EstadoAutorizacion::Pendiente)
         ->and($autorizacion->motivo_solicitud)->toContain('Está doblado en el lomo')
         ->and($this->pieza->refresh()->situacion)->toBe(SituacionPieza::Puesta);
+    // Mientras tanto figura en el control de faltantes de Stock, esperando aprobación (C.4).
+    expect(Faltante::query()->sole())->pieza_id->toBe($this->pieza->id)->origen->toBe(OrigenFaltante::RechazoOrden)
+        ->estado->toBe(EstadoFaltante::EsperandoAprobacion)->el_sistema_decia->toBe('En el vehículo')
+        ->and(AjusteStock::query()->count())->toBe(0);
     // H-BUS-09 / H-PRE-16: quien rechaza no aplica el ajuste de su rechazo.
     $this->postJson("/api/v1/identidad/autorizaciones/{$pedido}/aprobar")->assertForbidden();
     expect($this->pieza->refresh()->situacion)->toBe(SituacionPieza::Puesta);
@@ -97,10 +108,17 @@ it('cuando el superior aprueba el ajuste, la pieza deja de figurar en el vehícu
     $this->postJson("/api/v1/identidad/autorizaciones/{$pedido}/aprobar")->assertOk();
 
     $autorizacion = Mundo::autorizacion($this->orden, AJUSTE);
-    $historia = PiezaHistorial::query()->where(['pieza_id' => $this->pieza->id, 'referencia_tipo' => 'rechazo_orden'])->sole();
+    $historia = PiezaHistorial::query()->where(['pieza_id' => $this->pieza->id, 'referencia_tipo' => 'rechazo_orden', 'maquina' => 'situacion'])->sole();
+    $ajuste = AjusteStock::query()->sole();
     expect($this->pieza->refresh()->situacion)->toBe(SituacionPieza::DadaDeBaja)
         ->and($historia)->referencia_id->toBe($this->orden->uuid)->autorizacion_id->toBe($autorizacion->id)->created_by->toBe($supervisor->id)
-        ->and($historia->motivo)->toBe('La pieza estaba rota')
+        ->and($historia->motivo)->toBe('Baja del stock: La pieza estaba rota')
+        // El ajuste queda en las tablas de Stock con su autorización, y la diferencia, resuelta.
+        ->and($ajuste)->pieza_id->toBe($this->pieza->id)->tipo->toBe(TipoAjusteStock::Baja)->origen->toBe(OrigenAjusteStock::RechazoOrden)
+        ->autorizacion_id->toBe($autorizacion->id)->aplicado_por->toBe($supervisor->id)
+        ->and($ajuste->aplicado_at)->not->toBeNull()
+        ->and(Faltante::query()->sole())->estado->toBe(EstadoFaltante::Resuelto)->resolucion->toBe(ResolucionFaltante::Baja)
+        ->ajuste_stock_id->toBe($ajuste->id)->resuelto_por->toBe($supervisor->id)
         ->and(RechazoOrden::query()->sole()->ajuste)->toBe(EstadoAjusteDeStock::Aplicado);
     $this->getJson("/api/v1/ordenes/{$this->orden->uuid}")->assertOk()->assertJsonPath('data.rechazo.ajuste', 'aplicado');
     // La pieza dada de baja ya no se puede pedir.
@@ -118,7 +136,10 @@ it('si el superior no aprueba el ajuste, la pieza sigue figurando en el vehícul
     expect($this->pieza->refresh()->situacion)->toBe(SituacionPieza::Puesta)
         ->and(RechazoOrden::query()->sole()->ajuste)->toBe(EstadoAjusteDeStock::NoAprobado)
         ->and($this->orden->refresh()->estado)->toBe(EstadoOrden::Rechazada)
-        ->and(PiezaHistorial::query()->where('referencia_tipo', 'rechazo_orden')->exists())->toBeFalse();
+        ->and(PiezaHistorial::query()->where(['referencia_tipo' => 'rechazo_orden', 'maquina' => 'situacion'])->exists())->toBeFalse()
+        ->and(AjusteStock::query()->count())->toBe(0)
+        ->and(Faltante::query()->sole())->estado->toBe(EstadoFaltante::Resuelto)->resolucion->toBe(ResolucionFaltante::Aparecio)
+        ->nota->toBe('La vi yo: está en el baúl.');
 });
 
 it('el ajuste no se aplica si la pieza ya no está puesta en el vehículo: el pedido sigue esperando', function (): void {
@@ -172,15 +193,36 @@ it('la foto del rechazo es opcional; si el cliente la exige, sin foto no se rech
     $this->get($foto['url'])->assertOk();
 });
 
-it('si el cliente configura que ese ajuste no pide aprobación, se aplica al rechazar y queda registrado', function (): void {
+it('la aprobación del ajuste por rechazo no se puede apagar: el documento la exige siempre', function (): void {
     $this->actingAs(usuarioConPermisos(['parametros.editar']));
     $this->getJson('/api/v1/identidad/autorizaciones/tipos')->assertOk()
-        ->assertJsonFragment(['tipo' => AJUSTE, 'accion' => 'Corregir el stock por el rechazo de una orden', 'requiere' => true, 'se_puede_desactivar' => true]);
-    $this->putJson('/api/v1/identidad/autorizaciones/tipos/'.AJUSTE, ['requiere' => false])->assertOk();
+        ->assertJsonFragment(['tipo' => AJUSTE, 'accion' => 'Corregir el stock por el rechazo de una orden', 'requiere' => true, 'se_puede_desactivar' => false]);
 
+    $this->putJson('/api/v1/identidad/autorizaciones/tipos/'.AJUSTE, ['requiere' => false])
+        ->assertUnprocessable()->assertJsonPath('errors.regla', 'autorizacion_obligatoria');
+});
+
+it('el control de faltantes de Stock muestra el ajuste que espera y supervisión no lo resuelve por ahí', function (): void {
     Mundo::tomada($this->orden);
-    ($this->rechazar)(['motivo' => 'rota'])->assertOk()->assertJsonPath('data.rechazo.ajuste', 'aplicado')->assertJsonPath('data.rechazo.autorizacion_uuid', null);
+    ($this->rechazar)(['motivo' => 'no_esta'])->assertOk();
+    $faltante = Faltante::query()->sole();
 
-    expect($this->pieza->refresh()->situacion)->toBe(SituacionPieza::DadaDeBaja)
-        ->and(PiezaHistorial::query()->where(['pieza_id' => $this->pieza->id, 'referencia_tipo' => 'rechazo_orden'])->sole()->autorizacion_id)->toBeNull();
+    Mundo::entra('Supervisión y dirección', 'Centro');
+    $this->getJson('/api/v1/stock/faltantes')->assertOk()
+        ->assertJsonPath('data.0.uuid', $faltante->uuid)->assertJsonPath('data.0.origen', 'rechazo_orden')->assertJsonPath('data.0.estado', 'esperando_aprobacion');
+    $this->postJson("/api/v1/stock/faltantes/{$faltante->uuid}/resolucion", ['resolucion' => 'baja'])
+        ->assertUnprocessable()->assertJsonPath('errors.regla', 'faltante_espera_aprobacion');
+});
+
+it('rechazar dos órdenes de la misma pieza deja una sola diferencia esperando en el control de faltantes', function (): void {
+    Mundo::tomada($this->orden);
+    ($this->rechazar)(['motivo' => 'no_esta'])->assertOk();
+    $otra = Mundo::ordenPedida($this->pieza, $this->vendedor);
+    Mundo::tomada($otra);
+
+    $this->postJson("/api/v1/ordenes/{$otra->uuid}/rechazar", ['motivo' => 'rota'])->assertOk();
+
+    // Una pieza tiene una sola diferencia abierta a la vez (control de faltantes, §6.4).
+    expect(Faltante::query()->count())->toBe(1)
+        ->and(RechazoOrden::query()->where('ajuste', 'pendiente')->count())->toBe(2);
 });

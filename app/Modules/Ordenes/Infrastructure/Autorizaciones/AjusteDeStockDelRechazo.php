@@ -18,8 +18,8 @@ use App\Shared\Exceptions\ReglaDeNegocioException;
 /**
  * §6.5 y C.4 «Aprobar el ajuste / Rechazarlo»: la corrección de stock que nace de un rechazo (la pieza estaba rota o
  * no está en el vehículo) espera a un superior. Aprobada, Stock la aplica por su contrato y queda en la historia de la
- * pieza con la autorización; no aprobada, la pieza sigue figurando en el vehículo. Qué situaciones piden aprobación
- * es configurable (D-149): el cliente puede apagarla y entonces se aplica al rechazar.
+ * pieza con la autorización; no aprobada, la pieza sigue figurando en el vehículo. Esta aprobación no se apaga:
+ * `ajustes_stock` no admite un ajuste por rechazo aplicado sin su autorización (`chk_ajustes_rechazo`, DN-86).
  */
 final readonly class AjusteDeStockDelRechazo implements ManejadorDeAutorizacion
 {
@@ -43,9 +43,10 @@ final readonly class AjusteDeStockDelRechazo implements ManejadorDeAutorizacion
         return StockPermiso::AprobarAjuste;
     }
 
+    /** El documento la exige («necesita la aprobación de un superior antes de aplicarse») y la base no deja aplicarlo sin ella. */
     public function sePuedeDesactivar(): bool
     {
-        return true;
+        return false;
     }
 
     public function alAprobar(AutorizacionResuelta $autorizacion): void
@@ -55,17 +56,35 @@ final readonly class AjusteDeStockDelRechazo implements ManejadorDeAutorizacion
             return;
         }
 
-        $orden = OrdenDesarme::query()->findOrFail($rechazo->orden_id);
-        $pieza = $this->piezas->porIds([$orden->pieza_id])[$orden->pieza_id]
-            ?? throw new ReglaDeNegocioException('pieza_inexistente', 'La pieza de esa orden ya no está en el stock.');
+        if ($autorizacion->id === null) {
+            throw new ReglaDeNegocioException('ajuste_sin_autorizacion', 'Este ajuste de stock necesita la aprobación de un superior.');
+        }
 
-        $this->ajuste->aplicar($pieza->uuid, $orden->uuid, $autorizacion->motivoSolicitud, $autorizacion->id, $autorizacion->actor->userId());
+        [$orden, $piezaUuid] = $this->ordenYPieza($rechazo);
+        $this->ajuste->aplicar($piezaUuid, $orden->uuid, $autorizacion->id, $autorizacion->actor->userId());
         $rechazo->forceFill(['ajuste' => EstadoAjusteDeStock::Aplicado])->save();
     }
 
     public function alRechazar(AutorizacionResuelta $autorizacion): void
     {
-        $this->pendiente($autorizacion)?->forceFill(['ajuste' => EstadoAjusteDeStock::NoAprobado])->save();
+        $rechazo = $this->pendiente($autorizacion);
+        if ($rechazo === null) {
+            return;
+        }
+
+        [$orden, $piezaUuid] = $this->ordenYPieza($rechazo);
+        $this->ajuste->descartar($piezaUuid, $orden->uuid, $autorizacion->motivoResolucion, $autorizacion->actor->userId());
+        $rechazo->forceFill(['ajuste' => EstadoAjusteDeStock::NoAprobado])->save();
+    }
+
+    /** @return array{OrdenDesarme, string} */
+    private function ordenYPieza(RechazoOrden $rechazo): array
+    {
+        $orden = OrdenDesarme::query()->findOrFail($rechazo->orden_id);
+        $pieza = $this->piezas->porIds([$orden->pieza_id])[$orden->pieza_id]
+            ?? throw new ReglaDeNegocioException('pieza_inexistente', 'La pieza de esa orden ya no está en el stock.');
+
+        return [$orden, $pieza->uuid];
     }
 
     private function pendiente(AutorizacionResuelta $autorizacion): ?RechazoOrden

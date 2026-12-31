@@ -56,7 +56,7 @@ Tests del módulo: `tests/Modules/Stock/{Unit,Feature}`, con nombres que digan l
 
 - `PiezasParaDesarmar`: lo que Órdenes necesita leer de una pieza para pedirla (situación, confirmación, documentación, RP).
 - `DesarmeDePiezas::desarmada(pieza, orden)`: la pieza salió del vehículo al quedar lista la orden.
-- `AjusteDeStockPorRechazo::aplicar(...)`: da de baja la pieza que el desarmador encontró rota o que no estaba, ya aprobado el ajuste; deja en la historia el motivo, la orden y la autorización. Repetirlo para la misma orden no hace nada.
+- `AjusteDeStockPorRechazo`: `pedir` deja en el control de faltantes la pieza que el desarmador encontró rota o que no estaba (origen `rechazo_orden`, «esperando aprobación»); `aplicar`, ya aprobado, la da de baja con su `ajustes_stock`, la autorización y la orden en la historia, y cierra la diferencia; `descartar` la cierra sin tocar la pieza. Cada paso es idempotente por orden.
 - `ConfirmacionDePiezas::confirmarAlVerla(pieza)`: el buscador confirma una sugerida desde la consulta; solo cambia las sugeridas.
 
 ### La consulta del mostrador (ADR-008)
