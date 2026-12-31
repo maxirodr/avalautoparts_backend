@@ -205,6 +205,35 @@ final readonly class MovimientosDeObleas
         $this->pasar($oblea, ObleaEstado::Denunciada, ['denuncia_archivo_id' => $archivoId], $actorId, null, $archivoId);
     }
 
+    /**
+     * El depósito la pega en su pieza (§6.4): queda quién y cuándo, con lo que se escaneó. El `uuid` es el del celular,
+     * así que un reenvío sin respuesta no anota dos veces.
+     */
+    public function pegar(Oblea $oblea, NumeroOblea $leida, string $uuid, int $actorId, bool $sePuedePegar): void
+    {
+        if ($oblea->pegada_at !== null || ObleaHistorial::query()->where('uuid', $uuid)->exists()) {
+            return;
+        }
+        if ($oblea->perdida_at !== null) {
+            throw new ReglaDeNegocioException('oblea_perdida', "La oblea {$oblea->numero} figura perdida: esta pieza queda solo para venta directa.");
+        }
+        if (! $sePuedePegar) {
+            throw new ReglaDeNegocioException('oblea_todavia_no_se_pega', 'El trámite de este vehículo todavía no lo habilita: la oblea se pega cuando vuelve la aprobación del ente.');
+        }
+
+        $oblea->update(['pegada_at' => CarbonImmutable::now(), 'pegada_por' => $actorId, 'updated_by' => $actorId]);
+        ObleaHistorial::query()->create([
+            'uuid' => $uuid,
+            'oblea_id' => $oblea->id,
+            'estado_desde' => $oblea->estado,
+            'estado_hacia' => $oblea->estado,
+            'pieza_id' => $oblea->pieza_id,
+            'motivo' => 'Pegada en su pieza',
+            'codigo_escaneado' => $leida->codigoEscaneado() === null ? null : mb_substr($leida->codigoEscaneado(), 0, 512),
+            'created_by' => $actorId,
+        ]);
+    }
+
     /** Se perdió ya asignada: sigue siendo de su pieza, que queda solo para venta directa. */
     public function marcarPerdida(Oblea $oblea, string $motivo, int $actorId): void
     {

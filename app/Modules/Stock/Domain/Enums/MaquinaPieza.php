@@ -14,4 +14,5 @@ enum MaquinaPieza: string
     case EstadoComercial = 'estado_comercial';
     case Conservacion = 'conservacion';
     case VentaDirecta = 'venta_directa';
+    case Oblea = 'oblea';
 }

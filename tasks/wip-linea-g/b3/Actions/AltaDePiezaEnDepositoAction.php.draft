@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Stock\Application\Actions;
+
+use App\Modules\Casos\Contracts\CasoBloqueos;
+use App\Modules\Casos\Contracts\CasoResumen;
+use App\Modules\Casos\Contracts\PiezasPedidasDelCaso;
+use App\Modules\Casos\Contracts\PiezaPedidaData;
+use App\Modules\Stock\Application\Data\NuevaPieza;
+use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
+use App\Modules\Stock\Domain\Enums\EstadoConservacion;
+use App\Modules\Stock\Domain\Enums\OrigenPieza;
+use App\Modules\Stock\Domain\Enums\SituacionPieza;
+use App\Modules\Stock\Domain\Models\Estanteria;
+use App\Modules\Stock\Domain\Models\Pieza;
+use App\Modules\Tramites\Contracts\PiezaCatalogoData;
+use App\Shared\Exceptions\ReglaDeNegocioException;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * El alta de una pieza en el depósito (§6.4): la misma pantalla para las dos poblaciones. Se elige el vehículo y la
+ * pieza del catálogo, se le pone el estado y, si se quiere, su estantería. Es con documentación si administración la
+ * pidió como recuperable para ese vehículo (la oblea la trae después la planilla del ente); si no, se identifica por el
+ * RP del vehículo del que salió. Repetir la misma alta (mismo `uuid`) devuelve la que ya estaba.
+ */
+final readonly class AltaDePiezaEnDepositoAction
+{
+    public function __construct(
+        private GuardarEstanteriaAction $depositos,
+        private CasoBloqueos $bloqueos,
+        private PiezasPedidasDelCaso $pedidas,
+        private RegisterPiezaAction $registrar,
+    ) {}
+
+    public function execute(
+        string $uuid,
+        int $depositoId,
+        CasoResumen $caso,
+        PiezaCatalogoData $catalogo,
+        EstadoConservacion $estado,
+        ?string $observacion,
+        ?Estanteria $estanteria,
+        int $actorId,
+    ): Pieza {
+        $existente = Pieza::query()->where('uuid', $uuid)->first();
+        if ($existente !== null) {
+            return $existente;
+        }
+
+        $this->depositos->verificarDeposito($depositoId);
+        if ($caso->rp === null) {
+            throw new ReglaDeNegocioException('pieza_sin_rp', 'El vehículo todavía no tiene RP: la pieza no se puede identificar.');
+        }
+        if (! $this->bloqueos->seDesarma($caso->id) || $this->bloqueos->estaComplicado($caso->id) || $this->bloqueos->estaAnulado($caso->id)) {
+            throw new ReglaDeNegocioException('vehiculo_no_se_desarma', 'Ese vehículo no se desarma (Caso Complicado, anulado o 08).');
+        }
+        if ($estanteria !== null && ($estanteria->ubicacion_id !== $depositoId || ! $estanteria->activo)) {
+            throw new ReglaDeNegocioException('estanteria_de_otro_deposito', 'Esa estantería no está en uso en este depósito.');
+        }
+
+        $recuperable = collect($this->pedidas->de($caso->id))
+            ->contains(static fn (PiezaPedidaData $p): bool => $p->piezaCatalogoUuid === $catalogo->uuid && $p->recuperable);
+
+        return DB::transaction(function () use ($uuid, $depositoId, $caso, $catalogo, $estado, $observacion, $estanteria, $actorId, $recuperable): Pieza {
+            $pieza = $this->registrar->execute(new NuevaPieza(
+                casoId: $caso->id,
+                rp: $caso->rp,
+                piezaCatalogoId: $catalogo->id,
+                conDocumentacion: $recuperable,
+                origen: OrigenPieza::AltaManual,
+                confirmacion: ConfirmacionPieza::Confirmada,
+                situacion: $estanteria === null ? SituacionPieza::Desarmada : SituacionPieza::EnEstanteria,
+                estanteriaId: $estanteria?->id,
+                ubicacionId: $depositoId,
+                estadoConservacion: $estado,
+                observacion: $observacion,
+                uuid: $uuid,
+                motivo: 'Alta en el depósito',
+            ), $actorId);
+            $pieza->forceFill(['recibida_at' => CarbonImmutable::now(), 'recibida_por' => $actorId])->save();
+
+            return $pieza;
+        });
+    }
+}
