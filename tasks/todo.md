@@ -215,6 +215,7 @@ Rama `feat/e2-ordenes` (worktree `avalautoparts_backend_lineaF`), con `origin/ma
 - [ ] `docs/qa/puertas/esperado/ordenes.json`, escenarios y puerta de 12 usuarios
 - [ ] Front `feat/e2-ordenes-ui`
 - [x] Decidido por el lead (31-dic) y construido: la pieza con un ajuste por rechazo esperando aprobación no se vuelve a pedir (DN-97); la demora cuenta solo tiempo de trabajo (DN-98); el control de faltantes lleva a la aprobación del ajuste (DN-99). Registradas además DN-96 y DN-100 a DN-103
+- [x] Cierre de ese lote: suite completa `TEST_GRUPOS_PREFIJO=b TEST_GRUPOS=2 composer test:grupos` → 1335 tests, 9602 assertions, 0 fallas, 9 salteados (Imagick); Pint y Larastan nivel 8 en verde
 
 ## Toque a Stock (aditivo, archivos nuevos)
 - `Stock/Contracts`: `PiezasParaDesarmar` + `PiezaParaDesarmar` (lectura), `AjusteDeStockPorRechazo` (`pedir` / `aplicar` / `descartar`), `ConfirmacionDePiezas`; sus implementaciones en `Stock/Infrastructure/Contracts`.
