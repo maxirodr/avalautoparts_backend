@@ -36,6 +36,8 @@ Tests del módulo: `tests/Modules/Predio/{Unit,Feature}`, con nombres que digan 
 
 - **Las fotos de la recepción son fotos del caso** (`Casos\Contracts\FotosDelCaso`): mismo 3×2, y se pueden sumar después de recibido.
 
+- **Vehículo partido** (E2-STK-06): `ubicaciones_vehiculo` lleva una fila vigente por parte (`estructura_id`, `parte`). Partir cierra la del vehículo entero (`motivo_retiro = particion`) y abre una por parte en el mismo sector; desde ahí el vehículo entero no se ubica (`vehiculo_partido`). Cada parte cuenta como un ocupante del sector. `GET predio/sectores/{sector}/vehiculos` devuelve una entrada por parte, con `parte`.
+
 ### Lo que ofrece a otros módulos
 
-`UbicacionDeVehiculos` (dónde está cada vehículo), `Ubicaciones` (predios, depósitos y sucursales) y los eventos `VehiculoRecibido`, `VehiculoUbicado` y `VehiculoIdentificado`.
+`UbicacionDeEstructuras` (partir y ubicar chasis y cabina; lo usa Stock), `UbicacionDeVehiculos` (dónde está cada vehículo; de uno partido da la cabina o, si no hay, el chasis: DN-109), `Ubicaciones` (predios, depósitos y sucursales) y los eventos `VehiculoRecibido`, `VehiculoUbicado` y `VehiculoIdentificado`.

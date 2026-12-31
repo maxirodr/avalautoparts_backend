@@ -1089,7 +1089,8 @@ UK `(tramite_id, pieza_catalogo_id)`. **CHECK** `exige_numero_grabado = 0 OR rec
 |---|---|---|---|
 | `[E]` | | | `uuid` del celular |
 | `caso_id` | BIGINT UNSIGNED | NO | FK `casos` |
-| `estructura_id` | BIGINT UNSIGNED | SÍ | NULL = vehículo entero. **FK compuesta** `(estructura_id, caso_id) → estructuras_vehiculo(id, caso_id)` |
+| `estructura_id` | BIGINT UNSIGNED | SÍ | NULL = vehículo entero. **FK compuesta** `(estructura_id, caso_id) → estructuras_vehiculo(id, caso_id)` (`fk_uv_estructura`, la agrega Stock en la Entrega 2) |
+| `parte` | VARCHAR(8) | SÍ | `chasis` / `cabina`: copia de qué parte es, para que Predio no lea tablas de Stock. `chk_uv_parte`: va si y solo si hay `estructura_id`; `chk_uv_parte_valor` |
 | `situacion` | VARCHAR(20) | NO | `en_transito`, `en_deposito_tercero`, `en_predio`, `en_deposito_autopartes` |
 | `ubicacion_id` | BIGINT UNSIGNED | SÍ | FK `ubicaciones` |
 | `sector_id` | BIGINT UNSIGNED | SÍ | FK `sectores` |
@@ -1122,12 +1123,12 @@ UK `(tramite_id, pieza_catalogo_id)`. **CHECK** `exige_numero_grabado = 0 OR rec
 |---|---|---|---|
 | `[E]` | | | |
 | `caso_id` | BIGINT UNSIGNED | NO | Mismo RP, **no** hay caso nuevo |
-| `tipo_vehiculo` | VARCHAR(10) | NO | Copia; **FK compuesta** `(caso_id, tipo_vehiculo) → vehiculos(caso_id, tipo_vehiculo)` ON UPDATE RESTRICT |
+| `tipo_vehiculo` | VARCHAR(10) | SÍ | Copia; **FK compuesta** `(caso_id, tipo_vehiculo) → vehiculos(caso_id, tipo_vehiculo)` ON UPDATE RESTRICT. NULL = el vehículo no tiene tipo cargado: solo admite chasis (DN-108) |
 | `tipo` | VARCHAR(8) | NO | `chasis` / `cabina` |
 | `estado` | VARCHAR(20) | NO | `guardada`, `compactada`, `vendida_como_corte` |
 | `partido_at`, `partido_por` | DATETIME, BIGINT | NO | |
 
-**UK** `(caso_id, tipo)` (una de cada). **UK** `(id, caso_id)` (destino de FKs compuestas). **CHECK** `chk_estructura_cabina`: `tipo = 'chasis' OR tipo_vehiculo IN ('camioneta','camion')`.
+**UK** `(caso_id, tipo)` (una de cada). **UK** `(id, caso_id)` (destino de FKs compuestas). **CHECK** `chk_estructura_cabina`: `tipo = 'chasis' OR (tipo_vehiculo IS NOT NULL AND tipo_vehiculo IN ('camioneta','camion'))`; `chk_estructura_tipo`; `chk_estructura_estado`. Construida en la Entrega 2 (E2-STK-06, migración `2026_12_31_700100`), junto con `fk_piezas_estructura`, `fk_uv_estructura` y `fk_uv_estanteria`.
 
 #### `piezas` — una pieza concreta de un vehículo concreto (§6.2, §6.4)
 | Columna | Tipo | Null | Nota |
@@ -1350,6 +1351,7 @@ UPDATE casos SET rp = :siguiente, estado = 'activo' WHERE id = :caso AND rp IS N
 - **La pieza apunta a una estructura de su propio vehículo**: FK compuesta `piezas(estructura_id, caso_id) → estructuras_vehiculo(id, caso_id)`. Imposible poner una pieza en el chasis de otro RP.
 - **Ubicación propia por estructura**: `ubicaciones_vehiculo.estructura_id` con una posición vigente por estructura (`vigente_clave` UK). La cabina puede estar en un sector del predio y el chasis en un `sector_deposito` (estantería tipo lugar).
 - **Tres grupos**: `grupo` no se guarda en `piezas` (se deriva: `estructura_id IS NULL` → `suelta`; si no, `estructuras_vehiculo.tipo`) y se proyecta en `mostrador_piezas.grupo`. Derivado = no se puede desincronizar.
+- **Construido en la Entrega 2 (E2-STK-06)**: el `CHECK` sobre la columna de la FK compuesta funciona en MySQL 8.4 sin trigger. `tipo_vehiculo` admite NULL (vehículo sin tipo: solo chasis). `ubicaciones_vehiculo.parte` copia qué parte es. Mientras el vehículo está partido la base no deja cambiarle el tipo (DN-109). Quien pide la ubicación del vehículo entero recibe la de la cabina o, si no hay, la del chasis.
 - **"Lo que queda puesto en el chasis se mueve con él"**: como la ubicación de una pieza puesta **es** la de su estructura (no tiene ubicación propia: `chk_piezas_estructura`), mover el chasis mueve sus piezas sin tocar una sola fila de `piezas`.
 
 ### 7.5 Marcar para compactar no libera el lugar (§6.4)

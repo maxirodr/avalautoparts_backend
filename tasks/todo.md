@@ -274,7 +274,7 @@ Ramas: backend `feat/e2-stock-deposito`, front `feat/e2-stock-deposito-ui` (desd
 - [x] B3 · E2-STK-02 alta de pieza con o sin documentación — backend
 - [x] B4 · E2-STK-03 remito interno automático — backend
 - [x] B5 · E2-STK-04 control de faltantes — backend
-- [ ] B6 · E2-STK-05 compactación y E2-STK-06 vehículo partido: **sin empezar** (ver «Sigue»)
+- [ ] B6 · E2-STK-05 compactación: **sin empezar**. E2-STK-06 vehículo partido: hecho (ver «Segunda tanda»)
 - [ ] Front: pantallas Depósito (WIP en `63ea1b0`), alta de pieza, Movimiento entre sucursales, Control de faltantes; vitest + Playwright
 - [ ] `esperado/stock.json` desde matriz e historias; escenarios, pantallas e historias de la puerta; puerta stock y predio con los 12
 - [ ] Gate a main: Pint, Larastan, suite, tsc, eslint, prettier, vitest, Playwright; ff + push
@@ -336,3 +336,36 @@ Las reglas de negocio rechazan con 422 y `errors.regla`. Los `uuid` de alta los 
 | `POST stock/faltantes/{faltante}/resolucion` | `stock.resolver_faltante` | `{ resolucion (ubicacion_corregida\|baja\|aparecio), estanteria? (uuid, obligatoria al corregir), nota? }` | `{ uuid, estado, resolucion }`. Reglas: `faltante_ya_resuelto`, `faltante_espera_aprobacion`, `falta_la_estanteria`, `oblea_perdida_no_va_a_estanteria` |
 
 `GET stock/depositos` (ya existía) ahora admite además `stock.pegar_oblea` y `stock.resolver_faltante`. La foto del faltante se sirve por `foto_url` (`archivos.show`) a quien registra o resuelve faltantes y al de solo lectura.
+
+## Segunda tanda — vehículo partido y planilla del buscador
+
+Rama `feat/e2-partido-planilla` (sale de `feat/e2-ordenes` `6a50920`). Backend solamente.
+
+- [x] E2-STK-06 · Vehículo partido: chasis y cabina (`b9169d7`)
+- [x] E2-IMP-01 · Carga de la planilla del buscador (`127d8f4`), contra columnas supuestas (DN-104): el archivo de Aval no llegó
+- [x] Cierre: suite completa sobre `127d8f4` (`TEST_GRUPOS_PREFIJO=c TEST_GRUPOS=2 composer test:grupos`): **1379 tests, 9942 assertions, 0 fallas**, 9 salteados (Imagick); incluye `tests/Architecture` y `CoberturaDeAutorizacionTest`. Pint en verde, Larastan 0 errores. Base: 1335 tests
+
+**Datos:** tabla nueva `estructuras_vehiculo` (Stock); `ubicaciones_vehiculo.parte` (Predio); FKs `fk_piezas_estructura`, `fk_uv_estructura`, `fk_uv_estanteria`. Sin permisos nuevos. Después del deploy: `php artisan migrate` y `php artisan mostrador:reconstruir`.
+
+### Endpoints nuevos (prefijo `/api/v1`)
+| Método · ruta | Permiso | Entra | Devuelve |
+|---|---|---|---|
+| `GET stock/vehiculos/{caso}/piezas` | `stock.consultar`, `stock.deposito` o `stock.consultar_todo` | — | `{ vehiculo: { uuid, rp, dominio, marca, modelo, anio, tipo_vehiculo, ubicacion }, partido, lleva_cabina, estructuras: [{ uuid, tipo, estado, rp, caso_uuid, vehiculo, ubicacion, en_deposito, desde, piezas_puestas, partido_at }], grupos: { sueltas: [], chasis: [], cabina: [] \| null } }` (filas como las del depósito) |
+| `GET stock/estructuras?ubicacion={uuid}` | `stock.deposito` o `stock.consultar_todo` | paginado | las partes guardadas, con la misma forma que `estructuras` |
+| `POST stock/vehiculos/{caso}/particion` | `stock.deposito` | `{ piezas_de_cabina?: [uuid] }` | lo mismo que `GET …/piezas`. Repetirlo no duplica. Reglas: `vehiculo_no_se_desarma`, `vehiculo_sin_recibir`, `cabina_no_aplica`, `pieza_no_esta_puesta` |
+| `POST stock/estructuras/{estructura}/ubicacion` | `stock.deposito` | `{ sector (uuid) }` o `{ estanteria (uuid) }`, `uuid?` | la parte con su lugar. Reglas: `estructura_ya_no_esta`, `estanteria_fuera_de_uso`, `no_es_lugar_para_estructuras`, y las del tope del sector |
+| `PUT stock/piezas/{pieza}/grupo` | `stock.deposito` | `{ grupo: chasis \| cabina }` | la pieza con su grupo. Reglas: `pieza_no_esta_puesta`, `cabina_no_aplica`, `vehiculo_sin_partir`, `estructura_ya_no_esta` |
+
+### Endpoints que cambiaron
+| Método · ruta | Qué cambió |
+|---|---|
+| `GET stock/mostrador` y ficha de la pieza | suman `grupo` (`suelta` / `chasis` / `cabina`); la pieza de una parte sale con `donde: "estructura"` (tratarla como puesta) |
+| `GET predio/sectores/{sector}/vehiculos` | una entrada por parte del vehículo partido, con `parte` (`chasis` / `cabina` / `null`) |
+| `POST predio/…` ubicar o cambiar de lugar un vehículo | rechaza con `vehiculo_partido` si el vehículo ya está partido |
+| `GET importacion/tipos` · `POST importacion/corridas` | aceptan `tipo: planilla_buscador` (`importacion.ejecutar`), sin lugar ni filtro por fecha. Columnas: **rp**, **pieza**, esta, cantidad, conservacion, observacion, dominio |
+
+### Queda abierto
+- **Archivo real del buscador**: ajustar encabezados y lectura (lista en `app/Modules/Importacion/README.md`).
+- **Órdenes** (otra línea): con chasis y cabina en predios distintos, la orden debería ir a donde está la parte de la pieza; hoy recibe el lugar de la cabina (DN-109).
+- **Compactación** (E2-STK-05) no entra en esta tanda: el `estado` de cada parte ya la contempla.
+- Front: pantallas del vehículo partido y entrada de la planilla en la herramienta de importación.

@@ -37,6 +37,15 @@ Tests del módulo: `tests/Modules/Stock/{Unit,Feature}`, con nombres que digan l
 - **Alta de pieza** (misma pantalla para las dos poblaciones): lleva documentación si administración la pidió como recuperable para ese vehículo; si no, se identifica por el RP. La con documentación que el vehículo ya tiene no se carga otra vez (DN-90). Nace confirmada, recibida en ese depósito y con su estado.
 - `Contracts\DesarmeDePiezas::desarmada()` es lo que llama Órdenes cuando la orden queda lista (DN-82).
 
+### El vehículo partido (E2-STK-06, DN-106 a DN-109)
+
+- **Un solo RP, dos partes con lugar propio** (`estructuras_vehiculo`): chasis y cabina. La cabina solo en camioneta y camión; un auto o un vehículo sin tipo queda solo con chasis. Partir dos veces no duplica (UK `(caso_id, tipo)`).
+- **Se parte desde el depósito** (`stock.deposito`), con el vehículo recibido y ubicado en el predio. Las piezas tildadas quedan en la cabina, una por una; las demás puestas, en el chasis. El grupo se corrige pieza por pieza.
+- **Tres grupos** (`VehiculoPartidoQuery`): sueltas (ya no están puestas), chasis y cabina. El grupo no se guarda: sale de `piezas.estructura_id`.
+- **Cada parte se ubica aparte** (`UbicarEstructuraAction`, sobre `Predio\Contracts\UbicacionDeEstructuras`): en un sector del predio (cuenta para el tope) o en un lugar del depósito (estantería de tipo `sector_deposito`). La pieza puesta no tiene lugar propio: lo que queda en el chasis se mueve con él.
+- `estado` de la parte (`guardada`, `compactada`, `vendida_como_corte`) queda listo para la compactación (E2-STK-05, sin construir).
+- En el mostrador y la ficha, la pieza de una parte sale con `grupo` y `donde = estructura` («Chasis · Ruta · Lugar 3»). Después del deploy: `php artisan mostrador:reconstruir`.
+
 ### El remito interno (E2-STK-03)
 
 - **Se arma sin número y lo toma al despacharse** (secuencia `remito_interno`, sin huecos, DN-79). El que se descarta o cuyo despacho falla no gasta número.
@@ -60,6 +69,8 @@ Tests del módulo: `tests/Modules/Stock/{Unit,Feature}`, con nombres que digan l
 - `DesarmeDePiezas::desarmada(pieza, orden)`: la pieza salió del vehículo al quedar lista la orden.
 - `AjusteDeStockPorRechazo`: `pedir` deja en el control de faltantes la pieza que el desarmador encontró rota o que no estaba (origen `rechazo_orden`, «esperando aprobación»), con el uuid del pedido de autorización que la espera; `aplicar`, ya aprobado, la da de baja con su `ajustes_stock`, la autorización y la orden en la historia, y cierra la diferencia; `descartar` la cierra sin tocar la pieza. Cada paso es idempotente por orden.
 - `ConfirmacionDePiezas::confirmarAlVerla(pieza)`: el buscador confirma una sugerida desde la consulta; solo cambia las sugeridas.
+
+Para Importación: `RevisionDelBuscador::anotar()` pasa un renglón de la planilla del buscador a las piezas puestas del vehículo (E2-IMP-01, DN-105): confirma o descarta las sugeridas y deja en la historia de qué corrida salió.
 
 ### La consulta del mostrador (ADR-008)
 
