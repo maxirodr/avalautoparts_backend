@@ -30,9 +30,29 @@ Tests del módulo: `tests/Modules/Stock/{Unit,Feature}`, con nombres que digan l
 - **Confirmar por tandas** (§10): solo cambia las sugeridas. Lo que otra persona ya revisó no se pisa.
 - **Estanterías**: nombre único por depósito, capacidad opcional que informa y no limita.
 
+### El depósito (Entrega 2, E2-STK-01/02/07)
+
+- **Recibir → pegar la oblea → ubicar**, cada paso con quién lo hizo. Se recibe la suelta (desarmada con su orden) o el lote de un vehículo por RP; la que figuraba puesta queda desarmada y, si estaba a confirmar, confirmada (DN-78).
+- **La oblea no se reasigna nunca** (D-304): se pega la que el ente le asignó a esa pieza (`Tramites\Contracts\PegadoDeObleas`); perdida → solo venta directa y fuera de la estantería (DM-17).
+- **Alta de pieza** (misma pantalla para las dos poblaciones): lleva documentación si administración la pidió como recuperable para ese vehículo; si no, se identifica por el RP. La con documentación que el vehículo ya tiene no se carga otra vez (DN-90). Nace confirmada, recibida en ese depósito y con su estado.
+- `Contracts\DesarmeDePiezas::desarmada()` es lo que llama Órdenes cuando la orden queda lista (DN-82).
+
+### El remito interno (E2-STK-03)
+
+- **Se arma sin número y lo toma al despacharse** (secuencia `remito_interno`, sin huecos, DN-79). El que se descarta o cuyo despacho falla no gasta número.
+- **Una pieza no está en dos remitos abiertos** (en preparación o viajando). Solo sale del origen la que está ahí: en una estantería de ese lugar, o desarmada ahí.
+- Al despachar, cada renglón guarda con qué salió (RP, oblea, estado, estante o zona del predio): no cambia aunque la pieza cambie después. Publica `RemitoInternoGenerado` (para el libro de actas, E3).
+- **En destino se confirma pieza por pieza** y el remito entero de una vez (DN-92). Lo que llegó queda desarmado en el destino, por ubicar (`PiezaRecibidaEnDestino`, que escucha Órdenes para avisar al vendedor). **Lo que no llegó va al control de faltantes** y sigue «viajando» hasta que se resuelve.
+
+### El control de faltantes (E2-STK-04)
+
+- Lo registra quien lo encuentra, con motivo y foto si corresponde; queda dónde decía el sistema que estaba y quién lo cargó. No mueve la pieza. Una pieza, una diferencia abierta (DN-93). Publica `FaltanteRegistrado`.
+- Lo resuelve supervisión: **corregir la ubicación**, **baja del stock** o **apareció**. Se aplica en el momento y deja su `ajustes_stock` con quién y cuándo (DN-80).
+- **El ajuste que nace del rechazo de una orden no se resuelve acá**: espera la aprobación de un superior (lo hace cumplir también la base, `chk_ajustes_rechazo`). Lo arma Órdenes (E2-ORD-04) sobre `ajustes_stock` / `faltantes` con `OrigenFaltante::RechazoOrden` y `EstadoFaltante::EsperandoAprobacion`.
+
 ### La consulta del mostrador (ADR-008)
 
-`mostrador_piezas` es una copia para mostrar; ninguna regla se decide con ella. `ProyectarPiezaEnMostrador` rehace la fila entera desde la fuente, así que repetirla no cambia nada. Se dispara por eventos, después del commit y en la cola `proyecciones` (`ActualizarMostrador`). **Quien cambie algo que el mostrador muestra tiene que publicar un evento y sumarlo ahí.**
+`mostrador_piezas` es una copia para mostrar; ninguna regla se decide con ella. `ProyectarPiezaEnMostrador` rehace la fila entera desde la fuente, así que repetirla no cambia nada. Se dispara por eventos, después del commit y en la cola `proyecciones` (`ActualizarMostrador`). **Quien cambie algo que el mostrador muestra tiene que publicar un evento y sumarlo ahí.** Los remitos y los faltantes lo hacen con `PiezaMovida`.
 
 - `php artisan mostrador:reconstruir`: rehace todo (después de importar).
 - `php artisan mostrador:verificar`: cada noche; si corrige algo lo deja en el log, porque falta un evento.

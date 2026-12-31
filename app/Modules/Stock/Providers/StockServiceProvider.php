@@ -16,6 +16,8 @@ use App\Modules\Stock\Contracts\RegistroPiezasMigradas;
 use App\Modules\Stock\Contracts\VentasDelSistemaViejo;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
 use App\Modules\Stock\Domain\Enums\EstadoConservacion;
+use App\Modules\Stock\Domain\Enums\EstadoFaltante;
+use App\Modules\Stock\Domain\Enums\EstadoRemito;
 use App\Modules\Stock\Domain\Enums\HabilitacionPieza;
 use App\Modules\Stock\Domain\Enums\SituacionPieza;
 use App\Modules\Stock\Events\EstadoComercialDePiezaCambiado;
@@ -87,6 +89,6 @@ final class StockServiceProvider extends ModuleServiceProvider
 
     protected function estados(): array
     {
-        return [ConfirmacionPieza::class, HabilitacionPieza::class, SituacionPieza::class, EstadoConservacion::class];
+        return [ConfirmacionPieza::class, HabilitacionPieza::class, SituacionPieza::class, EstadoConservacion::class, EstadoRemito::class, EstadoFaltante::class];
     }
 }

@@ -17,6 +17,7 @@ use App\Modules\Stock\Events\PiezaMovida;
 use App\Modules\Stock\Events\PiezaRecibidaEnDestino;
 use App\Shared\Exceptions\ReglaDeNegocioException;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -36,10 +37,8 @@ final readonly class RecibirRemitoAction
     {
         return DB::transaction(function () use ($remito, $lineas, $actorId): RemitoInterno {
             $remito = RemitoInterno::query()->whereKey($remito->id)->lockForUpdate()->sole();
-            if ($remito->estado !== EstadoRemito::Despachado) {
-                throw new ReglaDeNegocioException('remito_no_esta_viajando', $remito->estado === EstadoRemito::Armado
-                    ? 'El remito todavía no salió.'
-                    : "El remito {$remito->etiqueta()} ya se recibió.");
+            if ($remito->estado === EstadoRemito::Armado) {
+                throw new ReglaDeNegocioException('remito_no_esta_viajando', 'El remito todavía no salió.');
             }
 
             $renglones = RemitoInternoLinea::query()->with('pieza')->where('remito_interno_id', $remito->id)->orderBy('id')->lockForUpdate()->get();
@@ -48,6 +47,9 @@ final readonly class RecibirRemitoAction
             sort($pedidas);
             if ($uuids !== $pedidas) {
                 throw new ReglaDeNegocioException('faltan_piezas_por_confirmar', 'Confirmá cada pieza del remito: si llegó o no llegó.');
+            }
+            if ($remito->estado !== EstadoRemito::Despachado) {
+                return $this->yaRecibido($remito, $renglones, $lineas);
             }
 
             $diferencias = 0;
@@ -66,6 +68,23 @@ final readonly class RecibirRemitoAction
 
             return $remito;
         });
+    }
+
+    /**
+     * Repetir la misma confirmación no hace nada; una distinta sobre un remito ya recibido se rechaza.
+     *
+     * @param  Collection<int, RemitoInternoLinea>  $renglones
+     * @param  array<string, string|null>  $lineas
+     */
+    private function yaRecibido(RemitoInterno $remito, Collection $renglones, array $lineas): RemitoInterno
+    {
+        foreach ($renglones as $renglon) {
+            if (($lineas[$renglon->pieza->uuid] === null) !== ($renglon->recibida === true)) {
+                throw new ReglaDeNegocioException('remito_ya_recibido', "El remito {$remito->etiqueta()} ya se recibió.");
+            }
+        }
+
+        return $remito;
     }
 
     private function llego(RemitoInternoLinea $renglon, RemitoInterno $remito, int $actorId): void

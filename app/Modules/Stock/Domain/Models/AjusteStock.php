@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Stock\Domain\Models;
 
+use App\Modules\Stock\Domain\Enums\OrigenAjusteStock;
+use App\Modules\Stock\Domain\Enums\TipoAjusteStock;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -15,9 +17,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $uuid
  * @property int $pieza_id
- * @property string $tipo
+ * @property TipoAjusteStock $tipo
  * @property string $motivo
- * @property string $origen
+ * @property OrigenAjusteStock $origen
  * @property int|null $autorizacion_id
  * @property CarbonImmutable|null $aplicado_at
  * @property int|null $aplicado_por
@@ -38,6 +40,12 @@ final class AjusteStock extends Model
 
     protected function casts(): array
     {
-        return ['aplicado_at' => 'immutable_datetime', 'created_at' => 'immutable_datetime', 'updated_at' => 'immutable_datetime'];
+        return [
+            'tipo' => TipoAjusteStock::class,
+            'origen' => OrigenAjusteStock::class,
+            'aplicado_at' => 'immutable_datetime',
+            'created_at' => 'immutable_datetime',
+            'updated_at' => 'immutable_datetime',
+        ];
     }
 }

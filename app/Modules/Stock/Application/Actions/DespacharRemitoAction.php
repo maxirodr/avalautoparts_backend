@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Stock\Application\Actions;
 
+use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Stock\Application\Services\HistorialDePieza;
 use App\Modules\Stock\Application\Services\LugarDePieza;
 use App\Modules\Stock\Domain\Enums\EstadoComercialPieza;
@@ -35,6 +36,7 @@ final readonly class DespacharRemitoAction
         private ObleasDePiezas $obleas,
         private CatalogoPiezas $catalogo,
         private HistorialDePieza $historial,
+        private UbicacionDeVehiculos $vehiculos,
     ) {}
 
     public function execute(RemitoInterno $remito, int $actorId): RemitoInterno
@@ -50,7 +52,7 @@ final readonly class DespacharRemitoAction
                 throw new ReglaDeNegocioException('remito_vacio', 'El remito no tiene piezas.');
             }
             $piezas = Pieza::query()->with('estanteria')->whereKey($lineas->pluck('pieza_id')->all())->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-            $numeros = $this->obleas->numeros($piezas->modelKeys());
+            $numeros = $this->obleas->numeros(array_values(array_map(static fn (Pieza $pieza): int => $pieza->id, $piezas->all())));
             $catalogo = $this->catalogo->porIds(array_values(array_unique($piezas->pluck('pieza_catalogo_id')->all())));
 
             $numero = $this->secuencias->siguiente(self::SECUENCIA);
@@ -66,15 +68,25 @@ final readonly class DespacharRemitoAction
                     'descripcion' => isset($catalogo[$pieza->pieza_catalogo_id]) ? mb_substr($catalogo[$pieza->pieza_catalogo_id]->descripcion, 0, 160) : null,
                     'oblea_numero' => $numeros[$pieza->id] ?? null,
                     'estado_conservacion' => $pieza->estado_conservacion?->value,
-                    'origen_texto' => mb_substr($this->lugares->texto($pieza), 0, 120),
+                    'origen_texto' => mb_substr($this->saleDe($pieza), 0, 120),
                 ])->save();
                 $this->salir($pieza, $remito, $actorId);
             }
 
-            event(new RemitoInternoGenerado($remito->id, $numero));
+            event(new RemitoInternoGenerado($remito->id, $remito->uuid, $numero));
 
             return $remito;
         });
+    }
+
+    /** El estante de donde sale; la que todavía no pasó por un depósito, la zona del predio donde está su vehículo. */
+    private function saleDe(Pieza $pieza): string
+    {
+        if ($pieza->estanteria_id === null && $pieza->recibida_at === null && $pieza->caso_id !== null) {
+            return $this->vehiculos->actual($pieza->caso_id)->etiqueta ?? $this->lugares->texto($pieza);
+        }
+
+        return $this->lugares->texto($pieza);
     }
 
     private function salir(Pieza $pieza, RemitoInterno $remito, int $actorId): void

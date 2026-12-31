@@ -64,6 +64,19 @@ final readonly class ArmarRemitoAction
         });
     }
 
+    /** El remito en preparación que no va a salir se descarta: no tomó número ni movió nada (DN-79). */
+    public function descartar(RemitoInterno $remito): void
+    {
+        DB::transaction(function () use ($remito): void {
+            $remito = RemitoInterno::query()->whereKey($remito->id)->lockForUpdate()->sole();
+            if ($remito->estado !== EstadoRemito::Armado) {
+                throw new ReglaDeNegocioException('remito_ya_salio', "El remito {$remito->etiqueta()} ya salió: no se descarta.");
+            }
+            RemitoInternoLinea::query()->where('remito_interno_id', $remito->id)->delete();
+            $remito->delete();
+        });
+    }
+
     /** @param  list<string>  $piezaUuids */
     private function poner(RemitoInterno $remito, array $piezaUuids): void
     {

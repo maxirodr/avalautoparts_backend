@@ -32,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $resuelto_por
  * @property int $created_by
  * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  * @property-read Pieza $pieza
  */
 final class Faltante extends Model
