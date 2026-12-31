@@ -16,9 +16,11 @@ interface AjusteDeStockPorRechazo
 {
     /**
      * Deja la diferencia en el control de faltantes, «esperando aprobación». Repetirlo con la misma orden no hace nada,
-     * y tampoco si la pieza ya no figura puesta en el vehículo (no hay diferencia que anotar).
+     * y tampoco si la pieza ya no figura puesta en el vehículo (no hay diferencia que anotar). `$autorizacionUuid` es el
+     * pedido de aprobación que la espera en el mecanismo común de autorizaciones: el control de faltantes lo muestra para
+     * llevar hasta ahí a quien lo resuelve.
      */
-    public function pedir(string $piezaUuid, string $ordenUuid, string $motivo, int $actorId): void;
+    public function pedir(string $piezaUuid, string $ordenUuid, string $motivo, int $actorId, ?string $autorizacionUuid = null): void;
 
     /**
      * Aprobado: da de baja la pieza, deja el ajuste con su autorización y la orden en la historia de la pieza, y

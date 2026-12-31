@@ -7,6 +7,7 @@ namespace App\Modules\Stock\Http\Controllers;
 use App\Modules\Stock\Application\Actions\RegistrarFaltanteAction;
 use App\Modules\Stock\Application\Actions\ResolverFaltanteAction;
 use App\Modules\Stock\Application\Queries\FaltantesQuery;
+use App\Modules\Stock\Contracts\StockPermiso;
 use App\Modules\Stock\Domain\Enums\ResolucionFaltante;
 use App\Modules\Stock\Domain\Models\Estanteria;
 use App\Modules\Stock\Domain\Models\Faltante;
@@ -39,7 +40,9 @@ final readonly class FaltantesController
         $request->validate(['estado' => ['nullable', Rule::in([self::ABIERTOS, self::RESUELTOS])]]);
         $resueltos = $request->string('estado')->toString() === self::RESUELTOS;
 
-        return ApiResponse::paginated($this->faltantes->listado($resueltos, ApiResponse::perPage($request)));
+        $actor = Actor::desde($request);
+
+        return ApiResponse::paginated($this->faltantes->listado($resueltos, ApiResponse::perPage($request), $actor->userId(), $actor->user->can(StockPermiso::AprobarAjuste->value)));
     }
 
     public function store(RegistrarFaltanteRequest $request, RegistrarFaltanteAction $registrar): JsonResponse

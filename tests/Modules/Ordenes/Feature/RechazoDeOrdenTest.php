@@ -264,6 +264,45 @@ it('el control de faltantes de Stock muestra el ajuste que espera y supervisión
         ->assertUnprocessable()->assertJsonPath('errors.regla', 'faltante_espera_aprobacion');
 });
 
+it('el control de faltantes lleva hasta la aprobación del ajuste: trae el pedido y dice si quien mira lo puede resolver', function (): void {
+    // Quien rechaza tiene, además, el casillero que aprueba ajustes: igual no aprueba el suyo.
+    $rechaza = Mundo::como(usuarioConPermisos(['ordenes.trabajar', 'ordenes.rechazar', 'stock.aprobar_ajuste', 'stock.resolver_faltante']), 'La Loma');
+    $this->postJson("/api/v1/ordenes/{$this->orden->uuid}/tomar")->assertOk();
+    $pedido = ($this->rechazar)(['motivo' => 'rota'])->assertOk()->json('data.rechazo.autorizacion_uuid');
+    expect($pedido)->toBeString()->and(Faltante::query()->sole())->autorizacion_uuid->toBe($pedido)->created_by->toBe($rechaza->id);
+
+    $this->getJson('/api/v1/stock/faltantes')->assertOk()
+        ->assertJsonPath('data.0.autorizacion_uuid', $pedido)->assertJsonPath('data.0.puede_resolver_ajuste', false);
+    $this->postJson("/api/v1/identidad/autorizaciones/{$pedido}/aprobar")->assertForbidden();
+
+    // Quien mira sin el casillero que aprueba ajustes lo ve, pero no lo resuelve.
+    Mundo::entra('Solo lectura', 'Centro');
+    $this->getJson('/api/v1/stock/faltantes')->assertOk()
+        ->assertJsonPath('data.0.autorizacion_uuid', $pedido)->assertJsonPath('data.0.puede_resolver_ajuste', false);
+
+    // El superior: ve el pedido, puede resolverlo y lo hace en la autorización común, sin otra ruta.
+    Mundo::entra('Supervisión y dirección', 'Centro');
+    $this->getJson('/api/v1/stock/faltantes')->assertOk()
+        ->assertJsonPath('data.0.autorizacion_uuid', $pedido)->assertJsonPath('data.0.puede_resolver_ajuste', true);
+    $this->postJson("/api/v1/identidad/autorizaciones/{$pedido}/aprobar")->assertOk();
+    expect($this->pieza->refresh()->situacion)->toBe(SituacionPieza::DadaDeBaja);
+});
+
+it('resuelto el ajuste desde la autorización, el control de faltantes ya no ofrece aprobarlo', function (bool $aprueba): void {
+    Mundo::tomada($this->orden);
+    $pedido = ($this->rechazar)(['motivo' => 'no_esta'])->assertOk()->json('data.rechazo.autorizacion_uuid');
+
+    Mundo::entra('Supervisión y dirección', 'Centro');
+    $aprueba
+        ? $this->postJson("/api/v1/identidad/autorizaciones/{$pedido}/aprobar")->assertOk()
+        : $this->postJson("/api/v1/identidad/autorizaciones/{$pedido}/rechazar", ['motivo' => 'Apareció.'])->assertOk();
+
+    $this->getJson('/api/v1/stock/faltantes')->assertOk()->assertJsonCount(0, 'data');
+    $this->getJson('/api/v1/stock/faltantes?estado=resueltos')->assertOk()
+        ->assertJsonPath('data.0.estado', 'resuelto')->assertJsonPath('data.0.resolucion', $aprueba ? 'baja' : 'aparecio')
+        ->assertJsonPath('data.0.autorizacion_uuid', null)->assertJsonPath('data.0.puede_resolver_ajuste', false);
+})->with(['lo aprueba' => true, 'no lo aprueba' => false]);
+
 it('Stock no anota dos diferencias abiertas para la misma pieza aunque le llegue el rechazo de otra orden', function (): void {
     $rechaza = Mundo::tomada($this->orden);
     ($this->rechazar)(['motivo' => 'no_esta'])->assertOk();

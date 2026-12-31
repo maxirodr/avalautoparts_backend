@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Modules\Stock\Application\Services\FilasDelDeposito;
 use App\Modules\Stock\Contracts\StockParametro;
 use App\Modules\Stock\Domain\Enums\EstadoFaltante;
+use App\Modules\Stock\Domain\Enums\OrigenFaltante;
 use App\Modules\Stock\Domain\Models\Faltante;
 use App\Shared\Archivos\Archivo;
 use App\Shared\Parametros\Parametros;
@@ -39,8 +40,13 @@ final readonly class FaltantesQuery
         ];
     }
 
-    /** @return LengthAwarePaginator<int, array<string, mixed>> */
-    public function listado(bool $resueltos, int $porPagina): LengthAwarePaginator
+    /**
+     * `$apruebaAjustes`: quien mira tiene el casillero que aprueba los ajustes de stock. Con eso y el pedido de cada
+     * diferencia la pantalla ofrece «Aprobar el ajuste / Rechazarlo» (C.4), que se resuelve en las autorizaciones.
+     *
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    public function listado(bool $resueltos, int $porPagina, int $userId, bool $apruebaAjustes): LengthAwarePaginator
     {
         $pagina = Faltante::query()->with('pieza.estanteria')
             ->when($resueltos, fn (Builder $q): Builder => $q->where('estado', EstadoFaltante::Resuelto),
@@ -57,7 +63,17 @@ final readonly class FaltantesQuery
             $piezas->get($f->pieza->uuid) ?? [],
             $f->archivo_id === null ? null : ($fotos[$f->archivo_id] ?? null),
             $personas->all(),
+            $userId,
+            $apruebaAjustes,
         )));
+    }
+
+    /** El pedido de aprobación que espera esa diferencia; null si no nació de un rechazo o ya se resolvió. */
+    private function autorizacionPendiente(Faltante $f): ?string
+    {
+        return $f->origen === OrigenFaltante::RechazoOrden && $f->estado === EstadoFaltante::EsperandoAprobacion
+            ? $f->autorizacion_uuid
+            : null;
     }
 
     /**
@@ -65,8 +81,10 @@ final readonly class FaltantesQuery
      * @param  array<array-key, mixed>  $personas
      * @return array<string, mixed>
      */
-    private function fila(Faltante $f, array $pieza, mixed $foto, array $personas): array
+    private function fila(Faltante $f, array $pieza, mixed $foto, array $personas, int $userId, bool $apruebaAjustes): array
     {
+        $autorizacion = $this->autorizacionPendiente($f);
+
         return [
             'uuid' => $f->uuid,
             'cuando' => $f->created_at->toIso8601String(),
@@ -89,6 +107,9 @@ final readonly class FaltantesQuery
             'nota' => $f->nota,
             'resuelto_por' => $f->resuelto_por === null ? null : ($personas[$f->resuelto_por] ?? null),
             'resuelto_at' => $f->resuelto_at?->toIso8601String(),
+            'autorizacion_uuid' => $autorizacion,
+            // Quien pidió el ajuste no lo aprueba: es la misma regla del mecanismo de autorizaciones (seguridad §2).
+            'puede_resolver_ajuste' => $autorizacion !== null && $apruebaAjustes && $f->created_by !== $userId,
         ];
     }
 }

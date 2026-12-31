@@ -178,7 +178,9 @@ it('el control muestra cada diferencia con su motivo, la foto y quién la cargó
     $abierto = $this->getJson('/api/v1/stock/faltantes')->assertOk()->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.pieza.uuid', $this->pieza->uuid)->assertJsonPath('data.0.pieza.rp', 97001)->assertJsonPath('data.0.pieza.identificacion', 'RP 97001')
         ->assertJsonPath('data.0.el_sistema_decia', 'Ruta · D-3')->assertJsonPath('data.0.motivo', 'No está en ese estante')
-        ->assertJsonPath('data.0.registrado_por', $buscador->name)->assertJsonPath('data.0.estado', 'abierto')->json('data.0');
+        ->assertJsonPath('data.0.registrado_por', $buscador->name)->assertJsonPath('data.0.estado', 'abierto')
+        // La diferencia que no nace del rechazo de una orden la resuelve supervisión acá: no espera ninguna aprobación.
+        ->assertJsonPath('data.0.autorizacion_uuid', null)->assertJsonPath('data.0.puede_resolver_ajuste', false)->json('data.0');
     $this->getJson('/api/v1/stock/faltantes?estado=resueltos')->assertOk()->assertJsonCount(2, 'data')
         ->assertJsonPath('data.0.resolucion', 'aparecio')->assertJsonPath('data.0.resuelto_por', $supervision->name);
 

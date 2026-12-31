@@ -43,9 +43,9 @@ final readonly class AjusteDeStockPorRechazoPorEloquent implements AjusteDeStock
         private LugarDePieza $lugares,
     ) {}
 
-    public function pedir(string $piezaUuid, string $ordenUuid, string $motivo, int $actorId): void
+    public function pedir(string $piezaUuid, string $ordenUuid, string $motivo, int $actorId, ?string $autorizacionUuid = null): void
     {
-        DB::transaction(function () use ($piezaUuid, $ordenUuid, $motivo, $actorId): void {
+        DB::transaction(function () use ($piezaUuid, $ordenUuid, $motivo, $actorId, $autorizacionUuid): void {
             $pieza = $this->pieza($piezaUuid);
             // Una pieza tiene una sola diferencia abierta a la vez: si ya hay una, es esa.
             $abierta = Faltante::query()->where('pieza_id', $pieza->id)->where('estado', '!=', EstadoFaltante::Resuelto->value)->exists();
@@ -59,6 +59,7 @@ final readonly class AjusteDeStockPorRechazoPorEloquent implements AjusteDeStock
                 'motivo' => mb_substr(trim($motivo), 0, self::TEXTO_MAX),
                 'el_sistema_decia' => mb_substr($this->lugares->texto($pieza), 0, self::LUGAR_MAX),
                 'estado' => EstadoFaltante::EsperandoAprobacion,
+                'autorizacion_uuid' => $autorizacionUuid,
                 'created_by' => $actorId,
             ]);
             $this->historial->anotar($pieza, MaquinaPieza::Faltante, null, 'registrado', $actorId, $faltante->motivo, self::REFERENCIA, $ordenUuid);

@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ResolucionFaltante|null $resolucion
  * @property string|null $nota
  * @property int|null $ajuste_stock_id
+ * @property string|null $autorizacion_uuid el pedido de aprobación del ajuste, si nació del rechazo de una orden
  * @property CarbonImmutable|null $resuelto_at
  * @property int|null $resuelto_por
  * @property int $created_by

@@ -77,13 +77,14 @@ final readonly class RechazarOrdenAction
                 'created_by' => $actor->userId(),
             ]);
             if ($motivo->corrigeElStock()) {
-                // La diferencia queda en el control de faltantes de Stock, esperando la aprobación del superior.
-                $pieza = $this->piezas->porIds([$orden->pieza_id])[$orden->pieza_id] ?? null;
-                if ($pieza !== null) {
-                    $this->ajuste->pedir($pieza->uuid, $orden->uuid, $motivo->etiqueta().($comentario === null ? '' : ": {$comentario}"), $actor->userId());
-                }
                 $pedido = $this->pedirAjuste($orden, $motivo, $comentario, $actor);
                 RechazoOrden::query()->whereKey($rechazo->id)->update(['autorizacion_uuid' => $pedido]);
+                // La diferencia queda en el control de faltantes de Stock, esperando la aprobación del superior: lleva
+                // el pedido para que desde ahí se llegue a «Aprobar el ajuste / Rechazarlo» (C.4).
+                $pieza = $this->piezas->porIds([$orden->pieza_id])[$orden->pieza_id] ?? null;
+                if ($pieza !== null) {
+                    $this->ajuste->pedir($pieza->uuid, $orden->uuid, $motivo->etiqueta().($comentario === null ? '' : ": {$comentario}"), $actor->userId(), $pedido);
+                }
             }
 
             event(new OrdenRechazada($orden->id, $orden->uuid, $orden->caso_id, $orden->pieza_id, $orden->ubicacion_id, $actor->userId()));
