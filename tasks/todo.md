@@ -179,6 +179,15 @@ Pendiente:
 - Playwright `sin-conexion.spec.ts` en celular falló una vez con la suite completa (pasa solo).
 - `/bug-report` contra staging cuando haya uso real.
 
+### Entrega 2 arrancada (30-dic-2026)
+- Línea F, Órdenes (E2-ORD-01→05, 09, 13): worktrees `_lineaB`, ramas `feat/e2-ordenes` / `feat/e2-ordenes-ui`.
+- Línea G, Stock del depósito (E2-STK-01, 07, 02, 03, 04): worktrees `_lineaC`, ramas `feat/e2-stock-deposito` / `feat/e2-stock-deposito-ui`.
+- El estado de cada una queda en el `tasks/todo.md` de su rama.
+- Staging: falta confirmar o poner la contraseña de los usuarios de prueba (`E2E_PASSWORD` del `.env` del servidor; la local no coincide) para pasárselos al cliente; mejor crear usuarios con sus nombres desde Usuarios.
+- **Coordinar F y G antes de seguir:** las dos tocaron Stock para lo mismo. F hizo `SacarPiezaDelVehiculo` y `AjusteDeStockPorRechazo` (en `feat/e2-ordenes`); G hizo el contrato `Stock\Contracts\DesarmeDePiezas::desarmada` (en `feat/e2-stock-deposito`). Queda uno solo, el de G, que es el dueño de Stock; F lo llama. El ajuste por rechazo («Aprobar el ajuste / Rechazarlo», boceto 44) lo arma F dentro de E2-ORD-04, usando un contrato de Stock.
+- F: el Buscador con `ordenes.rechazar` va por migración de datos (la matriz inicial solo corre en una base sin roles; staging ya tiene roles).
+- F no tiene tests todavía; G tiene B1+B2 con tests pero sin la suite completa.
+
 ---
 
 # Línea G — Entrega 2: Stock del depósito (30-dic)
