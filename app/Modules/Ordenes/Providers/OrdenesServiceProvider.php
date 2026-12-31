@@ -19,8 +19,10 @@ use App\Modules\Ordenes\Infrastructure\Autorizaciones\DesarmeConTramiteSinFinali
 use App\Modules\Ordenes\Infrastructure\Autorizaciones\PrioridadSobreElLimite;
 use App\Modules\Ordenes\Infrastructure\Console\AvisarDemorasCommand;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarDeLasOrdenes;
+use App\Modules\Ordenes\Infrastructure\Listeners\AvisarLlegadaALaSucursal;
 use App\Modules\Ordenes\Infrastructure\Listeners\SeguirAlVehiculo;
 use App\Modules\Predio\Events\VehiculoUbicado;
+use App\Modules\Stock\Events\PiezaRecibidaEnDestino;
 use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Modules\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
@@ -48,6 +50,7 @@ final class OrdenesServiceProvider extends ModuleServiceProvider
         Event::listen(OrdenRechazada::class, [AvisarDeLasOrdenes::class, 'alRechazarse']);
         Event::listen(OrdenReasignada::class, [AvisarDeLasOrdenes::class, 'alReasignarse']);
         Event::listen(OrdenDemorada::class, [AvisarDeLasOrdenes::class, 'alDemorarse']);
+        Event::listen(PiezaRecibidaEnDestino::class, AvisarLlegadaALaSucursal::class);
 
         $this->commands([AvisarDemorasCommand::class]);
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {

@@ -78,6 +78,7 @@ final readonly class Presentador
             'pedida_at' => $orden->pedida_at->toIso8601String(),
             'en_desarme_at' => $orden->en_desarme_at?->toIso8601String(),
             'lista_at' => $orden->lista_at?->toIso8601String(),
+            'llego_a_sucursal_at' => $orden->llego_a_sucursal_at?->toIso8601String(),
             'rechazada_at' => $orden->rechazada_at?->toIso8601String(),
             'rechazo' => $orden->rechazo === null ? null : $this->rechazo($orden->rechazo, $fotos),
         ])->values()->all());

@@ -34,10 +34,12 @@ Fuente: documento del sistema §6.5 y §8; decisiones de arranque en `docs/dudas
 - **No se desarma** un Caso Complicado, un caso anulado ni un 08 (`ReglasDelPedido::bloqueo`). Una pieza con documentación de un trámite sin finalizar se pide igual y espera la autorización de quien autoriza excepciones del trámite (`DesarmeConTramiteSinFinalizar`, §6.3).
 - **Cliente esperando** (`Prioridad`; DN-85): límite por vendedor (`ordenes.cliente_esperando.limite_por_vendedor`, 3). Pasarlo pide una autorización que no se puede desactivar; mientras tanto la orden sale como normal.
 - **Lista**: Órdenes le dice a Stock que la pieza salió del vehículo (`Stock\Contracts\DesarmeDePiezas::desarmada`, DN-82) y avisa al vendedor. Marcarla de nuevo no hace nada.
-- **Rechazo** (DN-86): motivo obligatorio; «otro» exige comentario. Si el motivo corrige el stock (rota, no está), el ajuste espera la aprobación de `stock.aprobar_ajuste` (`AjusteDeStockDelRechazo`) y lo aplica Stock (`Stock\Contracts\AjusteDeStockPorRechazo`). El estado del ajuste se ve en el rechazo (`EstadoAjusteDeStock`).
+- **Rechazo** (DN-86): motivo obligatorio; «otro» exige comentario. Si el motivo corrige el stock (rota, no está), la diferencia queda en el control de faltantes de Stock y el ajuste espera la aprobación de `stock.aprobar_ajuste` (`AjusteDeStockDelRechazo`, no se puede apagar); lo registra y lo aplica Stock (`Stock\Contracts\AjusteDeStockPorRechazo`). El estado del ajuste se ve en el rechazo (`EstadoAjusteDeStock`).
 - **La condición de entrega viaja con la pieza**: va en cada orden y en cada consulta que se muestra.
 - **El buscador confirma la pieza sugerida desde la consulta** (§10; DH-38), con `stock.confirmar_pieza`.
 - **Sin roles en el código**: cada ruta pide su casillero de la matriz (`OrdenesPermiso`). Depende de Stock, Predio, Casos, Tramites, Identidad y Avisos solo por sus `Contracts` y `Events`; ninguno depende de Órdenes.
 - **Fotos**: `Application` no conoce `Illuminate\Http`; el request arma un `FotoSubida` y `FotosDeOrdenes` la guarda por el contrato de archivos.
 
-Falta en este módulo (Entrega 2): tablero y aviso por demora (E2-ORD-08), pedido a grúas del vehículo que espera (E2-ORD-07), E2-ORD-06, E2-ORD-10 y E2-ORD-12.
+- **Tablero** (E2-ORD-08; DH-40): el supervisor reasigna la orden trabada (`ReasignarOrdenAction`); la orden abierta pasados los minutos de `ordenes.demora.minutos_aviso` figura `demorada` y `ordenes:avisar-demoras` (cada diez minutos) le avisa una vez al vendedor.
+
+Falta en este módulo (Entrega 2): pedido a grúas del vehículo que espera (E2-ORD-07), E2-ORD-06, E2-ORD-10 y E2-ORD-12.
