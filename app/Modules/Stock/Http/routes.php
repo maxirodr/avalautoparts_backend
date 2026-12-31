@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Stock\Contracts\StockPermiso;
+use App\Modules\Stock\Http\Controllers\AltaDePiezaController;
 use App\Modules\Stock\Http\Controllers\DepositoController;
 use App\Modules\Stock\Http\Controllers\DepositosController;
 use App\Modules\Stock\Http\Controllers\MostradorController;
@@ -55,6 +56,11 @@ Route::prefix('stock')->name('stock.')->middleware('auth:sanctum')->group(functi
         });
         Route::post('{deposito}/recepciones', [DepositoController::class, 'recibir'])->whereUuid('deposito')
             ->middleware(Permiso::requiere(StockPermiso::Deposito))->name('recepciones.store');
+        // El alta de una pieza con o sin documentación, desde la misma pantalla (§6.4, E2-STK-02).
+        Route::middleware(Permiso::requiere(StockPermiso::Deposito))->group(function (): void {
+            Route::get('alta/opciones', [AltaDePiezaController::class, 'opciones'])->name('alta.opciones');
+            Route::post('{deposito}/piezas', [AltaDePiezaController::class, 'store'])->whereUuid('deposito')->name('piezas.store');
+        });
     });
     Route::middleware(Permiso::requiere(StockPermiso::PegarOblea))->group(function (): void {
         Route::post('piezas/{pieza:uuid}/oblea', [DepositoController::class, 'pegar'])->name('piezas.oblea.store');
