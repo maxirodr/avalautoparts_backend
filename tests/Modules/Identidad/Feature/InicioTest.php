@@ -52,7 +52,7 @@ it('el receptor, el vendedor y quien planifica ya abren en su pantalla', functio
     actingAsRolInicial($rol);
 
     $this->getJson('/api/v1/identidad/inicio')->assertOk()->assertJsonPath('data.abre.clave', $abre);
-})->with([['Predio', 'recepcion'], ['Supervisión y dirección', 'ocupacion'], ['Vendedor', 'consulta_stock'], ['Buscador', 'consulta_stock']]);
+})->with([['Predio', 'recepcion'], ['Supervisión y dirección', 'ocupacion'], ['Vendedor', 'consulta_stock'], ['Buscador', 'trabajo_del_dia']]);
 
 it('los accesos salen de los permisos de la persona, no de su rol', function (): void {
     catalogoDeLaPrimeraEntrega();
@@ -148,5 +148,5 @@ it('supervisión, con la consulta de stock que le suma la matriz de predio y sto
     $this->actingAs($persona);
 
     expect(collect($this->getJson('/api/v1/identidad/inicio')->assertOk()->json('data.accesos'))->pluck('nombre')->all())
-        ->toBe(['Ocupación del predio', 'Bajas en trámite', 'Consulta de stock', 'Registro de actividad']);
+        ->toBe(['Ocupación del predio', 'Bajas en trámite', 'Consulta de stock', 'Órdenes de desarme']);
 });
