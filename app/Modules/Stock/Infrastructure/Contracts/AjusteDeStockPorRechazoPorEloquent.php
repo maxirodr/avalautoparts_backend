@@ -115,7 +115,7 @@ final readonly class AjusteDeStockPorRechazoPorEloquent implements AjusteDeStock
             }
 
             $this->cerrar($faltante, ResolucionFaltante::Aparecio, $nota, null, $actorId);
-            $this->historial->anotar($pieza, MaquinaPieza::Faltante, 'registrado', 'ajuste_no_aprobado', $actorId,
+            $this->historial->anotar($pieza, MaquinaPieza::Faltante, 'registrado', 'no_aprobado', $actorId,
                 $nota === null ? null : mb_substr($nota, 0, self::TEXTO_MAX), self::REFERENCIA, $ordenUuid);
         });
     }
