@@ -16,6 +16,7 @@ use App\Modules\Stock\Contracts\ConfirmacionDePiezas;
 use App\Modules\Stock\Contracts\DesarmeDePiezas;
 use App\Modules\Stock\Contracts\PiezasParaDesarmar;
 use App\Modules\Stock\Contracts\RegistroPiezasMigradas;
+use App\Modules\Stock\Contracts\RevisionDelBuscador;
 use App\Modules\Stock\Contracts\VentasDelSistemaViejo;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
 use App\Modules\Stock\Domain\Enums\EstadoConservacion;
@@ -37,6 +38,7 @@ use App\Modules\Stock\Infrastructure\Contracts\DesarmeDePiezasPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasDelEntePorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasMigradasPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasParaDesarmarPorEloquent;
+use App\Modules\Stock\Infrastructure\Contracts\RevisionDelBuscadorPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\VentasDelSistemaViejoPorEloquent;
 use App\Modules\Stock\Infrastructure\Listeners\ActualizarMostrador;
 use App\Modules\Stock\Infrastructure\Listeners\CargarMotorDel04cam;
@@ -64,6 +66,7 @@ final class StockServiceProvider extends ModuleServiceProvider
         $this->app->bind(PiezasDelEnte::class, PiezasDelEntePorEloquent::class);
         $this->app->bind(RegistroPiezasMigradas::class, PiezasMigradasPorEloquent::class);
         $this->app->bind(VentasDelSistemaViejo::class, VentasDelSistemaViejoPorEloquent::class);
+        $this->app->bind(RevisionDelBuscador::class, RevisionDelBuscadorPorEloquent::class);
         $this->app->bind(DesarmeDePiezas::class, DesarmeDePiezasPorEloquent::class);
         // Lo que usa Órdenes (§6.5, línea F): leer las piezas, el ajuste por rechazo ya aprobado y confirmar al verla.
         $this->app->bind(PiezasParaDesarmar::class, PiezasParaDesarmarPorEloquent::class);
