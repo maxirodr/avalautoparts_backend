@@ -8,6 +8,7 @@ use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
 use App\Modules\Ordenes\Contracts\VehiculosMasDesarmados;
 use App\Modules\Ordenes\Domain\Enums\EstadoAjusteDeStock;
 use App\Modules\Ordenes\Domain\Enums\EstadoConsulta;
+use App\Modules\Ordenes\Domain\Enums\EstadoEnvioADesarme;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
 use App\Modules\Ordenes\Domain\Enums\EstadoPedidoMovimiento;
 use App\Modules\Ordenes\Domain\Enums\MotivoRechazo;
@@ -29,11 +30,14 @@ use App\Modules\Ordenes\Infrastructure\Listeners\AvisarDeLasOrdenes;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarLlegadaALaSucursal;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarPedidoDeMovimiento;
 use App\Modules\Ordenes\Infrastructure\Listeners\CerrarOrdenesDelCompactado;
+use App\Modules\Ordenes\Infrastructure\Listeners\CumplirEnvioAlLlegar;
 use App\Modules\Ordenes\Infrastructure\Listeners\SeguirAlVehiculo;
+use App\Modules\Ordenes\Infrastructure\Listeners\SoltarEnvioDelQueSeCompacta;
 use App\Modules\Predio\Events\VehiculoUbicado;
 use App\Modules\Stock\Contracts\OrdenesDeLosVehiculos;
 use App\Modules\Stock\Events\PiezaMovida;
 use App\Modules\Stock\Events\PiezaRecibidaEnDestino;
+use App\Modules\Stock\Events\VehiculoMarcadoParaCompactar;
 use App\Modules\Stock\Events\VehiculoRetiradoParaCompactar;
 use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Modules\ModuleServiceProvider;
@@ -61,6 +65,8 @@ final class OrdenesServiceProvider extends ModuleServiceProvider
         Event::listen(VehiculoUbicado::class, SeguirAlVehiculo::class);
         Event::listen(PiezaMovida::class, [SeguirAlVehiculo::class, 'alMoverseLaPieza']);
         Event::listen(VehiculoRetiradoParaCompactar::class, CerrarOrdenesDelCompactado::class);
+        Event::listen(VehiculoUbicado::class, CumplirEnvioAlLlegar::class);
+        Event::listen(VehiculoMarcadoParaCompactar::class, SoltarEnvioDelQueSeCompacta::class);
         Event::listen(ConsultaBuscadorRespondida::class, [AvisarDeLasOrdenes::class, 'alResponderse']);
         Event::listen(OrdenDesarmePedida::class, [AvisarDeLasOrdenes::class, 'alPedirse']);
         Event::listen(OrdenDesarmeCompletada::class, [AvisarDeLasOrdenes::class, 'alCompletarse']);
@@ -78,6 +84,6 @@ final class OrdenesServiceProvider extends ModuleServiceProvider
 
     protected function estados(): array
     {
-        return [EstadoOrden::class, EstadoConsulta::class, EstadoPedidoMovimiento::class, MotivoRechazo::class, EstadoAjusteDeStock::class];
+        return [EstadoOrden::class, EstadoConsulta::class, EstadoPedidoMovimiento::class, MotivoRechazo::class, EstadoAjusteDeStock::class, EstadoEnvioADesarme::class];
     }
 }

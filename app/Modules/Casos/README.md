@@ -40,6 +40,9 @@ Tests del módulo: `tests/Modules/Casos/{Unit,Feature}`, con nombres que digan l
 | Contract | Para qué |
 |---|---|
 | `CasoLookup` | Buscar el caso por id, uuid, RP, dominio o chasis |
+| `BajaRegistral` | Qué vehículos están dados de baja (la baja registral está cargada): lo usa Stock para la compactación (DN-122) |
+| `VehiculosPartidos` | Puerto que implementa Stock: si el vehículo ya está partido, no se le cambia el tipo (DN-121) |
+| `TramiteDeLasPiezas` | Puerto que implementa Tramites: si el trámite de las piezas sigue sin finalizar (DN-130) |
 | `RegistrarCasoPorIdentificar` | Registrar el vehículo que llegó sin caso cargado. Idempotente por uuid |
 | `CasoBloqueos` | Si está complicado, anulado o si se puede desarmar. Lanza si el caso no existe |
 | `PiezasPedidasDelCaso` | Qué piezas eligió administración en el alta |
@@ -49,3 +52,7 @@ Tests del módulo: `tests/Modules/Casos/{Unit,Feature}`, con nombres que digan l
 | `DirectorioTramitadores`, `RegistroCompanias`, `RegistroTransportes`, `RegistroMarcasModelos` | Avisos y la migración |
 | `RegistroCasosMigrados` | La migración (§10): alta del caso del sistema actual con su RP tal cual, idempotente por RP. No publica `CasoRegistrado` y deja la secuencia del RP por encima |
 | `NumeracionDelRp` | El día del cambio: desde qué número sigue el RP. Nunca por debajo de un RP cargado o ya entregado (`rp_ya_usado`) |
+
+## El pase al histórico por compactación (E2-STK-05, DN-130)
+
+`PaseAlHistorico` pasa el caso al histórico cuando tiene cargada la constancia de compactación y no le queda nada abierto: pago, factura del proveedor (si el tipo de caso la lleva) y trámite de las piezas. Se evalúa al subir la constancia y cada vez que se cierra uno de esos pendientes; el 04C sin costo no espera pago ni factura.

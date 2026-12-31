@@ -41,3 +41,5 @@ Tests del módulo: `tests/Modules/Predio/{Unit,Feature}`, con nombres que digan 
 ### Lo que ofrece a otros módulos
 
 `UbicacionDeEstructuras` (partir y ubicar chasis y cabina; lo usa Stock), `UbicacionDeVehiculos` (dónde está cada vehículo; de uno partido da la cabina o, si no hay, el chasis: DN-109), `Ubicaciones` (predios, depósitos y sucursales) y los eventos `VehiculoRecibido`, `VehiculoUbicado` y `VehiculoIdentificado`.
+
+- **Retiro** (E2-STK-05; DN-124): `Contracts\RetiroDeVehiculos` cierra la ubicación vigente del vehículo —o de una parte del partido— con el motivo `retiro` y publica `VehiculoRetirado`. Es lo único que libera el lugar de un vehículo marcado para compactar; lo llama Stock al registrar que se lo llevaron.

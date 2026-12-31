@@ -58,7 +58,7 @@ final class MatrizInicialSeeder extends Seeder
             'posventa.conformidad',
         ]],
         'Supervisión y dirección' => ['area' => AreaInicial::DIRECCION, 'permisos' => [
-            'casos.autorizar_anulacion', 'casos.levantar_complicado', 'casos.marcar_complicado', 'casos08.decidir_desarme',
+            'casos.autorizar_anulacion', 'casos.levantar_complicado', 'casos.mandar_desarmar', 'casos.marcar_complicado', 'casos08.decidir_desarme',
             'facturacion.ver_cierres', 'identidad.ver_actividad', 'ordenes.autorizar_prioridad', 'ordenes.reasignar',
             'ordenes.ver_todas', 'panel.ver', 'posventa.autorizar_devolucion', 'posventa.revisar', 'predio.configurar',
             'predio.planificar', 'stock.aprobar_ajuste', 'stock.autorizar_compactacion', 'stock.compactar',

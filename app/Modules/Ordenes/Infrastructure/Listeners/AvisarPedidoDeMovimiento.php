@@ -10,6 +10,8 @@ use App\Modules\Avisos\Contracts\SujetoDelAviso;
 use App\Modules\Casos\Contracts\CasoLookup;
 use App\Modules\Identidad\Contracts\DirectorioDePersonas;
 use App\Modules\Ordenes\Contracts\OrdenesPermiso;
+use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
+use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
 use App\Modules\Ordenes\Domain\Models\PedidoMovimiento;
 use App\Modules\Ordenes\Events\PedidoMovimientoGenerado;
 use App\Modules\Predio\Contracts\Ubicaciones;
@@ -41,11 +43,14 @@ final readonly class AvisarPedidoDeMovimiento implements ShouldHandleEventsAfter
         $caso = $this->casos->porId($pedido->caso_id);
         $vehiculo = $caso === null ? 'un vehículo' : trim("el RP {$caso->rp} ".trim("{$caso->marca} {$caso->modelo}"));
         $origen = $this->ubicaciones->porId($pedido->origen_ubicacion_id)?->nombre;
+        $esperaUnaOrden = OrdenDesarme::query()->where('caso_id', $pedido->caso_id)->where('area', $pedido->area->value)
+            ->where('estado', EstadoOrden::EsperandoAuto->value)->exists();
 
         $this->avisador->avisar(new AvisoParaPersonas(
             tipo: self::TIPO,
             titulo: 'Hay que mover un vehículo para desarmarlo',
-            cuerpo: "Una orden de desarme espera {$vehiculo}".($origen === null ? '' : ", que está en {$origen}").': hay que llevarlo al '.mb_strtolower($pedido->area->etiqueta()).'.',
+            cuerpo: ($esperaUnaOrden ? "Una orden de desarme espera {$vehiculo}" : 'Logística mandó a desarmar '.$vehiculo)
+                .($origen === null ? '' : ", que está en {$origen}").': hay que llevarlo al '.mb_strtolower($pedido->area->etiqueta()).'.',
             userIds: $quienes,
             idempotencyKey: self::TIPO.":{$pedido->uuid}",
             sujeto: new SujetoDelAviso(self::TIPO, $pedido->uuid),

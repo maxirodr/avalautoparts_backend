@@ -7,9 +7,11 @@ namespace App\Modules\Ordenes\Application\Queries;
 use App\Modules\Casos\Contracts\CasoLookup;
 use App\Modules\Ordenes\Application\Services\LugarDeLasPartes;
 use App\Modules\Ordenes\Domain\Enums\AreaDesarme;
+use App\Modules\Ordenes\Domain\Enums\EstadoEnvioADesarme;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
 use App\Modules\Ordenes\Domain\Enums\EstadoPedidoMovimiento;
 use App\Modules\Ordenes\Domain\Enums\PrioridadOrden;
+use App\Modules\Ordenes\Domain\Models\EnvioADesarme;
 use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
 use App\Modules\Ordenes\Domain\Models\PedidoMovimiento;
 use App\Modules\Predio\Contracts\Ubicaciones;
@@ -46,9 +48,11 @@ final readonly class PresentadorDeMovimientos
         $donde = $this->dondeEstan->enLote(array_values($pedidos->map(fn (PedidoMovimiento $p): array => [$p->caso_id, $p->estructura_id])->all()));
         $personas = $this->datos->personas($pedidos->pluck('responsable_id'));
         $esperan = $this->ordenesQueEsperan($casoIds);
+        $mandados = array_flip(EnvioADesarme::query()->whereIn('caso_id', $casoIds)->where('estado', EstadoEnvioADesarme::Pendiente->value)->get()
+            ->map(static fn (EnvioADesarme $e): string => self::clave($e->caso_id, AreaDesarme::Interior, $e->estructura_id))->all());
         $destinos = [];
 
-        return array_values($pedidos->map(function (PedidoMovimiento $pedido) use ($casos, $donde, $personas, $esperan, $paraUserId, &$destinos): array {
+        return array_values($pedidos->map(function (PedidoMovimiento $pedido) use ($casos, $donde, $personas, $esperan, $mandados, $paraUserId, &$destinos): array {
             $ordenes = $esperan[self::clave($pedido->caso_id, $pedido->area, $pedido->estructura_id)] ?? ['cantidad' => 0, 'urgentes' => 0];
             $lugar = $donde[LugarDeLasPartes::clave($pedido->caso_id, $pedido->estructura_id)] ?? null;
 
@@ -70,6 +74,8 @@ final readonly class PresentadorDeMovimientos
                 ],
                 'ordenes_esperando' => $ordenes['cantidad'],
                 'cliente_esperando' => $ordenes['urgentes'] > 0,
+                // Lo pidió logística al mandar el vehículo al desarme de interior (§6.1), lo espere o no una orden.
+                'mandado_a_desarmar' => isset($mandados[self::clave($pedido->caso_id, $pedido->area, $pedido->estructura_id)]),
                 'responsable' => $pedido->responsable_id === null ? null : ($personas[$pedido->responsable_id] ?? null),
                 'pedido_at' => $pedido->created_at->toIso8601String(),
                 'tomado_at' => $pedido->tomado_at?->toIso8601String(),

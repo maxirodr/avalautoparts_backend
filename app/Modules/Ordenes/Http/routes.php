@@ -6,6 +6,7 @@ use App\Modules\Casos\Contracts\CasosPermiso;
 use App\Modules\Ordenes\Application\Services\OrdenQueSeAutoriza;
 use App\Modules\Ordenes\Contracts\OrdenesPermiso;
 use App\Modules\Ordenes\Http\Controllers\ConsultasController;
+use App\Modules\Ordenes\Http\Controllers\LogisticaController;
 use App\Modules\Ordenes\Http\Controllers\MasDesarmadosController;
 use App\Modules\Ordenes\Http\Controllers\MovimientosController;
 use App\Modules\Ordenes\Http\Controllers\OrdenesController;
@@ -55,6 +56,13 @@ Route::prefix('ordenes')->name('ordenes.')->middleware('auth:sanctum')->group(fu
     // La lista de los más desarmados (§6.5, E2-ORD-12): la ve quien supervisa y quien organiza los movimientos (§6.1).
     Route::get('mas-desarmados', [MasDesarmadosController::class, 'index'])
         ->middleware(Permiso::requiere(OrdenesPermiso::VerTodas, CasosPermiso::Logistica))->name('mas-desarmados');
+
+    // La pantalla de logística (§6.1, E2-CAS-01): cuánto le queda por desarmar a cada vehículo con sus pedidos a las
+    // grúas, y mandarlo al desarme de interior. Compactar desde ahí es de Stock (`stock/compactaciones`).
+    Route::get('logistica/vehiculos', [LogisticaController::class, 'vehiculos'])
+        ->middleware(Permiso::requiere(CasosPermiso::Logistica, CasosPermiso::MandarDesarmar, OrdenesPermiso::VerTodas))->name('logistica.vehiculos');
+    Route::post('logistica/vehiculos/{caso}/desarme-interior', [LogisticaController::class, 'mandarADesarmar'])->whereUuid('caso')
+        ->middleware(Permiso::requiere(CasosPermiso::MandarDesarmar))->name('logistica.desarme-interior');
 
     Route::middleware(Permiso::requiere(OrdenesPermiso::VerPropias, OrdenesPermiso::VerTodas, OrdenesPermiso::Trabajar, OrdenesPermiso::Rechazar))->group(function (): void {
         Route::get('/', [OrdenesController::class, 'index'])->name('index');

@@ -87,3 +87,14 @@ La oblea la dice Tramites (`Contracts\ObleasDePiezas`). La foto es la propia de 
 - **Códigos de equivalencia** (§6.5; `docs/dudas.md` DN-113, DH-41): `codigos_equivalencia` (un código por pieza del catálogo) y `codigos_equivalencia_items` (modelos con su rango de años). La tabla arranca vacía y la arma el cliente con `stock.equivalencias`; la ve quien consulta el stock. `GET stock/mostrador/equivalentes` trae las piezas de otros modelos que le sirven igual al vehículo buscado.
 - **`Contracts\StockExistente`** (DN-111): lo que ya está en un depósito, igual o equivalente a una pieza puesta. Lee la proyección del mostrador; es un aviso, no una regla.
 - **`Contracts\DesarmeDeVehiculos`** (DN-114): la cuenta por vehículo de piezas puestas y de las que ya salieron, para la lista de los más desarmados. Una consulta agrupada sobre `piezas`; no guarda nada.
+
+## La compactación (E2-STK-05; `docs/dudas.md` DN-122 a DN-131, DH-60, DH-61, DH-63)
+
+- **Candidatos** (`CompactacionQuery`): los vehículos dados de baja (`Casos\Contracts\BajaRegistral`) que siguen parados en un predio o en el depósito; del partido, una fila por parte. Cada fila trae la cuenta de sus piezas (cargadas, pedidas, vendidas, en depósito, en el vehículo, faltantes) y lo que el sistema controla antes de dejar marcarlo.
+- **Marcar no libera el lugar**: `MarcarParaCompactarAction` escribe en `compactaciones` y no toca la ubicación. El lugar se libera con `RegistrarRetiroParaCompactarAction`, que cierra la ubicación por `Predio\Contracts\RetiroDeVehiculos`; ahí lo que seguía puesto pasa a `compactada` (se va con el vehículo o con su parte).
+- **Las reglas** (`Domain\Rules\CompactacionPermitida`): solo un vehículo dado de baja; trámite de piezas sin finalizar, piezas puestas señadas o comprometidas u órdenes abiertas → un solo pedido de autorización (`compactar_con_pendientes`, lo resuelve `stock.autorizar_compactacion`, no se desactiva); directo desde el patio o desde logística, o con piezas puestas → confirmación y motivo. La base guarda la foto del control y no admite la fila que las saltee.
+- **El marcado sale de lo que se desarma**: `PiezaParaDesarmar::vaACompactarse()` le avisa a Órdenes que no se piden piezas nuevas, y no figura entre los más desarmados.
+- **Aviso**: al quedar marcado le llega a quienes pueden registrar el retiro (`predio.cambiar_ubicacion`).
+- La **constancia** es un documento del caso; el pase al histórico lo decide Casos. La **venta de chatarra** es de la Entrega 3 y cuelga de la fila de `compactaciones`.
+
+Publica por `Contracts`: `OrdenesDeLosVehiculos` (puerto que implementa Órdenes), `SituacionDeVehiculos` (+ `SituacionDelVehiculo`, `ParteDelVehiculo`: partes del vehículo y si se decidió compactarlo, para la pantalla de logística). Eventos: `VehiculoMarcadoParaCompactar`, `VehiculoRetiradoParaCompactar`.

@@ -20,6 +20,7 @@ use App\Modules\Stock\Contracts\DesarmeDeVehiculos;
 use App\Modules\Stock\Contracts\PiezasParaDesarmar;
 use App\Modules\Stock\Contracts\RegistroPiezasMigradas;
 use App\Modules\Stock\Contracts\RevisionDelBuscador;
+use App\Modules\Stock\Contracts\SituacionDeVehiculos;
 use App\Modules\Stock\Contracts\StockExistente;
 use App\Modules\Stock\Contracts\VentasDelSistemaViejo;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
@@ -47,6 +48,7 @@ use App\Modules\Stock\Infrastructure\Contracts\PiezasDelEntePorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasMigradasPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasParaDesarmarPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\RevisionDelBuscadorPorEloquent;
+use App\Modules\Stock\Infrastructure\Contracts\SituacionDeVehiculosPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\StockExistentePorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\VehiculosPartidosPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\VentasDelSistemaViejoPorEloquent;
@@ -87,6 +89,7 @@ final class StockServiceProvider extends ModuleServiceProvider
         $this->app->bind(DesarmeDeVehiculos::class, DesarmeDeVehiculosPorEloquent::class);
         // Lo que Casos pregunta sin depender de Stock (§6.4): si el vehículo ya está partido.
         $this->app->bind(VehiculosPartidos::class, VehiculosPartidosPorEloquent::class);
+        $this->app->bind(SituacionDeVehiculos::class, SituacionDeVehiculosPorEloquent::class);
         $this->app->tag([CompactarConPendientes::class], ManejadorDeAutorizacion::TAG);
     }
 
