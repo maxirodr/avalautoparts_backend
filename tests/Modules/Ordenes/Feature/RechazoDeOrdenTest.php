@@ -1,0 +1,186 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Modules\Avisos\Domain\Models\Aviso;
+use App\Modules\Identidad\Contracts\EstadoAutorizacion;
+use App\Modules\Identidad\Domain\Models\Autorizacion;
+use App\Modules\Ordenes\Contracts\OrdenesParametro;
+use App\Modules\Ordenes\Domain\Enums\EstadoAjusteDeStock;
+use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
+use App\Modules\Ordenes\Domain\Models\RechazoOrden;
+use App\Modules\Stock\Contracts\DesarmeDePiezas;
+use App\Modules\Stock\Domain\Enums\SituacionPieza;
+use App\Modules\Stock\Domain\Models\PiezaHistorial;
+use Illuminate\Support\Str;
+use Tests\Modules\Ordenes\Support\Mundo;
+
+/* E2-ORD-04 y E2-IDE-01 · §6.5 «la rechaza con un motivo obligatorio» y C.5 «El rechazo, con motivo obligatorio». */
+
+const AJUSTE = 'ajuste_stock_rechazo';
+
+beforeEach(function (): void {
+    sembrarBase();
+    $this->withHeaders(['Origin' => ORIGEN_SPA, 'Referer' => ORIGEN_SPA.'/']);
+    Mundo::armar();
+    Mundo::fotosDeMentira();
+    Mundo::vehiculoEn(1, 'La Loma');
+    $this->vendedor = usuarioConRolInicial('Vendedor');
+    $this->pieza = Mundo::pieza(1);
+    $this->orden = Mundo::ordenPedida($this->pieza, $this->vendedor);
+    $this->rechazar = fn (array $datos) => $this->post("/api/v1/ordenes/{$this->orden->uuid}/rechazar", $datos, ['Accept' => 'application/json']);
+});
+
+it('el rechazo siempre lleva su motivo: sin motivo no se rechaza, y «otro» pide contarlo', function (): void {
+    Mundo::tomada($this->orden);
+
+    ($this->rechazar)([])->assertUnprocessable()->assertJsonValidationErrors('motivo');
+    ($this->rechazar)(['motivo' => 'porque sí'])->assertUnprocessable()->assertJsonValidationErrors('motivo');
+    ($this->rechazar)(['motivo' => 'otro'])->assertUnprocessable()->assertJsonValidationErrors('comentario');
+    ($this->rechazar)(['motivo' => 'otro', 'comentario' => '   '])->assertUnprocessable();
+
+    expect($this->orden->refresh()->estado)->toBe(EstadoOrden::EnDesarme)->and(RechazoOrden::query()->exists())->toBeFalse();
+});
+
+it('para rechazarla primero hay que tomarla e ir a verla; el cliente puede sacar esa exigencia', function (): void {
+    Mundo::entra('Predio', 'La Loma');
+    ($this->rechazar)(['motivo' => 'no_era'])->assertUnprocessable()->assertJsonPath('errors.regla', 'orden_sin_tomar');
+
+    Mundo::parametro(OrdenesParametro::RechazoRequiereTomar, false);
+    $desarmador = Mundo::entra('Predio', 'La Loma');
+    ($this->rechazar)(['motivo' => 'no_era'])->assertOk()->assertJsonPath('data.estado', 'rechazada')->assertJsonPath('data.asignada_a.uuid', $desarmador->uuid);
+});
+
+it('rechazada porque no era la pieza pedida: el vendedor se entera del motivo y el stock no se toca', function (): void {
+    Mundo::tomada($this->orden);
+
+    ($this->rechazar)(['motivo' => 'no_era', 'comentario' => 'Pidieron la izquierda y el auto tiene la derecha.'])->assertOk()
+        ->assertJsonPath('data.estado', 'rechazada')->assertJsonPath('data.abierta', false)
+        ->assertJsonPath('data.rechazo.motivo', 'no_era')
+        ->assertJsonPath('data.rechazo.motivo_etiqueta', 'No era la pieza pedida')
+        ->assertJsonPath('data.rechazo.comentario', 'Pidieron la izquierda y el auto tiene la derecha.')
+        ->assertJsonPath('data.rechazo.corrige_stock', false)->assertJsonPath('data.rechazo.ajuste', null);
+
+    expect(Mundo::recibieron('orden_rechazada'))->toBe([$this->vendedor->id])
+        ->and(Aviso::query()->where('tipo', 'orden_rechazada')->sole()->cuerpo)->toContain('No era la pieza pedida')->toContain('Pidieron la izquierda')
+        ->and(Autorizacion::query()->exists())->toBeFalse()
+        ->and($this->pieza->refresh()->situacion)->toBe(SituacionPieza::Puesta);
+
+    // Cerrada la orden, la pieza se puede volver a pedir.
+    Mundo::como($this->vendedor, 'Centro');
+    Mundo::pedir($this->pieza)->assertCreated();
+});
+
+it('si la pieza estaba rota o no está en el vehículo, el stock queda por corregir y espera a un superior', function (string $motivo): void {
+    Mundo::tomada($this->orden, 'Buscador');
+
+    $pedido = ($this->rechazar)(['motivo' => $motivo, 'comentario' => 'Está doblado en el lomo, no sirve para vender.'])->assertOk()
+        ->assertJsonPath('data.rechazo.corrige_stock', true)->assertJsonPath('data.rechazo.ajuste', 'pendiente')
+        ->assertJsonPath('data.rechazo.ajuste_etiqueta', 'Corrige el stock · espera aprobación')
+        ->json('data.rechazo.autorizacion_uuid');
+
+    $autorizacion = Mundo::autorizacion($this->orden, AJUSTE);
+    expect($autorizacion)->uuid->toBe($pedido)->estado->toBe(EstadoAutorizacion::Pendiente)
+        ->and($autorizacion->motivo_solicitud)->toContain('Está doblado en el lomo')
+        ->and($this->pieza->refresh()->situacion)->toBe(SituacionPieza::Puesta);
+    // H-BUS-09 / H-PRE-16: quien rechaza no aplica el ajuste de su rechazo.
+    $this->postJson("/api/v1/identidad/autorizaciones/{$pedido}/aprobar")->assertForbidden();
+    expect($this->pieza->refresh()->situacion)->toBe(SituacionPieza::Puesta);
+})->with(['rota', 'no_esta']);
+
+it('cuando el superior aprueba el ajuste, la pieza deja de figurar en el vehículo y queda registrado con su autorización', function (): void {
+    Mundo::tomada($this->orden);
+    $pedido = ($this->rechazar)(['motivo' => 'rota'])->assertOk()->json('data.rechazo.autorizacion_uuid');
+
+    $supervisor = Mundo::entra('Supervisión y dirección', 'Centro');
+    $this->getJson('/api/v1/identidad/autorizaciones/pendientes')->assertOk()->assertJsonPath('data.0.uuid', $pedido);
+    $this->postJson("/api/v1/identidad/autorizaciones/{$pedido}/aprobar")->assertOk();
+
+    $autorizacion = Mundo::autorizacion($this->orden, AJUSTE);
+    $historia = PiezaHistorial::query()->where(['pieza_id' => $this->pieza->id, 'referencia_tipo' => 'rechazo_orden'])->sole();
+    expect($this->pieza->refresh()->situacion)->toBe(SituacionPieza::DadaDeBaja)
+        ->and($historia)->referencia_id->toBe($this->orden->uuid)->autorizacion_id->toBe($autorizacion->id)->created_by->toBe($supervisor->id)
+        ->and($historia->motivo)->toBe('La pieza estaba rota')
+        ->and(RechazoOrden::query()->sole()->ajuste)->toBe(EstadoAjusteDeStock::Aplicado);
+    $this->getJson("/api/v1/ordenes/{$this->orden->uuid}")->assertOk()->assertJsonPath('data.rechazo.ajuste', 'aplicado');
+    // La pieza dada de baja ya no se puede pedir.
+    Mundo::como($this->vendedor, 'Centro');
+    Mundo::pedir($this->pieza)->assertUnprocessable()->assertJsonPath('errors.regla', 'pieza_no_esta_en_el_vehiculo');
+});
+
+it('si el superior no aprueba el ajuste, la pieza sigue figurando en el vehículo', function (): void {
+    Mundo::tomada($this->orden);
+    $pedido = ($this->rechazar)(['motivo' => 'no_esta'])->assertOk()->json('data.rechazo.autorizacion_uuid');
+
+    Mundo::entra('Supervisión y dirección', 'Centro');
+    $this->postJson("/api/v1/identidad/autorizaciones/{$pedido}/rechazar", ['motivo' => 'La vi yo: está en el baúl.'])->assertOk();
+
+    expect($this->pieza->refresh()->situacion)->toBe(SituacionPieza::Puesta)
+        ->and(RechazoOrden::query()->sole()->ajuste)->toBe(EstadoAjusteDeStock::NoAprobado)
+        ->and($this->orden->refresh()->estado)->toBe(EstadoOrden::Rechazada)
+        ->and(PiezaHistorial::query()->where('referencia_tipo', 'rechazo_orden')->exists())->toBeFalse();
+});
+
+it('el ajuste no se aplica si la pieza ya no está puesta en el vehículo: el pedido sigue esperando', function (): void {
+    Mundo::tomada($this->orden);
+    $pedido = ($this->rechazar)(['motivo' => 'rota'])->assertOk()->json('data.rechazo.autorizacion_uuid');
+    app(DesarmeDePiezas::class)->desarmada($this->pieza->uuid, (string) Str::uuid7(), null);
+
+    Mundo::entra('Supervisión y dirección', 'Centro');
+    $this->postJson("/api/v1/identidad/autorizaciones/{$pedido}/aprobar")->assertUnprocessable()->assertJsonPath('errors.regla', 'pieza_no_esta_puesta');
+
+    expect(Mundo::autorizacion($this->orden, AJUSTE)->estado)->toBe(EstadoAutorizacion::Pendiente)
+        ->and($this->pieza->refresh()->situacion)->toBe(SituacionPieza::Desarmada)
+        ->and(RechazoOrden::query()->sole()->ajuste)->toBe(EstadoAjusteDeStock::Pendiente);
+});
+
+it('rechazarla dos veces no duplica el rechazo, el pedido de ajuste ni el aviso', function (): void {
+    Mundo::tomada($this->orden);
+
+    ($this->rechazar)(['motivo' => 'rota'])->assertOk();
+    ($this->rechazar)(['motivo' => 'no_era'])->assertOk()->assertJsonPath('data.rechazo.motivo', 'rota');
+
+    expect(RechazoOrden::query()->count())->toBe(1)
+        ->and(Autorizacion::query()->where('tipo', AJUSTE)->count())->toBe(1)
+        ->and(Aviso::query()->where('tipo', 'orden_rechazada')->count())->toBe(1);
+});
+
+it('la rechaza quien la tomó, no otra persona', function (): void {
+    Mundo::tomada($this->orden);
+
+    Mundo::entra('Buscador', 'La Loma');
+    ($this->rechazar)(['motivo' => 'rota'])->assertUnprocessable()->assertJsonPath('errors.regla', 'orden_de_otro');
+
+    expect($this->orden->refresh()->estado)->toBe(EstadoOrden::EnDesarme);
+});
+
+it('no se rechaza una orden que ya está lista', function (): void {
+    Mundo::tomada($this->orden);
+    $this->postJson("/api/v1/ordenes/{$this->orden->uuid}/lista")->assertOk();
+
+    ($this->rechazar)(['motivo' => 'rota'])->assertUnprocessable()->assertJsonPath('errors.regla', 'orden_cerrada');
+});
+
+it('la foto del rechazo es opcional; si el cliente la exige, sin foto no se rechaza', function (): void {
+    Mundo::tomada($this->orden);
+    Mundo::parametro(OrdenesParametro::RechazoFotoObligatoria, true);
+
+    ($this->rechazar)(['motivo' => 'no_era'])->assertUnprocessable()->assertJsonPath('errors.regla', 'rechazo_sin_foto');
+    $foto = ($this->rechazar)(['motivo' => 'no_era', 'foto' => Mundo::foto()])->assertOk()->json('data.rechazo.foto');
+
+    Mundo::como($this->vendedor, 'Centro');
+    $this->get($foto['url'])->assertOk();
+});
+
+it('si el cliente configura que ese ajuste no pide aprobación, se aplica al rechazar y queda registrado', function (): void {
+    $this->actingAs(usuarioConPermisos(['parametros.editar']));
+    $this->getJson('/api/v1/identidad/autorizaciones/tipos')->assertOk()
+        ->assertJsonFragment(['tipo' => AJUSTE, 'accion' => 'Corregir el stock por el rechazo de una orden', 'requiere' => true, 'se_puede_desactivar' => true]);
+    $this->putJson('/api/v1/identidad/autorizaciones/tipos/'.AJUSTE, ['requiere' => false])->assertOk();
+
+    Mundo::tomada($this->orden);
+    ($this->rechazar)(['motivo' => 'rota'])->assertOk()->assertJsonPath('data.rechazo.ajuste', 'aplicado')->assertJsonPath('data.rechazo.autorizacion_uuid', null);
+
+    expect($this->pieza->refresh()->situacion)->toBe(SituacionPieza::DadaDeBaja)
+        ->and(PiezaHistorial::query()->where(['pieza_id' => $this->pieza->id, 'referencia_tipo' => 'rechazo_orden'])->sole()->autorizacion_id)->toBeNull();
+});
