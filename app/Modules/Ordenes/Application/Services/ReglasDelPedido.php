@@ -17,11 +17,16 @@ use App\Shared\Auth\Actor;
 use App\Shared\Exceptions\ReglaDeNegocioException;
 
 /**
- * Lo que tiene que cumplirse para pedir un desarme (§6.5, §6.1, §6.11): la pieza sigue puesta en el vehículo, el
- * vehículo se puede desarmar, la persona puntual toma órdenes, la sucursal de retiro vende y la consulta es del vendedor.
+ * Lo que tiene que cumplirse para pedir un desarme (§6.5, §6.1, §6.11): la pieza sigue puesta en el vehículo y no tiene
+ * un ajuste de stock esperando a un superior (§6.4), el vehículo se puede desarmar, la persona puntual toma órdenes, la
+ * sucursal de retiro vende y la consulta es del vendedor.
  */
 final readonly class ReglasDelPedido
 {
+    public const string YA_PEDIDA = 'Esa pieza ya tiene una orden de desarme abierta.';
+
+    public const string AJUSTE_PENDIENTE = 'Esta pieza tiene un ajuste de stock esperando la aprobación de un superior: no se puede volver a pedir hasta que se resuelva.';
+
     public function __construct(
         private PiezasParaDesarmar $piezas,
         private CasoBloqueos $bloqueos,
@@ -35,7 +40,18 @@ final readonly class ReglasDelPedido
         return match (true) {
             $pieza === null, $pieza->casoId === null => throw new ReglaDeNegocioException('pieza_inexistente', 'Esa pieza no está en el stock. Volvé a buscarla.'),
             ! $pieza->estaPuesta(), $pieza->estaDescartada() => throw new ReglaDeNegocioException('pieza_no_esta_en_el_vehiculo', 'Esa pieza ya no está puesta en el vehículo: no hay nada que desarmar.'),
+            $pieza->esperaAjusteDeStock() => throw new ReglaDeNegocioException('pieza_con_ajuste_pendiente', self::AJUSTE_PENDIENTE),
             default => $pieza,
+        };
+    }
+
+    /** Por qué esa pieza puesta no se puede pedir ahora, para mostrarlo en el formulario; null si se puede. */
+    public function motivoParaNoPedir(PiezaParaDesarmar $pieza, bool $yaPedida): ?string
+    {
+        return match (true) {
+            $yaPedida => self::YA_PEDIDA,
+            $pieza->esperaAjusteDeStock() => self::AJUSTE_PENDIENTE,
+            default => null,
         };
     }
 

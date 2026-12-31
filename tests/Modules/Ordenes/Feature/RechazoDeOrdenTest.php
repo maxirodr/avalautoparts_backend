@@ -8,7 +8,9 @@ use App\Modules\Identidad\Domain\Models\Autorizacion;
 use App\Modules\Ordenes\Contracts\OrdenesParametro;
 use App\Modules\Ordenes\Domain\Enums\EstadoAjusteDeStock;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
+use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
 use App\Modules\Ordenes\Domain\Models\RechazoOrden;
+use App\Modules\Stock\Contracts\AjusteDeStockPorRechazo;
 use App\Modules\Stock\Contracts\DesarmeDePiezas;
 use App\Modules\Stock\Domain\Enums\EstadoFaltante;
 use App\Modules\Stock\Domain\Enums\OrigenAjusteStock;
@@ -25,6 +27,8 @@ use Tests\Modules\Ordenes\Support\Mundo;
 /* E2-ORD-04 y E2-IDE-01 · §6.5 «la rechaza con un motivo obligatorio» y C.5 «El rechazo, con motivo obligatorio». */
 
 const AJUSTE = 'ajuste_stock_rechazo';
+
+const MOTIVO_AJUSTE_PENDIENTE = 'Esta pieza tiene un ajuste de stock esperando la aprobación de un superior: no se puede volver a pedir hasta que se resuelva.';
 
 beforeEach(function (): void {
     sembrarBase();
@@ -142,6 +146,52 @@ it('si el superior no aprueba el ajuste, la pieza sigue figurando en el vehícul
         ->nota->toBe('La vi yo: está en el baúl.');
 });
 
+it('mientras el ajuste espera a un superior la pieza no se vuelve a pedir, y el formulario del pedido dice por qué', function (): void {
+    Mundo::tomada($this->orden);
+    ($this->rechazar)(['motivo' => 'rota'])->assertOk();
+    $otra = Mundo::pieza(1);
+
+    Mundo::como($this->vendedor, 'Centro');
+    Mundo::pedir($this->pieza)->assertUnprocessable()->assertJsonPath('errors.regla', 'pieza_con_ajuste_pendiente')
+        ->assertJsonPath('errors.detalle', MOTIVO_AJUSTE_PENDIENTE);
+
+    $piezas = collect($this->getJson('/api/v1/ordenes/pedido/opciones?caso_uuid='.casoConId(1)->uuid)->assertOk()->json('data.piezas'))->keyBy('uuid');
+    expect($piezas[$this->pieza->uuid])->toMatchArray(['ya_pedida' => false, 'ajuste_pendiente' => true, 'pedible' => false, 'motivo_no_pedible' => MOTIVO_AJUSTE_PENDIENTE])
+        ->and($piezas[$otra->uuid])->toMatchArray(['ya_pedida' => false, 'ajuste_pendiente' => false, 'pedible' => true, 'motivo_no_pedible' => null])
+        ->and(OrdenDesarme::query()->where('pieza_id', $this->pieza->id)->count())->toBe(1);
+});
+
+it('si el superior no aprueba el ajuste (la pieza apareció), se puede volver a pedir', function (): void {
+    Mundo::tomada($this->orden);
+    $pedido = ($this->rechazar)(['motivo' => 'no_esta'])->assertOk()->json('data.rechazo.autorizacion_uuid');
+    Mundo::entra('Supervisión y dirección', 'Centro');
+    $this->postJson("/api/v1/identidad/autorizaciones/{$pedido}/rechazar", ['motivo' => 'Está en el baúl.'])->assertOk();
+
+    Mundo::como($this->vendedor, 'Centro');
+    $piezas = collect($this->getJson('/api/v1/ordenes/pedido/opciones?caso_uuid='.casoConId(1)->uuid)->assertOk()->json('data.piezas'))->keyBy('uuid');
+    expect($piezas[$this->pieza->uuid])->toMatchArray(['ajuste_pendiente' => false, 'pedible' => true, 'motivo_no_pedible' => null]);
+    Mundo::pedir($this->pieza)->assertCreated()->assertJsonPath('data.estado', 'pedida');
+});
+
+it('si el superior aprueba el ajuste, la pieza sale del formulario del pedido: ya no está en el vehículo', function (): void {
+    Mundo::tomada($this->orden);
+    $pedido = ($this->rechazar)(['motivo' => 'rota'])->assertOk()->json('data.rechazo.autorizacion_uuid');
+    Mundo::entra('Supervisión y dirección', 'Centro');
+    $this->postJson("/api/v1/identidad/autorizaciones/{$pedido}/aprobar")->assertOk();
+
+    Mundo::como($this->vendedor, 'Centro');
+    $this->getJson('/api/v1/ordenes/pedido/opciones?caso_uuid='.casoConId(1)->uuid)->assertOk()->assertJsonCount(0, 'data.piezas');
+    Mundo::pedir($this->pieza)->assertUnprocessable()->assertJsonPath('errors.regla', 'pieza_no_esta_en_el_vehiculo');
+});
+
+it('la pieza con una orden abierta figura no pedible con su motivo', function (): void {
+    Mundo::como($this->vendedor, 'Centro');
+
+    $this->getJson('/api/v1/ordenes/pedido/opciones?caso_uuid='.casoConId(1)->uuid)->assertOk()
+        ->assertJsonPath('data.piezas.0.ya_pedida', true)->assertJsonPath('data.piezas.0.pedible', false)
+        ->assertJsonPath('data.piezas.0.motivo_no_pedible', 'Esa pieza ya tiene una orden de desarme abierta.');
+});
+
 it('el ajuste no se aplica si la pieza ya no está puesta en el vehículo: el pedido sigue esperando', function (): void {
     Mundo::tomada($this->orden);
     $pedido = ($this->rechazar)(['motivo' => 'rota'])->assertOk()->json('data.rechazo.autorizacion_uuid');
@@ -214,15 +264,13 @@ it('el control de faltantes de Stock muestra el ajuste que espera y supervisión
         ->assertUnprocessable()->assertJsonPath('errors.regla', 'faltante_espera_aprobacion');
 });
 
-it('rechazar dos órdenes de la misma pieza deja una sola diferencia esperando en el control de faltantes', function (): void {
-    Mundo::tomada($this->orden);
+it('Stock no anota dos diferencias abiertas para la misma pieza aunque le llegue el rechazo de otra orden', function (): void {
+    $rechaza = Mundo::tomada($this->orden);
     ($this->rechazar)(['motivo' => 'no_esta'])->assertOk();
-    $otra = Mundo::ordenPedida($this->pieza, $this->vendedor);
-    Mundo::tomada($otra);
 
-    $this->postJson("/api/v1/ordenes/{$otra->uuid}/rechazar", ['motivo' => 'rota'])->assertOk();
+    // Por la pantalla ya no se llega (la pieza no se vuelve a pedir mientras espera); el contrato igual lo sostiene.
+    app(AjusteDeStockPorRechazo::class)->pedir($this->pieza->uuid, (string) Str::uuid7(), 'La pieza estaba rota', $rechaza->id);
 
     // Una pieza tiene una sola diferencia abierta a la vez (control de faltantes, §6.4).
-    expect(Faltante::query()->count())->toBe(1)
-        ->and(RechazoOrden::query()->where('ajuste', 'pendiente')->count())->toBe(2);
+    expect(Faltante::query()->count())->toBe(1);
 });

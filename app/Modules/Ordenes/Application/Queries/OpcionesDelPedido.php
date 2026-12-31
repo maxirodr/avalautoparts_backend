@@ -59,6 +59,8 @@ final readonly class OpcionesDelPedido
             'piezas' => array_map(function (PiezaParaDesarmar $pieza) use ($catalogo, $pedidas, $donde): array {
                 $area = $this->encaminamiento->area($pieza->piezaCatalogoId);
                 $datos = $catalogo[$pieza->piezaCatalogoId] ?? null;
+                $yaPedida = in_array($pieza->id, $pedidas, true);
+                $motivo = $this->reglas->motivoParaNoPedir($pieza, $yaPedida);
 
                 return [
                     'uuid' => $pieza->uuid,
@@ -72,7 +74,10 @@ final readonly class OpcionesDelPedido
                     'a_confirmar' => $pieza->estaAConfirmar(),
                     'con_documentacion' => $pieza->conDocumentacion,
                     'necesita_autorizacion' => $pieza->conDocumentacion && ! $pieza->habilitada,
-                    'ya_pedida' => in_array($pieza->id, $pedidas, true),
+                    'ya_pedida' => $yaPedida,
+                    'ajuste_pendiente' => $pieza->esperaAjusteDeStock(),
+                    'pedible' => $motivo === null,
+                    'motivo_no_pedible' => $motivo,
                 ];
             }, $puestas),
             'cliente_esperando' => ['usadas' => $this->prioridad->usadas($actor->userId()), 'limite' => $limite],

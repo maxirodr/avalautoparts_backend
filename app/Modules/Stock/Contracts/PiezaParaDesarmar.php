@@ -8,6 +8,7 @@ namespace App\Modules\Stock\Contracts;
  * Lo que una orden necesita saber de la pieza del stock (§6.4, §6.5). `situacion`, `confirmacion` y
  * `estadoComercial` son los valores estables de Stock (`puesta`, `sugerida`, `disponible`). `habilitada` es false
  * mientras el trámite de una pieza con documentación no está finalizado (§6.3); sin documentación, true.
+ * `ajustePendiente`: el rechazo de una orden la dejó en el control de faltantes y el ajuste espera a un superior (§6.4).
  */
 final readonly class PiezaParaDesarmar
 {
@@ -22,6 +23,7 @@ final readonly class PiezaParaDesarmar
         public string $estadoComercial,
         public bool $conDocumentacion,
         public bool $habilitada,
+        public bool $ajustePendiente = false,
     ) {}
 
     public function estaPuesta(): bool
@@ -37,5 +39,11 @@ final readonly class PiezaParaDesarmar
     public function estaAConfirmar(): bool
     {
         return $this->confirmacion === 'sugerida';
+    }
+
+    /** Mientras el superior no resuelva el ajuste, no se sabe si la pieza está: no se vuelve a pedir. */
+    public function esperaAjusteDeStock(): bool
+    {
+        return $this->ajustePendiente;
     }
 }

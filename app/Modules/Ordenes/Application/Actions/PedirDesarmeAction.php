@@ -112,7 +112,7 @@ final readonly class PedirDesarmeAction
         } catch (UniqueConstraintViolationException) {
             // Doble clic o dos vendedores a la vez: la base deja una sola orden abierta por pieza (uk_ordenes_abierta).
             return OrdenDesarme::query()->where('uuid', $pedido->uuid)->where('vendedor_id', $actor->userId())->first()
-                ?? throw new ReglaDeNegocioException('orden_ya_pedida', 'Esa pieza ya tiene una orden de desarme abierta.');
+                ?? throw new ReglaDeNegocioException('orden_ya_pedida', ReglasDelPedido::YA_PEDIDA);
         }
     }
 
