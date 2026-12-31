@@ -27,6 +27,8 @@ final readonly class ReglasDelPedido
 
     public const string AJUSTE_PENDIENTE = 'Esta pieza tiene un ajuste de stock esperando la aprobación de un superior: no se puede volver a pedir hasta que se resuelva.';
 
+    public const string PARA_COMPACTAR = 'Ese vehículo ya está marcado listo para compactar: salió de la lista de los que se desarman.';
+
     public function __construct(
         private PiezasParaDesarmar $piezas,
         private CasoBloqueos $bloqueos,
@@ -41,6 +43,7 @@ final readonly class ReglasDelPedido
             $pieza === null, $pieza->casoId === null => throw new ReglaDeNegocioException('pieza_inexistente', 'Esa pieza no está en el stock. Volvé a buscarla.'),
             ! $pieza->estaPuesta(), $pieza->estaDescartada() => throw new ReglaDeNegocioException('pieza_no_esta_en_el_vehiculo', 'Esa pieza ya no está puesta en el vehículo: no hay nada que desarmar.'),
             $pieza->esperaAjusteDeStock() => throw new ReglaDeNegocioException('pieza_con_ajuste_pendiente', self::AJUSTE_PENDIENTE),
+            $pieza->vaACompactarse() => throw new ReglaDeNegocioException('vehiculo_para_compactar', self::PARA_COMPACTAR),
             default => $pieza,
         };
     }
@@ -51,6 +54,7 @@ final readonly class ReglasDelPedido
         return match (true) {
             $yaPedida => self::YA_PEDIDA,
             $pieza->esperaAjusteDeStock() => self::AJUSTE_PENDIENTE,
+            $pieza->vaACompactarse() => self::PARA_COMPACTAR,
             default => null,
         };
     }

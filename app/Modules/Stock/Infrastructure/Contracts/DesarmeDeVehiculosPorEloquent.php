@@ -7,6 +7,7 @@ namespace App\Modules\Stock\Infrastructure\Contracts;
 use App\Modules\Stock\Contracts\DesarmeDelVehiculo;
 use App\Modules\Stock\Contracts\DesarmeDeVehiculos;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
+use App\Modules\Stock\Domain\Enums\EstadoCompactacion;
 use App\Modules\Stock\Domain\Enums\SituacionPieza;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,13 @@ final class DesarmeDeVehiculosPorEloquent implements DesarmeDeVehiculos
 {
     public function masDesarmados(int $pagina, int $porPagina): array
     {
-        $aMedioDesarmar = fn (): Builder => $this->cuenta()->havingRaw('puestas > 0 AND puestas < total');
+        // El marcado listo para compactar «sale de la lista de vehículos para desarmar» (§6.4): entero, o la parte marcada.
+        $aMedioDesarmar = fn (): Builder => $this->cuenta()
+            ->whereNotExists(static fn (Builder $marca): Builder => $marca->from('compactaciones')
+                ->whereColumn('compactaciones.caso_id', 'piezas.caso_id')
+                ->where('compactaciones.estado', EstadoCompactacion::Marcada->value)
+                ->where(static fn (Builder $q): Builder => $q->whereNull('compactaciones.estructura_id')->orWhereColumn('compactaciones.estructura_id', 'piezas.estructura_id')))
+            ->havingRaw('puestas > 0 AND puestas < total');
 
         return [
             'total' => DB::query()->fromSub($aMedioDesarmar(), 'vehiculos')->count(),

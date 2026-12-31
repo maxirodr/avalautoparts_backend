@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Tramites\Providers;
 
+use App\Modules\Casos\Contracts\TramiteDeLasPiezas;
 use App\Modules\Casos\Contracts\TramitesDeLaBandeja;
 use App\Modules\Casos\Events\CasoEstadoCambiado;
 use App\Modules\Casos\Events\CasoRegistrado;
@@ -46,6 +47,7 @@ use App\Modules\Tramites\Infrastructure\Contracts\RegistroObleasMigradasPorEloqu
 use App\Modules\Tramites\Infrastructure\Contracts\RegistroTramitesMigradosPorEloquent;
 use App\Modules\Tramites\Infrastructure\Contracts\SemaforosDeLaBandeja;
 use App\Modules\Tramites\Infrastructure\Contracts\TramiteDeCasoPorEloquent;
+use App\Modules\Tramites\Infrastructure\Contracts\TramiteDeLasPiezasPorEloquent;
 use App\Modules\Tramites\Infrastructure\Excel\OpenSpoutLectorDeListado;
 use App\Modules\Tramites\Infrastructure\Listeners\AbrirTramiteDelCaso;
 use App\Modules\Tramites\Infrastructure\Listeners\AnotarBajaPorDefinir;
@@ -76,6 +78,7 @@ final class TramitesServiceProvider extends ModuleServiceProvider
         $this->app->bind(CatalogoPiezas::class, EloquentCatalogoPiezas::class);
         $this->app->bind(TramitesDeLaBandeja::class, SemaforosDeLaBandeja::class);
         $this->app->bind(TramiteDeCaso::class, TramiteDeCasoPorEloquent::class);
+        $this->app->bind(TramiteDeLasPiezas::class, TramiteDeLasPiezasPorEloquent::class);
         $this->app->bind(ObleasDePiezas::class, ObleasDePiezasPorEloquent::class);
         $this->app->bind(PegadoDeObleas::class, PegadoDeObleasPorEloquent::class);
         $this->app->bind(RegistroTramitesMigrados::class, RegistroTramitesMigradosPorEloquent::class);

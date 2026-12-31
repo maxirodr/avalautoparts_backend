@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Casos\Application\Actions;
 
 use App\Modules\Casos\Application\Data\ArchivoSubido;
+use App\Modules\Casos\Application\Services\PaseAlHistorico;
 use App\Modules\Casos\Domain\Enums\TipoCaso;
 use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Models\DocumentoCaso;
@@ -33,6 +34,7 @@ final readonly class UploadDocumentoCasoAction
     public function __construct(
         private AlmacenArchivos $archivos,
         private Dispatcher $eventos,
+        private PaseAlHistorico $historico,
     ) {}
 
     public function execute(string $casoUuid, string $tipoCodigo, ArchivoSubido $subido, ?string $observacion, Actor $actor): DocumentoCaso
@@ -81,6 +83,10 @@ final readonly class UploadDocumentoCasoAction
 
             if ($esDelMotor) {
                 $this->eventos->dispatch(new DocumentoDelMotorCargado($caso->id, $actor->userId()));
+            }
+            // La constancia de compactación cierra el caso, salvo que le quede algo abierto (§6.4).
+            if ($tipo->codigo === PaseAlHistorico::CONSTANCIA) {
+                $this->historico->evaluar($caso, $actor->userId());
             }
 
             return $documento;

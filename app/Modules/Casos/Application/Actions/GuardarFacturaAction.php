@@ -8,6 +8,7 @@ use App\Modules\Casos\Application\Data\ArchivoSubido;
 use App\Modules\Casos\Application\Data\FacturaData;
 use App\Modules\Casos\Application\Services\ComprobantesDePago;
 use App\Modules\Casos\Application\Services\PagoPorFacturas;
+use App\Modules\Casos\Application\Services\PaseAlHistorico;
 use App\Modules\Casos\Domain\Models\Caso;
 use App\Modules\Casos\Domain\Models\Compania;
 use App\Modules\Casos\Domain\Models\FacturaProveedor;
@@ -24,6 +25,7 @@ final readonly class GuardarFacturaAction
     public function __construct(
         private ComprobantesDePago $comprobantes,
         private PagoPorFacturas $pagos,
+        private PaseAlHistorico $historico,
     ) {}
 
     public function execute(?string $uuid, FacturaData $datos, ?ArchivoSubido $imagen, int $actorId): FacturaProveedor
@@ -64,6 +66,10 @@ final readonly class GuardarFacturaAction
             $ultimoPago = $factura->ordenes->max('fecha');
             if ($ultimoPago !== null && $factura->saldo() === 0) {
                 $this->pagos->aplicar(array_keys($cubiertos), $ultimoPago->toImmutable(), $actorId);
+            }
+            // La factura era lo que faltaba de un vehículo ya compactado: pasa al histórico (§6.4).
+            foreach ($casos as $caso) {
+                $this->historico->evaluar($caso->refresh(), $actorId);
             }
 
             return $factura;

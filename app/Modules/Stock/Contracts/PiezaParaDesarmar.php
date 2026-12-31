@@ -27,7 +27,14 @@ final readonly class PiezaParaDesarmar
         public bool $habilitada,
         public bool $ajustePendiente = false,
         public ?int $estructuraId = null,
+        public bool $paraCompactar = false,
     ) {}
+
+    /** El vehículo (o la parte donde sigue puesta) ya está marcado listo para compactar: salió de lo que se desarma (§6.4). */
+    public function vaACompactarse(): bool
+    {
+        return $this->paraCompactar;
+    }
 
     public function estaPuesta(): bool
     {

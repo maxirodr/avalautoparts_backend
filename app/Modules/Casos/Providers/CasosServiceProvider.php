@@ -8,6 +8,7 @@ use App\Modules\Avisos\Contracts\QuienEligeDestinatarios;
 use App\Modules\Casos\Application\Actions\ReclamarFacturasAction;
 use App\Modules\Casos\Application\Services\ColumnasDeOtrosModulos;
 use App\Modules\Casos\Application\Services\PapelesDelCaso;
+use App\Modules\Casos\Contracts\BajaRegistral;
 use App\Modules\Casos\Contracts\CasoBloqueos;
 use App\Modules\Casos\Contracts\CasoLookup;
 use App\Modules\Casos\Contracts\CasosPermiso;
@@ -40,6 +41,7 @@ use App\Modules\Casos\Infrastructure\Autorizaciones\AnulacionDeCaso;
 use App\Modules\Casos\Infrastructure\Console\CotizarPendientesCommand;
 use App\Modules\Casos\Infrastructure\Console\PurgarFotosOriginalesCommand;
 use App\Modules\Casos\Infrastructure\Console\ReclamarFacturasCommand;
+use App\Modules\Casos\Infrastructure\Contracts\BajaRegistralPorFormularios;
 use App\Modules\Casos\Infrastructure\Contracts\CasosPorEloquent;
 use App\Modules\Casos\Infrastructure\Contracts\CircuitoDel08EnCasos;
 use App\Modules\Casos\Infrastructure\Contracts\CompletarFichaPorEloquent;
@@ -57,6 +59,7 @@ use App\Modules\Casos\Infrastructure\Contracts\ViajeDelVehiculoPorHitos;
 use App\Modules\Casos\Infrastructure\Cotizacion\BancoNacionPorArgentinaDatos;
 use App\Modules\Casos\Infrastructure\Listeners\AvisarMovimientoAlTramitador;
 use App\Modules\Casos\Infrastructure\Listeners\AvisarOrdenDePago;
+use App\Modules\Casos\Infrastructure\Listeners\PasarAlHistoricoAlFinalizarElTramite;
 use App\Modules\Casos\Infrastructure\Listeners\RegistrarLlegadaAlPredio;
 use App\Modules\Casos\Infrastructure\Listeners\RegistrarMovimientoDelTramite;
 use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
@@ -84,6 +87,7 @@ final class CasosServiceProvider extends ModuleServiceProvider
         }
 
         $this->app->bind(DatosDeVehiculos::class, DatosDeVehiculosPorEloquent::class);
+        $this->app->bind(BajaRegistral::class, BajaRegistralPorFormularios::class);
         $this->app->bind(ModelosDeVehiculos::class, ModelosDeVehiculosPorEloquent::class);
         $this->app->bind(RegistrarCasoPorIdentificar::class, RegistroDeCasoPorIdentificar::class);
         $this->app->bind(CircuitoDel08::class, CircuitoDel08EnCasos::class);
@@ -113,6 +117,7 @@ final class CasosServiceProvider extends ModuleServiceProvider
         Event::listen(VehiculoRecibido::class, RegistrarLlegadaAlPredio::class);
         Event::listen(OrdenDePagoConfirmada::class, AvisarOrdenDePago::class);
         Event::listen([TramiteEnviado::class, TramiteFinalizado::class], RegistrarMovimientoDelTramite::class);
+        Event::listen(TramiteFinalizado::class, PasarAlHistoricoAlFinalizarElTramite::class);
         $this->commands([PurgarFotosOriginalesCommand::class, CotizarPendientesCommand::class, ReclamarFacturasCommand::class]);
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command(PurgarFotosOriginalesCommand::class)->dailyAt('06:30')->withoutOverlapping();

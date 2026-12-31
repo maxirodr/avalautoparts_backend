@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Modules\Predio\Contracts\PredioPermiso;
 use App\Modules\Stock\Contracts\StockPermiso;
 use App\Modules\Stock\Http\Controllers\AltaDePiezaController;
+use App\Modules\Stock\Http\Controllers\CompactacionController;
 use App\Modules\Stock\Http\Controllers\DepositoController;
 use App\Modules\Stock\Http\Controllers\DepositosController;
 use App\Modules\Stock\Http\Controllers\EquivalenciasController;
@@ -84,6 +86,21 @@ Route::prefix('stock')->name('stock.')->middleware('auth:sanctum')->group(functi
         Route::post('vehiculos/{caso}/particion', [VehiculoPartidoController::class, 'partir'])->whereUuid('caso')->name('vehiculos.particion');
         Route::post('estructuras/{estructura:uuid}/ubicacion', [VehiculoPartidoController::class, 'ubicar'])->name('estructuras.ubicacion');
         Route::put('piezas/{pieza:uuid}/grupo', [VehiculoPartidoController::class, 'cambiarGrupo'])->name('piezas.grupo');
+    });
+
+    // La compactación (§6.4, C.4, E2-STK-05): candidatos con su detalle, marcar «listo para compactar» y el retiro.
+    Route::prefix('compactaciones')->name('compactaciones.')->group(function (): void {
+        Route::middleware(Permiso::requiere(StockPermiso::Compactar, StockPermiso::AutorizarCompactacion))->group(function (): void {
+            Route::get('candidatos', [CompactacionController::class, 'candidatos'])->name('candidatos');
+            Route::get('vehiculos/{caso}', [CompactacionController::class, 'show'])->whereUuid('caso')->name('vehiculos.show');
+        });
+        // Lo marcado lo ve también quien se lo lleva: sigue ocupando su lugar hasta que registra el retiro.
+        Route::get('/', [CompactacionController::class, 'index'])
+            ->middleware(Permiso::requiere(StockPermiso::Compactar, StockPermiso::AutorizarCompactacion, PredioPermiso::CambiarUbicacion))->name('index');
+        Route::post('vehiculos/{caso}', [CompactacionController::class, 'marcar'])->whereUuid('caso')
+            ->middleware(Permiso::requiere(StockPermiso::Compactar))->name('vehiculos.marcar');
+        Route::post('{compactacion:uuid}/retiro', [CompactacionController::class, 'retirar'])->whereUuid('compactacion')
+            ->middleware(Permiso::requiere(PredioPermiso::CambiarUbicacion, StockPermiso::Compactar))->name('retiro');
     });
 
     // El movimiento entre sucursales con su remito interno (§6.4, C.4): lo arma y despacha quien mueve; en destino, quien recibe.

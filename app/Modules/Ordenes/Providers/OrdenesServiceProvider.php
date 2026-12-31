@@ -23,14 +23,18 @@ use App\Modules\Ordenes\Infrastructure\Autorizaciones\AjusteDeStockDelRechazo;
 use App\Modules\Ordenes\Infrastructure\Autorizaciones\DesarmeConTramiteSinFinalizar;
 use App\Modules\Ordenes\Infrastructure\Autorizaciones\PrioridadSobreElLimite;
 use App\Modules\Ordenes\Infrastructure\Console\AvisarDemorasCommand;
+use App\Modules\Ordenes\Infrastructure\Contracts\OrdenesDeLosVehiculosPorEloquent;
 use App\Modules\Ordenes\Infrastructure\Contracts\VehiculosMasDesarmadosPorStock;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarDeLasOrdenes;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarLlegadaALaSucursal;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarPedidoDeMovimiento;
+use App\Modules\Ordenes\Infrastructure\Listeners\CerrarOrdenesDelCompactado;
 use App\Modules\Ordenes\Infrastructure\Listeners\SeguirAlVehiculo;
 use App\Modules\Predio\Events\VehiculoUbicado;
+use App\Modules\Stock\Contracts\OrdenesDeLosVehiculos;
 use App\Modules\Stock\Events\PiezaMovida;
 use App\Modules\Stock\Events\PiezaRecibidaEnDestino;
+use App\Modules\Stock\Events\VehiculoRetiradoParaCompactar;
 use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Modules\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
@@ -43,6 +47,7 @@ final class OrdenesServiceProvider extends ModuleServiceProvider
         parent::register();
 
         $this->app->bind(VehiculosMasDesarmados::class, VehiculosMasDesarmadosPorStock::class);
+        $this->app->bind(OrdenesDeLosVehiculos::class, OrdenesDeLosVehiculosPorEloquent::class);
 
         $this->app->tag([AjusteDeStockDelRechazo::class, DesarmeConTramiteSinFinalizar::class, PrioridadSobreElLimite::class], ManejadorDeAutorizacion::TAG);
     }
@@ -55,6 +60,7 @@ final class OrdenesServiceProvider extends ModuleServiceProvider
 
         Event::listen(VehiculoUbicado::class, SeguirAlVehiculo::class);
         Event::listen(PiezaMovida::class, [SeguirAlVehiculo::class, 'alMoverseLaPieza']);
+        Event::listen(VehiculoRetiradoParaCompactar::class, CerrarOrdenesDelCompactado::class);
         Event::listen(ConsultaBuscadorRespondida::class, [AvisarDeLasOrdenes::class, 'alResponderse']);
         Event::listen(OrdenDesarmePedida::class, [AvisarDeLasOrdenes::class, 'alPedirse']);
         Event::listen(OrdenDesarmeCompletada::class, [AvisarDeLasOrdenes::class, 'alCompletarse']);

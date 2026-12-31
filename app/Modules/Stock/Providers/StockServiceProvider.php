@@ -9,6 +9,7 @@ use App\Modules\Casos\Events\CasoRegistrado;
 use App\Modules\Casos\Events\DatosDelVehiculoCambiados;
 use App\Modules\Casos\Events\DocumentoDelMotorCargado;
 use App\Modules\Casos\Events\FotosDelCasoCambiadas;
+use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
 use App\Modules\Predio\Events\VehiculoIdentificado;
 use App\Modules\Predio\Events\VehiculoRecibido;
 use App\Modules\Predio\Events\VehiculoUbicado;
@@ -22,6 +23,7 @@ use App\Modules\Stock\Contracts\RevisionDelBuscador;
 use App\Modules\Stock\Contracts\StockExistente;
 use App\Modules\Stock\Contracts\VentasDelSistemaViejo;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
+use App\Modules\Stock\Domain\Enums\EstadoCompactacion;
 use App\Modules\Stock\Domain\Enums\EstadoConservacion;
 use App\Modules\Stock\Domain\Enums\EstadoFaltante;
 use App\Modules\Stock\Domain\Enums\EstadoRemito;
@@ -32,7 +34,9 @@ use App\Modules\Stock\Events\FotoDePiezaAgregada;
 use App\Modules\Stock\Events\PiezaConfirmada;
 use App\Modules\Stock\Events\PiezaMovida;
 use App\Modules\Stock\Events\PiezaStockeada;
+use App\Modules\Stock\Events\VehiculoMarcadoParaCompactar;
 use App\Modules\Stock\Infrastructure\Archivos\AutorizadorDeArchivosDeStock;
+use App\Modules\Stock\Infrastructure\Autorizaciones\CompactarConPendientes;
 use App\Modules\Stock\Infrastructure\Console\ReconstruirMostradorCommand;
 use App\Modules\Stock\Infrastructure\Console\VerificarMostradorCommand;
 use App\Modules\Stock\Infrastructure\Contracts\AjusteDeStockPorRechazoPorEloquent;
@@ -47,6 +51,7 @@ use App\Modules\Stock\Infrastructure\Contracts\StockExistentePorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\VehiculosPartidosPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\VentasDelSistemaViejoPorEloquent;
 use App\Modules\Stock\Infrastructure\Listeners\ActualizarMostrador;
+use App\Modules\Stock\Infrastructure\Listeners\AvisarVehiculoParaCompactar;
 use App\Modules\Stock\Infrastructure\Listeners\CargarMotorDel04cam;
 use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlIdentificar;
 use App\Modules\Stock\Infrastructure\Listeners\CargarPiezasAlRecibir;
@@ -82,6 +87,7 @@ final class StockServiceProvider extends ModuleServiceProvider
         $this->app->bind(DesarmeDeVehiculos::class, DesarmeDeVehiculosPorEloquent::class);
         // Lo que Casos pregunta sin depender de Stock (§6.4): si el vehículo ya está partido.
         $this->app->bind(VehiculosPartidos::class, VehiculosPartidosPorEloquent::class);
+        $this->app->tag([CompactarConPendientes::class], ManejadorDeAutorizacion::TAG);
     }
 
     public function boot(): void
@@ -95,6 +101,7 @@ final class StockServiceProvider extends ModuleServiceProvider
 
         Event::listen([CasoRegistrado::class, DocumentoDelMotorCargado::class], CargarMotorDel04cam::class);
         Event::listen(ObleaPerdida::class, MarcarPiezaSinOblea::class);
+        Event::listen(VehiculoMarcadoParaCompactar::class, AvisarVehiculoParaCompactar::class);
         Event::listen(TramiteFinalizado::class, HabilitarPiezasAlFinalizar::class);
 
         foreach ([PiezaStockeada::class, PiezaMovida::class, PiezaConfirmada::class, EstadoComercialDePiezaCambiado::class, FotoDePiezaAgregada::class, VehiculoUbicado::class, ObleaAsignada::class, FotosDelCasoCambiadas::class, DatosDelVehiculoCambiados::class, TramiteCambioDePaso::class] as $evento) {
@@ -112,6 +119,6 @@ final class StockServiceProvider extends ModuleServiceProvider
 
     protected function estados(): array
     {
-        return [ConfirmacionPieza::class, HabilitacionPieza::class, SituacionPieza::class, EstadoConservacion::class, EstadoRemito::class, EstadoFaltante::class];
+        return [ConfirmacionPieza::class, HabilitacionPieza::class, SituacionPieza::class, EstadoConservacion::class, EstadoRemito::class, EstadoFaltante::class, EstadoCompactacion::class];
     }
 }
