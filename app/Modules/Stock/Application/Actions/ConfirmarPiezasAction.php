@@ -25,11 +25,12 @@ final readonly class ConfirmarPiezasAction
 
     /**
      * @param  list<RevisionDePieza>  $revisiones
+     * @param  string|null  $referenciaTipo  de dónde salió, si no fue una persona mirando el vehículo (la planilla del buscador)
      * @return int cuántas cambiaron
      */
-    public function execute(int $casoId, array $revisiones, ?int $actorId): int
+    public function execute(int $casoId, array $revisiones, ?int $actorId, ?string $referenciaTipo = null, ?string $referenciaId = null): int
     {
-        return DB::transaction(function () use ($casoId, $revisiones, $actorId): int {
+        return DB::transaction(function () use ($casoId, $revisiones, $actorId, $referenciaTipo, $referenciaId): int {
             $piezas = Pieza::query()
                 ->where('caso_id', $casoId)
                 ->whereIn('uuid', array_map(fn (RevisionDePieza $r): string => $r->piezaUuid, $revisiones))
@@ -39,14 +40,14 @@ final readonly class ConfirmarPiezasAction
             foreach ($revisiones as $revision) {
                 $pieza = $piezas->get($revision->piezaUuid)
                     ?? throw new ReglaDeNegocioException('pieza_de_otro_vehiculo', 'Una de las piezas no es de este vehículo. Volvé a abrirlo.');
-                $cambios += $this->revisar($pieza, $revision, $actorId) ? 1 : 0;
+                $cambios += $this->revisar($pieza, $revision, $actorId, $referenciaTipo, $referenciaId) ? 1 : 0;
             }
 
             return $cambios;
         }, attempts: 3);
     }
 
-    private function revisar(Pieza $pieza, RevisionDePieza $revision, ?int $actorId): bool
+    private function revisar(Pieza $pieza, RevisionDePieza $revision, ?int $actorId, ?string $referenciaTipo, ?string $referenciaId): bool
     {
         if ($pieza->confirmacion === $revision->resultado) {
             return false;
@@ -65,7 +66,7 @@ final readonly class ConfirmarPiezasAction
             'updated_by' => $actorId,
         ])->save();
 
-        $this->historial->anotar($pieza, MaquinaPieza::Confirmacion, ConfirmacionPieza::Sugerida->value, $revision->resultado->value, $actorId, $revision->observacion);
+        $this->historial->anotar($pieza, MaquinaPieza::Confirmacion, ConfirmacionPieza::Sugerida->value, $revision->resultado->value, $actorId, $revision->observacion, $referenciaTipo, $referenciaId);
 
         event(new PiezaConfirmada($pieza->id, $pieza->caso_id, $revision->resultado->value, $actorId));
 

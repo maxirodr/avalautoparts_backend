@@ -32,6 +32,8 @@ final class PiezaEnMostradorResource extends JsonResource
                 'anio' => $this->anio,
                 'combustible' => $this->combustible,
             ],
+            // suelta, chasis o cabina (§6.4, D-307); `donde` = estructura cuando sigue puesta en una parte del vehículo partido.
+            'grupo' => $this->grupo,
             'donde' => $this->donde,
             'ubicacion' => $this->etiqueta_ubicacion,
             'confirmacion' => $this->confirmacion,

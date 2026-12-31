@@ -49,6 +49,7 @@ Fuente: §10 del documento, backlog E1-IMP-06 (herramienta), E1-IMP-01/02 (maest
 | `cero4d_stock` | E1-IMP-04 | **Pieza**, Marca, Modelo, Submodelo, Oblea, Ubicación (→ estantería), RP, Tipo Stock, Código interno. **Se elige el depósito** | `Stock\Contracts\RegistroPiezasMigradas` + `Tramites\Contracts\RegistroObleasMigradas` |
 | `posiciones_sector` | E1-IMP-05 | **RP**, **Zona**, **Sector**, Dominio, Desde. **Se elige el predio** | `Predio\Contracts\CargaDeUbicaciones` + `Stock\Contracts\RegistroPiezasMigradas::cargarSugeridas` |
 | `ventas_sistema_viejo` | E1-IMP-07 | **Pieza**, Marca, Modelo, Submodelo, Oblea, Ubicación, RP, Tipo Stock («Piezas Vendidas» tal como sale) | `Stock\Contracts\VentasDelSistemaViejo` |
+| `planilla_buscador` | E2-IMP-01 | **RP**, **Pieza**, Está (Sí/No), Cantidad, Conservación, Observación, Dominio. **Columnas supuestas** (DN-104) | `Stock\Contracts\RevisionDelBuscador` |
 
 **Orden de la carga inicial:** marcas → compañías/tramitadores/transportes → casos → stock → posiciones (si las posiciones entran antes que el stock, el vehículo queda con la sugerida y la real a la vez). Los supuestos de formato están en `docs/dudas.md` DN-61 a DN-73.
 
@@ -57,6 +58,13 @@ Fuente: §10 del documento, backlog E1-IMP-06 (herramienta), E1-IMP-01/02 (maest
 - Cada fila se identifica por `oblea:{sin ceros}` o `rp:{RP}|{pieza}`, más su orden dentro del listado (cuatro cubiertas del mismo RP son cuatro ventas). Tabla `ventas_sistema_viejo`, UK `(clave, orden)`.
 - Cruza con **una sola** pieza disponible → se descuenta. No cruza, cruza con más de una, o la pieza ya no está disponible → queda **pendiente** y se resuelve a mano en la herramienta (eligiendo entre las que coinciden, o descartándola).
 - Al cerrar la corrida (`Domain\Ports\CierreDeCorrida`), lo que estaba en el listado anterior y ya no está se toma como «Recuperar Venta»: la pieza vuelve y la venta queda `recuperada`.
+
+### Planilla del buscador (E2-IMP-01, H-SIS-16)
+
+- Cada renglón dice, de un vehículo (RP), si una pieza sigue puesta, cuántas y en qué estado. **Confirma o descarta las sugeridas** de ese vehículo, como una tanda (§10). No da de alta piezas, no toca obleas ni ubicaciones.
+- Con cantidad quedan confirmadas esas y descartadas las demás. Lo que una persona ya revisó no se pisa (aviso `ya_revisada`); si la planilla dice más unidades de las cargadas, aviso `piezas_sin_cargar`.
+- Rechazos: `caso_inexistente`, `pieza_sin_equivalencia`, `pieza_no_cargada`, `duplicada_rp_y_pieza`. Repetir el archivo o sus renglones no cambia nada.
+- **Cuando llegue el archivo real de Aval** (todavía no llegó; el material no describe sus columnas): 1) `importacion:inspeccionar` sobre el archivo y sumar sus encabezados a `PlanillaBuscadorEsquema::columnas()`; 2) si «está / no está» o el estado se escriben de otra forma, sumarlos a `ESTA`, `NO_ESTA` y `CONSERVACION`; 3) si trae una fila por unidad en vez de una por pieza con cantidad, quitar `clavesDuplicado()` y contar renglones; 4) si trae posición (zona/sector) se sigue cargando con `posiciones_sector`; 5) cargar las equivalencias de nombres de pieza que rechace; 6) correr el ensayo y revisar los rechazos con el cliente. Fixtures: siempre inventados.
 
 ### API (`importacion.ejecutar`, H-SIS-15)
 

@@ -24,7 +24,10 @@ final class LugarDePieza
             return "{$this->nombre($estanteria->ubicacion_id)} · {$estanteria->nombre}";
         }
         if ($pieza->situacion === SituacionPieza::Puesta) {
-            return 'En el vehículo';
+            // Del vehículo partido, en cuál de sus partes sigue puesta (§6.4, D-307).
+            $parte = $pieza->estructura_id === null ? null : $pieza->estructura?->tipo;
+
+            return $parte === null ? 'En el vehículo' : 'En '.$parte->enDonde();
         }
 
         return $pieza->ubicacion_id === null ? 'Sin ubicación cargada' : $this->nombre($pieza->ubicacion_id);

@@ -46,7 +46,8 @@ El cliente habla con palabras propias (RP, oblea, seña, batea, semáforo, corte
 | Depósito de autopartes | `Ubicacion` con función "guarda autopartes" | Donde se pegan las obleas y se ubican las piezas (lo que en Ruta llaman "el taller"). | 6.4 |
 | Estantería | `Estanteria` | Sector con nombre dentro de un depósito de autopartes, con capacidad opcional. | 6.4 |
 | Sucursal | `Ubicacion` con función "vende" | Donde el cliente retira. | 6.4 |
-| Estructura del vehículo | `EstructuraVehiculo` (`TipoEstructura`: `Chasis`, `Cabina`) | Las partes ubicables de un vehículo partido. **Un solo RP, dos estructuras con ubicación propia** (la cabina solo en camioneta y camión). Una pieza puede apuntar a una estructura. | 6.4 |
+| Estructura del vehículo | `EstructuraVehiculo` (`TipoEstructura`: `Chasis`, `Cabina`) | Las partes ubicables de un vehículo partido. **Un solo RP, dos estructuras con ubicación propia** (la cabina solo en camioneta y camión). Una pieza puede apuntar a una estructura. Partir = `PartirVehiculoAction`; el grupo de una pieza (suelta / chasis / cabina) se deriva de su estructura. | 6.4 |
+| Planilla del buscador | `TipoImportacion::PlanillaBuscador` · `RevisionDelBuscador` | Lo que el buscador tiene anotado de cada vehículo: qué piezas siguen puestas y en qué estado. Se carga con la herramienta de importación y confirma o descarta las sugeridas. | 10, 11 |
 | Recepción | `Recepcion` | El registro del receptor en el predio: apto / no apto, diferencias contra las fotos, fotos, comentario. | 6.2 |
 | Por identificar | `Caso` en estado `PorIdentificar` | Vehículo que llegó sin caso cargado. | 6.2 |
 | Pieza | `Pieza` | Una pieza concreta de un vehículo concreto. Grupo: suelta / chasis / cabina. **Sugerida** o **confirmada**. Con o sin documentación. | 6.2, 6.4 |

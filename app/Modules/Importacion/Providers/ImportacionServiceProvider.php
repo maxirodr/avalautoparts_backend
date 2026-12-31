@@ -10,6 +10,7 @@ use App\Modules\Importacion\Domain\Esquemas\CasosEsquema;
 use App\Modules\Importacion\Domain\Esquemas\CompaniasEsquema;
 use App\Modules\Importacion\Domain\Esquemas\MarcasModelosEsquema;
 use App\Modules\Importacion\Domain\Esquemas\MensajesTrackingEsquema;
+use App\Modules\Importacion\Domain\Esquemas\PlanillaBuscadorEsquema;
 use App\Modules\Importacion\Domain\Esquemas\PosicionesEsquema;
 use App\Modules\Importacion\Domain\Esquemas\StockEsquema;
 use App\Modules\Importacion\Domain\Esquemas\TramitadoresEsquema;
@@ -28,6 +29,7 @@ use App\Modules\Importacion\Infrastructure\Destinos\CasosDestino;
 use App\Modules\Importacion\Infrastructure\Destinos\CompaniasDestino;
 use App\Modules\Importacion\Infrastructure\Destinos\MarcasModelosDestino;
 use App\Modules\Importacion\Infrastructure\Destinos\MensajesTrackingDestino;
+use App\Modules\Importacion\Infrastructure\Destinos\PlanillaBuscadorDestino;
 use App\Modules\Importacion\Infrastructure\Destinos\PosicionesDestino;
 use App\Modules\Importacion\Infrastructure\Destinos\StockDestino;
 use App\Modules\Importacion\Infrastructure\Destinos\TramitadoresDestino;
@@ -55,6 +57,7 @@ final class ImportacionServiceProvider extends ModuleServiceProvider
         TipoImportacion::Stock->value => ['esquema' => StockEsquema::class, 'destino' => StockDestino::class],
         TipoImportacion::PosicionesSector->value => ['esquema' => PosicionesEsquema::class, 'destino' => PosicionesDestino::class],
         TipoImportacion::VentasSistemaViejo->value => ['esquema' => VentasSistemaViejoEsquema::class, 'destino' => VentasSistemaViejoDestino::class],
+        TipoImportacion::PlanillaBuscador->value => ['esquema' => PlanillaBuscadorEsquema::class, 'destino' => PlanillaBuscadorDestino::class],
     ];
 
     public function register(): void

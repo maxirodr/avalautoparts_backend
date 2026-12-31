@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Stock\Infrastructure\Contracts;
 
+use App\Modules\Predio\Contracts\UbicacionDeEstructuras;
 use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Stock\Application\Services\HistorialDePieza;
 use App\Modules\Stock\Contracts\DesarmeDePiezas;
@@ -21,6 +22,7 @@ final readonly class DesarmeDePiezasPorEloquent implements DesarmeDePiezas
 {
     public function __construct(
         private UbicacionDeVehiculos $ubicaciones,
+        private UbicacionDeEstructuras $estructuras,
         private HistorialDePieza $historial,
     ) {}
 
@@ -36,7 +38,10 @@ final readonly class DesarmeDePiezasPorEloquent implements DesarmeDePiezas
                 throw new ReglaDeNegocioException('pieza_no_esta_puesta', 'Esa pieza ya no está puesta en el vehículo.');
             }
 
-            $lugar = $pieza->caso_id === null ? null : $this->ubicaciones->actual($pieza->caso_id);
+            // La pieza sale de donde está lo que la tenía puesta: su parte del vehículo partido, o el vehículo (§6.4).
+            $lugar = $pieza->estructura_id !== null
+                ? ($this->estructuras->actuales([$pieza->estructura_id])[$pieza->estructura_id] ?? null)
+                : ($pieza->caso_id === null ? null : $this->ubicaciones->actual($pieza->caso_id));
             $pieza->forceFill([
                 'situacion' => SituacionPieza::Desarmada,
                 'ubicacion_id' => $lugar?->ubicacionId,

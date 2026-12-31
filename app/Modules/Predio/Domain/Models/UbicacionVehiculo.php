@@ -23,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property SituacionVehiculo $situacion
  * @property int|null $ubicacion_id
  * @property int|null $sector_id
+ * @property int|null $estanteria_id
+ * @property string|null $parte
  * @property MotivoUbicacion $motivo
  * @property CarbonImmutable $desde_at
  * @property CarbonImmutable|null $retirado_at

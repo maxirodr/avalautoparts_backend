@@ -10,6 +10,7 @@ use App\Modules\Casos\Events\CasoRegistrado;
 use App\Modules\Casos\Events\TramoIniciado;
 use App\Modules\Casos\Events\TramoTerminado;
 use App\Modules\Predio\Contracts\CargaDeUbicaciones;
+use App\Modules\Predio\Contracts\UbicacionDeEstructuras;
 use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Predio\Contracts\Ubicaciones;
 use App\Modules\Predio\Infrastructure\CargaDeUbicacionesEloquent;
@@ -17,6 +18,7 @@ use App\Modules\Predio\Infrastructure\Listeners\MarcarVehiculoIdentificado;
 use App\Modules\Predio\Infrastructure\Listeners\SeguirElViaje;
 use App\Modules\Predio\Infrastructure\LogisticaDelPredio;
 use App\Modules\Predio\Infrastructure\LugaresParaLaBandeja;
+use App\Modules\Predio\Infrastructure\UbicacionDeEstructurasEloquent;
 use App\Modules\Predio\Infrastructure\UbicacionDeVehiculosEloquent;
 use App\Modules\Predio\Infrastructure\UbicacionesEloquent;
 use App\Shared\Modules\ModuleServiceProvider;
@@ -32,6 +34,7 @@ final class PredioServiceProvider extends ModuleServiceProvider
         $this->app->bind(PredioParaLaLogistica::class, LogisticaDelPredio::class);
         $this->app->bind(Ubicaciones::class, UbicacionesEloquent::class);
         $this->app->bind(UbicacionDeVehiculos::class, UbicacionDeVehiculosEloquent::class);
+        $this->app->bind(UbicacionDeEstructuras::class, UbicacionDeEstructurasEloquent::class);
         $this->app->bind(CargaDeUbicaciones::class, CargaDeUbicacionesEloquent::class);
     }
 

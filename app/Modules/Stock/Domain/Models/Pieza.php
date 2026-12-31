@@ -54,6 +54,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  * @property-read Estanteria|null $estanteria
+ * @property-read EstructuraVehiculo|null $estructura
  * @property-read Collection<int, PiezaHistorial> $historial
  */
 final class Pieza extends Model
@@ -85,6 +86,16 @@ final class Pieza extends Model
     public function estanteria(): BelongsTo
     {
         return $this->belongsTo(Estanteria::class);
+    }
+
+    /**
+     * La parte del vehículo partido donde sigue puesta (§6.4). NULL = suelta o en el vehículo entero.
+     *
+     * @return BelongsTo<EstructuraVehiculo, $this>
+     */
+    public function estructura(): BelongsTo
+    {
+        return $this->belongsTo(EstructuraVehiculo::class, 'estructura_id');
     }
 
     /** @return HasMany<FotoPieza, $this> */

@@ -12,6 +12,7 @@ use App\Modules\Stock\Http\Controllers\MostradorController;
 use App\Modules\Stock\Http\Controllers\PiezasController;
 use App\Modules\Stock\Http\Controllers\PiezasSugeridasController;
 use App\Modules\Stock\Http\Controllers\RemitosController;
+use App\Modules\Stock\Http\Controllers\VehiculoPartidoController;
 use App\Shared\Permisos\Permiso;
 use Illuminate\Support\Facades\Route;
 
@@ -73,6 +74,17 @@ Route::prefix('stock')->name('stock.')->middleware('auth:sanctum')->group(functi
     });
     Route::post('piezas/{pieza:uuid}/ubicacion', [DepositoController::class, 'ubicar'])
         ->middleware(Permiso::requiere(StockPermiso::Deposito))->name('piezas.ubicacion.store');
+
+    // El vehículo partido en chasis y cabina (§6.4, H-LOG-07): las piezas en sus tres grupos, partirlo y ubicar cada parte.
+    Route::get('vehiculos/{caso}/piezas', [VehiculoPartidoController::class, 'piezas'])->whereUuid('caso')
+        ->middleware(Permiso::requiere(StockPermiso::Consultar, StockPermiso::Deposito, StockPermiso::ConsultarTodo))->name('vehiculos.piezas');
+    Route::get('estructuras', [VehiculoPartidoController::class, 'estructuras'])
+        ->middleware(Permiso::requiere(StockPermiso::Deposito, StockPermiso::ConsultarTodo))->name('estructuras.index');
+    Route::middleware(Permiso::requiere(StockPermiso::Deposito))->group(function (): void {
+        Route::post('vehiculos/{caso}/particion', [VehiculoPartidoController::class, 'partir'])->whereUuid('caso')->name('vehiculos.particion');
+        Route::post('estructuras/{estructura:uuid}/ubicacion', [VehiculoPartidoController::class, 'ubicar'])->name('estructuras.ubicacion');
+        Route::put('piezas/{pieza:uuid}/grupo', [VehiculoPartidoController::class, 'cambiarGrupo'])->name('piezas.grupo');
+    });
 
     // El movimiento entre sucursales con su remito interno (§6.4, C.4): lo arma y despacha quien mueve; en destino, quien recibe.
     Route::prefix('remitos')->name('remitos.')->group(function (): void {
