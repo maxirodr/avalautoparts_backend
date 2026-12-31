@@ -20,6 +20,7 @@ use App\Modules\Ordenes\Events\OrdenRechazada;
 use App\Modules\Stock\Contracts\AjusteDeStockPorRechazo;
 use App\Modules\Stock\Contracts\PiezasParaDesarmar;
 use App\Shared\Auth\Actor;
+use App\Shared\Etiquetas\EtiquetasEstado;
 use App\Shared\Exceptions\ReglaDeNegocioException;
 use App\Shared\Parametros\Parametros;
 use Carbon\CarbonImmutable;
@@ -41,6 +42,7 @@ final readonly class RechazarOrdenAction
         private Autorizaciones $autorizaciones,
         private PiezasParaDesarmar $piezas,
         private AjusteDeStockPorRechazo $ajuste,
+        private EtiquetasEstado $etiquetas,
     ) {}
 
     public function execute(OrdenDesarme $orden, MotivoRechazo $motivo, ?string $comentario, ?FotoSubida $foto, Actor $actor): OrdenDesarme
@@ -64,7 +66,7 @@ final readonly class RechazarOrdenAction
             $this->historia->pasar($orden, EstadoOrden::Rechazada, $actor->userId(), [
                 'rechazada_at' => CarbonImmutable::now(),
                 'asignada_a' => $orden->asignada_a ?? $actor->userId(),
-            ], $motivo->etiqueta());
+            ], $this->etiquetas->de($motivo)['etiqueta']);
 
             $rechazo = RechazoOrden::query()->create([
                 'orden_id' => $orden->id,
@@ -83,7 +85,7 @@ final readonly class RechazarOrdenAction
                 // el pedido para que desde ahí se llegue a «Aprobar el ajuste / Rechazarlo» (C.4).
                 $pieza = $this->piezas->porIds([$orden->pieza_id])[$orden->pieza_id] ?? null;
                 if ($pieza !== null) {
-                    $this->ajuste->pedir($pieza->uuid, $orden->uuid, $motivo->etiqueta().($comentario === null ? '' : ": {$comentario}"), $actor->userId(), $pedido);
+                    $this->ajuste->pedir($pieza->uuid, $orden->uuid, $this->etiquetas->de($motivo)['etiqueta'].($comentario === null ? '' : ": {$comentario}"), $actor->userId(), $pedido);
                 }
             }
 
@@ -109,7 +111,7 @@ final readonly class RechazarOrdenAction
 
     private function pedirAjuste(OrdenDesarme $orden, MotivoRechazo $motivo, ?string $comentario, Actor $actor): ?string
     {
-        $texto = $motivo->etiqueta().($comentario === null ? '' : ": {$comentario}");
+        $texto = $this->etiquetas->de($motivo)['etiqueta'].($comentario === null ? '' : ": {$comentario}");
 
         return $this->autorizaciones->solicitar(new SolicitudDeAutorizacion(
             tipo: self::TIPO_AJUSTE,

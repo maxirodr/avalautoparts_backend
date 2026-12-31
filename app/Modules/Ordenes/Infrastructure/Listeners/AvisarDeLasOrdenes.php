@@ -16,6 +16,7 @@ use App\Modules\Ordenes\Events\OrdenDesarmePedida;
 use App\Modules\Ordenes\Events\OrdenReasignada;
 use App\Modules\Ordenes\Events\OrdenRechazada;
 use App\Modules\Tramites\Contracts\CatalogoPiezas;
+use App\Shared\Etiquetas\EtiquetasEstado;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 
 /**
@@ -38,6 +39,7 @@ final readonly class AvisarDeLasOrdenes implements ShouldHandleEventsAfterCommit
     public function __construct(
         private Avisador $avisador,
         private CatalogoPiezas $catalogo,
+        private EtiquetasEstado $etiquetas,
     ) {}
 
     public function alResponderse(ConsultaBuscadorRespondida $evento): void
@@ -67,7 +69,7 @@ final readonly class AvisarDeLasOrdenes implements ShouldHandleEventsAfterCommit
     public function alRechazarse(OrdenRechazada $evento): void
     {
         $orden = OrdenDesarme::query()->with('rechazo')->findOrFail($evento->ordenId);
-        $motivo = $orden->rechazo === null ? '' : ' Motivo: '.$orden->rechazo->motivo->etiqueta().($orden->rechazo->comentario === null ? '' : " — {$orden->rechazo->comentario}");
+        $motivo = $orden->rechazo === null ? '' : ' Motivo: '.$this->etiquetas->de($orden->rechazo->motivo)['etiqueta'].($orden->rechazo->comentario === null ? '' : " — {$orden->rechazo->comentario}");
 
         $this->avisar(self::RECHAZADA, 'Rechazaron tu pedido de desarme', "No se pudo sacar {$this->pieza($orden->pieza_catalogo_id)}.{$motivo}", $orden->vendedor_id, 'orden_desarme', $orden->uuid);
     }

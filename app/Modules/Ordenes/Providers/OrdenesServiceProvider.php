@@ -6,9 +6,11 @@ namespace App\Modules\Ordenes\Providers;
 
 use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
 use App\Modules\Ordenes\Contracts\VehiculosMasDesarmados;
+use App\Modules\Ordenes\Domain\Enums\EstadoAjusteDeStock;
 use App\Modules\Ordenes\Domain\Enums\EstadoConsulta;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
 use App\Modules\Ordenes\Domain\Enums\EstadoPedidoMovimiento;
+use App\Modules\Ordenes\Domain\Enums\MotivoRechazo;
 use App\Modules\Ordenes\Events\ConsultaBuscadorRespondida;
 use App\Modules\Ordenes\Events\OrdenDemorada;
 use App\Modules\Ordenes\Events\OrdenDesarmeCompletada;
@@ -68,6 +70,6 @@ final class OrdenesServiceProvider extends ModuleServiceProvider
 
     protected function estados(): array
     {
-        return [EstadoOrden::class, EstadoConsulta::class, EstadoPedidoMovimiento::class];
+        return [EstadoOrden::class, EstadoConsulta::class, EstadoPedidoMovimiento::class, MotivoRechazo::class, EstadoAjusteDeStock::class];
     }
 }

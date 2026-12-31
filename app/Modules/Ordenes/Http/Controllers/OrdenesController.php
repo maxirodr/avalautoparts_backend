@@ -13,6 +13,8 @@ use App\Modules\Ordenes\Application\Queries\Presentador;
 use App\Modules\Ordenes\Application\Queries\TrabajoDelDia;
 use App\Modules\Ordenes\Application\Services\Alcance;
 use App\Modules\Ordenes\Application\Services\Demoras;
+use App\Modules\Ordenes\Application\Services\OrdenQueSeAutoriza;
+use App\Modules\Ordenes\Application\Services\Prioridad;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
 use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
 use App\Modules\Ordenes\Http\Requests\PedirDesarmeRequest;
@@ -20,6 +22,7 @@ use App\Modules\Ordenes\Http\Requests\RechazarOrdenRequest;
 use App\Shared\Auth\Actor;
 use App\Shared\Http\Responses\ApiResponse;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -41,8 +44,10 @@ final readonly class OrdenesController
     public function pedir(PedirDesarmeRequest $request, PedirDesarmeAction $pedir): JsonResponse
     {
         $orden = $pedir->execute($request->pedido(), Actor::desde($request));
+        $ficha = $this->uno($orden);
 
-        return ApiResponse::created($this->uno($orden), $this->mensajeDelPedido($orden));
+        // La ficha dice qué autorización espera y su uuid (`autorizaciones_pendientes`); el mensaje, en palabras.
+        return ApiResponse::created($ficha, $this->mensajeDelPedido($orden, array_column($ficha['autorizaciones_pendientes'], 'tipo')));
     }
 
     public function index(Request $request, Demoras $demoras): JsonResponse
@@ -64,9 +69,19 @@ final readonly class OrdenesController
         return ApiResponse::paginated($pagina);
     }
 
-    public function mostrar(Request $request, string $orden): JsonResponse
+    public function mostrar(Request $request, string $orden, OrdenQueSeAutoriza $queSeAutoriza): JsonResponse
     {
-        return ApiResponse::success($this->uno($this->visible($request, $orden)));
+        $actor = Actor::desde($request);
+        $ficha = $this->alcance->ordenes($actor)->where('uuid', $orden)->first();
+        if ($ficha === null) {
+            // Fuera de su alcance, salvo que le toque resolver un pedido de autorización que espera sobre ella.
+            $ficha = OrdenDesarme::query()->where('uuid', $orden)->firstOrFail();
+            if (! $queSeAutoriza->laPuedeAbrir($ficha, $actor)) {
+                throw (new ModelNotFoundException)->setModel(OrdenDesarme::class);
+            }
+        }
+
+        return ApiResponse::success($this->uno($ficha));
     }
 
     public function trabajoDelDia(Request $request, TrabajoDelDia $trabajo): JsonResponse
@@ -106,12 +121,17 @@ final readonly class OrdenesController
         return $this->presentador->ordenes(new EloquentCollection([$orden]))[0];
     }
 
-    private function mensajeDelPedido(OrdenDesarme $orden): string
+    /** @param  list<string>  $esperan  tipos de autorización pendientes sobre la orden */
+    private function mensajeDelPedido(OrdenDesarme $orden, array $esperan): string
     {
-        return match ($orden->estado) {
+        $mensaje = match ($orden->estado) {
             EstadoOrden::EsperandoAutorizacion => 'Pedido cargado. Espera la autorización del supervisor porque el trámite no está finalizado.',
             EstadoOrden::EsperandoAuto => 'Pedido cargado. El vehículo está donde no se hace ese desarme: espera que lo lleven.',
             default => 'Pedido enviado al predio.',
         };
+
+        return in_array(Prioridad::TIPO, $esperan, true)
+            ? $mensaje.' Pasaste tu límite de «cliente esperando»: sale como normal hasta que un superior autorice la prioridad.'
+            : $mensaje;
     }
 }

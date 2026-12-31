@@ -25,7 +25,7 @@ it('los estados de la orden se leen con las palabras del documento', function ()
 
 it('solo la pieza rota y la que no está en el vehículo corrigen el stock', function (): void {
     expect(array_map(fn (MotivoRechazo $m): bool => $m->corrigeElStock(), MotivoRechazo::cases()))->toBe([true, false, true, false])
-        ->and(array_map(fn (MotivoRechazo $m): string => $m->etiqueta(), MotivoRechazo::cases()))
+        ->and(array_map(fn (MotivoRechazo $m): string => $m->etiquetaInicial(), MotivoRechazo::cases()))
         ->toBe(['La pieza estaba rota', 'No era la pieza pedida', 'No está en el vehículo', 'Otro motivo']);
 });
 

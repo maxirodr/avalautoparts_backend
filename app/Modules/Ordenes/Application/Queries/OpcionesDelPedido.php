@@ -59,6 +59,11 @@ final readonly class OpcionesDelPedido
             'donde_esta' => $donde?->etiqueta,
             'ubicacion' => $donde?->ubicacionNombre,
             'bloqueo' => $this->bloqueo($caso->id, $donde?->ubicacionId),
+            // Qué puede hacer esta persona con las piezas de la lista: consultar al buscador, pedir el desarme o las dos.
+            'puede' => [
+                'consultar' => $actor->user->can(OrdenesPermiso::Consultar->value),
+                'pedir' => $actor->user->can(OrdenesPermiso::Crear->value),
+            ],
             'piezas' => array_map(function (PiezaParaDesarmar $pieza) use ($catalogo, $pedidas, $donde, $enDeposito): array {
                 $area = $this->encaminamiento->area($pieza->piezaCatalogoId);
                 $datos = $catalogo[$pieza->piezaCatalogoId] ?? null;

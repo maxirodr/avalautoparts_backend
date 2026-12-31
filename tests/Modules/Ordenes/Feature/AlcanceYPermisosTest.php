@@ -86,7 +86,7 @@ it('con su permiso de la matriz, cada persona hace lo suyo', function (array $pe
             : expect($estado)->toBe(403, "{$nombre} debería estar prohibido");
     }
 })->with([
-    'quien consulta al buscador' => [['ordenes.consultar'], 'Centro', ['consultas.store', 'consultas.index', 'consultas.show', 'consultas.mensajes.store', 'consultas.cerrar']],
+    'quien consulta al buscador' => [['ordenes.consultar'], 'Centro', ['consultas.store', 'consultas.index', 'consultas.show', 'consultas.mensajes.store', 'consultas.cerrar', 'pedido.opciones']],
     'quien pide el desarme' => [['ordenes.crear'], 'Centro', ['pedido.opciones', 'store']],
     'quien ve sus órdenes' => [['ordenes.ver_propias'], 'Centro', ['index', 'show']],
     'quien ve todas' => [['ordenes.ver_todas'], 'Centro', ['consultas.index', 'consultas.show', 'index', 'show', 'movimientos.index', 'mas-desarmados']],
@@ -96,6 +96,10 @@ it('con su permiso de la matriz, cada persona hace lo suyo', function (array $pe
     'quien confirma piezas' => [['stock.confirmar_pieza'], 'La Loma', ['consultas.confirmar-pieza']],
     'quien reasigna' => [['ordenes.reasignar'], 'Centro', ['personas', 'reasignar']],
     'quien organiza los movimientos' => [['casos.logistica'], 'La Loma', ['mas-desarmados']],
+    // E2-IDE-01: quien resuelve un pedido de autorización abre la ficha de esa orden (404 si no espera nada suyo).
+    'quien autoriza la prioridad' => [['ordenes.autorizar_prioridad'], 'Centro', ['show']],
+    'quien autoriza excepciones del trámite' => [['tramites.autorizar_excepcion'], 'Centro', ['show']],
+    'quien aprueba ajustes de stock' => [['stock.aprobar_ajuste'], 'Centro', ['show']],
     'quien mueve los vehículos' => [['ordenes.mover_vehiculo'], 'La Loma', ['movimientos.index', 'movimientos.tomar']],
 ]);
 

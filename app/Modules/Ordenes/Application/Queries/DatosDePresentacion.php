@@ -9,6 +9,8 @@ use App\Modules\Casos\Contracts\CasoResumen;
 use App\Modules\Predio\Contracts\Ubicaciones;
 use App\Modules\Tramites\Contracts\PiezaCatalogoData;
 use App\Shared\Archivos\Archivo;
+use App\Shared\Etiquetas\EstadoConEtiqueta;
+use App\Shared\Etiquetas\EtiquetasEstado;
 use Illuminate\Support\Collection;
 
 /** Lo que comparten la ficha de una orden y la de una consulta: la pieza, el vehículo, las personas y las fotos. */
@@ -17,7 +19,16 @@ final class DatosDePresentacion
     /** @var array<int, string|null> */
     private array $nombres = [];
 
-    public function __construct(private readonly Ubicaciones $ubicaciones) {}
+    public function __construct(
+        private readonly Ubicaciones $ubicaciones,
+        private readonly EtiquetasEstado $etiquetas,
+    ) {}
+
+    /** La palabra que ve el cliente para ese estado o motivo: la que editó, o la de arranque (§8). */
+    public function etiqueta(?EstadoConEtiqueta $estado): ?string
+    {
+        return $estado === null ? null : $this->etiquetas->de($estado)['etiqueta'];
+    }
 
     /** @return array<string, mixed> */
     public function pieza(?PiezaCatalogoData $pieza): array

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Casos\Contracts\CasosPermiso;
+use App\Modules\Ordenes\Application\Services\OrdenQueSeAutoriza;
 use App\Modules\Ordenes\Contracts\OrdenesPermiso;
 use App\Modules\Ordenes\Http\Controllers\ConsultasController;
 use App\Modules\Ordenes\Http\Controllers\MasDesarmadosController;
@@ -38,10 +39,12 @@ Route::prefix('ordenes')->name('ordenes.')->middleware('auth:sanctum')->group(fu
     Route::get('trabajo-del-dia', [OrdenesController::class, 'trabajoDelDia'])
         ->middleware(Permiso::requiere(OrdenesPermiso::Trabajar, OrdenesPermiso::ResponderConsulta))->name('trabajo');
 
-    Route::middleware(Permiso::requiere(OrdenesPermiso::Crear))->group(function (): void {
-        Route::get('pedido/opciones', [OrdenesController::class, 'opciones'])->name('pedido.opciones');
-        Route::post('/', [OrdenesController::class, 'pedir'])->name('store');
-    });
+    // El selector de piezas del vehículo es el mismo para consultar al buscador y para pedir el desarme (C.5): entra
+    // quien puede una de las dos cosas, y la respuesta le dice cuál (`puede`).
+    Route::get('pedido/opciones', [OrdenesController::class, 'opciones'])
+        ->middleware(Permiso::requiere(OrdenesPermiso::Crear, OrdenesPermiso::Consultar))->name('pedido.opciones');
+    Route::post('/', [OrdenesController::class, 'pedir'])
+        ->middleware(Permiso::requiere(OrdenesPermiso::Crear))->name('store');
 
     // El pedido de movimiento a las grúas que genera la orden que espera el auto (§6.5, E2-ORD-07).
     Route::get('movimientos', [MovimientosController::class, 'index'])
@@ -55,8 +58,11 @@ Route::prefix('ordenes')->name('ordenes.')->middleware('auth:sanctum')->group(fu
 
     Route::middleware(Permiso::requiere(OrdenesPermiso::VerPropias, OrdenesPermiso::VerTodas, OrdenesPermiso::Trabajar, OrdenesPermiso::Rechazar))->group(function (): void {
         Route::get('/', [OrdenesController::class, 'index'])->name('index');
-        Route::get('{orden}', [OrdenesController::class, 'mostrar'])->whereUuid('orden')->name('show');
     });
+    // La ficha también la abre quien tiene que resolver una autorización que espera sobre esa orden (E2-IDE-01).
+    Route::get('{orden}', [OrdenesController::class, 'mostrar'])->whereUuid('orden')
+        ->middleware(Permiso::requiere(OrdenesPermiso::VerPropias, OrdenesPermiso::VerTodas, OrdenesPermiso::Trabajar, OrdenesPermiso::Rechazar, ...array_values(OrdenQueSeAutoriza::quienAutoriza())))
+        ->name('show');
 
     Route::middleware(Permiso::requiere(OrdenesPermiso::Trabajar))->group(function (): void {
         Route::post('{orden}/tomar', [OrdenesController::class, 'tomar'])->whereUuid('orden')->name('tomar');

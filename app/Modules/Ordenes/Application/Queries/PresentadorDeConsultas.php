@@ -57,6 +57,7 @@ final readonly class PresentadorDeConsultas
             return [
                 'uuid' => $consulta->uuid,
                 'estado' => $consulta->estado->value,
+                'estado_etiqueta' => $this->datos->etiqueta($consulta->estado),
                 'pregunta' => $primeros[$consulta->id] ?? null,
                 'pieza' => [
                     'uuid' => $pieza?->uuid,
