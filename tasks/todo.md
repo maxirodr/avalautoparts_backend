@@ -209,9 +209,11 @@ Rama `feat/e2-ordenes` (worktree `avalautoparts_backend_lineaF`), con `origin/ma
 - [x] `docs/dudas.md` DN-83…DN-89 y DH-37…DH-40; matriz, README de Órdenes y de Stock, glosario
 
 ## Pendiente
-- [ ] E2-ORD-07 pedido de movimiento a las grúas: hoy la orden queda «esperando el auto» y pasa sola a pedida cuando el vehículo llega a donde se hace ese desarme (`SeguirAlVehiculo`); falta generar el pedido a las grúas con estado y responsable (va con E2-CAS-01, pantalla de logística)
-- [ ] E2-ORD-06 aviso de stock existente con equivalencias (L; la tabla de equivalencias es de §8)
-- [ ] E2-ORD-12 lista de los vehículos más desarmados
+- [x] E2-ORD-07 pedido de movimiento a las grúas (rama `feat/e2-ordenes-resto`, DN-110)
+- [x] E2-ORD-06 aviso de stock existente con equivalencias (DN-111 a DN-113, DH-41)
+- [x] E2-ORD-12 lista de los vehículos más desarmados (DN-114, DN-115)
+- [x] E2-IDE-01 las tres autorizaciones de Órdenes en el mecanismo común, con la orden enlazada en los dos sentidos (DN-116)
+- [x] Ajustes para el front: `pedido/opciones` con `ordenes.consultar`, autorizaciones pendientes en la respuesta del pedido, palabras de estados y motivos (DN-117, DH-42)
 - [ ] `docs/qa/puertas/esperado/ordenes.json`, escenarios y puerta de 12 usuarios
 - [ ] Front `feat/e2-ordenes-ui`
 - [x] Decidido por el lead (31-dic) y construido: la pieza con un ajuste por rechazo esperando aprobación no se vuelve a pedir (DN-97); la demora cuenta solo tiempo de trabajo (DN-98); el control de faltantes lleva a la aprobación del ajuste (DN-99). Registradas además DN-96 y DN-100 a DN-103
@@ -260,6 +262,45 @@ Fuera del alcance de la persona → 404. Sin el casillero → 403. Regla de nego
 Autorizaciones (endpoints comunes de Identidad: `GET identidad/autorizaciones/pendientes`, `POST identidad/autorizaciones/{uuid}/aprobar|rechazar` con `motivo` al rechazar): tipos `ajuste_stock_rechazo` (`stock.aprobar_ajuste`, no se apaga), `prioridad_sobre_limite` (`ordenes.autorizar_prioridad`, no se apaga) y el del desarme con trámite sin finalizar (`tramites.autorizar_excepcion`).
 
 Avisos del módulo: `consulta_respondida`, `orden_dirigida`, `orden_lista`, `orden_rechazada`, `orden_demorada`, `orden_llego_a_sucursal`.
+
+## Resto de Órdenes (rama `feat/e2-ordenes-resto`, desde `feat/e2-ordenes` `6a50920`)
+
+**Endpoints nuevos**
+
+| Método · ruta | Permiso | Envía | Devuelve |
+|---|---|---|---|
+| `GET ordenes/movimientos?estado=abiertos\|cerrados` | `ordenes.mover_vehiculo` \| `ordenes.ver_todas` | — | paginado `Movimiento[]` (por defecto los abiertos, el más viejo primero) |
+| `POST ordenes/movimientos/{uuid}/tomar` | `ordenes.mover_vehiculo` | — | `Movimiento` (queda `tomado`, con quien lo tomó de responsable). 422 `pedido_ya_tomado` \| `pedido_cerrado` |
+| `GET ordenes/mas-desarmados?page=&per_page=` | `ordenes.ver_todas` \| `casos.logistica` | — | paginado `[{ vehiculo: { caso_uuid, rp, marca, modelo, anio, ubicacion, donde_esta }, piezas: { total, puestas, desarmadas, en_deposito, entregadas, dadas_de_baja }, porcentaje_desarmado (0–100), ordenes_abiertas }]`, del más desarmado al menos |
+| `GET stock/equivalencias?pieza_catalogo_id=&modelo_id=&buscar=` | `stock.consultar` \| `stock.consultar_todo` \| `stock.equivalencias` | — | paginado `Equivalencia[]` |
+| `GET stock/equivalencias/opciones` | ídem | — | `{ piezas: [{ id, codigo, nombre }], modelos: [{ marca_id, marca, modelo_id, modelo }] }` |
+| `POST stock/equivalencias` | `stock.equivalencias` | `{ uuid, codigo (≤20), pieza_catalogo_id, descripcion?, modelos: [{ modelo_id, anio_desde, anio_hasta, nota? }] (≥1) }` | 201 `Equivalencia` (repetir el `uuid` devuelve la misma). 422 `codigo_repetido` \| `pieza_inexistente` \| `modelo_inexistente` \| `rango_de_anios_invertido` \| `modelo_repetido` |
+| `PUT stock/equivalencias/{uuid}` | `stock.equivalencias` | lo mismo sin `uuid`; `modelos` reemplaza la lista entera | `Equivalencia` |
+| `DELETE stock/equivalencias/{uuid}` | `stock.equivalencias` | — | `{ uuid }` |
+| `GET stock/mostrador/equivalentes?pieza_catalogo_id=&modelo_id=&anio=` | `stock.consultar` | los tres, obligatorios (ids enteros, como el mostrador) | paginado de filas del mostrador (misma forma que `GET stock/mostrador`): las piezas de **otros** modelos o años que comparten un código con ese vehículo |
+
+`Movimiento`: `{ uuid, estado (pendiente|tomado|cumplido|cancelado), estado_etiqueta, abierto, vehiculo, origen, destino: { area, area_etiqueta, ubicaciones: [{ uuid, nombre }], llego_a }, ordenes_esperando, cliente_esperando, responsable, pedido_at, tomado_at, cerrado_at, es_mio, se_puede_tomar }`. «Dejar en destino» es el cambio de ubicación de Predio (`POST predio/vehiculos/{caso}/ubicacion`): al llegar, el pedido se cierra solo y las órdenes pasan a pedida.
+
+`Equivalencia`: `{ uuid, codigo, descripcion, pieza: { id, codigo, nombre }, modelos: [{ marca_id, marca, modelo_id, modelo, anio_desde, anio_hasta, nota }] }`.
+
+**Endpoints que cambiaron**
+
+- `GET ordenes/pedido/opciones`: ahora entra con `ordenes.crear` **o** `ordenes.consultar`. Suma `puede: { consultar, pedir }` y, en cada pieza, `stock_existente: null | { cantidad, piezas: [{ uuid, rp, oblea, vehiculo: { marca, modelo, version, anio }, donde, equivalente (bool), codigo_equivalencia }] }` (hasta cinco).
+- `POST ordenes`: campo nuevo `seguir_igual` (bool). Si hay stock existente y no viene en true → 422 `stock_existente` (mostrar el aviso y reenviar con `seguir_igual: true`). La respuesta trae `autorizaciones_pendientes` y el `message` dice si pasó el límite de «cliente esperando».
+- `Orden` suma: `estado_etiqueta`, `aviso_stock_omitido` (bool), `movimiento: null | { uuid, estado, estado_etiqueta, responsable, pedido_at, tomado_at }` y `autorizaciones_pendientes: [{ tipo, accion, uuid }]` (vacío si no espera nada). `rechazo.motivo_etiqueta` y `rechazo.ajuste_etiqueta` ahora salen de las etiquetas editables.
+- `Consulta` suma `estado_etiqueta`.
+- `GET ordenes/{uuid}`: también lo abre quien tiene que resolver una autorización pendiente sobre esa orden (`ordenes.autorizar_prioridad`, `tramites.autorizar_excepcion`, `stock.aprobar_ajuste`), solo mientras espera; si no, 404.
+- `GET identidad/autorizaciones/*`: sin cambios; `sujeto: { tipo: "orden_desarme", uuid }` es la referencia a la orden.
+- `GET etiquetas-estado`: dos circuitos nuevos, «Motivos de rechazo de una orden» y «Corrección de stock por un rechazo», además de «pedido_movimiento.estado».
+
+**Permiso nuevo:** `stock.equivalencias` (Supervisión y dirección; migración de datos `Identidad/Database/Migrations/2026_12_31_110000_…` para las bases con roles). **Parámetro nuevo:** `ordenes.aviso_stock.anios_de_diferencia` (entero, 0). **Avisos nuevos:** `pedido_movimiento`.
+
+**Toque a Stock e Importación:** Importación, nada. Stock, aditivo: archivos nuevos (`Contracts/StockExistente`, `PiezaYaEnDeposito`, `DesarmeDeVehiculos`, `DesarmeDelVehiculo` y sus implementaciones; modelos, action, query, request y controller de equivalencias; migración `2026_12_31_640000_create_codigos_equivalencia_tables`), un caso en `StockPermiso`, un grupo de rutas al final de `routes.php` y dos `bind` en el provider. Casos: contrato nuevo de lectura `ModelosDeVehiculos` (+ un `bind`). Identidad: `Autorizaciones::pendientesSobre` y una fila en la matriz inicial.
+
+**Cierre (31-dic):** suite completa `TEST_GRUPOS_PREFIJO=b TEST_GRUPOS=2 composer test:grupos` → 1411 tests, 10265 assertions, 0 fallas, 9 salteados (Imagick); Pint y Larastan nivel 8 en verde; `tests/Architecture` y `CoberturaDeAutorizacionTest` en verde.
+
+**Sigue pendiente:** `esperado/ordenes.json`, escenarios y puerta de 12 usuarios; front `feat/e2-ordenes-ui`; E2-CAS-01 (pantalla de logística: ver DN-115).
+
 
 ---
 

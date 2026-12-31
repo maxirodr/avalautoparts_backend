@@ -70,3 +70,9 @@ Tests del módulo: `tests/Modules/Stock/{Unit,Feature}`, con nombres que digan l
 - `php scripts/medir-mostrador.php`: carga 175.000 piezas inventadas y mide; local y fuera de la suite. El 21-dic-2026, con 440 búsquedas de a una y sin concurrencia: p95 541 ms; la peor, solo por año (564 ms, recorre toda la tabla). Falta medir en staging.
 
 La oblea la dice Tramites (`Contracts\ObleasDePiezas`). La foto es la propia de la pieza (`fotos_pieza`, hasta tres) o, si no tiene, la primera de su vehículo.
+
+## Equivalencias y lecturas para Órdenes (Línea F, E2-ORD-06 y E2-ORD-12)
+
+- **Códigos de equivalencia** (§6.5; `docs/dudas.md` DN-113, DH-41): `codigos_equivalencia` (un código por pieza del catálogo) y `codigos_equivalencia_items` (modelos con su rango de años). La tabla arranca vacía y la arma el cliente con `stock.equivalencias`; la ve quien consulta el stock. `GET stock/mostrador/equivalentes` trae las piezas de otros modelos que le sirven igual al vehículo buscado.
+- **`Contracts\StockExistente`** (DN-111): lo que ya está en un depósito, igual o equivalente a una pieza puesta. Lee la proyección del mostrador; es un aviso, no una regla.
+- **`Contracts\DesarmeDeVehiculos`** (DN-114): la cuenta por vehículo de piezas puestas y de las que ya salieron, para la lista de los más desarmados. Una consulta agrupada sobre `piezas`; no guarda nada.

@@ -25,7 +25,7 @@ Tests del módulo: `tests/Modules/Ordenes/{Unit,Feature}`, con nombres que digan
 
 ## Reglas del módulo
 
-Fuente: documento del sistema §6.5 y §8; decisiones de arranque en `docs/dudas.md` DN-83 a DN-89, DN-96 a DN-99 y DH-37 a DH-40.
+Fuente: documento del sistema §6.5 y §8; decisiones de arranque en `docs/dudas.md` DN-83 a DN-89, DN-96 a DN-99, DN-110 a DN-117 y DH-37 a DH-42.
 
 - **Dos vías** (§6.5): la **consulta al buscador** (`ConsultaBuscador`, un hilo con fotos y tiempo de respuesta) y la **orden de desarme** (`OrdenDesarme`). La consulta termina cerrada por el vendedor o con el desarme pedido.
 - **A quién le llega** (`Encaminamiento`, `Alcance`; DN-83): a la ubicación donde está el vehículo y a quien trabaja hoy ahí (la sucursal de su sesión), o solo a la persona a la que se dirigió. El área sale de la pieza (`ordenes.interior.piezas`: interior; el resto, exterior). Si en esa ubicación no se hace ese desarme, queda **esperando el auto**. Si el vehículo se mueve, las órdenes sin tomar y las consultas sin responder lo siguen (`SeguirAlVehiculo`). Fuera de su alcance, todo responde 404.
@@ -44,4 +44,10 @@ Fuente: documento del sistema §6.5 y §8; decisiones de arranque en `docs/dudas
 - **Tablero** (E2-ORD-08; DH-40): el supervisor reasigna la orden trabada (`ReasignarOrdenAction`); la orden abierta pasados los minutos de `ordenes.demora.minutos_aviso` figura `demorada` y `ordenes:avisar-demoras` (cada diez minutos) le avisa una vez al vendedor.
 - **La demora cuenta tiempo de trabajo** (DN-98): solo los minutos dentro de la franja `ordenes.demora.horario_desde` a `ordenes.demora.horario_hasta` (8:30 a 17:30 de arranque) de los días hábiles (`App\Shared\Calendario\CalendarioHabil`: lunes a viernes sin feriado). La cuenta es `Domain\Rules\JornadaDeTrabajo`, pura; `Demoras` le pasa los parámetros y el calendario, y si la franja está sin cargar o no abre antes de cerrar usa la de arranque. `pedida_at` no cambia: el tablero muestra el tiempo real.
 
-Falta en este módulo (Entrega 2): pedido a grúas del vehículo que espera (E2-ORD-07), E2-ORD-06, E2-ORD-10 y E2-ORD-12.
+- **Pedido de movimiento a las grúas** (E2-ORD-07; DN-110): la orden que queda «esperando el auto» genera sola el `PedidoMovimiento` (`PedidosDeMovimiento::sincronizar`, que corre en cada cambio de estado que entra o sale de esa espera). Uno abierto por vehículo y área de destino (`uk_pedidos_movimiento_abierto`). Lo toma quien tiene `ordenes.mover_vehiculo` y queda como responsable; se cierra solo cuando el vehículo llega a donde se hace ese desarme o cuando ya ninguna orden lo espera. La orden lo muestra en `movimiento`.
+- **Aviso de stock existente** (E2-ORD-06; DN-111, DN-112): `AvisoDeStock` le pregunta a Stock (`Stock\Contracts\StockExistente`) si hay una igual o equivalente en un depósito. No bloquea: sin `seguir_igual` el pedido responde 422 `stock_existente`; con él, la orden queda con `aviso_stock_omitido` y la decisión va al registro de actividad como excepción. La tabla de códigos de equivalencia es de Stock (DN-113).
+- **Más desarmados** (E2-ORD-12; DN-114, DN-115): `Contracts\VehiculosMasDesarmados` arma la lista con la cuenta de Stock (`Stock\Contracts\DesarmeDeVehiculos`), el vehículo, dónde está y sus órdenes abiertas. Solo lectura: decide quien supervisa.
+- **Autorizaciones** (E2-IDE-01; DN-116): las tres del módulo van por el mecanismo común con la orden como sujeto. La orden trae `autorizaciones_pendientes` y quien tiene que resolver una la puede abrir mientras espera (`OrdenQueSeAutoriza`).
+- **Palabras** (DN-117): cada estado y cada motivo viaja con su clave y con la palabra editable (`estado_etiqueta`, `motivo_etiqueta`, `ajuste_etiqueta`); `MotivoRechazo` y `EstadoAjusteDeStock` están en `estados()` del provider.
+
+Publica por `Contracts`: `VehiculosMasDesarmados` (+ `VehiculoMasDesarmado`). Eventos nuevos: `PedidoMovimientoGenerado`, `PedidoMovimientoCerrado`.

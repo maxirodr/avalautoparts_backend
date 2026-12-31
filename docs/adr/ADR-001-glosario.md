@@ -81,6 +81,9 @@ El cliente habla con palabras propias (RP, oblea, seña, batea, semáforo, corte
 | Compactación | `Compactacion` | Marca "listo para compactar" (no libera el lugar) + constancia. | 6.4 |
 | Corte | `Pieza` de tipo corte | Sección del vehículo que se vende. | 6.4 |
 | Equivalencia | `CodigoEquivalencia` | Mismo código para la misma pieza en varios modelos, con rango de años. | 6.5 |
+| Modelo de una equivalencia | `CodigoEquivalenciaItem` | Un modelo al que le sirve la pieza de un código, entre dos años (incluidos), con una nota opcional. | 6.5 |
+| Stock existente | `StockExistente` | Lo que ya está en un depósito, igual o equivalente a la pieza que se quiere mandar a desarmar: dispara el aviso, no bloquea. | 6.5 |
+| Más desarmados | `VehiculosMasDesarmados` | Lista de vehículos a medio desarmar, por la parte de sus piezas que ya no está puesta. Información para decidir, sin acción. | 6.5 |
 | Venta / renglón | `Venta`, `RenglonVenta` | Dos secciones: con y sin documentación. Renglón sujeto a consulta. | 6.6 |
 | Seña / reserva | `Senia`, `Reserva` | La seña reserva la pieza (15 días configurables) y marca la orden. | 6.6 |
 | Lista de precios | `Precio` | Por tipo de pieza, marca, modelo/versión/combustible, año o rango, variante; con fecha de carga. | 6.6 |
