@@ -52,6 +52,7 @@ final readonly class FichaDePiezaQuery
                 'anio' => $vehiculo->anio,
                 'combustible' => $vehiculo->combustible,
             ],
+            'grupo' => $fila['grupo'],
             'donde' => $fila['donde'],
             'ubicacion' => $pieza->situacion->visibleEnMostrador() ? $fila['etiqueta_ubicacion'] : null,
             'situacion' => $pieza->situacion->value,

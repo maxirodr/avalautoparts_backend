@@ -16,4 +16,6 @@ enum MaquinaPieza: string
     case VentaDirecta = 'venta_directa';
     case Oblea = 'oblea';
     case Faltante = 'faltante';
+    // En qué parte del vehículo partido quedó puesta: chasis o cabina (§6.4, D-307).
+    case Grupo = 'grupo';
 }

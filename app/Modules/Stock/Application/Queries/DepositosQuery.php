@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Stock\Application\Queries;
 
 use App\Modules\Predio\Contracts\FuncionUbicacion;
+use App\Modules\Predio\Contracts\UbicacionDeEstructuras;
 use App\Modules\Predio\Contracts\Ubicaciones;
 use App\Modules\Stock\Domain\Enums\SituacionPieza;
 use App\Modules\Stock\Domain\Models\Estanteria;
@@ -12,11 +13,15 @@ use App\Modules\Stock\Domain\Models\Pieza;
 
 /**
  * Los depósitos de autopartes con sus estanterías y lo libre de cada una (§6.4). Libres = capacidad − piezas
- * en el estante (los chasis guardados suman con la Entrega 2). Sin capacidad, no se informan libres.
+ * en el estante − partes de vehículos partidos guardadas ahí (el chasis ocupa su lugar, D-288). Sin capacidad, no
+ * se informan libres.
  */
 final readonly class DepositosQuery
 {
-    public function __construct(private Ubicaciones $ubicaciones) {}
+    public function __construct(
+        private Ubicaciones $ubicaciones,
+        private UbicacionDeEstructuras $estructuras,
+    ) {}
 
     /** @return list<array{uuid: string, nombre: string, estanterias: list<array{uuid: string, nombre: string, tipo: string, capacidad: int|null, ocupadas: int, libres: int|null, activo: bool}>}> */
     public function todos(): array
@@ -34,14 +39,15 @@ final readonly class DepositosQuery
             ->pluck('n', 'estanteria_id')
             ->map(fn (mixed $n): int => (int) $n)
             ->all();
+        $partes = $this->estructuras->guardadasPorEstanteria(array_values($estanterias->flatten()->pluck('id')->all()));
 
         $resultado = [];
         foreach ($depositos as $deposito) {
             $resultado[] = [
                 'uuid' => $deposito->uuid,
                 'nombre' => $deposito->nombre,
-                'estanterias' => array_values(($estanterias[$deposito->id] ?? collect())->map(function (Estanteria $e) use ($ocupadas): array {
-                    $n = $ocupadas[$e->id] ?? 0;
+                'estanterias' => array_values(($estanterias[$deposito->id] ?? collect())->map(function (Estanteria $e) use ($ocupadas, $partes): array {
+                    $n = ($ocupadas[$e->id] ?? 0) + ($partes[$e->id] ?? 0);
 
                     return [
                         'uuid' => $e->uuid,

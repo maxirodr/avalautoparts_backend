@@ -33,13 +33,14 @@ final readonly class LugaresParaLaBandeja implements LugaresDeLaBandeja
     public function predios(): array
     {
         $casos = [];
-        UbicacionVehiculo::query()->vigentes()->whereNotNull('ubicacion_id')->whereNull('estructura_id')->get(['id', 'caso_id', 'ubicacion_id'])
+        // El vehículo partido figura donde esté cada una de sus partes (§6.4), una sola vez por predio.
+        UbicacionVehiculo::query()->vigentes()->whereNotNull('ubicacion_id')->get(['id', 'caso_id', 'ubicacion_id'])
             ->each(static function (UbicacionVehiculo $u) use (&$casos): void {
-                $casos[(int) $u->ubicacion_id][] = $u->caso_id;
+                $casos[(int) $u->ubicacion_id][$u->caso_id] = $u->caso_id;
             });
 
         return array_map(static fn (UbicacionResumen $u): array => [
-            'uuid' => $u->uuid, 'nombre' => $u->nombre, 'casos' => $casos[$u->id] ?? [],
+            'uuid' => $u->uuid, 'nombre' => $u->nombre, 'casos' => array_values($casos[$u->id] ?? []),
         ], $this->ubicaciones->propiasActivas());
     }
 }

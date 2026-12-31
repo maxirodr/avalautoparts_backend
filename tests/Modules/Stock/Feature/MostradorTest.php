@@ -60,7 +60,7 @@ it('no muestra precio ni reservas en esta entrega', function (): void {
     actingAsRolInicial('Vendedor');
 
     expect(array_keys(($this->buscar)()->json('data.0')))->toBe([
-        'uuid', 'nombre', 'rp', 'oblea', 'codigo_historico', 'vehiculo', 'donde', 'ubicacion', 'confirmacion', 'con_documentacion',
+        'uuid', 'nombre', 'rp', 'oblea', 'codigo_historico', 'vehiculo', 'grupo', 'donde', 'ubicacion', 'confirmacion', 'con_documentacion',
         'situacion', 'estado_conservacion', 'pendiente_de_habilitacion', 'paso_del_tramite', 'foto_url', 'foto_url_miniatura', 'foto_es_del_vehiculo',
     ]);
 });

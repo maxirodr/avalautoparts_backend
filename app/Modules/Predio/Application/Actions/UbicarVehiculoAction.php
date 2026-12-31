@@ -26,6 +26,9 @@ use Illuminate\Support\Facades\DB;
  * `sector_lleno` / `zona_llena`. La importación pasa `respetarTope: false`:
  * se ubica igual y vuelve el aviso (el tope nunca frena la carga, D-277).
  * Idempotente por el uuid del celular: un reenvío devuelve la misma ubicación.
+ *
+ * Con `estructuraId` ubica una parte de un vehículo partido (§6.4, D-281): cada parte ocupa su lugar y cuenta para
+ * el tope como un vehículo. El vehículo partido ya no se ubica entero.
  */
 final class UbicarVehiculoAction
 {
@@ -37,8 +40,10 @@ final class UbicarVehiculoAction
         ?string $uuid = null,
         bool $respetarTope = true,
         ?CarbonImmutable $desde = null,
+        ?int $estructuraId = null,
+        ?string $parte = null,
     ): LugarElegido {
-        return DB::transaction(function () use ($casoId, $sectorId, $motivo, $actorId, $uuid, $respetarTope, $desde): LugarElegido {
+        return DB::transaction(function () use ($casoId, $sectorId, $motivo, $actorId, $uuid, $respetarTope, $desde, $estructuraId, $parte): LugarElegido {
             $zonaId = Sector::query()->whereKey($sectorId)->value('zona_id');
             $zona = Zona::query()->whereKey($zonaId)->lockForUpdate()->first();
             $sector = Sector::query()->whereKey($sectorId)->lockForUpdate()->first();
@@ -54,8 +59,13 @@ final class UbicarVehiculoAction
                 throw new ReglaDeNegocioException('sector_no_disponible', 'Ese sector ya no está disponible. Elegí otro.');
             }
 
+            if ($estructuraId === null && UbicacionVehiculo::query()->vigentes()->where('caso_id', $casoId)->whereNotNull('estructura_id')->exists()) {
+                throw new ReglaDeNegocioException('vehiculo_partido', 'Ese vehículo está partido en chasis y cabina: cada parte se ubica por separado, desde el depósito.');
+            }
+
             $vigente = UbicacionVehiculo::query()->vigentes()
-                ->where('caso_id', $casoId)->whereNull('estructura_id')
+                ->where('caso_id', $casoId)
+                ->when($estructuraId === null, fn ($q) => $q->whereNull('estructura_id'), fn ($q) => $q->where('estructura_id', $estructuraId))
                 ->lockForUpdate()->first();
 
             if ($vigente !== null && $vigente->sector_id === $sector->id) {
@@ -88,6 +98,8 @@ final class UbicarVehiculoAction
             $nueva = UbicacionVehiculo::query()->create(array_filter([
                 'uuid' => $uuid,
                 'caso_id' => $casoId,
+                'estructura_id' => $estructuraId,
+                'parte' => $estructuraId === null ? null : $parte,
                 'situacion' => SituacionVehiculo::EnPredio,
                 'ubicacion_id' => $zona->ubicacion_id,
                 'sector_id' => $sector->id,

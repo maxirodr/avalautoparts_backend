@@ -14,6 +14,7 @@ use App\Modules\Stock\Domain\Enums\EstadoComercialPieza;
 use App\Modules\Stock\Domain\Enums\OrigenPieza;
 use App\Modules\Stock\Domain\Enums\SituacionPieza;
 use App\Modules\Stock\Domain\Models\Estanteria;
+use App\Modules\Stock\Domain\Models\EstructuraVehiculo;
 use App\Modules\Stock\Domain\Models\Pieza;
 use App\Modules\Tramites\Contracts\CatalogoPiezas;
 use App\Modules\Tramites\Contracts\ObleasDePiezas;
@@ -30,6 +31,9 @@ final class FilasDelMostrador
 {
     public const string SIN_UBICACION = 'Sin ubicación cargada';
 
+    /** Los tres grupos (§6.4, D-307): suelta, o la parte del vehículo partido donde sigue puesta (chasis, cabina). */
+    public const string GRUPO_SUELTA = 'suelta';
+
     /** @var array<int, string> nombre de cada ubicación, para no pedirlo por pieza */
     private array $nombres = [];
 
@@ -41,6 +45,7 @@ final class FilasDelMostrador
         private readonly ObleasDePiezas $obleas,
         private readonly TramiteDeCaso $tramites,
         private readonly FotosDelCaso $fotos,
+        private readonly LugaresDeEstructuras $estructuras,
     ) {}
 
     /**
@@ -66,7 +71,7 @@ final class FilasDelMostrador
      */
     public function todas(Collection $piezas): array
     {
-        $piezas->loadMissing(['estanteria', 'fotos.archivo']);
+        $piezas->loadMissing(['estanteria', 'fotos.archivo', 'estructura']);
         $casoIds = array_values($piezas->pluck('caso_id')->filter()->unique()->all());
         $vehiculos = $this->vehiculos->de($casoIds);
         $lugares = $this->lugares->actuales($casoIds);
@@ -75,6 +80,8 @@ final class FilasDelMostrador
         $obleas = $this->obleas->numeros(array_values($piezas->pluck('id')->all()));
 
         $pasos = $this->tramites->pasos($casoIds);
+        $partes = $this->estructuras->de(array_values($piezas->pluck('estructura_id')->filter()->unique()->all()));
+        $etiquetasDePartes = $this->estructuras->etiquetas($partes);
 
         $filas = [];
         foreach ($piezas as $pieza) {
@@ -93,7 +100,7 @@ final class FilasDelMostrador
                 'codigo_historico' => $pieza->codigo_interno_legado,
                 'pieza_catalogo_id' => $pieza->pieza_catalogo_id,
                 'nombre_pieza' => ($catalogo[$pieza->pieza_catalogo_id] ?? null)->descripcion ?? '',
-                'grupo' => 'suelta',
+                'grupo' => $pieza->estructura?->tipo->value ?? self::GRUPO_SUELTA,
                 'es_corte' => false,
                 'marca_id' => $vehiculo?->marcaId,
                 'modelo_id' => $vehiculo?->modeloId,
@@ -112,7 +119,9 @@ final class FilasDelMostrador
                 'habilitada' => $pieza->habilitacion->dejaVender(),
                 // Solo mientras falta: en la habilitada ya no hay nada que esperar (§6.3).
                 'paso_tramite' => $pieza->habilitacion->dejaVender() ? null : ($pasos[$pieza->caso_id] ?? null),
-                ...$this->donde($pieza, $pieza->caso_id === null ? null : ($lugares[$pieza->caso_id] ?? null)),
+                ...($pieza->estructura === null
+                    ? $this->donde($pieza, $pieza->caso_id === null ? null : ($lugares[$pieza->caso_id] ?? null))
+                    : $this->enSuParte($pieza->estructura, $partes[$pieza->estructura->id] ?? null, $etiquetasDePartes[$pieza->estructura->id] ?? null)),
             ];
             $filas[$pieza->id] = $fila + ['version_fuente' => crc32((string) json_encode($fila))];
         }
@@ -144,6 +153,17 @@ final class FilasDelMostrador
             $pieza->ubicacion_id === null ? self::SIN_UBICACION : $this->nombreDe($pieza->ubicacion_id));
     }
 
+    /**
+     * La pieza puesta en una parte del vehículo partido está donde está esa parte y se mueve con ella (D-307).
+     *
+     * @return array<string, mixed>
+     */
+    private function enSuParte(EstructuraVehiculo $parte, ?UbicacionActual $lugar, ?string $etiqueta): array
+    {
+        return ['estructura_id' => $parte->id] + $this->lugar('estructura', $lugar?->ubicacionId, null, $lugar?->zonaId, $lugar?->sectorId,
+            "{$parte->tipo->nombre()} · ".($etiqueta ?? self::SIN_UBICACION));
+    }
+
     /** @return array<string, mixed> */
     private function lugar(string $donde, ?int $ubicacionId, ?int $estanteriaId, ?int $zonaId, ?int $sectorId, string $etiqueta): array
     {
@@ -151,6 +171,7 @@ final class FilasDelMostrador
             'donde' => $donde,
             'ubicacion_id' => $ubicacionId,
             'estanteria_id' => $estanteriaId,
+            'estructura_id' => null,
             'zona_id' => $zonaId,
             'sector_id' => $sectorId,
             'etiqueta_ubicacion' => $etiqueta,
