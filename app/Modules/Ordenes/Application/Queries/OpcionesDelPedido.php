@@ -7,6 +7,7 @@ namespace App\Modules\Ordenes\Application\Queries;
 use App\Models\User;
 use App\Modules\Casos\Contracts\CasoLookup;
 use App\Modules\Identidad\Contracts\DirectorioDePersonas;
+use App\Modules\Ordenes\Application\Services\AvisoDeStock;
 use App\Modules\Ordenes\Application\Services\Encaminamiento;
 use App\Modules\Ordenes\Application\Services\Prioridad;
 use App\Modules\Ordenes\Application\Services\ReglasDelPedido;
@@ -39,6 +40,7 @@ final readonly class OpcionesDelPedido
         private Ubicaciones $ubicaciones,
         private Prioridad $prioridad,
         private DirectorioDePersonas $directorio,
+        private AvisoDeStock $avisoDeStock,
     ) {}
 
     /** @return array<string, mixed> */
@@ -50,13 +52,14 @@ final readonly class OpcionesDelPedido
         $catalogo = $this->catalogo->porIds(array_values(array_unique(array_map(fn (PiezaParaDesarmar $p): int => $p->piezaCatalogoId, $puestas))));
         $pedidas = OrdenDesarme::query()->where('caso_id', $caso->id)->whereIn('estado', EstadoOrden::abiertas())->pluck('pieza_id')->all();
         $limite = $this->prioridad->limite();
+        $enDeposito = $this->avisoDeStock->para(array_map(fn (PiezaParaDesarmar $p): int => $p->id, $puestas));
 
         return [
             'vehiculo' => ['caso_uuid' => $caso->uuid, 'rp' => $caso->rp, 'marca' => $caso->marca, 'modelo' => $caso->modelo, 'anio' => $caso->anio],
             'donde_esta' => $donde?->etiqueta,
             'ubicacion' => $donde?->ubicacionNombre,
             'bloqueo' => $this->bloqueo($caso->id, $donde?->ubicacionId),
-            'piezas' => array_map(function (PiezaParaDesarmar $pieza) use ($catalogo, $pedidas, $donde): array {
+            'piezas' => array_map(function (PiezaParaDesarmar $pieza) use ($catalogo, $pedidas, $donde, $enDeposito): array {
                 $area = $this->encaminamiento->area($pieza->piezaCatalogoId);
                 $datos = $catalogo[$pieza->piezaCatalogoId] ?? null;
                 $yaPedida = in_array($pieza->id, $pedidas, true);
@@ -78,6 +81,8 @@ final readonly class OpcionesDelPedido
                     'ajuste_pendiente' => $pieza->esperaAjusteDeStock(),
                     'pedible' => $motivo === null,
                     'motivo_no_pedible' => $motivo,
+                    // El aviso de stock existente (§6.5): no bloquea; para pedirla igual se manda `seguir_igual`.
+                    'stock_existente' => $enDeposito[$pieza->id] ?? null,
                 ];
             }, $puestas),
             'cliente_esperando' => ['usadas' => $this->prioridad->usadas($actor->userId()), 'limite' => $limite],

@@ -42,6 +42,8 @@ enum StockPermiso: string implements PermisoDelModulo
 
     case ConsultarTodo = 'stock.consultar_todo';
 
+    case Equivalencias = 'stock.equivalencias';
+
     public function definicion(): PermisoDeclarado
     {
         return match ($this) {
@@ -60,6 +62,8 @@ enum StockPermiso: string implements PermisoDelModulo
             self::ConfigurarDeposito => PermisoDeclarado::escritura($this->value, Area::DIRECCION, 'Configurar depósitos y estanterías'),
             // Para Solo lectura (§5.1): las sugeridas y los depósitos, sin los casilleros que los cambian (DN-46).
             self::ConsultarTodo => PermisoDeclarado::lectura($this->value, Area::DIRECCION, 'Mirar las piezas sugeridas y los depósitos, sin cambiar nada'),
+            // §6.5: «la tabla la arman ustedes con su experiencia… y se amplía con el uso». Verla va con consultar el stock.
+            self::Equivalencias => PermisoDeclarado::escritura($this->value, Area::DIRECCION, 'Armar la tabla de piezas equivalentes entre modelos'),
         };
     }
 }

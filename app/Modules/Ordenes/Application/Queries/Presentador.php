@@ -75,6 +75,8 @@ final readonly class Presentador
             'dirigida_a' => $orden->dirigida_a === null ? null : ($personas[$orden->dirigida_a] ?? null),
             'asignada_a' => $orden->asignada_a === null ? null : ($personas[$orden->asignada_a] ?? null),
             'nota' => $orden->nota,
+            // Se pidió con el aviso de stock existente a la vista (§6.5): la decisión queda para las estadísticas.
+            'aviso_stock_omitido' => $orden->aviso_stock_omitido,
             'consulta_uuid' => $orden->consulta_id === null ? null : $consultas[$orden->consulta_id] ?? null,
             'esperando_autorizacion' => $orden->estado === EstadoOrden::EsperandoAutorizacion,
             // Por qué no avanza la que espera el auto (§6.5): el pedido a las grúas, con su estado y su responsable.

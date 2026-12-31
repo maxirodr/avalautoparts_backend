@@ -17,6 +17,8 @@ enum OrdenesParametro: string implements ParametroDelModulo
 {
     case ClienteEsperandoLimitePorVendedor = 'ordenes.cliente_esperando.limite_por_vendedor';
 
+    case AvisoStockAniosDeDiferencia = 'ordenes.aviso_stock.anios_de_diferencia';
+
     case DemoraMinutosAviso = 'ordenes.demora.minutos_aviso';
 
     case DemoraHorarioDesde = 'ordenes.demora.horario_desde';
@@ -33,6 +35,8 @@ enum OrdenesParametro: string implements ParametroDelModulo
     {
         return match ($this) {
             self::ClienteEsperandoLimitePorVendedor => new ParametroDeclarado($this->value, TipoParametro::Entero, 3, 'Órdenes con cliente esperando que puede tener abiertas cada vendedor'),
+            // §8 «qué cuenta como "ya lo tenés"»: de arranque, la misma pieza del mismo modelo y del mismo año (dudas.md DN-111).
+            self::AvisoStockAniosDeDiferencia => new ParametroDeclarado($this->value, TipoParametro::Entero, 0, 'Años de diferencia con el vehículo hasta los que una pieza del mismo modelo cuenta como igual en el aviso de stock existente'),
             self::DemoraMinutosAviso => new ParametroDeclarado($this->value, TipoParametro::Entero, 120, 'Minutos de trabajo que espera una orden abierta antes de avisarle al vendedor que la pidió'),
             // El horario que declaró el cliente (documento §11: «dentro de su horario (8:30 a 17:30)»), en días hábiles.
             self::DemoraHorarioDesde => new ParametroDeclarado($this->value, TipoParametro::Hora, '08:30', 'Hora desde la que cuenta el tiempo de espera de una orden (días hábiles)'),

@@ -22,6 +22,8 @@ final class PedirDesarmeRequest extends FormRequest
             'dirigida_a_uuid' => ['nullable', 'uuid'],
             'consulta_uuid' => ['nullable', 'uuid'],
             'motivo_excepcion' => ['nullable', 'string', 'max:500'],
+            // «Seguir igual» (C.5): pedirla aunque ya haya una igual o equivalente en el depósito.
+            'seguir_igual' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -47,6 +49,7 @@ final class PedirDesarmeRequest extends FormRequest
             dirigidaAUuid: $this->input('dirigida_a_uuid'),
             consultaUuid: $this->input('consulta_uuid'),
             motivoExcepcion: $this->input('motivo_excepcion'),
+            seguirIgual: $this->boolean('seguir_igual'),
         );
     }
 }

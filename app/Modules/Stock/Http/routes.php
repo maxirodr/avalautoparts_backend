@@ -6,6 +6,7 @@ use App\Modules\Stock\Contracts\StockPermiso;
 use App\Modules\Stock\Http\Controllers\AltaDePiezaController;
 use App\Modules\Stock\Http\Controllers\DepositoController;
 use App\Modules\Stock\Http\Controllers\DepositosController;
+use App\Modules\Stock\Http\Controllers\EquivalenciasController;
 use App\Modules\Stock\Http\Controllers\FaltantesController;
 use App\Modules\Stock\Http\Controllers\MostradorController;
 use App\Modules\Stock\Http\Controllers\PiezasController;
@@ -101,5 +102,20 @@ Route::prefix('stock')->name('stock.')->middleware('auth:sanctum')->group(functi
             ->middleware(Permiso::requiere(StockPermiso::RegistrarFaltante))->name('store');
         Route::post('{faltante:uuid}/resolucion', [FaltantesController::class, 'resolver'])
             ->middleware(Permiso::requiere(StockPermiso::ResolverFaltante))->name('resolucion');
+    });
+
+    // Códigos de equivalencia entre modelos (§6.5, E2-ORD-06): los arma el cliente y quedan a la vista del mostrador.
+    Route::get('mostrador/equivalentes', [EquivalenciasController::class, 'delMostrador'])
+        ->middleware(Permiso::requiere(StockPermiso::Consultar))->name('mostrador.equivalentes');
+    Route::prefix('equivalencias')->name('equivalencias.')->group(function (): void {
+        Route::middleware(Permiso::requiere(StockPermiso::Consultar, StockPermiso::ConsultarTodo, StockPermiso::Equivalencias))->group(function (): void {
+            Route::get('/', [EquivalenciasController::class, 'index'])->name('index');
+            Route::get('opciones', [EquivalenciasController::class, 'opciones'])->name('opciones');
+        });
+        Route::middleware(Permiso::requiere(StockPermiso::Equivalencias))->group(function (): void {
+            Route::post('/', [EquivalenciasController::class, 'store'])->name('store');
+            Route::put('{equivalencia:uuid}', [EquivalenciasController::class, 'update'])->name('update');
+            Route::delete('{equivalencia:uuid}', [EquivalenciasController::class, 'destroy'])->name('destroy');
+        });
     });
 });

@@ -16,6 +16,7 @@ use App\Modules\Stock\Contracts\ConfirmacionDePiezas;
 use App\Modules\Stock\Contracts\DesarmeDePiezas;
 use App\Modules\Stock\Contracts\PiezasParaDesarmar;
 use App\Modules\Stock\Contracts\RegistroPiezasMigradas;
+use App\Modules\Stock\Contracts\StockExistente;
 use App\Modules\Stock\Contracts\VentasDelSistemaViejo;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
 use App\Modules\Stock\Domain\Enums\EstadoConservacion;
@@ -37,6 +38,7 @@ use App\Modules\Stock\Infrastructure\Contracts\DesarmeDePiezasPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasDelEntePorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasMigradasPorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\PiezasParaDesarmarPorEloquent;
+use App\Modules\Stock\Infrastructure\Contracts\StockExistentePorEloquent;
 use App\Modules\Stock\Infrastructure\Contracts\VentasDelSistemaViejoPorEloquent;
 use App\Modules\Stock\Infrastructure\Listeners\ActualizarMostrador;
 use App\Modules\Stock\Infrastructure\Listeners\CargarMotorDel04cam;
@@ -69,6 +71,7 @@ final class StockServiceProvider extends ModuleServiceProvider
         $this->app->bind(PiezasParaDesarmar::class, PiezasParaDesarmarPorEloquent::class);
         $this->app->bind(AjusteDeStockPorRechazo::class, AjusteDeStockPorRechazoPorEloquent::class);
         $this->app->bind(ConfirmacionDePiezas::class, ConfirmacionDePiezasPorEloquent::class);
+        $this->app->bind(StockExistente::class, StockExistentePorEloquent::class);
     }
 
     public function boot(): void

@@ -17,5 +17,6 @@ final readonly class NuevoPedido
         public ?string $dirigidaAUuid = null,
         public ?string $consultaUuid = null,
         public ?string $motivoExcepcion = null,
+        public bool $seguirIgual = false,
     ) {}
 }

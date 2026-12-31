@@ -17,6 +17,7 @@ use App\Modules\Casos\Contracts\DatosDeVehiculos;
 use App\Modules\Casos\Contracts\DirectorioTramitadores;
 use App\Modules\Casos\Contracts\DocumentoDelMotor;
 use App\Modules\Casos\Contracts\FotosDelCaso;
+use App\Modules\Casos\Contracts\ModelosDeVehiculos;
 use App\Modules\Casos\Contracts\NumeracionDelRp;
 use App\Modules\Casos\Contracts\NumerosDeFabrica;
 use App\Modules\Casos\Contracts\PapelesDelTramite;
@@ -45,6 +46,7 @@ use App\Modules\Casos\Infrastructure\Contracts\CompletarFichaPorEloquent;
 use App\Modules\Casos\Infrastructure\Contracts\DatosDeVehiculosPorEloquent;
 use App\Modules\Casos\Infrastructure\Contracts\DocumentoDelMotorEnBase;
 use App\Modules\Casos\Infrastructure\Contracts\FotosDeRecepcion;
+use App\Modules\Casos\Infrastructure\Contracts\ModelosDeVehiculosPorEloquent;
 use App\Modules\Casos\Infrastructure\Contracts\NumeracionDelRpPorSecuencia;
 use App\Modules\Casos\Infrastructure\Contracts\NumerosDeFabricaPorEloquent;
 use App\Modules\Casos\Infrastructure\Contracts\PapelesDelTramitePorEloquent;
@@ -82,6 +84,7 @@ final class CasosServiceProvider extends ModuleServiceProvider
         }
 
         $this->app->bind(DatosDeVehiculos::class, DatosDeVehiculosPorEloquent::class);
+        $this->app->bind(ModelosDeVehiculos::class, ModelosDeVehiculosPorEloquent::class);
         $this->app->bind(RegistrarCasoPorIdentificar::class, RegistroDeCasoPorIdentificar::class);
         $this->app->bind(CircuitoDel08::class, CircuitoDel08EnCasos::class);
         $this->app->bind(DocumentoDelMotor::class, DocumentoDelMotorEnBase::class);

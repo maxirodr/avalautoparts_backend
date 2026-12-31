@@ -8,6 +8,7 @@ use App\Modules\Identidad\Contracts\Autorizaciones;
 use App\Modules\Identidad\Contracts\SolicitudDeAutorizacion;
 use App\Modules\Identidad\Contracts\SujetoDeAutorizacion;
 use App\Modules\Ordenes\Application\Data\NuevoPedido;
+use App\Modules\Ordenes\Application\Services\AvisoDeStock;
 use App\Modules\Ordenes\Application\Services\Encaminamiento;
 use App\Modules\Ordenes\Application\Services\HistoriaDeLaOrden;
 use App\Modules\Ordenes\Application\Services\Prioridad;
@@ -37,12 +38,15 @@ final readonly class PedirDesarmeAction
     /** Desarmar una pieza con el trámite sin finalizar pasa por la aprobación del supervisor (§6.3). */
     public const string TIPO_TRAMITE = 'desarme_tramite_sin_finalizar';
 
+    public const string YA_HAY_EN_DEPOSITO = 'Ya hay una pieza igual o equivalente en el depósito. Si la querés mandar a desarmar igual, confirmalo con «Seguir igual».';
+
     public function __construct(
         private ReglasDelPedido $reglas,
         private Encaminamiento $encaminamiento,
         private Prioridad $prioridad,
         private HistoriaDeLaOrden $historia,
         private Autorizaciones $autorizaciones,
+        private AvisoDeStock $avisoDeStock,
     ) {}
 
     public function execute(NuevoPedido $pedido, Actor $actor): OrdenDesarme
@@ -60,6 +64,11 @@ final readonly class PedirDesarmeAction
         $ubicacionId = (int) $this->encaminamiento->dondeEsta($casoId)->ubicacionId;
         $area = $this->encaminamiento->area($pieza->piezaCatalogoId);
         $tramitePendiente = $pieza->conDocumentacion && ! $pieza->habilitada;
+        $yaEnDeposito = $this->avisoDeStock->cuantas($pieza->id);
+        if ($yaEnDeposito > 0 && ! $pedido->seguirIgual) {
+            // No bloquea (§6.5): el vendedor lo confirma con «Seguir igual» y el pedido entra, con la decisión registrada.
+            throw new ReglaDeNegocioException('stock_existente', self::YA_HAY_EN_DEPOSITO);
+        }
         $estado = match (true) {
             $tramitePendiente => EstadoOrden::EsperandoAutorizacion,
             $this->encaminamiento->seDesarmaAhi($ubicacionId, $area) => EstadoOrden::Pedida,
@@ -77,11 +86,12 @@ final readonly class PedirDesarmeAction
             'cliente_nombre' => self::texto($pedido->clienteNombre),
             'dirigida_a' => $this->reglas->dirigidaA($pedido->dirigidaAUuid),
             'nota' => self::texto($pedido->nota),
+            'aviso_stock_omitido' => $yaEnDeposito > 0,
             'created_by' => $actor->userId(),
         ];
 
         try {
-            return DB::transaction(function () use ($pedido, $actor, $pieza, $estado, $datos): OrdenDesarme {
+            return DB::transaction(function () use ($pedido, $actor, $pieza, $estado, $datos, $yaEnDeposito): OrdenDesarme {
                 $urgente = $pedido->clienteEsperando && $this->prioridad->hayLugar($actor->userId());
                 $consultaId = $this->reglas->consultaQueTermina($pedido->consultaUuid, $actor, $datos['caso_id']);
 
@@ -97,6 +107,9 @@ final readonly class PedirDesarmeAction
                     ConsultaBuscador::query()->whereKey($consultaId)->update([
                         'estado' => EstadoConsulta::Cerrada, 'cerrada_at' => CarbonImmutable::now(), 'orden_id' => $orden->id,
                     ]);
+                }
+                if ($yaEnDeposito > 0) {
+                    $this->avisoDeStock->registrarQueSiguioIgual($orden, $yaEnDeposito, $actor);
                 }
                 if ($pedido->clienteEsperando && ! $urgente) {
                     $this->prioridad->pedirPasarElLimite($orden, $actor, $pedido->motivoExcepcion);
