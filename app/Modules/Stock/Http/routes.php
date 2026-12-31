@@ -6,6 +6,7 @@ use App\Modules\Stock\Contracts\StockPermiso;
 use App\Modules\Stock\Http\Controllers\AltaDePiezaController;
 use App\Modules\Stock\Http\Controllers\DepositoController;
 use App\Modules\Stock\Http\Controllers\DepositosController;
+use App\Modules\Stock\Http\Controllers\FaltantesController;
 use App\Modules\Stock\Http\Controllers\MostradorController;
 use App\Modules\Stock\Http\Controllers\PiezasController;
 use App\Modules\Stock\Http\Controllers\PiezasSugeridasController;
@@ -41,7 +42,7 @@ Route::prefix('stock')->name('stock.')->middleware('auth:sanctum')->group(functi
     });
 
     Route::get('depositos', [DepositosController::class, 'index'])
-        ->middleware(Permiso::requiere(StockPermiso::ConfigurarDeposito, StockPermiso::Deposito, StockPermiso::ConsultarTodo))
+        ->middleware(Permiso::requiere(StockPermiso::ConfigurarDeposito, StockPermiso::Deposito, StockPermiso::PegarOblea, StockPermiso::ResolverFaltante, StockPermiso::ConsultarTodo))
         ->name('depositos.index');
 
     Route::middleware(Permiso::requiere(StockPermiso::ConfigurarDeposito))->group(function (): void {
@@ -88,5 +89,17 @@ Route::prefix('stock')->name('stock.')->middleware('auth:sanctum')->group(functi
         });
         Route::post('{remito:uuid}/recepcion', [RemitosController::class, 'recibir'])
             ->middleware(Permiso::requiere(StockPermiso::RecibirMovimiento))->name('recepcion');
+    });
+
+    // El control de faltantes (§6.4, C.4): lo registra quien lo encuentra; lo mira y lo resuelve supervisión.
+    Route::prefix('faltantes')->name('faltantes.')->group(function (): void {
+        Route::middleware(Permiso::requiere(StockPermiso::ResolverFaltante, StockPermiso::ConsultarTodo))->group(function (): void {
+            Route::get('/', [FaltantesController::class, 'index'])->name('index');
+            Route::get('resumen', [FaltantesController::class, 'resumen'])->name('resumen');
+        });
+        Route::post('/', [FaltantesController::class, 'store'])
+            ->middleware(Permiso::requiere(StockPermiso::RegistrarFaltante))->name('store');
+        Route::post('{faltante:uuid}/resolucion', [FaltantesController::class, 'resolver'])
+            ->middleware(Permiso::requiere(StockPermiso::ResolverFaltante))->name('resolucion');
     });
 });
