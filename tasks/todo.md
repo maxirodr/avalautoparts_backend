@@ -190,60 +190,75 @@ Pendiente:
 
 ---
 
-# Línea G — Entrega 2: Stock del depósito (30-dic)
+# Línea G — Entrega 2: Stock del depósito
 
-Ramas: backend `feat/e2-stock-deposito`, front `feat/e2-stock-deposito-ui` (desde `origin/main`). Base de tests `avalautoparts_c_testing`, grupos con prefijo `c`.
+Ramas: backend `feat/e2-stock-deposito`, front `feat/e2-stock-deposito-ui` (desde `origin/main`). Tests puntuales con `phpunit.linea.xml` (base `avalautoparts_lineag_testing`); suite entera con `TEST_GRUPOS_PREFIJO=c TEST_GRUPOS=3 composer test:grupos`.
 
 ## Plan (orden del lead; cada bloque cierra con tests y suite)
-- [ ] B1 · E2-STK-01 depósito: piezas por recibir (sueltas y lote de un vehículo), recibir, pegar la oblea que el ente le asignó (contrato de Tramites), ubicar en estantería; quién hizo cada paso. Contrato `DesarmeDePiezas` para Órdenes (línea F)
-- [ ] B2 · E2-STK-07 oblea perdida desde el depósito (solo venta directa, no va a estantería), oblea que no es de la pieza no se toma, corrección en la pieza registrada; nunca se reasigna
-- [ ] B3 · E2-STK-02 alta de pieza con o sin documentación (vehículo + catálogo + foto + estado + ubicación)
-- [ ] B4 · E2-STK-03 remito interno automático: armar, despachar (numera), imprimir, confirmar en destino pieza por pieza; lo que no llega va a faltantes
-- [ ] B5 · E2-STK-04 faltantes: registrar (motivo, foto), control y resolución (corregir ubicación, baja, apareció) con ajuste de stock
-- [ ] B6 · E2-STK-05/06 (solo si lo anterior quedó cerrado)
-- [ ] Front: pantallas Depósito, Movimiento entre sucursales, Control de faltantes, alta de pieza; vitest + Playwright
+- [x] B1 · E2-STK-01 depósito: recibir (sueltas y lote), pegar la oblea, ubicar; contrato `DesarmeDePiezas` para Órdenes — backend
+- [x] B2 · E2-STK-07 políticas de oblea en el depósito — backend
+- [x] B3 · E2-STK-02 alta de pieza con o sin documentación — backend
+- [x] B4 · E2-STK-03 remito interno automático — backend
+- [x] B5 · E2-STK-04 control de faltantes — backend
+- [ ] B6 · E2-STK-05 compactación y E2-STK-06 vehículo partido: **sin empezar** (ver «Sigue»)
+- [ ] Front: pantallas Depósito (WIP en `63ea1b0`), alta de pieza, Movimiento entre sucursales, Control de faltantes; vitest + Playwright
 - [ ] `esperado/stock.json` desde matriz e historias; escenarios, pantallas e historias de la puerta; puerta stock y predio con los 12
 - [ ] Gate a main: Pint, Larastan, suite, tsc, eslint, prettier, vitest, Playwright; ff + push
 
-## Línea G, estado al 30-dic
+## Línea G, estado al 31-dic (backend)
 
-**Hecho** (rama `feat/e2-stock-deposito`, commit `8ff42f7`, pusheado):
-- B1 E2-STK-01 + B2 E2-STK-07, en el backend:
-  - El depósito recibe las sueltas y el lote de un vehículo por RP.
-  - La oblea se pega por el contrato nuevo `Tramites\Contracts\PegadoDeObleas`: la oblea no se mueve ni se reasigna.
-  - La pieza se ubica en su estantería; la capacidad informa, no frena.
-  - Oblea perdida: la pieza queda solo para venta directa y sale de la estantería (DM-17).
-  - La corrección por pieza equivocada queda anotada en el historial.
-  - Contrato para Órdenes (línea F): `Stock\Contracts\DesarmeDePiezas::desarmada()`.
-  - `DepositoTest` (11) y `ObleasEnDepositoTest` (5) en verde; Pint en verde; Larastan de Stock y Tramites con 0 errores.
-- **La suite completa NO terminó:** la corté al cerrar. B1+B2 no está cerrado.
-- `docs/dudas.md`: sección «Stock del depósito», DN-75 a DN-82.
-- Borradores de B3 (alta), B4 (remitos) y B5 (faltantes) en `tasks/wip-linea-g/`, como `.php.draft`. Sin probar y sin cablear: migración, modelos, enums, actions, queries y el controller de remitos.
-- Front: la pantalla Depósito escrita en WIP, en `feat/e2-stock-deposito-ui` `63ea1b0`, pusheada. Todavía falta:
-  - la entrada «Depósito» en `navigation.ts`;
-  - Movimientos, Faltantes y «Registrar un faltante» en la ficha;
-  - vitest y Playwright, y lint, prettier, build y e2e (no se corrieron).
-  - El `GET /stock/depositos` tiene que admitir también `stock.pegar_oblea` y `stock.resolver_faltante` (corregir la ubicación desde Faltantes).
+**Hecho y pusheado** (`feat/e2-stock-deposito`):
+- `a7c7527` merge de `origin/main`. Suite sobre B1+B2 en esta máquina: 1149 tests, 7774 assertions, 0 fallas (main: 1133). **B1+B2 cerrados.**
+- `719a45f` B3 alta de pieza + `FilasDelDeposito` y `LugarDePieza` extraídos de `DepositoQuery`.
+- `0c0ae1e` B4 remito interno: tablas `remitos_internos`, `remitos_internos_lineas`, `faltantes`, `ajustes_stock`; `MaquinaPieza::Faltante`; `EstadoRemito` y `EstadoFaltante` en `estados()` del provider.
+- `3377ced` B5 control de faltantes; `GET /stock/depositos` admite `stock.pegar_oblea` y `stock.resolver_faltante`.
+- Cierre: suite completa sobre `3377ced` (`TEST_GRUPOS_PREFIJO=c TEST_GRUPOS=3 composer test:grupos`): **1191 tests, 8335 assertions, 0 fallas**, 9 salteados (los de Imagick, que esta máquina no tiene; ya se salteaban en main). Pint en verde. Larastan nivel 8: 0 errores. `tests/Architecture` y `CoberturaDeAutorizacionTest` van dentro de la suite. Tests nuevos: `AltaDePiezaTest`, `RemitosInternosTest`, `FaltantesTest`.
+- Dudas resueltas: DN-90 a DN-95 (`docs/dudas.md`; las DN-75 a DN-82 del 30-dic siguen en la misma sección). README del módulo, glosario (`RemitoInternoLinea`), matriz de trazabilidad (R-6.4-06/09/11/12) y nota de `stock.consultar_todo` al día. Los `.draft` de `tasks/wip-linea-g/` ya no existen: todos quedaron en `app/`.
+
+**Cambió para el front (respecto del WIP `63ea1b0`):** en las filas del depósito (`sueltas`, `lote`, `por-ubicar`) `donde` ahora es siempre texto: «Ruta · D-7» (antes «D-7»), el nombre de la ubicación si no tiene estantería, «En el vehículo» si sigue puesta (antes podía venir `null`).
+
+**Eventos de Stock nuevos** (públicos, después del commit): `RemitoInternoGenerado(remitoId, remitoUuid, numero)` para el libro de actas (E3-LIB-02); `PiezaRecibidaEnDestino(piezaUuid, casoId, ubicacionId, remitoUuid)` para el aviso «llegó a tu sucursal» de Órdenes (E2-ORD-10); `FaltanteRegistrado(faltanteUuid, piezaUuid, casoId, origen)`. El mostrador se entera por `PiezaMovida`, que ya escucha `ActualizarMostrador`.
+
+**Para la Línea F (Órdenes):**
+- `Stock\Contracts\DesarmeDePiezas::desarmada()` no cambió.
+- El ajuste por rechazo de orden: las tablas ya existen. `ajustes_stock` trae el CHECK `chk_ajustes_rechazo` (no se aplica sin `autorizacion_id`), `OrigenAjusteStock::RechazoOrden`, `OrigenFaltante::RechazoOrden` y `EstadoFaltante::EsperandoAprobacion`; el control de faltantes ya los lista y cuenta («Esperando aprobación») y `ResolverFaltanteAction` se niega a resolverlos (`faltante_espera_aprobacion`). Falta el contrato que los crea y el «Aprobar / Rechazar» (E2-ORD-04): **no crear otra tabla ni otra migración de `ajustes_stock`**.
+- En `StockServiceProvider` solo se tocó `estados()` (dos enums más) y sus dos `use`.
 
 **Sigue, en orden:**
-1. Correr la suite completa sobre `8ff42f7` (`TEST_GRUPOS_PREFIJO=c TEST_GRUPOS=2`) y cerrar B1+B2.
-2. B3 alta de pieza: mover el borrador a `app/`; hacer el controller del alta, request, rutas `GET stock/deposito/alta/opciones?rp=` y `POST stock/deposito/{deposito}/piezas`; tests.
-3. Extraer `FilasDelDeposito` y `LugarDePieza` de `DepositoQuery`.
-4. B4 remitos: cablear lo que falta.
-   - Rutas: `stock/remitos` (index, show, `piezas-para-mover`, store, `PUT piezas`, `despacho`, `recepcion`).
-   - `MaquinaPieza::Faltante`; registrar los enums en `estados()` del provider.
-   - Eventos al provider y a `ActualizarMostrador`.
-   - Tests: numeración sin huecos y pieza en dos remitos.
-5. B5 faltantes: hacer `FaltantesController` (resumen, listado, `POST` multipart con foto, resolución) y el evento `FaltanteRegistrado`; revisar el nombre real del parámetro en `StockParametro`; tests.
-6. Front contra los endpoints reales, después `esperado/stock.json` desde la matriz y las historias, y los escenarios de la puerta.
-7. Puertas stock y predio hasta 0 FALLA y 0 sin probar; después gate a main.
+1. Front contra los endpoints de abajo: entrada «Depósito» en `navigation.ts`, alta de pieza, Movimientos, Faltantes y «Registrar un faltante» en la ficha de la pieza; vitest, Playwright, lint, prettier, build.
+2. `esperado/stock.json` desde la matriz y las historias; escenarios de la puerta. Puertas stock y predio hasta 0 FALLA y 0 sin probar; gate a main.
+3. B6: E2-STK-05 compactación (depende de las órdenes abiertas de la Línea F y de las autorizaciones) y E2-STK-06 vehículo partido. Las dos son L y no entraron.
+4. Pendiente chico: los endpoints nuevos no se probaron con `curl` contra un servidor (en esta máquina no hay base de desarrollo cargada); están cubiertos por los tests de Feature.
 
-**Dudas anotadas** (`docs/dudas.md`):
-- DN-75 (CONFIG): el alta de pieza la hace solo Depósito y logística.
-- DN-76 (CONFIG): el despacho lo arma Depósito y logística, no Administración.
-- DN-77 (§8): la oblea en la pieza equivocada se corrige físicamente y queda anotada.
-- DN-78 (TÉCNICA): el lote puesto se recibe y queda confirmado.
-- DN-79 (TÉCNICA): el remito toma número al despacharse.
-- DN-80 (§8): los faltantes se aplican en el momento; solo el ajuste por rechazo de orden espera aprobación.
-- DN-81 (CONFIG): Depósito y logística marca la oblea perdida.
-- DN-82 (TÉCNICA): el contrato `DesarmeDePiezas` para Órdenes.
+## Endpoints nuevos de la Entrega 2 (prefijo `/api/v1`, respuesta `{ data, message, errors }`)
+
+Las reglas de negocio rechazan con 422 y `errors.regla`. Los `uuid` de alta los genera el cliente (UUIDv7): reenviar el mismo no duplica.
+
+### Alta de pieza (B3) — permiso `stock.deposito`
+| Método · ruta | Entra | Devuelve |
+|---|---|---|
+| `GET stock/deposito/alta/opciones?rp=` | `rp` entero | `{ caso_uuid, rp, vehiculo, piezas: [{ uuid, nombre, codigo, con_documentacion, en_stock }], estados: [{ valor, etiqueta }] }`. RP inexistente → 422 `errors.rp` |
+| `POST stock/deposito/{deposito}/piezas` | `{ uuid, rp, pieza_catalogo (uuid), estado_conservacion (muy_bueno\|bueno\|regular\|malo), observacion?, estanteria? (uuid) }` | 201 `{ uuid, nombre, rp, con_documentacion, identificacion, situacion, donde }`. Reglas: `no_es_deposito`, `vehiculo_no_se_desarma`, `pieza_sin_rp`, `estanteria_de_otro_deposito`, `pieza_ya_en_stock`. Las fotos van después por `POST stock/piezas/{pieza}/fotos` (ya existía) |
+
+### Remitos internos (B4)
+| Método · ruta | Permiso | Entra | Devuelve |
+|---|---|---|---|
+| `GET stock/remitos?direccion=salen\|llegan&ubicacion={uuid}` | `stock.mover`, `stock.recibir_movimiento` o `stock.consultar_todo` | filtros opcionales; paginado | lista de **cabecera** `{ uuid, numero, etiqueta, estado, fecha, origen, destino, piezas, origen_uuid, destino_uuid, despachado_at, recibido_at }`. «llegan» no muestra los que no salieron |
+| `GET stock/remitos/opciones` | ídem | — | `{ ubicaciones: [{ uuid, nombre }] }` |
+| `GET stock/remitos/{remito}` | ídem | — | cabecera + `{ despacha, recibe, lineas: [{ pieza_uuid, nombre, rp, vehiculo, identificacion, con_documentacion, estado_conservacion, origen_texto, recibida (true\|false\|null), diferencia_motivo }] }` (sirve para imprimir) |
+| `GET stock/remitos/piezas-para-mover?origen={uuid}&rp=` | `stock.mover` | `origen` obligatorio | hasta 100 filas como las del depósito, sin las que ya están en un remito abierto |
+| `POST stock/remitos` | `stock.mover` | `{ uuid, origen, destino, piezas: [uuid] }` | 201 detalle, `estado: armado`, `numero: null`, `etiqueta: "En preparación"`. Reglas: `pieza_en_otro_remito`, `pieza_no_esta_en_el_origen`, `pieza_inexistente` |
+| `PUT stock/remitos/{remito}/piezas` | `stock.mover` | `{ piezas: [uuid] }` (la lista entera) | detalle. `remito_ya_salio` si ya se despachó |
+| `DELETE stock/remitos/{remito}` | `stock.mover` | — | `{ uuid }`. Solo en preparación (`remito_ya_salio`) |
+| `POST stock/remitos/{remito}/despacho` | `stock.mover` | — | detalle con `numero`, `etiqueta: "RI-0001"`, `estado: despachado`. Repetirlo no hace nada. Reglas: `remito_vacio`, `pieza_no_esta_en_el_origen` |
+| `POST stock/remitos/{remito}/recepcion` | `stock.recibir_movimiento` | `{ lineas: [{ pieza (uuid), llego (bool), motivo? (obligatorio si no llegó) }] }` con **todas** las piezas | detalle, `estado: recibido` o `con_diferencias`. Reglas: `faltan_piezas_por_confirmar`, `remito_no_esta_viajando`, `remito_ya_recibido` |
+
+### Control de faltantes (B5)
+| Método · ruta | Permiso | Entra | Devuelve |
+|---|---|---|---|
+| `GET stock/faltantes/resumen` | `stock.resolver_faltante` o `stock.consultar_todo` | — | `{ dias, registradas, esperando_aprobacion, resueltas, con_foto }` |
+| `GET stock/faltantes?estado=abiertos\|resueltos` | ídem | paginado; por defecto los abiertos | `[{ uuid, cuando, pieza: { uuid, nombre, identificacion, rp, vehiculo, donde, situacion }, el_sistema_decia, motivo, foto_url, registrado_por, origen (registro\|remito\|rechazo_orden), estado (abierto\|esperando_aprobacion\|resuelto), resolucion, nota, resuelto_por, resuelto_at }]` |
+| `POST stock/faltantes` (multipart) | `stock.registrar_faltante` | `uuid`, `pieza` (uuid), `motivo` (máx. 200), `foto?` (jpeg/png/webp/heic, 15 MB) | 201 `{ uuid, estado, el_sistema_decia, con_foto }`. Si la pieza ya tiene una diferencia abierta devuelve esa. Regla: `pieza_fuera_del_stock` |
+| `POST stock/faltantes/{faltante}/resolucion` | `stock.resolver_faltante` | `{ resolucion (ubicacion_corregida\|baja\|aparecio), estanteria? (uuid, obligatoria al corregir), nota? }` | `{ uuid, estado, resolucion }`. Reglas: `faltante_ya_resuelto`, `faltante_espera_aprobacion`, `falta_la_estanteria`, `oblea_perdida_no_va_a_estanteria` |
+
+`GET stock/depositos` (ya existía) ahora admite además `stock.pegar_oblea` y `stock.resolver_faltante`. La foto del faltante se sirve por `foto_url` (`archivos.show`) a quien registra o resuelve faltantes y al de solo lectura.
