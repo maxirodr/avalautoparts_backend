@@ -65,7 +65,7 @@ final readonly class DesarmeConTramiteSinFinalizar implements ManejadorDeAutoriz
         $this->historia->pasar($orden, EstadoOrden::Rechazada, $autorizacion->actor->userId(), [
             'autorizacion_tramite_id' => $autorizacion->id,
             'rechazada_at' => now(),
-        ], 'No se autorizó desarmar con el trámite sin finalizar');
+        ], 'No se autorizó desarmar con el trámite sin finalizar'.($autorizacion->motivoResolucion === null ? '' : ': '.$autorizacion->motivoResolucion));
     }
 
     private function esperando(AutorizacionResuelta $autorizacion): ?OrdenDesarme

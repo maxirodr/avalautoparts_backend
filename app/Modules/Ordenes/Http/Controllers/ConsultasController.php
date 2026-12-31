@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Ordenes\Http\Controllers;
 
 use App\Modules\Ordenes\Application\Actions\CerrarConsultaAction;
+use App\Modules\Ordenes\Application\Actions\ConfirmarPiezaDeLaConsultaAction;
 use App\Modules\Ordenes\Application\Actions\CrearConsultaAction;
 use App\Modules\Ordenes\Application\Actions\ResponderConsultaAction;
-use App\Modules\Ordenes\Application\Queries\Presentador;
+use App\Modules\Ordenes\Application\Queries\PresentadorDeConsultas;
 use App\Modules\Ordenes\Application\Services\Alcance;
 use App\Modules\Ordenes\Contracts\OrdenesPermiso;
 use App\Modules\Ordenes\Domain\Models\ConsultaBuscador;
@@ -25,7 +26,7 @@ final readonly class ConsultasController
 {
     public function __construct(
         private Alcance $alcance,
-        private Presentador $presentador,
+        private PresentadorDeConsultas $presentador,
     ) {}
 
     public function crear(CrearConsultaRequest $request, CrearConsultaAction $crear): JsonResponse
@@ -81,6 +82,14 @@ final readonly class ConsultasController
         }
 
         return ApiResponse::success($this->una($cerrar->execute($visible)), 'Consulta cerrada.');
+    }
+
+    public function confirmarPieza(Request $request, string $consulta, ConfirmarPiezaDeLaConsultaAction $confirmar): JsonResponse
+    {
+        $visible = $this->visible($request, $consulta);
+        $cambio = $confirmar->execute($visible, Actor::desde($request));
+
+        return ApiResponse::success($this->una($visible), $cambio ? 'Pieza confirmada en el stock.' : 'La pieza ya estaba confirmada.');
     }
 
     private function visible(Request $request, string $uuid): ConsultaBuscador

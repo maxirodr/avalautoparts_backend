@@ -6,10 +6,10 @@ namespace App\Modules\Ordenes\Application\Actions;
 
 use App\Modules\Casos\Contracts\CasoLookup;
 use App\Modules\Ordenes\Application\Services\Encaminamiento;
-use App\Modules\Ordenes\Contracts\PiezasParaDesarmar;
 use App\Modules\Ordenes\Domain\Enums\EstadoConsulta;
 use App\Modules\Ordenes\Domain\Models\ConsultaBuscador;
 use App\Modules\Ordenes\Domain\Models\MensajeConsulta;
+use App\Modules\Stock\Contracts\PiezasParaDesarmar;
 use App\Modules\Tramites\Contracts\CatalogoPiezas;
 use App\Shared\Auth\Actor;
 use App\Shared\Exceptions\ReglaDeNegocioException;

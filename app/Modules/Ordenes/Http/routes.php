@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Ordenes\Contracts\OrdenesPermiso;
 use App\Modules\Ordenes\Http\Controllers\ConsultasController;
 use App\Modules\Ordenes\Http\Controllers\OrdenesController;
+use App\Modules\Stock\Contracts\StockPermiso;
 use App\Shared\Permisos\Permiso;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,10 @@ Route::prefix('ordenes')->name('ordenes.')->middleware('auth:sanctum')->group(fu
     });
     Route::post('consultas/{consulta}/mensajes', [ConsultasController::class, 'mensaje'])->whereUuid('consulta')
         ->middleware(Permiso::requiere(OrdenesPermiso::Consultar, OrdenesPermiso::ResponderConsulta))->name('consultas.mensajes.store');
+
+    // §10: el buscador confirma la pieza sugerida al ir a verla, desde la consulta (E2-ORD-13).
+    Route::post('consultas/{consulta}/confirmar-pieza', [ConsultasController::class, 'confirmarPieza'])->whereUuid('consulta')
+        ->middleware(Permiso::requiere(StockPermiso::ConfirmarPieza))->name('consultas.confirmar-pieza');
 
     Route::get('trabajo-del-dia', [OrdenesController::class, 'trabajoDelDia'])
         ->middleware(Permiso::requiere(OrdenesPermiso::Trabajar, OrdenesPermiso::ResponderConsulta))->name('trabajo');

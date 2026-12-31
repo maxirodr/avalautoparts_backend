@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Ordenes\Domain\Models;
 
+use App\Modules\Ordenes\Domain\Enums\EstadoAjusteDeStock;
 use App\Modules\Ordenes\Domain\Enums\MotivoRechazo;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $comentario
  * @property int|null $archivo_id
  * @property bool $corrige_stock
+ * @property EstadoAjusteDeStock|null $ajuste
  * @property string|null $autorizacion_uuid
  * @property CarbonImmutable $created_at
  * @property int|null $created_by
@@ -43,6 +45,7 @@ final class RechazoOrden extends Model
     {
         return [
             'motivo' => MotivoRechazo::class,
+            'ajuste' => EstadoAjusteDeStock::class,
             'corrige_stock' => 'boolean',
             'created_at' => 'immutable_datetime',
         ];

@@ -109,12 +109,15 @@ return new class extends Migration
             $table->string('comentario', 500)->nullable();
             $table->foreignId('archivo_id')->nullable()->constrained('archivos')->restrictOnDelete()->restrictOnUpdate();
             $table->boolean('corrige_stock');
+            // La corrección del stock (rota / no está): pendiente de un superior, aplicada o no aprobada. Null si no corrige.
+            $table->string('ajuste', 12)->nullable();
             $table->char('autorizacion_uuid', 36)->nullable();
             $table->dateTime('created_at');
             $table->foreignId('created_by')->nullable()->constrained('users')->restrictOnDelete()->restrictOnUpdate();
         });
         // El motivo es obligatorio siempre (§6.5): si es «otro», lo dice el comentario.
         DB::statement("ALTER TABLE rechazos_orden ADD CONSTRAINT chk_rechazo_motivo CHECK (motivo IN ('rota','no_era','no_esta','otro') AND (motivo <> 'otro' OR CHAR_LENGTH(TRIM(COALESCE(comentario, ''))) > 0))");
+        DB::statement('ALTER TABLE rechazos_orden ADD CONSTRAINT chk_rechazo_ajuste CHECK (corrige_stock = (ajuste IS NOT NULL))');
     }
 
     public function down(): void

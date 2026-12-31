@@ -11,6 +11,8 @@ use App\Modules\Ordenes\Domain\Enums\PrioridadOrden;
 use App\Modules\Ordenes\Domain\Models\ConsultaBuscador;
 use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
 use App\Shared\Auth\Actor;
+use App\Shared\Calendario\CalendarioHabil;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
@@ -21,9 +23,12 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
  */
 final readonly class TrabajoDelDia
 {
-    public function __construct(private Presentador $presentador) {}
+    public function __construct(
+        private Presentador $presentador,
+        private PresentadorDeConsultas $consultas,
+    ) {}
 
-    /** @return array{consultas: list<array<string, mixed>>, ordenes: list<array<string, mixed>>, en_curso: list<array<string, mixed>>, cliente_esperando: int} */
+    /** @return array{consultas: list<array<string, mixed>>, ordenes: list<array<string, mixed>>, en_curso: list<array<string, mixed>>, cliente_esperando: int, terminadas_hoy: int} */
     public function de(Actor $actor): array
     {
         $yo = $actor->userId();
@@ -48,10 +53,12 @@ final readonly class TrabajoDelDia
         [$enCurso, $porHacer] = $abiertas->partition(fn (OrdenDesarme $o): bool => $o->estado === EstadoOrden::EnDesarme);
 
         return [
-            'consultas' => $this->presentador->consultas($consultas),
+            'consultas' => $this->consultas->consultas($consultas),
             'ordenes' => $this->presentador->ordenes(new EloquentCollection($porHacer->values()->all())),
             'en_curso' => $this->presentador->ordenes(new EloquentCollection($enCurso->values()->all())),
             'cliente_esperando' => $abiertas->where('prioridad', PrioridadOrden::ClienteEsperando)->count(),
+            'terminadas_hoy' => OrdenDesarme::query()->where('estado', EstadoOrden::Lista->value)->where('asignada_a', $yo)
+                ->where('lista_at', '>=', CarbonImmutable::now(CalendarioHabil::ZONA_HORARIA)->startOfDay()->utc())->count(),
         ];
     }
 }

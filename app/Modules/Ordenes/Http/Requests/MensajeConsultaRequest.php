@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Ordenes\Http\Requests;
 
+use App\Modules\Ordenes\Application\Data\FotoSubida;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 
@@ -33,10 +34,10 @@ final class MensajeConsultaRequest extends FormRequest
         ];
     }
 
-    public function foto(): ?UploadedFile
+    public function foto(): ?FotoSubida
     {
         $foto = $this->file('foto');
 
-        return $foto instanceof UploadedFile ? $foto : null;
+        return $foto instanceof UploadedFile ? new FotoSubida((string) $foto->get(), (string) $foto->getMimeType()) : null;
     }
 }

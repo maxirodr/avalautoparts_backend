@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Ordenes\Contracts;
+namespace App\Modules\Stock\Contracts;
 
 /**
  * Lo que una orden necesita saber de la pieza del stock (§6.4, §6.5). `situacion`, `confirmacion` y

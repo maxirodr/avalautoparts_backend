@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Ordenes\Application\Actions;
 
+use App\Modules\Ordenes\Application\Data\FotoSubida;
 use App\Modules\Ordenes\Application\Services\FotosDeOrdenes;
 use App\Modules\Ordenes\Domain\Enums\EstadoConsulta;
 use App\Modules\Ordenes\Domain\Models\ConsultaBuscador;
@@ -12,7 +13,6 @@ use App\Modules\Ordenes\Events\ConsultaBuscadorRespondida;
 use App\Shared\Auth\Actor;
 use App\Shared\Exceptions\ReglaDeNegocioException;
 use Carbon\CarbonImmutable;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -23,7 +23,7 @@ final readonly class ResponderConsultaAction
 {
     public function __construct(private FotosDeOrdenes $fotos) {}
 
-    public function execute(ConsultaBuscador $consulta, ?string $texto, ?UploadedFile $foto, bool $comoBuscador, Actor $actor): MensajeConsulta
+    public function execute(ConsultaBuscador $consulta, ?string $texto, ?FotoSubida $foto, bool $comoBuscador, Actor $actor): MensajeConsulta
     {
         $texto = $texto === null || trim($texto) === '' ? null : trim($texto);
         if ($texto === null && $foto === null) {

@@ -7,10 +7,11 @@ namespace App\Modules\Ordenes\Application\Actions;
 use App\Modules\Identidad\Contracts\Autorizaciones;
 use App\Modules\Identidad\Contracts\SolicitudDeAutorizacion;
 use App\Modules\Identidad\Contracts\SujetoDeAutorizacion;
+use App\Modules\Ordenes\Application\Data\FotoSubida;
 use App\Modules\Ordenes\Application\Services\FotosDeOrdenes;
 use App\Modules\Ordenes\Application\Services\HistoriaDeLaOrden;
 use App\Modules\Ordenes\Contracts\OrdenesParametro;
-use App\Modules\Ordenes\Contracts\PiezasParaDesarmar;
+use App\Modules\Ordenes\Domain\Enums\EstadoAjusteDeStock;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
 use App\Modules\Ordenes\Domain\Enums\MotivoRechazo;
 use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
@@ -20,16 +21,15 @@ use App\Shared\Auth\Actor;
 use App\Shared\Exceptions\ReglaDeNegocioException;
 use App\Shared\Parametros\Parametros;
 use Carbon\CarbonImmutable;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 /**
  * El rechazo con motivo (§6.5, C.5): la orden no se puede cumplir y el vendedor se entera de por qué. Si la pieza estaba
- * rota o no está en el vehículo, el stock queda por corregir: lo aprueba un superior (Stock lo aplica al aprobarse).
+ * rota o no está en el vehículo, el stock queda por corregir: lo aprueba un superior por el mecanismo común de
+ * autorizaciones y recién ahí Stock lo aplica (E2-IDE-01). Rechazarla dos veces no hace nada nuevo.
  */
 final readonly class RechazarOrdenAction
 {
-    /** El tipo lo maneja Stock (AjusteDeStockPorRechazo): el contrato es este texto. */
     public const string TIPO_AJUSTE = 'ajuste_stock_rechazo';
 
     public function __construct(
@@ -37,18 +37,11 @@ final readonly class RechazarOrdenAction
         private Parametros $parametros,
         private FotosDeOrdenes $fotos,
         private Autorizaciones $autorizaciones,
-        private PiezasParaDesarmar $piezas,
     ) {}
 
-    public function execute(OrdenDesarme $orden, MotivoRechazo $motivo, ?string $comentario, ?UploadedFile $foto, Actor $actor): OrdenDesarme
+    public function execute(OrdenDesarme $orden, MotivoRechazo $motivo, ?string $comentario, ?FotoSubida $foto, Actor $actor): OrdenDesarme
     {
         $comentario = $comentario === null || trim($comentario) === '' ? null : trim($comentario);
-
-        match (true) {
-            $motivo === MotivoRechazo::Otro && $comentario === null => throw new ReglaDeNegocioException('rechazo_sin_motivo', 'Contá el motivo del rechazo.'),
-            $foto === null && $this->parametros->booleano(OrdenesParametro::RechazoFotoObligatoria) => throw new ReglaDeNegocioException('rechazo_sin_foto', 'Sacale una foto para mostrar el motivo.'),
-            default => null,
-        };
 
         return DB::transaction(function () use ($orden, $motivo, $comentario, $foto, $actor): OrdenDesarme {
             $orden = OrdenDesarme::query()->whereKey($orden->id)->lockForUpdate()->firstOrFail();
@@ -57,6 +50,11 @@ final readonly class RechazarOrdenAction
                 return $orden;
             }
             $this->sePuedeRechazar($orden, $actor);
+            match (true) {
+                $motivo === MotivoRechazo::Otro && $comentario === null => throw new ReglaDeNegocioException('rechazo_sin_motivo', 'Contá el motivo del rechazo.'),
+                $foto === null && $this->parametros->booleano(OrdenesParametro::RechazoFotoObligatoria) => throw new ReglaDeNegocioException('rechazo_sin_foto', 'Sacale una foto para mostrar el motivo.'),
+                default => null,
+            };
 
             $archivoId = $foto === null ? null : $this->fotos->guardar($foto, 'foto_rechazo', 'orden_desarme', $orden->uuid, $actor->userId());
             $this->historia->pasar($orden, EstadoOrden::Rechazada, $actor->userId(), [
@@ -64,16 +62,21 @@ final readonly class RechazarOrdenAction
                 'asignada_a' => $orden->asignada_a ?? $actor->userId(),
             ], $motivo->etiqueta());
 
-            RechazoOrden::query()->create([
+            $rechazo = RechazoOrden::query()->create([
                 'orden_id' => $orden->id,
                 'motivo' => $motivo,
                 'comentario' => $comentario,
                 'archivo_id' => $archivoId,
                 'corrige_stock' => $motivo->corrigeElStock(),
-                'autorizacion_uuid' => $motivo->corrigeElStock() ? $this->pedirAjuste($orden, $motivo, $comentario, $actor) : null,
+                'ajuste' => $motivo->corrigeElStock() ? EstadoAjusteDeStock::Pendiente : null,
                 'created_at' => CarbonImmutable::now(),
                 'created_by' => $actor->userId(),
             ]);
+            if ($motivo->corrigeElStock()) {
+                // Si el cliente apagó la aprobación, el ajuste se aplica acá mismo y el manejador ya dejó el rechazo al día.
+                $pedido = $this->pedirAjuste($orden, $motivo, $comentario, $actor);
+                RechazoOrden::query()->whereKey($rechazo->id)->update(['autorizacion_uuid' => $pedido]);
+            }
 
             event(new OrdenRechazada($orden->id, $orden->uuid, $orden->caso_id, $orden->pieza_id, $orden->ubicacion_id, $actor->userId()));
 
@@ -90,6 +93,7 @@ final readonly class RechazarOrdenAction
             $orden->estado === EstadoOrden::EsperandoAutorizacion => throw new ReglaDeNegocioException('orden_esperando_autorizacion', 'Esa orden espera la autorización del supervisor.'),
             $orden->estado === EstadoOrden::EnDesarme && $orden->asignada_a !== $actor->userId() => throw new ReglaDeNegocioException('orden_de_otro', 'Esa orden la está haciendo otra persona.'),
             $orden->estado !== EstadoOrden::EnDesarme && $tomarPrimero => throw new ReglaDeNegocioException('orden_sin_tomar', 'Primero tomá la orden y fijate en el vehículo: el rechazo va con la razón.'),
+            $orden->dirigida_a !== null && $orden->dirigida_a !== $actor->userId() => throw new ReglaDeNegocioException('orden_dirigida_a_otro', 'Esa orden se la pidieron a otra persona.'),
             default => null,
         };
     }
@@ -100,11 +104,11 @@ final readonly class RechazarOrdenAction
 
         return $this->autorizaciones->solicitar(new SolicitudDeAutorizacion(
             tipo: self::TIPO_AJUSTE,
-            sujeto: new SujetoDeAutorizacion('pieza', $orden->pieza_id, $this->piezas->porIds([$orden->pieza_id])[$orden->pieza_id]->uuid),
-            resumen: 'Sacar del stock una pieza que no se pudo desarmar',
+            sujeto: new SujetoDeAutorizacion(PedirDesarmeAction::SUJETO, $orden->id, $orden->uuid),
+            resumen: 'Corregir el stock: la pieza de una orden rechazada deja de figurar en el vehículo',
             motivo: mb_substr($texto, 0, SolicitudDeAutorizacion::TEXTO_MAX),
             actor: $actor,
-            datos: ['orden_uuid' => $orden->uuid],
+            datos: ['orden_uuid' => $orden->uuid, 'motivo' => $motivo->value],
         ))->autorizacionUuid;
     }
 }

@@ -12,6 +12,7 @@ use App\Modules\Ordenes\Events\OrdenDesarmeCompletada;
 use App\Modules\Ordenes\Events\OrdenDesarmePedida;
 use App\Modules\Ordenes\Events\OrdenRechazada;
 use App\Modules\Ordenes\Infrastructure\Archivos\AutorizadorDeArchivosDeOrdenes;
+use App\Modules\Ordenes\Infrastructure\Autorizaciones\AjusteDeStockDelRechazo;
 use App\Modules\Ordenes\Infrastructure\Autorizaciones\DesarmeConTramiteSinFinalizar;
 use App\Modules\Ordenes\Infrastructure\Autorizaciones\PrioridadSobreElLimite;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarDeLasOrdenes;
@@ -27,7 +28,7 @@ final class OrdenesServiceProvider extends ModuleServiceProvider
     {
         parent::register();
 
-        $this->app->tag([DesarmeConTramiteSinFinalizar::class, PrioridadSobreElLimite::class], ManejadorDeAutorizacion::TAG);
+        $this->app->tag([AjusteDeStockDelRechazo::class, DesarmeConTramiteSinFinalizar::class, PrioridadSobreElLimite::class], ManejadorDeAutorizacion::TAG);
     }
 
     public function boot(): void

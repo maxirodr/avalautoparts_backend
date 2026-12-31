@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Stock\Infrastructure\Ordenes;
+namespace App\Modules\Stock\Infrastructure\Contracts;
 
-use App\Modules\Ordenes\Contracts\PiezaParaDesarmar;
-use App\Modules\Ordenes\Contracts\PiezasParaDesarmar;
+use App\Modules\Stock\Contracts\PiezaParaDesarmar;
+use App\Modules\Stock\Contracts\PiezasParaDesarmar;
 use App\Modules\Stock\Domain\Enums\ConfirmacionPieza;
 use App\Modules\Stock\Domain\Enums\HabilitacionPieza;
 use App\Modules\Stock\Domain\Enums\SituacionPieza;

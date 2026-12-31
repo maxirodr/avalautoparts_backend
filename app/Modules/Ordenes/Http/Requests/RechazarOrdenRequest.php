@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Ordenes\Http\Requests;
 
+use App\Modules\Ordenes\Application\Data\FotoSubida;
 use App\Modules\Ordenes\Domain\Enums\MotivoRechazo;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -38,10 +39,10 @@ final class RechazarOrdenRequest extends FormRequest
         return MotivoRechazo::from($this->string('motivo')->toString());
     }
 
-    public function foto(): ?UploadedFile
+    public function foto(): ?FotoSubida
     {
         $foto = $this->file('foto');
 
-        return $foto instanceof UploadedFile ? $foto : null;
+        return $foto instanceof UploadedFile ? new FotoSubida((string) $foto->get(), (string) $foto->getMimeType()) : null;
     }
 }

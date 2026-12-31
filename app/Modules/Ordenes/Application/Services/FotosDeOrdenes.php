@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Ordenes\Application\Services;
 
+use App\Modules\Ordenes\Application\Data\FotoSubida;
 use App\Shared\Archivos\AlmacenArchivos;
 use App\Shared\Archivos\ArchivoNuevo;
 use App\Shared\Archivos\Fotos\GenerarMiniatura;
 use App\Shared\Archivos\Fotos\ProcesadorFotos;
 use Illuminate\Contracts\Bus\Dispatcher;
-use Illuminate\Http\UploadedFile;
 
 /** Las fotos del módulo: la que manda el buscador en la consulta y la del rechazo. Se guardan como las de una pieza. */
 final readonly class FotosDeOrdenes
@@ -22,9 +22,9 @@ final readonly class FotosDeOrdenes
         private Dispatcher $cola,
     ) {}
 
-    public function guardar(UploadedFile $foto, string $tipo, string $propietarioTipo, string $propietarioUuid, ?int $actorId): int
+    public function guardar(FotoSubida $foto, string $tipo, string $propietarioTipo, string $propietarioUuid, ?int $actorId): int
     {
-        $procesada = $this->procesador->normalizar((string) $foto->get(), (string) $foto->getMimeType());
+        $procesada = $this->procesador->normalizar($foto->contenido, $foto->mime);
 
         $archivo = $this->almacen->guardar(new ArchivoNuevo(
             contenido: $procesada->contenido,

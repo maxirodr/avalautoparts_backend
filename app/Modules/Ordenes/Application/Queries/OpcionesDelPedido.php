@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace App\Modules\Ordenes\Application\Queries;
 
 use App\Models\User;
-use App\Modules\Casos\Contracts\CasoBloqueos;
 use App\Modules\Casos\Contracts\CasoLookup;
 use App\Modules\Identidad\Contracts\DirectorioDePersonas;
 use App\Modules\Ordenes\Application\Services\Encaminamiento;
 use App\Modules\Ordenes\Application\Services\Prioridad;
+use App\Modules\Ordenes\Application\Services\ReglasDelPedido;
 use App\Modules\Ordenes\Contracts\OrdenesPermiso;
-use App\Modules\Ordenes\Contracts\PiezaParaDesarmar;
-use App\Modules\Ordenes\Contracts\PiezasParaDesarmar;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
 use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
 use App\Modules\Predio\Contracts\FuncionUbicacion;
 use App\Modules\Predio\Contracts\UbicacionDeVehiculos;
 use App\Modules\Predio\Contracts\Ubicaciones;
 use App\Modules\Predio\Contracts\UbicacionResumen;
+use App\Modules\Stock\Contracts\PiezaParaDesarmar;
+use App\Modules\Stock\Contracts\PiezasParaDesarmar;
 use App\Modules\Tramites\Contracts\CatalogoPiezas;
 use App\Shared\Auth\Actor;
 use App\Shared\Exceptions\ReglaDeNegocioException;
@@ -31,7 +31,7 @@ final readonly class OpcionesDelPedido
 {
     public function __construct(
         private CasoLookup $casos,
-        private CasoBloqueos $bloqueos,
+        private ReglasDelPedido $reglas,
         private PiezasParaDesarmar $piezas,
         private CatalogoPiezas $catalogo,
         private Encaminamiento $encaminamiento,
@@ -84,13 +84,8 @@ final readonly class OpcionesDelPedido
 
     private function bloqueo(int $casoId, ?int $ubicacionId): ?string
     {
-        return match (true) {
-            $this->bloqueos->estaAnulado($casoId) => 'El caso de ese vehículo está anulado: no se desarma.',
-            $this->bloqueos->estaComplicado($casoId) => 'El vehículo es un Caso Complicado: está bloqueado para desarmar.',
-            ! $this->bloqueos->seDesarma($casoId) => 'Ese vehículo no se desarma.',
-            $ubicacionId === null => 'El vehículo todavía no está en ningún lugar: pedilo cuando llegue.',
-            default => null,
-        };
+        return $this->reglas->bloqueo($casoId)[1]
+            ?? ($ubicacionId === null ? 'El vehículo todavía no está en ningún lugar (viaja o no se recibió): pedilo cuando llegue.' : null);
     }
 
     /** @return list<array{uuid: string, nombre: string}> */

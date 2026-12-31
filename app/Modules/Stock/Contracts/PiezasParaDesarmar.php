@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Ordenes\Contracts;
+namespace App\Modules\Stock\Contracts;
 
 /**
- * Las piezas del stock que se pueden pedir a desarmar. La declara Ordenes y la implementa Stock (que ya escucha
- * los eventos de Ordenes): así Ordenes no lee las tablas de Stock y el sentido de la dependencia no cambia.
+ * Las piezas del stock que se pueden pedir a desarmar (§6.5). Lo lee Órdenes para pedir y encaminar una orden sin
+ * tocar las tablas de Stock: Órdenes depende de Stock, nunca al revés (arquitectura §1, dudas.md DN-82). Solo lectura.
  */
 interface PiezasParaDesarmar
 {
