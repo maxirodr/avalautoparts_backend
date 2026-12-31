@@ -192,7 +192,7 @@ Pendiente:
 
 # Línea F — Entrega 2 · Órdenes (backend al 31-dic)
 
-Rama `feat/e2-ordenes` (worktree `avalautoparts_backend_lineaF`), con `origin/main` y `origin/feat/e2-stock-deposito` (`8df9f4a`) mergeados. Tests del módulo: `vendor/bin/pest -c phpunit.linea.xml tests/Modules/Ordenes`. Suite: `TEST_GRUPOS_PREFIJO=b TEST_GRUPOS=3 composer test:grupos`.
+Rama `feat/e2-ordenes` (worktree `avalautoparts_backend_lineaF`), con `origin/main` y `origin/feat/e2-stock-deposito` (`8df9f4a`) mergeados. Tests del módulo: `vendor/bin/pest -c phpunit.linea.xml tests/Modules/Ordenes`. Suite: `TEST_GRUPOS_PREFIJO=b TEST_GRUPOS=2 composer test:grupos`.
 
 ## Hecho (backend, con tests)
 - [x] E2-ORD-01 consulta al buscador: hilo con foto y tiempo de respuesta, al buscador de donde está el vehículo, cerrar o pedir el desarme
@@ -200,7 +200,7 @@ Rama `feat/e2-ordenes` (worktree `avalautoparts_backend_lineaF`), con `origin/ma
 - [x] E2-ORD-03 Mi trabajo de hoy (buscador y desarmador): tomar, marcar lista (Stock: `DesarmeDePiezas::desarmada`)
 - [x] E2-ORD-04 rechazo con motivo; ajuste de stock con aprobación sobre `faltantes` / `ajustes_stock` de la Línea G
 - [x] E2-ORD-05 «cliente esperando» con límite por vendedor y autorización
-- [x] E2-ORD-08 tablero: reasignar, órdenes demoradas y aviso por demora al vendedor
+- [x] E2-ORD-08 tablero: reasignar, órdenes demoradas y aviso por demora al vendedor (la demora cuenta tiempo de trabajo, DN-98)
 - [x] E2-ORD-09 condición de entrega en la orden y en la consulta
 - [x] E2-ORD-10 aviso «llegó a tu sucursal» (escucha `Stock\Events\PiezaRecibidaEnDestino`)
 - [x] E2-ORD-11 desarmar con el trámite sin finalizar, con autorización
@@ -214,11 +214,12 @@ Rama `feat/e2-ordenes` (worktree `avalautoparts_backend_lineaF`), con `origin/ma
 - [ ] E2-ORD-12 lista de los vehículos más desarmados
 - [ ] `docs/qa/puertas/esperado/ordenes.json`, escenarios y puerta de 12 usuarios
 - [ ] Front `feat/e2-ordenes-ui`
-- [ ] Para decidir (lead): una pieza con un ajuste por rechazo esperando aprobación se puede volver a pedir (sigue puesta hasta que se apruebe); la demora se cuenta en minutos corridos
+- [x] Decidido por el lead (31-dic) y construido: la pieza con un ajuste por rechazo esperando aprobación no se vuelve a pedir (DN-97); la demora cuenta solo tiempo de trabajo (DN-98); el control de faltantes lleva a la aprobación del ajuste (DN-99). Registradas además DN-96 y DN-100 a DN-103
 
 ## Toque a Stock (aditivo, archivos nuevos)
 - `Stock/Contracts`: `PiezasParaDesarmar` + `PiezaParaDesarmar` (lectura), `AjusteDeStockPorRechazo` (`pedir` / `aplicar` / `descartar`), `ConfirmacionDePiezas`; sus implementaciones en `Stock/Infrastructure/Contracts`.
-- `StockServiceProvider`: tres `bind` agrupados bajo «Lo que usa Órdenes» y sus `use`. Sin migraciones ni tablas nuevas en Stock.
+- `StockServiceProvider`: tres `bind` agrupados bajo «Lo que usa Órdenes» y sus `use`. Sin tablas nuevas en Stock.
+- Decisiones del lead (31-dic): `PiezaParaDesarmar` suma `ajustePendiente` / `esperaAjusteDeStock()`; `AjusteDeStockPorRechazo::pedir` recibe el uuid del pedido de autorización (quinto argumento, opcional); migración `2026_12_31_620000_add_autorizacion_uuid_to_faltantes` (una columna, `faltantes.autorizacion_uuid`, nullable); `FaltantesQuery::listado` devuelve dos campos más.
 
 ## Endpoints de Órdenes (prefijo `/api/v1`, sesión Sanctum, respuesta `{ data, message, errors }`)
 
@@ -233,7 +234,7 @@ Fuera del alcance de la persona → 404. Sin el casillero → 403. Regla de nego
 | `POST ordenes/consultas/{uuid}/cerrar` | `ordenes.consultar` | — | `Consulta` |
 | `POST ordenes/consultas/{uuid}/confirmar-pieza` | `stock.confirmar_pieza` | — | `Consulta` (`pieza.a_confirmar` en false) |
 | `GET ordenes/trabajo-del-dia` | `ordenes.trabajar` \| `ordenes.responder_consulta` | — | `{ consultas: Consulta[], ordenes: Orden[], en_curso: Orden[], cliente_esperando: n, terminadas_hoy: n }` |
-| `GET ordenes/pedido/opciones?caso_uuid=` | `ordenes.crear` | — | `{ vehiculo, donde_esta, ubicacion, bloqueo, piezas: [{ uuid, catalogo_uuid, codigo, descripcion, condicion_entrega, area, area_etiqueta, se_desarma_ahi, a_confirmar, con_documentacion, necesita_autorizacion, ya_pedida }], cliente_esperando: { usadas, limite }, sucursales_retiro: [{ uuid, nombre }], sucursal_retiro_uuid, personas: [{ uuid, nombre }] }` |
+| `GET ordenes/pedido/opciones?caso_uuid=` | `ordenes.crear` | — | `{ vehiculo, donde_esta, ubicacion, bloqueo, piezas: [{ uuid, catalogo_uuid, codigo, descripcion, condicion_entrega, area, area_etiqueta, se_desarma_ahi, a_confirmar, con_documentacion, necesita_autorizacion, ya_pedida, ajuste_pendiente, pedible, motivo_no_pedible }], cliente_esperando: { usadas, limite }, sucursales_retiro: [{ uuid, nombre }], sucursal_retiro_uuid, personas: [{ uuid, nombre }] }` |
 | `POST ordenes` | `ordenes.crear` | `{ uuid, pieza_uuid, cliente_esperando?, nota?, cliente_nombre?, sucursal_retiro_uuid?, dirigida_a_uuid?, consulta_uuid?, motivo_excepcion? }` | 201 `Orden` (repetir el `uuid` devuelve la misma) |
 | `GET ordenes?estado=abiertas\|cerradas&caso_uuid=&demoradas=1` | `ordenes.ver_propias` \| `ordenes.ver_todas` \| `ordenes.trabajar` \| `ordenes.rechazar` | — | paginado `Orden[]` |
 | `GET ordenes/{uuid}` | ídem | — | `Orden` |
@@ -244,6 +245,14 @@ Fuera del alcance de la persona → 404. Sin el casillero → 403. Regla de nego
 | `POST ordenes/{uuid}/reasignar` | `ordenes.reasignar` (+ ver la orden) | `{ persona_uuid: uuid \| null }` (null = al equipo) | `Orden` |
 
 `Orden`: `{ uuid, estado (esperando_autorizacion|pedida|esperando_auto|en_desarme|lista|rechazada), abierta, demorada, area, area_etiqueta, cliente_esperando, pieza: { uuid, codigo, descripcion, condicion_entrega… }, vehiculo, ubicacion, sucursal_retiro, vendedor, cliente_nombre, dirigida_a, asignada_a, nota, consulta_uuid, esperando_autorizacion, pedida_at, en_desarme_at, lista_at, llego_a_sucursal_at, rechazada_at, rechazo: { motivo, motivo_etiqueta, comentario, foto: { uuid, url, url_miniatura }, corrige_stock, ajuste (pendiente|aplicado|no_aprobado), ajuste_etiqueta, autorizacion_uuid } | null }`. Las personas van como `{ uuid, nombre }`.
+
+**Cambió el 31-dic (decisiones del lead):**
+- `GET ordenes/pedido/opciones`, en cada pieza: `ajuste_pendiente` (bool: el rechazo de una orden la dejó esperando la aprobación de un superior), `pedible` (bool: false si `ya_pedida` o `ajuste_pendiente`) y `motivo_no_pedible` (string \| null: el texto para mostrar; null si se puede pedir). Vienen siempre.
+- `POST ordenes`: regla nueva `pieza_con_ajuste_pendiente` (422, con el mismo texto en `errors.detalle`).
+- `Orden.demorada` y `GET ordenes?demoradas=1` cuentan tiempo de trabajo: minutos dentro de la franja de los días hábiles. `pedida_at` sigue siendo el momento real: el «hace cuánto» del tablero no cambia.
+- Parámetros nuevos (`GET parametros`, `PUT parametros/{clave}` con `parametros.editar`, como los demás): `ordenes.demora.horario_desde` (hora `HH:MM`, inicial `08:30`) y `ordenes.demora.horario_hasta` (hora, inicial `17:30`). `ordenes.demora.minutos_aviso` sigue en 120.
+- `GET stock/faltantes`, en cada diferencia: `autorizacion_uuid` (string \| null: el pedido pendiente, solo con `origen: rechazo_orden` y `estado: esperando_aprobacion`; null en las demás y en las resueltas) y `puede_resolver_ajuste` (bool: hay pedido, quien consulta tiene `stock.aprobar_ajuste` y no es quien lo pidió). Con eso el front muestra «Aprobar el ajuste / Rechazarlo» y llama a `POST identidad/autorizaciones/{autorizacion_uuid}/aprobar|rechazar` (`motivo` al rechazar). No hay detalle de faltante ni otra ruta.
+- Menú (front): la pantalla de trabajo es «Depósito» y la de configuración de la Entrega 1 pasa a «Estanterías» (DN-102). Inicio de Supervisión: Ocupación del predio, Bajas en trámite, Consulta de stock, Órdenes de desarme (DN-101).
 
 `Consulta`: `{ uuid, estado, pregunta, pieza: { uuid, …, a_confirmar }, vehiculo, ubicacion, vendedor, buscador, creada_at, respondida_at, minutos_de_respuesta, cerrada_at, orden_uuid, mensajes: [{ uuid, autor, de_buscador, texto, foto, created_at }] | null }`.
 
@@ -321,7 +330,7 @@ Las reglas de negocio rechazan con 422 y `errors.regla`. Los `uuid` de alta los 
 | Método · ruta | Permiso | Entra | Devuelve |
 |---|---|---|---|
 | `GET stock/faltantes/resumen` | `stock.resolver_faltante` o `stock.consultar_todo` | — | `{ dias, registradas, esperando_aprobacion, resueltas, con_foto }` |
-| `GET stock/faltantes?estado=abiertos\|resueltos` | ídem | paginado; por defecto los abiertos | `[{ uuid, cuando, pieza: { uuid, nombre, identificacion, rp, vehiculo, donde, situacion }, el_sistema_decia, motivo, foto_url, registrado_por, origen (registro\|remito\|rechazo_orden), estado (abierto\|esperando_aprobacion\|resuelto), resolucion, nota, resuelto_por, resuelto_at }]` |
+| `GET stock/faltantes?estado=abiertos\|resueltos` | ídem | paginado; por defecto los abiertos | `[{ uuid, cuando, pieza: { uuid, nombre, identificacion, rp, vehiculo, donde, situacion }, el_sistema_decia, motivo, foto_url, registrado_por, origen (registro\|remito\|rechazo_orden), estado (abierto\|esperando_aprobacion\|resuelto), resolucion, nota, resuelto_por, resuelto_at, autorizacion_uuid, puede_resolver_ajuste }]` (los dos últimos: ver «Cambió el 31-dic» en la Línea F) |
 | `POST stock/faltantes` (multipart) | `stock.registrar_faltante` | `uuid`, `pieza` (uuid), `motivo` (máx. 200), `foto?` (jpeg/png/webp/heic, 15 MB) | 201 `{ uuid, estado, el_sistema_decia, con_foto }`. Si la pieza ya tiene una diferencia abierta devuelve esa. Regla: `pieza_fuera_del_stock` |
 | `POST stock/faltantes/{faltante}/resolucion` | `stock.resolver_faltante` | `{ resolucion (ubicacion_corregida\|baja\|aparecio), estanteria? (uuid, obligatoria al corregir), nota? }` | `{ uuid, estado, resolucion }`. Reglas: `faltante_ya_resuelto`, `faltante_espera_aprobacion`, `falta_la_estanteria`, `oblea_perdida_no_va_a_estanteria` |
 

@@ -1528,7 +1528,9 @@ Ninguno hardcodeado. Tabla `parametros` (valor vigente) + `parametros_historial`
 | `tramites.bandeja.en_camino.max` | entero | 3 ("con tres alcanza") | — | 6.3 |
 | `tramites.obleas.meses_promedio_reposicion` | entero | 3 | — | 6.3 |
 | `ordenes.cliente_esperando.limite_por_vendedor` | entero | a definir | — | 6.5 |
-| `ordenes.demora.minutos_aviso` | entero | a definir | — | 6.5 |
+| `ordenes.demora.minutos_aviso` | entero | 120 (minutos de trabajo; DH-40, DN-98) | — | 6.5 |
+| `ordenes.demora.horario_desde` | hora | 08:30 (desde cuándo cuenta la espera de una orden, en días hábiles; DN-98) | — | 6.5 |
+| `ordenes.demora.horario_hasta` | hora | 17:30 | — | 6.5 |
 | `predio.sector.tope_inicial` | entero | a definir (§8) | `sectores.tope` al crear | 6.2 |
 | `predio.zona.tope_inicial` | entero | a definir (si no se carga, la suma de los topes de sus sectores) | `zonas.tope` al crear | 6.2 |
 | `stock.fotos_pieza.max` | entero | 3 | (el `CHECK` de `fotos_pieza` lo fija en 3; si cambia, migración) | 6.4 |

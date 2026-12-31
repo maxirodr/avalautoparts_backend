@@ -25,21 +25,23 @@ Tests del módulo: `tests/Modules/Ordenes/{Unit,Feature}`, con nombres que digan
 
 ## Reglas del módulo
 
-Fuente: documento del sistema §6.5 y §8; decisiones de arranque en `docs/dudas.md` DN-83 a DN-89 y DH-37 a DH-39.
+Fuente: documento del sistema §6.5 y §8; decisiones de arranque en `docs/dudas.md` DN-83 a DN-89, DN-96 a DN-99 y DH-37 a DH-40.
 
 - **Dos vías** (§6.5): la **consulta al buscador** (`ConsultaBuscador`, un hilo con fotos y tiempo de respuesta) y la **orden de desarme** (`OrdenDesarme`). La consulta termina cerrada por el vendedor o con el desarme pedido.
 - **A quién le llega** (`Encaminamiento`, `Alcance`; DN-83): a la ubicación donde está el vehículo y a quien trabaja hoy ahí (la sucursal de su sesión), o solo a la persona a la que se dirigió. El área sale de la pieza (`ordenes.interior.piezas`: interior; el resto, exterior). Si en esa ubicación no se hace ese desarme, queda **esperando el auto**. Si el vehículo se mueve, las órdenes sin tomar y las consultas sin responder lo siguen (`SeguirAlVehiculo`). Fuera de su alcance, todo responde 404.
 - **Estados** (`EstadoOrden`; DN-84): esperando autorización → pedida / esperando el auto → en desarme → lista, o rechazada. Cada cambio queda en `ordenes_desarme_historial`. Las etiquetas son configuración.
 - **Una sola orden abierta por pieza**: lo garantiza la base (`uk_ordenes_abierta`). Repetir el pedido con el mismo `uuid` devuelve la misma orden.
+- **No se vuelve a pedir la pieza con un ajuste esperando aprobación** (DN-97): mientras el rechazo de una orden la tenga en el control de faltantes esperando a un superior, el pedido responde 422 (`pieza_con_ajuste_pendiente`) y `pedido/opciones` la trae con `pedible` en false y su `motivo_no_pedible`. Lo dice Stock (`PiezaParaDesarmar::esperaAjusteDeStock()`); cuando el superior resuelve, deja de aplicar sola.
 - **No se desarma** un Caso Complicado, un caso anulado ni un 08 (`ReglasDelPedido::bloqueo`). Una pieza con documentación de un trámite sin finalizar se pide igual y espera la autorización de quien autoriza excepciones del trámite (`DesarmeConTramiteSinFinalizar`, §6.3).
 - **Cliente esperando** (`Prioridad`; DN-85): límite por vendedor (`ordenes.cliente_esperando.limite_por_vendedor`, 3). Pasarlo pide una autorización que no se puede desactivar; mientras tanto la orden sale como normal.
 - **Lista**: Órdenes le dice a Stock que la pieza salió del vehículo (`Stock\Contracts\DesarmeDePiezas::desarmada`, DN-82) y avisa al vendedor. Marcarla de nuevo no hace nada.
-- **Rechazo** (DN-86): motivo obligatorio; «otro» exige comentario. Si el motivo corrige el stock (rota, no está), la diferencia queda en el control de faltantes de Stock y el ajuste espera la aprobación de `stock.aprobar_ajuste` (`AjusteDeStockDelRechazo`, no se puede apagar); lo registra y lo aplica Stock (`Stock\Contracts\AjusteDeStockPorRechazo`). El estado del ajuste se ve en el rechazo (`EstadoAjusteDeStock`).
+- **Rechazo** (DN-86): motivo obligatorio; «otro» exige comentario. Si el motivo corrige el stock (rota, no está), la diferencia queda en el control de faltantes de Stock y el ajuste espera la aprobación de `stock.aprobar_ajuste` (`AjusteDeStockDelRechazo`, no se puede apagar: DN-96); lo registra y lo aplica Stock (`Stock\Contracts\AjusteDeStockPorRechazo`, que recibe el pedido de autorización para que el control de faltantes lleve hasta él, DN-99). El estado del ajuste se ve en el rechazo (`EstadoAjusteDeStock`).
 - **La condición de entrega viaja con la pieza**: va en cada orden y en cada consulta que se muestra.
 - **El buscador confirma la pieza sugerida desde la consulta** (§10; DH-38), con `stock.confirmar_pieza`.
 - **Sin roles en el código**: cada ruta pide su casillero de la matriz (`OrdenesPermiso`). Depende de Stock, Predio, Casos, Tramites, Identidad y Avisos solo por sus `Contracts` y `Events`; ninguno depende de Órdenes.
 - **Fotos**: `Application` no conoce `Illuminate\Http`; el request arma un `FotoSubida` y `FotosDeOrdenes` la guarda por el contrato de archivos.
 
 - **Tablero** (E2-ORD-08; DH-40): el supervisor reasigna la orden trabada (`ReasignarOrdenAction`); la orden abierta pasados los minutos de `ordenes.demora.minutos_aviso` figura `demorada` y `ordenes:avisar-demoras` (cada diez minutos) le avisa una vez al vendedor.
+- **La demora cuenta tiempo de trabajo** (DN-98): solo los minutos dentro de la franja `ordenes.demora.horario_desde` a `ordenes.demora.horario_hasta` (8:30 a 17:30 de arranque) de los días hábiles (`App\Shared\Calendario\CalendarioHabil`: lunes a viernes sin feriado). La cuenta es `Domain\Rules\JornadaDeTrabajo`, pura; `Demoras` le pasa los parámetros y el calendario, y si la franja está sin cargar o no abre antes de cerrar usa la de arranque. `pedida_at` no cambia: el tablero muestra el tiempo real.
 
 Falta en este módulo (Entrega 2): pedido a grúas del vehículo que espera (E2-ORD-07), E2-ORD-06, E2-ORD-10 y E2-ORD-12.

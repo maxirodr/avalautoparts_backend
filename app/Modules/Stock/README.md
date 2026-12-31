@@ -49,14 +49,16 @@ Tests del módulo: `tests/Modules/Stock/{Unit,Feature}`, con nombres que digan l
 - Lo registra quien lo encuentra, con motivo y foto si corresponde; queda dónde decía el sistema que estaba y quién lo cargó. No mueve la pieza. Una pieza, una diferencia abierta (DN-93). Publica `FaltanteRegistrado`.
 - Lo resuelve supervisión: **corregir la ubicación**, **baja del stock** o **apareció**. Se aplica en el momento y deja su `ajustes_stock` con quién y cuándo (DN-80).
 - **El ajuste que nace del rechazo de una orden no se resuelve acá**: espera la aprobación de un superior (lo hace cumplir también la base, `chk_ajustes_rechazo`). Lo arma Órdenes (E2-ORD-04) sobre `ajustes_stock` / `faltantes` con `OrigenFaltante::RechazoOrden` y `EstadoFaltante::EsperandoAprobacion`.
+- **El control lleva hasta esa aprobación** (DN-99, boceto 44 «Aprobar el ajuste / Rechazarlo»): la diferencia guarda el pedido de autorización (`faltantes.autorizacion_uuid`) y `GET stock/faltantes` lo devuelve mientras espera, con `puede_resolver_ajuste` (tiene `stock.aprobar_ajuste` y no es quien lo pidió). Se resuelve en `identidad/autorizaciones/{uuid}/aprobar|rechazar`; acá no hay otra ruta.
+- Registrar un faltante no manda aviso a supervisión (DN-93, DN-100).
 
 ### Lo que usa Órdenes (§6.5, DN-82 y DN-86)
 
 Órdenes depende de Stock, nunca al revés. Cuatro contratos, implementados en `Infrastructure/Contracts`:
 
-- `PiezasParaDesarmar`: lo que Órdenes necesita leer de una pieza para pedirla (situación, confirmación, documentación, RP).
+- `PiezasParaDesarmar`: lo que Órdenes necesita leer de una pieza para pedirla (situación, confirmación, documentación, RP) y si tiene un ajuste por rechazo esperando a un superior (`esperaAjusteDeStock()`: mientras tanto no se vuelve a pedir, DN-97).
 - `DesarmeDePiezas::desarmada(pieza, orden)`: la pieza salió del vehículo al quedar lista la orden.
-- `AjusteDeStockPorRechazo`: `pedir` deja en el control de faltantes la pieza que el desarmador encontró rota o que no estaba (origen `rechazo_orden`, «esperando aprobación»); `aplicar`, ya aprobado, la da de baja con su `ajustes_stock`, la autorización y la orden en la historia, y cierra la diferencia; `descartar` la cierra sin tocar la pieza. Cada paso es idempotente por orden.
+- `AjusteDeStockPorRechazo`: `pedir` deja en el control de faltantes la pieza que el desarmador encontró rota o que no estaba (origen `rechazo_orden`, «esperando aprobación»), con el uuid del pedido de autorización que la espera; `aplicar`, ya aprobado, la da de baja con su `ajustes_stock`, la autorización y la orden en la historia, y cierra la diferencia; `descartar` la cierra sin tocar la pieza. Cada paso es idempotente por orden.
 - `ConfirmacionDePiezas::confirmarAlVerla(pieza)`: el buscador confirma una sugerida desde la consulta; solo cambia las sugeridas.
 
 ### La consulta del mostrador (ADR-008)
