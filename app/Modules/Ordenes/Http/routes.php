@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Modules\Casos\Contracts\CasosPermiso;
 use App\Modules\Ordenes\Contracts\OrdenesPermiso;
 use App\Modules\Ordenes\Http\Controllers\ConsultasController;
+use App\Modules\Ordenes\Http\Controllers\MasDesarmadosController;
 use App\Modules\Ordenes\Http\Controllers\MovimientosController;
 use App\Modules\Ordenes\Http\Controllers\OrdenesController;
 use App\Modules\Ordenes\Http\Controllers\TableroController;
@@ -46,6 +48,10 @@ Route::prefix('ordenes')->name('ordenes.')->middleware('auth:sanctum')->group(fu
         ->middleware(Permiso::requiere(OrdenesPermiso::MoverVehiculo, OrdenesPermiso::VerTodas))->name('movimientos.index');
     Route::post('movimientos/{pedido}/tomar', [MovimientosController::class, 'tomar'])->whereUuid('pedido')
         ->middleware(Permiso::requiere(OrdenesPermiso::MoverVehiculo))->name('movimientos.tomar');
+
+    // La lista de los más desarmados (§6.5, E2-ORD-12): la ve quien supervisa y quien organiza los movimientos (§6.1).
+    Route::get('mas-desarmados', [MasDesarmadosController::class, 'index'])
+        ->middleware(Permiso::requiere(OrdenesPermiso::VerTodas, CasosPermiso::Logistica))->name('mas-desarmados');
 
     Route::middleware(Permiso::requiere(OrdenesPermiso::VerPropias, OrdenesPermiso::VerTodas, OrdenesPermiso::Trabajar, OrdenesPermiso::Rechazar))->group(function (): void {
         Route::get('/', [OrdenesController::class, 'index'])->name('index');

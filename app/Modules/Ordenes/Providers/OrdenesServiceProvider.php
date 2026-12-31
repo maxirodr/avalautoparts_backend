@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Ordenes\Providers;
 
 use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
+use App\Modules\Ordenes\Contracts\VehiculosMasDesarmados;
 use App\Modules\Ordenes\Domain\Enums\EstadoConsulta;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
 use App\Modules\Ordenes\Domain\Enums\EstadoPedidoMovimiento;
@@ -20,6 +21,7 @@ use App\Modules\Ordenes\Infrastructure\Autorizaciones\AjusteDeStockDelRechazo;
 use App\Modules\Ordenes\Infrastructure\Autorizaciones\DesarmeConTramiteSinFinalizar;
 use App\Modules\Ordenes\Infrastructure\Autorizaciones\PrioridadSobreElLimite;
 use App\Modules\Ordenes\Infrastructure\Console\AvisarDemorasCommand;
+use App\Modules\Ordenes\Infrastructure\Contracts\VehiculosMasDesarmadosPorStock;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarDeLasOrdenes;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarLlegadaALaSucursal;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarPedidoDeMovimiento;
@@ -36,6 +38,8 @@ final class OrdenesServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         parent::register();
+
+        $this->app->bind(VehiculosMasDesarmados::class, VehiculosMasDesarmadosPorStock::class);
 
         $this->app->tag([AjusteDeStockDelRechazo::class, DesarmeConTramiteSinFinalizar::class, PrioridadSobreElLimite::class], ManejadorDeAutorizacion::TAG);
     }

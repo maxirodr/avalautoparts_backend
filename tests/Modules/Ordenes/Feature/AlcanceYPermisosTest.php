@@ -43,6 +43,7 @@ beforeEach(function (): void {
         'personas' => ['get', '/api/v1/ordenes/personas-que-desarman', []],
         'reasignar' => ['post', "/api/v1/ordenes/{$this->orden->uuid}/reasignar", ['persona_uuid' => null]],
         'movimientos.index' => ['get', '/api/v1/ordenes/movimientos', []],
+        'mas-desarmados' => ['get', '/api/v1/ordenes/mas-desarmados', []],
         'movimientos.tomar' => ['post', '/api/v1/ordenes/movimientos/'.Str::uuid7().'/tomar', []],
     ];
     $this->llamar = fn (string $nombre) => $this->json(...($this->endpoints)()[$nombre]);
@@ -88,12 +89,13 @@ it('con su permiso de la matriz, cada persona hace lo suyo', function (array $pe
     'quien consulta al buscador' => [['ordenes.consultar'], 'Centro', ['consultas.store', 'consultas.index', 'consultas.show', 'consultas.mensajes.store', 'consultas.cerrar']],
     'quien pide el desarme' => [['ordenes.crear'], 'Centro', ['pedido.opciones', 'store']],
     'quien ve sus órdenes' => [['ordenes.ver_propias'], 'Centro', ['index', 'show']],
-    'quien ve todas' => [['ordenes.ver_todas'], 'Centro', ['consultas.index', 'consultas.show', 'index', 'show', 'movimientos.index']],
+    'quien ve todas' => [['ordenes.ver_todas'], 'Centro', ['consultas.index', 'consultas.show', 'index', 'show', 'movimientos.index', 'mas-desarmados']],
     'quien toma y cierra órdenes' => [['ordenes.trabajar'], 'La Loma', ['trabajo', 'index', 'show', 'tomar', 'lista']],
     'quien rechaza' => [['ordenes.rechazar'], 'La Loma', ['index', 'show', 'rechazar']],
     'quien responde consultas' => [['ordenes.responder_consulta'], 'La Loma', ['consultas.index', 'consultas.show', 'consultas.mensajes.store', 'trabajo']],
     'quien confirma piezas' => [['stock.confirmar_pieza'], 'La Loma', ['consultas.confirmar-pieza']],
     'quien reasigna' => [['ordenes.reasignar'], 'Centro', ['personas', 'reasignar']],
+    'quien organiza los movimientos' => [['casos.logistica'], 'La Loma', ['mas-desarmados']],
     'quien mueve los vehículos' => [['ordenes.mover_vehiculo'], 'La Loma', ['movimientos.index', 'movimientos.tomar']],
 ]);
 
