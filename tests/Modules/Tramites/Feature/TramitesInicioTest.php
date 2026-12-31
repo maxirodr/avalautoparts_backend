@@ -20,7 +20,9 @@ it('cada quien ve solo las pantallas de Trámites que puede abrir, sin los núme
 
     $this->getJson('/api/v1/identidad/inicio')->assertOk()
         ->assertJsonPath('data.accesos.*.clave', $accesos)
-        ->assertJsonPath('data.numeros', []);
+        // Quien autoriza excepciones ve sus pedidos por autorizar (desde la Entrega 2 autoriza el desarme con el
+        // trámite sin finalizar, §6.3), que es un número de Identidad: ninguno de los de quien lleva los trámites.
+        ->assertJsonPath('data.numeros.*.clave', $permiso === 'tramites.autorizar_excepcion' ? ['autorizaciones_pendientes'] : []);
 })->with([
     'depósito' => ['stock.pegar_oblea', ['obleas_para_pegar']],
     'vendedor' => ['tramites.pedir_urgente', ['pedir_urgente']],

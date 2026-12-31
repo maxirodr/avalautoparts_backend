@@ -12,6 +12,7 @@ use App\Modules\Ordenes\Application\Queries\OpcionesDelPedido;
 use App\Modules\Ordenes\Application\Queries\Presentador;
 use App\Modules\Ordenes\Application\Queries\TrabajoDelDia;
 use App\Modules\Ordenes\Application\Services\Alcance;
+use App\Modules\Ordenes\Application\Services\Demoras;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
 use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
 use App\Modules\Ordenes\Http\Requests\PedirDesarmeRequest;
@@ -44,15 +45,17 @@ final readonly class OrdenesController
         return ApiResponse::created($this->uno($orden), $this->mensajeDelPedido($orden));
     }
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, Demoras $demoras): JsonResponse
     {
         $request->validate([
             'estado' => ['nullable', 'in:abiertas,cerradas'],
             'caso_uuid' => ['nullable', 'uuid'],
+            'demoradas' => ['nullable', 'boolean'],
         ]);
         $query = $this->alcance->ordenes(Actor::desde($request))
             ->when($request->input('estado') === 'abiertas', fn ($q) => $q->whereIn('estado', EstadoOrden::abiertas()))
             ->when($request->input('estado') === 'cerradas', fn ($q) => $q->whereNotIn('estado', EstadoOrden::abiertas()))
+            ->when($request->boolean('demoradas'), fn ($q) => $demoras->soloDemoradas($q))
             ->orderByDesc('pedida_at')->orderByDesc('id');
         $pagina = $query->paginate(ApiResponse::perPage($request));
 

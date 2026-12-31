@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Ordenes\Application\Queries;
 
 use App\Modules\Casos\Contracts\CasoLookup;
+use App\Modules\Ordenes\Application\Services\Demoras;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
 use App\Modules\Ordenes\Domain\Enums\PrioridadOrden;
 use App\Modules\Ordenes\Domain\Models\ConsultaBuscador;
@@ -28,6 +29,7 @@ final readonly class Presentador
         private PiezasParaDesarmar $piezas,
         private UbicacionDeVehiculos $dondeEstan,
         private DatosDePresentacion $datos,
+        private Demoras $demoras,
     ) {}
 
     /**
@@ -47,9 +49,12 @@ final readonly class Presentador
         $donde = $this->dondeEstan->actuales($casoIds);
         $personas = $this->datos->personas($ordenes->flatMap(fn (OrdenDesarme $o): array => [$o->vendedor_id, $o->asignada_a, $o->dirigida_a]));
         $fotos = $this->datos->fotos($ordenes->map(fn (OrdenDesarme $o): ?int => $o->rechazo?->archivo_id));
+        $limite = $this->demoras->limite();
         $consultas = ConsultaBuscador::query()->whereIn('id', $ordenes->pluck('consulta_id')->filter()->all())->pluck('uuid', 'id');
 
         return array_values($ordenes->map(fn (OrdenDesarme $orden): array => [
+            // «Hace cuánto está cada una» (C.5): el front cuenta desde `pedida_at`; acá va si ya esperó demasiado.
+            'demorada' => $this->demoras->demorada($orden, $limite),
             'uuid' => $orden->uuid,
             'estado' => $orden->estado->value,
             'abierta' => $orden->estado->abierta(),

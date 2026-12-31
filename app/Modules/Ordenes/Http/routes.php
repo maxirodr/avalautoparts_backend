@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Ordenes\Contracts\OrdenesPermiso;
 use App\Modules\Ordenes\Http\Controllers\ConsultasController;
 use App\Modules\Ordenes\Http\Controllers\OrdenesController;
+use App\Modules\Ordenes\Http\Controllers\TableroController;
 use App\Modules\Stock\Contracts\StockPermiso;
 use App\Shared\Permisos\Permiso;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +48,11 @@ Route::prefix('ordenes')->name('ordenes.')->middleware('auth:sanctum')->group(fu
     Route::middleware(Permiso::requiere(OrdenesPermiso::Trabajar))->group(function (): void {
         Route::post('{orden}/tomar', [OrdenesController::class, 'tomar'])->whereUuid('orden')->name('tomar');
         Route::post('{orden}/lista', [OrdenesController::class, 'lista'])->whereUuid('orden')->name('lista');
+    });
+    // El tablero del supervisor (C.5, E2-ORD-08): pasarle una orden trabada a otra persona.
+    Route::middleware(Permiso::requiere(OrdenesPermiso::Reasignar))->group(function (): void {
+        Route::get('personas-que-desarman', [TableroController::class, 'personas'])->name('personas');
+        Route::post('{orden}/reasignar', [TableroController::class, 'reasignar'])->whereUuid('orden')->name('reasignar');
     });
     Route::post('{orden}/rechazar', [OrdenesController::class, 'rechazar'])->whereUuid('orden')
         ->middleware(Permiso::requiere(OrdenesPermiso::Rechazar))->name('rechazar');

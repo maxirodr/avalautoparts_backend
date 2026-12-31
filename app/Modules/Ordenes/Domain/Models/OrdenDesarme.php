@@ -40,6 +40,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable|null $en_desarme_at
  * @property CarbonImmutable|null $lista_at
  * @property CarbonImmutable|null $rechazada_at
+ * @property CarbonImmutable|null $demora_avisada_at
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
  * @property-read RechazoOrden|null $rechazo
@@ -82,6 +83,7 @@ final class OrdenDesarme extends Model
             'en_desarme_at' => 'immutable_datetime',
             'lista_at' => 'immutable_datetime',
             'rechazada_at' => 'immutable_datetime',
+            'demora_avisada_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',
         ];

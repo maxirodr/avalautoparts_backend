@@ -29,7 +29,7 @@ enum OrdenesParametro: string implements ParametroDelModulo
     {
         return match ($this) {
             self::ClienteEsperandoLimitePorVendedor => new ParametroDeclarado($this->value, TipoParametro::Entero, 3, 'Órdenes con cliente esperando que puede tener abiertas cada vendedor'),
-            self::DemoraMinutosAviso => new ParametroDeclarado($this->value, TipoParametro::Entero, null, 'Minutos de demora de una orden para avisar'),
+            self::DemoraMinutosAviso => new ParametroDeclarado($this->value, TipoParametro::Entero, 120, 'Minutos que espera una orden abierta antes de avisarle al vendedor que la pidió'),
             // §6.5: motores y cajas van al desarme de interior (el sector con elevador). Códigos del catálogo oficial.
             self::PiezasDeInterior => new ParametroDeclarado($this->value, TipoParametro::Lista, ['0060', '0070', '0200'], 'Piezas del catálogo que se sacan en el desarme de interior (motores y cajas)'),
             self::RechazoFotoObligatoria => new ParametroDeclarado($this->value, TipoParametro::Booleano, false, 'El rechazo de una orden exige una foto'),

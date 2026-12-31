@@ -8,18 +8,22 @@ use App\Modules\Identidad\Contracts\ManejadorDeAutorizacion;
 use App\Modules\Ordenes\Domain\Enums\EstadoConsulta;
 use App\Modules\Ordenes\Domain\Enums\EstadoOrden;
 use App\Modules\Ordenes\Events\ConsultaBuscadorRespondida;
+use App\Modules\Ordenes\Events\OrdenDemorada;
 use App\Modules\Ordenes\Events\OrdenDesarmeCompletada;
 use App\Modules\Ordenes\Events\OrdenDesarmePedida;
+use App\Modules\Ordenes\Events\OrdenReasignada;
 use App\Modules\Ordenes\Events\OrdenRechazada;
 use App\Modules\Ordenes\Infrastructure\Archivos\AutorizadorDeArchivosDeOrdenes;
 use App\Modules\Ordenes\Infrastructure\Autorizaciones\AjusteDeStockDelRechazo;
 use App\Modules\Ordenes\Infrastructure\Autorizaciones\DesarmeConTramiteSinFinalizar;
 use App\Modules\Ordenes\Infrastructure\Autorizaciones\PrioridadSobreElLimite;
+use App\Modules\Ordenes\Infrastructure\Console\AvisarDemorasCommand;
 use App\Modules\Ordenes\Infrastructure\Listeners\AvisarDeLasOrdenes;
 use App\Modules\Ordenes\Infrastructure\Listeners\SeguirAlVehiculo;
 use App\Modules\Predio\Events\VehiculoUbicado;
 use App\Shared\Archivos\AutorizadoresDeArchivos;
 use App\Shared\Modules\ModuleServiceProvider;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 
 final class OrdenesServiceProvider extends ModuleServiceProvider
@@ -42,6 +46,13 @@ final class OrdenesServiceProvider extends ModuleServiceProvider
         Event::listen(OrdenDesarmePedida::class, [AvisarDeLasOrdenes::class, 'alPedirse']);
         Event::listen(OrdenDesarmeCompletada::class, [AvisarDeLasOrdenes::class, 'alCompletarse']);
         Event::listen(OrdenRechazada::class, [AvisarDeLasOrdenes::class, 'alRechazarse']);
+        Event::listen(OrdenReasignada::class, [AvisarDeLasOrdenes::class, 'alReasignarse']);
+        Event::listen(OrdenDemorada::class, [AvisarDeLasOrdenes::class, 'alDemorarse']);
+
+        $this->commands([AvisarDemorasCommand::class]);
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command(AvisarDemorasCommand::class)->everyTenMinutes()->withoutOverlapping();
+        });
     }
 
     protected function estados(): array

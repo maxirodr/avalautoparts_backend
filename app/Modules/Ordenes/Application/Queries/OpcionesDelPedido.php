@@ -89,7 +89,7 @@ final readonly class OpcionesDelPedido
     }
 
     /** @return list<array{uuid: string, nombre: string}> */
-    private function quienesDesarman(): array
+    public function quienesDesarman(): array
     {
         return array_values(User::query()->whereIn('id', $this->directorio->conPermiso(OrdenesPermiso::Trabajar->value))->orderBy('name')->get(['id', 'uuid', 'name'])
             ->map(fn (User $u): array => ['uuid' => $u->uuid, 'nombre' => $u->name])->values()->all());

@@ -25,4 +25,19 @@ Tests del módulo: `tests/Modules/Ordenes/{Unit,Feature}`, con nombres que digan
 
 ## Reglas del módulo
 
-_Se completan con la primera historia del módulo, con su fuente en el documento._
+Fuente: documento del sistema §6.5 y §8; decisiones de arranque en `docs/dudas.md` DN-83 a DN-89 y DH-37 a DH-39.
+
+- **Dos vías** (§6.5): la **consulta al buscador** (`ConsultaBuscador`, un hilo con fotos y tiempo de respuesta) y la **orden de desarme** (`OrdenDesarme`). La consulta termina cerrada por el vendedor o con el desarme pedido.
+- **A quién le llega** (`Encaminamiento`, `Alcance`; DN-83): a la ubicación donde está el vehículo y a quien trabaja hoy ahí (la sucursal de su sesión), o solo a la persona a la que se dirigió. El área sale de la pieza (`ordenes.interior.piezas`: interior; el resto, exterior). Si en esa ubicación no se hace ese desarme, queda **esperando el auto**. Si el vehículo se mueve, las órdenes sin tomar y las consultas sin responder lo siguen (`SeguirAlVehiculo`). Fuera de su alcance, todo responde 404.
+- **Estados** (`EstadoOrden`; DN-84): esperando autorización → pedida / esperando el auto → en desarme → lista, o rechazada. Cada cambio queda en `ordenes_desarme_historial`. Las etiquetas son configuración.
+- **Una sola orden abierta por pieza**: lo garantiza la base (`uk_ordenes_abierta`). Repetir el pedido con el mismo `uuid` devuelve la misma orden.
+- **No se desarma** un Caso Complicado, un caso anulado ni un 08 (`ReglasDelPedido::bloqueo`). Una pieza con documentación de un trámite sin finalizar se pide igual y espera la autorización de quien autoriza excepciones del trámite (`DesarmeConTramiteSinFinalizar`, §6.3).
+- **Cliente esperando** (`Prioridad`; DN-85): límite por vendedor (`ordenes.cliente_esperando.limite_por_vendedor`, 3). Pasarlo pide una autorización que no se puede desactivar; mientras tanto la orden sale como normal.
+- **Lista**: Órdenes le dice a Stock que la pieza salió del vehículo (`Stock\Contracts\DesarmeDePiezas::desarmada`, DN-82) y avisa al vendedor. Marcarla de nuevo no hace nada.
+- **Rechazo** (DN-86): motivo obligatorio; «otro» exige comentario. Si el motivo corrige el stock (rota, no está), el ajuste espera la aprobación de `stock.aprobar_ajuste` (`AjusteDeStockDelRechazo`) y lo aplica Stock (`Stock\Contracts\AjusteDeStockPorRechazo`). El estado del ajuste se ve en el rechazo (`EstadoAjusteDeStock`).
+- **La condición de entrega viaja con la pieza**: va en cada orden y en cada consulta que se muestra.
+- **El buscador confirma la pieza sugerida desde la consulta** (§10; DH-38), con `stock.confirmar_pieza`.
+- **Sin roles en el código**: cada ruta pide su casillero de la matriz (`OrdenesPermiso`). Depende de Stock, Predio, Casos, Tramites, Identidad y Avisos solo por sus `Contracts` y `Events`; ninguno depende de Órdenes.
+- **Fotos**: `Application` no conoce `Illuminate\Http`; el request arma un `FotoSubida` y `FotosDeOrdenes` la guarda por el contrato de archivos.
+
+Falta en este módulo (Entrega 2): tablero y aviso por demora (E2-ORD-08), pedido a grúas del vehículo que espera (E2-ORD-07), E2-ORD-06, E2-ORD-10 y E2-ORD-12.

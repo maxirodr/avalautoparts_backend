@@ -40,6 +40,8 @@ beforeEach(function (): void {
         'tomar' => ['post', "/api/v1/ordenes/{$this->orden->uuid}/tomar", []],
         'rechazar' => ['post', "/api/v1/ordenes/{$this->orden->uuid}/rechazar", ['motivo' => 'no_era']],
         'lista' => ['post', "/api/v1/ordenes/{$this->orden->uuid}/lista", []],
+        'personas' => ['get', '/api/v1/ordenes/personas-que-desarman', []],
+        'reasignar' => ['post', "/api/v1/ordenes/{$this->orden->uuid}/reasignar", ['persona_uuid' => null]],
     ];
     $this->llamar = fn (string $nombre) => $this->json(...($this->endpoints)()[$nombre]);
 });
@@ -89,6 +91,7 @@ it('con su permiso de la matriz, cada persona hace lo suyo', function (array $pe
     'quien rechaza' => [['ordenes.rechazar'], 'La Loma', ['index', 'show', 'rechazar']],
     'quien responde consultas' => [['ordenes.responder_consulta'], 'La Loma', ['consultas.index', 'consultas.show', 'consultas.mensajes.store', 'trabajo']],
     'quien confirma piezas' => [['stock.confirmar_pieza'], 'La Loma', ['consultas.confirmar-pieza']],
+    'quien reasigna' => [['ordenes.reasignar'], 'Centro', ['personas', 'reasignar']],
 ]);
 
 it('el vendedor no ve las órdenes ni las consultas de otro vendedor: responden como si no existieran', function (): void {
@@ -146,7 +149,7 @@ it('el perfil de solo lectura ve las órdenes y no modifica nada', function (): 
 
     $this->getJson('/api/v1/ordenes')->assertOk()->assertJsonCount(1, 'data');
     $this->getJson("/api/v1/ordenes/{$this->orden->uuid}")->assertOk();
-    foreach (['consultas.store', 'consultas.mensajes.store', 'consultas.cerrar', 'consultas.confirmar-pieza', 'store', 'tomar', 'rechazar', 'lista'] as $nombre) {
+    foreach (['consultas.store', 'consultas.mensajes.store', 'consultas.cerrar', 'consultas.confirmar-pieza', 'store', 'tomar', 'rechazar', 'lista', 'reasignar'] as $nombre) {
         expect(($this->llamar)($nombre)->status())->toBe(403, $nombre);
     }
     expect(ConsultaBuscador::query()->count())->toBe(1)->and(OrdenDesarme::query()->count())->toBe(1);

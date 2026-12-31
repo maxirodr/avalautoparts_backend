@@ -10,15 +10,18 @@ use App\Modules\Avisos\Contracts\SujetoDelAviso;
 use App\Modules\Ordenes\Domain\Models\ConsultaBuscador;
 use App\Modules\Ordenes\Domain\Models\OrdenDesarme;
 use App\Modules\Ordenes\Events\ConsultaBuscadorRespondida;
+use App\Modules\Ordenes\Events\OrdenDemorada;
 use App\Modules\Ordenes\Events\OrdenDesarmeCompletada;
 use App\Modules\Ordenes\Events\OrdenDesarmePedida;
+use App\Modules\Ordenes\Events\OrdenReasignada;
 use App\Modules\Ordenes\Events\OrdenRechazada;
 use App\Modules\Tramites\Contracts\CatalogoPiezas;
 use Illuminate\Contracts\Events\ShouldHandleEventsAfterCommit;
 
 /**
  * Los avisos del módulo (C.0 «Avisos del sistema», §6.5): al vendedor, cuando el buscador le contesta, cuando su pieza
- * está lista y cuando se la rechazan con el motivo; a la persona puntual, cuando le dirigen una orden.
+ * está lista, cuando se la rechazan con el motivo y cuando lleva demasiado tiempo esperando; a la persona puntual,
+ * cuando le dirigen o le pasan una orden.
  */
 final readonly class AvisarDeLasOrdenes implements ShouldHandleEventsAfterCommit
 {
@@ -29,6 +32,8 @@ final readonly class AvisarDeLasOrdenes implements ShouldHandleEventsAfterCommit
     public const string RECHAZADA = 'orden_rechazada';
 
     public const string DIRIGIDA = 'orden_dirigida';
+
+    public const string DEMORADA = 'orden_demorada';
 
     public function __construct(
         private Avisador $avisador,
@@ -67,14 +72,32 @@ final readonly class AvisarDeLasOrdenes implements ShouldHandleEventsAfterCommit
         $this->avisar(self::RECHAZADA, 'Rechazaron tu pedido de desarme', "No se pudo sacar {$this->pieza($orden->pieza_catalogo_id)}.{$motivo}", $orden->vendedor_id, 'orden_desarme', $orden->uuid);
     }
 
-    private function avisar(string $tipo, string $titulo, string $cuerpo, int $userId, string $sujeto, string $uuid): void
+    /** Cada reasignación avisa a quien la recibe: la clave lleva a la persona, así no la tapa el aviso del pedido. */
+    public function alReasignarse(OrdenReasignada $evento): void
+    {
+        if ($evento->personaId === null) {
+            return;
+        }
+        $orden = OrdenDesarme::query()->findOrFail($evento->ordenId);
+
+        $this->avisar(self::DIRIGIDA, 'Te pasaron un desarme', "Te pasaron la orden para sacar {$this->pieza($orden->pieza_catalogo_id)}.", $evento->personaId, 'orden_desarme', $orden->uuid, ":{$evento->personaId}");
+    }
+
+    public function alDemorarse(OrdenDemorada $evento): void
+    {
+        $orden = OrdenDesarme::query()->findOrFail($evento->ordenId);
+
+        $this->avisar(self::DEMORADA, 'Tu pedido de desarme sigue esperando', "Todavía no sacaron {$this->pieza($orden->pieza_catalogo_id)}: lleva más tiempo del esperado. Podés reclamarla.", $orden->vendedor_id, 'orden_desarme', $orden->uuid);
+    }
+
+    private function avisar(string $tipo, string $titulo, string $cuerpo, int $userId, string $sujeto, string $uuid, string $sufijo = ''): void
     {
         $this->avisador->avisar(new AvisoParaPersonas(
             tipo: $tipo,
             titulo: $titulo,
             cuerpo: mb_substr($cuerpo, 0, 1000),
             userIds: [$userId],
-            idempotencyKey: "{$tipo}:{$uuid}",
+            idempotencyKey: "{$tipo}:{$uuid}{$sufijo}",
             sujeto: new SujetoDelAviso($sujeto, $uuid),
         ));
     }
